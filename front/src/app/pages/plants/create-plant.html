@@ -1,0 +1,138 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">NUEVA FICHA</p>
+    <h1>Sumá vida a tu jardín</h1>
+    <p>Contanos qué vas a cuidar y armaremos una ficha a su medida.</p>
+  </div>
+  <span class="draft"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>Modo demostración</span>
+</header>
+
+@if (created()) {
+  <section class="success-card">
+    <span class="success-icon material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <p class="eyebrow">FICHA CREADA</p>
+    <h2>{{ customName || commonName || typeLabel() }} ya forma parte de tu jardín</h2>
+    <p>La información se creó solamente para esta demostración. Todavía no se guarda en un servidor.</p>
+    <div class="success-actions">
+      <button class="primary-button" type="button" (click)="reset()">Crear otra ficha</button>
+      <a class="secondary-button" href="/">Volver al panel</a>
+    </div>
+  </section>
+} @else {
+  <section class="stepper-shell">
+    <p-stepper [value]="activeStep()" [linear]="true" (valueChange)="activeStep.set($event ?? 1)">
+      <p-step-list>
+        <p-step [value]="1">Tipo</p-step>
+        <p-step [value]="2" [disabled]="!registerType()">Identificación</p-step>
+        <p-step [value]="3" [disabled]="!identificationMethod()">Entorno</p-step>
+        <p-step [value]="4" [disabled]="!environment()">Confirmación</p-step>
+      </p-step-list>
+
+      <p-step-panels>
+        <p-step-panel [value]="1">
+          <ng-template #content>
+            <div class="step-content">
+              <div class="step-heading"><span>01</span><div><h2>¿Qué vas a registrar?</h2><p>Elegí el punto de partida. Podrás actualizar su etapa más adelante.</p></div></div>
+              <div class="type-grid">
+                <button class="visual-card plant-choice" type="button" [class.selected]="registerType() === 'plant'" (click)="chooseType('plant')">
+                  <span class="choice-art"><span class="material-symbols-outlined" aria-hidden="true">psychiatry</span></span>
+                  <span class="choice-copy"><strong>Una planta</strong><small>Ya germinó o está desarrollada</small></span>
+                  <span class="select-mark material-symbols-outlined" aria-hidden="true">check_circle</span>
+                </button>
+                <button class="visual-card seed-choice" type="button" [class.selected]="registerType() === 'seed'" (click)="chooseType('seed')">
+                  <span class="choice-art"><span class="material-symbols-outlined" aria-hidden="true">grain</span></span>
+                  <span class="choice-copy"><strong>Una semilla</strong><small>Sin sembrar, sembrada o germinando</small></span>
+                  <span class="select-mark material-symbols-outlined" aria-hidden="true">check_circle</span>
+                </button>
+              </div>
+              <div class="step-actions end"><button class="primary-button" type="button" [disabled]="!registerType()" (click)="goTo(2)">Continuar <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button></div>
+            </div>
+          </ng-template>
+        </p-step-panel>
+
+        <p-step-panel [value]="2">
+          <ng-template #content>
+            <div class="step-content">
+              <div class="step-heading"><span>02</span><div><h2>{{ registerType() === 'seed' ? 'Identificá la semilla' : '¿Cómo querés identificarla?' }}</h2><p>{{ registerType() === 'seed' ? 'Por ahora seleccionamos la especie manualmente.' : 'Podés usar una foto o completar los datos por tu cuenta.' }}</p></div></div>
+
+              @if (registerType() === 'plant') {
+                <div class="method-grid">
+                  <button class="method-card" type="button" [class.selected]="identificationMethod() === 'ai'" (click)="identificationMethod.set('ai')"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span><strong>Identificar con IA</strong><small>Subí una foto y revisá nuestra propuesta</small><em>RECOMENDADO</em></button>
+                  <button class="method-card" type="button" [class.selected]="identificationMethod() === 'manual'" (click)="identificationMethod.set('manual')"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span><strong>Carga manual</strong><small>Buscá la especie o ingresá sus datos</small></button>
+                </div>
+              }
+
+              @if (identificationMethod() === 'ai') {
+                <label class="upload-zone">
+                  <input type="file" accept="image/*" (change)="onPhotoSelected($event)" />
+                  <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+                  <strong>{{ aiPhotoName || 'Subí una foto clara de la planta' }}</strong>
+                  <small>Usá buena luz y procurá que las hojas sean visibles</small>
+                </label>
+                @if (aiPhotoName) {
+                  <div class="ai-result"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span><div><small>RESULTADO SIMULADO · 94% DE CONFIANZA</small><strong>{{ commonName }} · <i>{{ scientificName }}</i></strong></div><button type="button" (click)="identificationMethod.set('manual')">Corregir</button></div>
+                }
+              }
+
+              @if (identificationMethod() === 'manual') {
+                <div class="form-grid compact-form">
+                  <label><span>Nombre común</span><input [(ngModel)]="commonName" placeholder="Ej. Albahaca" /></label>
+                  <label><span>Nombre científico <em>Opcional</em></span><input [(ngModel)]="scientificName" placeholder="Ej. Ocimum basilicum" /></label>
+                </div>
+                @if (registerType() === 'seed') {
+                  <p class="helper"><span class="material-symbols-outlined" aria-hidden="true">info</span>Más adelante esta búsqueda se conectará con el catálogo de especies.</p>
+                }
+              }
+
+              <div class="step-actions"><button class="text-button" type="button" (click)="goTo(1)">Atrás</button><button class="primary-button" type="button" [disabled]="!identificationMethod() || !commonName" (click)="goTo(3)">Continuar <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button></div>
+            </div>
+          </ng-template>
+        </p-step-panel>
+
+        <p-step-panel [value]="3">
+          <ng-template #content>
+            <div class="step-content">
+              <div class="step-heading"><span>03</span><div><h2>¿Dónde va a crecer?</h2><p>El entorno modifica el riego, la luz y las recomendaciones.</p></div></div>
+              <div class="environment-grid">
+                <button type="button" [class.selected]="environment() === 'indoor'" (click)="environment.set('indoor')"><span class="material-symbols-outlined" aria-hidden="true">chair</span><strong>Interior</strong><small>Dentro de tu casa</small></button>
+                <button type="button" [class.selected]="environment() === 'outdoor'" (click)="environment.set('outdoor')"><span class="material-symbols-outlined" aria-hidden="true">yard</span><strong>Exterior</strong><small>Patio, jardín o huerta</small></button>
+                <button type="button" [class.selected]="environment() === 'covered'" (click)="environment.set('covered')"><span class="material-symbols-outlined" aria-hidden="true">deck</span><strong>Semicubierto</strong><small>Balcón o galería</small></button>
+              </div>
+              <div class="form-grid">
+                <label><span>Nombre para tu {{ typeLabel().toLowerCase() }}</span><input [(ngModel)]="customName" [placeholder]="registerType() === 'seed' ? 'Ej. Albahaca de primavera' : 'Ej. Monstera del living'" /></label>
+                <label><span>Ambiente o ubicación</span><input [(ngModel)]="room" placeholder="Ej. Cocina, balcón, patio" /></label>
+                <label><span>Tipo de cultivo</span><select [(ngModel)]="cultivation"><option>Maceta</option><option>Tierra directa</option><option>Jardinera</option><option>Almácigo</option></select></label>
+                <label><span>Exposición solar</span><select [(ngModel)]="light"><option>Sombra</option><option>Luz indirecta</option><option>Sol parcial</option><option>Sol directo</option></select></label>
+                <label><span>{{ registerType() === 'seed' ? 'Fecha de siembra' : 'Fecha de incorporación' }}</span><input type="date" [(ngModel)]="date" /></label>
+                @if (registerType() === 'seed') { <label><span>Cantidad de semillas</span><input type="number" min="1" [(ngModel)]="quantity" /></label> }
+                <label class="full"><span>Notas <em>Opcional</em></span><textarea rows="3" [(ngModel)]="notes" placeholder="Algo que quieras recordar sobre este ejemplar"></textarea></label>
+              </div>
+              <div class="step-actions"><button class="text-button" type="button" (click)="goTo(2)">Atrás</button><button class="primary-button" type="button" [disabled]="!environment() || !customName || !room" (click)="goTo(4)">Revisar ficha <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button></div>
+            </div>
+          </ng-template>
+        </p-step-panel>
+
+        <p-step-panel [value]="4">
+          <ng-template #content>
+            <div class="step-content">
+              <div class="step-heading"><span>04</span><div><h2>Todo listo para empezar</h2><p>Revisá la información antes de crear la ficha.</p></div></div>
+              <div class="review-layout">
+                <article class="review-hero"><span class="material-symbols-outlined" aria-hidden="true">{{ registerType() === 'seed' ? 'grain' : 'psychiatry' }}</span><small>{{ typeLabel() }} · {{ environmentLabel() }}</small><h3>{{ customName }}</h3><p>{{ commonName }} <i>{{ scientificName }}</i></p></article>
+                <dl class="review-list">
+                  <div><dt>Identificación</dt><dd>{{ methodLabel() }}</dd></div>
+                  <div><dt>Ubicación</dt><dd>{{ room }} · Buenos Aires</dd></div>
+                  <div><dt>Cultivo</dt><dd>{{ cultivation }}</dd></div>
+                  <div><dt>Luz</dt><dd>{{ light }}</dd></div>
+                  <div><dt>{{ registerType() === 'seed' ? 'Siembra' : 'Incorporación' }}</dt><dd>{{ date || 'Sin fecha' }}</dd></div>
+                  @if (registerType() === 'seed') { <div><dt>Cantidad</dt><dd>{{ quantity }} semillas</dd></div> }
+                </dl>
+              </div>
+              <p class="mock-notice"><span class="material-symbols-outlined" aria-hidden="true">science</span>Esta es una simulación. La ficha se perderá al recargar la página.</p>
+              <div class="step-actions"><button class="text-button" type="button" (click)="goTo(3)">Editar información</button><button class="primary-button" type="button" (click)="createMockRecord()">Crear ficha <span class="material-symbols-outlined" aria-hidden="true">check</span></button></div>
+            </div>
+          </ng-template>
+        </p-step-panel>
+      </p-step-panels>
+    </p-stepper>
+  </section>
+}

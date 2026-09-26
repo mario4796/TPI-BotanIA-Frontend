@@ -1,0 +1,189 @@
+<a class="landing-skip" href="/landing#contenido">Ir al contenido</a>
+<header class="landing-header">
+  <div class="nav-container">
+    <a class="landing-brand" routerLink="/landing" aria-label="BotanIA, inicio"
+      ><span class="botania-logo"
+        ><img src="/botania-logo.svg" alt="BotanIA" width="545" height="120" /></span
+    ></a>
+    <button
+      class="menu-toggle"
+      type="button"
+      (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="landing-nav"
+      aria-label="Abrir o cerrar menú"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">{{
+        menuOpen() ? 'close' : 'menu'
+      }}</span>
+    </button>
+    <nav id="landing-nav" [class.is-open]="menuOpen()" aria-label="Navegación de la landing">
+      <a href="/landing#beneficios" (click)="menuOpen.set(false)">Beneficios</a
+      ><a href="/landing#como-funciona" (click)="menuOpen.set(false)">Cómo funciona</a
+      ><a href="/landing#planes" (click)="menuOpen.set(false)">Planes</a
+      ><a class="nav-demo" routerLink="/"
+        >Entrar a BotanIA
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a
+      >
+    </nav>
+  </div>
+</header>
+<main id="contenido">
+  <section class="landing-hero landing-container">
+    <div class="hero-story">
+      <p class="landing-eyebrow"><span></span> TECNOLOGÍA CON RAÍCES</p>
+      <h1>Dale espacio<br />a lo que <em>crece.</em></h1>
+      <p class="hero-description">
+        Tus plantas, sus fichas y sus cuidados. Todo en un mismo lugar.
+      </p>
+      <div class="hero-actions">
+        <a class="landing-button" routerLink="/"
+          >Conocer BotanIA
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a
+        ><a class="quiet-link" href="/landing#como-funciona"
+          >Así funciona <span class="material-symbols-outlined" aria-hidden="true">south</span></a
+        >
+      </div>
+    </div>
+    <div class="garden-scene" aria-label="Ilustración de un potus con sus cuidados">
+      <div class="scene-topline">
+        <span>CONOCÉ TU POTUS</span
+        ><span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+      </div>
+      <svg class="hero-plant" viewBox="0 0 440 440" aria-hidden="true">
+        <defs>
+          <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#daeaa8" />
+            <stop offset="1" stop-color="#638942" />
+          </linearGradient>
+          <linearGradient id="pot" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#d8b18b" />
+            <stop offset="1" stop-color="#926347" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="226" cy="394" rx="100" ry="17" fill="#080f0c" opacity=".25" />
+        <path
+          d="M223 303C221 217 205 134 239 69M220 267L155 184M220 210L299 136M219 160L166 99"
+          fill="none"
+          stroke="#b1c981"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+        <path d="M226 199C227 126 289 95 339 108C331 174 273 205 226 199Z" fill="url(#leaf)" />
+        <path d="M212 254C143 260 94 206 102 151C171 155 212 195 212 254Z" fill="url(#leaf)" />
+        <path d="M220 148C158 151 116 109 120 59C183 59 225 98 220 148Z" fill="url(#leaf)" />
+        <path d="M231 116C213 68 237 25 283 16C303 66 270 104 231 116Z" fill="url(#leaf)" />
+        <path d="M225 293C237 236 284 211 332 225C320 280 266 303 225 293Z" fill="url(#leaf)" />
+        <path d="M158 302H286L270 381Q223 405 175 381Z" fill="url(#pot)" />
+        <rect x="150" y="291" width="144" height="25" rx="7" fill="#d6b18b" />
+        <path
+          d="M224 195L308 126M206 242L122 171M210 139L140 75M236 105L269 35M235 284L310 238"
+          stroke="#eef5ca"
+          stroke-width="1.5"
+          fill="none"
+          opacity=".4"
+        />
+      </svg>
+      <div class="care-float sunlight">
+        <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+        <div><small>LUZ</small><b>Brillante e indirecta</b></div>
+      </div>
+      <div class="care-float water">
+        <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+        <div><small>AGUA</small><b>Riego moderado, sin encharcar</b></div>
+      </div>
+      <div class="scene-caption">
+        <div><strong>Potus</strong><span>Epipremnum aureum</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="landing-manifesto">
+    <span>Menos dudas.</span><span class="material-symbols-outlined" aria-hidden="true">eco</span
+    ><span>Más conexión con lo que cultivás.</span>
+  </div>
+  <section class="benefits-section" id="beneficios">
+    <div class="landing-container landing-section">
+      <div class="section-intro centered-intro">
+        <p class="landing-eyebrow">SISTEMA INTELIGENTE</p>
+        <h2>Conocelas mejor. Cuidalas a tu manera.</h2>
+      </div>
+      <div class="benefit-grid">
+        @for (benefit of benefits; track benefit.title) {
+          <article class="benefit-card">
+            <span class="feature-icon material-symbols-outlined" aria-hidden="true">{{
+              benefit.icon
+            }}</span>
+            <h3>{{ benefit.title }}</h3>
+            <p class="feature-caption">{{ benefit.text }}</p>
+            <span class="feature-detail">{{ benefit.detail }}</span>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+  <section class="how-section" id="como-funciona">
+    <div class="landing-container landing-section">
+      <div class="section-intro how-intro">
+        <div>
+          <p class="landing-eyebrow">PASO A PASO</p>
+          <h2>Cómo funciona en tu casa</h2>
+        </div>
+        <p>Listo en 3 minutos. Sin complicaciones.</p>
+      </div>
+      <ol class="steps">
+        @for (step of steps; track step.title; let i = $index) {
+          <li class="step-card">
+            <div class="step-top">
+              <span class="feature-detail">PASO 0{{ i + 1 }}</span
+              ><span class="step-number" aria-hidden="true">0{{ i + 1 }}</span>
+            </div>
+            <span class="feature-icon material-symbols-outlined" aria-hidden="true">{{
+              step.icon
+            }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+  <section class="plans-section" id="planes">
+    <div class="landing-container landing-section">
+      <div class="section-intro centered-intro">
+        <p class="landing-eyebrow">PLANES TRANSPARENTES</p>
+        <h2>Elegí cómo empezar</h2>
+      </div>
+      <div class="plans-grid">
+        @for (plan of plans; track plan.title) {
+          <article class="plan-card" [class.premium-plan]="plan.premium">
+            <span class="plan-badge" [class.premium-badge]="plan.premium">{{ plan.badge }}</span>
+            <h3>{{ plan.title }}</h3>
+            <p class="plan-price">
+              <strong>{{ plan.price }}</strong
+              ><span>/ {{ plan.period }}</span>
+            </p>
+            <ul>
+              @for (feature of plan.features; track feature) {
+                <li>
+                  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span
+                  >{{ feature }}
+                </li>
+              }
+            </ul>
+            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/">{{
+              plan.action
+            }}</a>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="landing-container landing-footer">
+  <a class="landing-brand" routerLink="/landing" aria-label="BotanIA, inicio"
+    ><span class="botania-logo"
+      ><img src="/botania-logo.svg" alt="BotanIA" width="545" height="120" /></span
+  ></a>
+  <p>Cultivá con inteligencia. Cuidá con intención.</p>
+  <span>BotanIA · 2026</span>
+</footer>

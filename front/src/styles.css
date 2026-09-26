@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Material+Symbols+Outlined&display=swap');
+
+:root {
+  font-family: 'Google Sans', Arial, sans-serif;
+  color: #edf2e9;
+  background: #090f0c;
+  color-scheme: dark;
+  --surface: #101c17;
+  --line: #25362b;
+  --muted: #9daea1;
+  --lime: #c3ec88;
+  --cyan: #47c7da;
+  --amber: #e8bd57;
+}
+
+* { box-sizing: border-box; }
+html { background: #090f0c; }
+body { margin: 0; min-width: 320px; background: #090f0c; }
+button, input, textarea, select { font: inherit; }
+a { color: inherit; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+app-landing .landing-brand .botania-logo {
+  display: block;
+  width: 180px;
+  line-height: 0;
+}
+app-landing .landing-brand .botania-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 545 / 120;
+}
+app-landing .landing-footer .landing-brand .botania-logo { width: 150px; }
+@media (max-width: 700px) {
+  app-landing .landing-brand .botania-logo { width: 145px; }
+  app-landing .landing-footer .landing-brand .botania-logo { width: 130px; }
+}
