@@ -10,7 +10,7 @@ import { WeatherWidget } from '../../components/weather-widget/weather-widget';
 })
 export class AppShell {
   readonly navigation = [
-    { path: '/', label: 'Panel general', icon: 'dashboard' },
+    { path: '/dashboard', label: 'Inicio', icon: 'dashboard' },
     { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant' },
     { path: '/diagnostico', label: 'Diagnóstico IA', icon: 'auto_awesome' },
     { path: '/calendario', label: 'Calendario', icon: 'calendar_month' },
