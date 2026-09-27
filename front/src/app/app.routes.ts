@@ -24,13 +24,20 @@ export const routes: Routes = [
   },
   {
     path: 'plantas',
-    title: 'BotanIA · Crear ficha',
+    title: 'BotanIA · Catálogo',
     loadComponent: () =>
       import('./layouts/app-shell/app-shell').then((m) => m.AppShell),
     children: [
       {
         path: '',
         pathMatch: 'full',
+        title: 'BotanIA · Catálogo de plantas',
+        loadComponent: () =>
+          import('./pages/plants/catalog').then((m) => m.PlantCatalog),
+      },
+      {
+        path: 'nueva',
+        title: 'BotanIA · Nueva planta',
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },

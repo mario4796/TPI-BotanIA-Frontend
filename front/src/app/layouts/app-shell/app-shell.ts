@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { WeatherWidget } from '../../components/weather-widget/weather-widget';
 
@@ -9,6 +10,10 @@ import { WeatherWidget } from '../../components/weather-widget/weather-widget';
   styleUrl: './app-shell.css',
 })
 export class AppShell {
+  readonly breadcrumb = inject(ActivatedRoute).snapshot.routeConfig?.path === 'plantas'
+    ? 'Catálogo'
+    : 'Dashboard';
+
   readonly navigation = [
     { path: '/dashboard', label: 'Inicio', icon: 'dashboard' },
     { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant' },
