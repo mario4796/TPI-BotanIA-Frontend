@@ -23,6 +23,22 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },
+      
+      // --- TUS NUEVAS RUTAS ---
+      {
+        path: 'dispositivos',
+        title: 'BotanIA · Dispositivos',
+        loadComponent: () =>
+          import('./pages/panel-dispositivos/panel-dispositivos').then((m) => m.PanelDispositivos),
+      },
+      {
+        path: 'viveros',
+        title: 'BotanIA · Viveros Cercanos',
+        loadComponent: () =>
+          import('./pages/viveros-cercanos/viveros-cercanos').then((m) => m.ViverosCercanos),
+      }
+      // ------------------------
+      
     ],
   },
   { path: '**', redirectTo: '' },
