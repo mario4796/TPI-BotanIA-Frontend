@@ -13,6 +13,7 @@ export class AppShell {
     { path: '/', label: 'Panel general', icon: 'dashboard' },
     { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant' },
     { path: '/diagnostico', label: 'Diagnóstico IA', icon: 'auto_awesome' },
+    { path: '/clima', label: 'Clima y cuidados', icon: 'partly_cloudy_day' },
     { path: '/calendario', label: 'Calendario', icon: 'calendar_month' },
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors' },
   ];

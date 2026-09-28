@@ -1,0 +1,77 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">CLIMA Y CUIDADOS</p>
+    <h1>El clima también cuida tu jardín</h1>
+    <p>Convertimos el pronóstico en acciones simples para cada planta.</p>
+  </div>
+  <button class="location-button" type="button" title="La edición de ubicación se conectará con el perfil">
+    <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+    <span><small>UBICACIÓN ACTUAL</small>Buenos Aires, CABA</span>
+    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+  </button>
+</header>
+
+<div class="demo-bar">
+  <span><span class="material-symbols-outlined" aria-hidden="true">science</span>Escenarios de demostración (Pruebas)</span>
+  <div class="scenario-picker" role="group" aria-label="Escenario climático">
+    @for (scenario of scenarios; track scenario.id) {
+      <button type="button" [class.active]="selectedScenario() === scenario.id" [attr.aria-pressed]="selectedScenario() === scenario.id" (click)="selectedScenario.set(scenario.id)">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ scenario.icon }}</span>{{ scenario.label }}
+      </button>
+    }
+  </div>
+</div>
+
+<section class="weather-hero">
+  <div class="current-weather">
+    <div class="weather-title"><span class="weather-icon material-symbols-outlined" aria-hidden="true">{{ current().icon }}</span><div><span>AHORA · ACTUALIZADO 14:10</span><h2>{{ current().condition }}</h2><p>{{ current().description }}</p></div></div>
+    <div class="temperature"><strong>{{ current().temp }}°</strong><span>Sensación<br /><b>{{ current().feelsLike }}°C</b></span></div>
+    <div class="range"><span>Mínima <b>{{ current().min }}°</b></span><i></i><span>Máxima <b>{{ current().max }}°</b></span></div>
+  </div>
+  <article class="daily-advice">
+    <span class="advice-icon material-symbols-outlined" aria-hidden="true">{{ current().advice.icon }}</span>
+    <div><p class="eyebrow">RECOMENDACIÓN DE HOY</p><h2>{{ current().advice.title }}</h2><p>{{ current().advice.detail }}</p></div>
+    <button type="button">Ver plantas afectadas <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></button>
+  </article>
+</section>
+
+<section class="metric-grid" aria-label="Condiciones actuales">
+  <article><span class="material-symbols-outlined humidity" aria-hidden="true">humidity_percentage</span><div><small>HUMEDAD</small><strong>{{ current().humidity }}%</strong><p>Punto de rocío {{ current().dewPoint }}°</p></div></article>
+  <article><span class="material-symbols-outlined" aria-hidden="true">air</span><div><small>VIENTO</small><strong>{{ current().wind }} <em>km/h</em></strong><p>Dirección {{ current().windDirection }}</p></div></article>
+  <article><span class="material-symbols-outlined uv" aria-hidden="true">sunny</span><div><small>ÍNDICE UV</small><strong>{{ current().uvi }}</strong><p>{{ current().uvi >= 8 ? 'Muy alto' : current().uvi >= 5 ? 'Moderado' : 'Bajo' }}</p></div></article>
+  <article><span class="material-symbols-outlined" aria-hidden="true">rainy</span><div><small>PROB. DE LLUVIA</small><strong>{{ current().rainProbability }}%</strong><p>Próximas horas</p></div></article>
+  <article><span class="material-symbols-outlined pressure" aria-hidden="true">speed</span><div><small>PRESIÓN</small><strong>{{ current().pressure }} <em>hPa</em></strong><p>Presión atmosférica</p></div></article>
+</section>
+
+@if (current().alert) {
+  <section class="weather-alert" [class.alert-caution]="current().alert!.level === 'Precaución'" [class.alert-important]="current().alert!.level === 'Importante'" [class.alert-urgent]="current().alert!.level === 'Urgente'" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span><div><small>{{ current().alert!.level }}</small><h2>{{ current().alert!.title }}</h2><p>{{ current().alert!.detail }}</p></div><button type="button">Ver recomendaciones</button></section>
+}
+
+<details class="panel hourly-panel forecast-disclosure">
+    <summary><span class="summary-icon material-symbols-outlined" aria-hidden="true">schedule</span><span><strong>Próximas horas</strong><small>Pronóstico horario · 48 horas disponibles</small></span><span class="disclosure-action" aria-hidden="true"><span class="show-label">Mostrar</span><span class="hide-label">Ocultar</span><span class="expand-icon material-symbols-outlined">expand_more</span></span></summary>
+    <div class="hourly-list">
+      @for (hour of hourly(); track hour.time) {
+        <article><strong>{{ hour.time }}</strong><span class="material-symbols-outlined" aria-hidden="true">{{ hour.icon }}</span><b>{{ hour.temp }}°</b><small><span class="material-symbols-outlined" aria-hidden="true">water_drop</span>{{ hour.pop }}%</small></article>
+      }
+    </div>
+</details>
+
+<details class="forecast-section forecast-disclosure">
+  <summary><span class="summary-icon material-symbols-outlined" aria-hidden="true">calendar_month</span><span><strong>Pronóstico de la semana</strong><small>Siete días mostrados · hasta ocho disponibles</small></span><span class="disclosure-action" aria-hidden="true"><span class="show-label">Mostrar</span><span class="hide-label">Ocultar</span><span class="expand-icon material-symbols-outlined">expand_more</span></span></summary>
+  <div class="forecast-grid">
+    @for (day of daily; track day.day) {
+      <article><strong>{{ day.day }}</strong><span class="material-symbols-outlined" aria-hidden="true">{{ day.icon }}</span><div><b>{{ day.max }}°</b><small>{{ day.min }}°</small></div><p><span class="material-symbols-outlined" aria-hidden="true">water_drop</span>{{ day.pop }}%</p></article>
+    }
+  </div>
+</details>
+
+<section class="plants-section" id="plantas-afectadas">
+  <div class="section-heading"><div><p class="eyebrow">TU JARDÍN HOY</p><h2>Cómo impacta en tus plantas</h2><p>Recomendaciones calculadas localmente según especie y ubicación.</p></div><a href="/plantas">Ver mis plantas →</a></div>
+  <div class="plant-impact-grid">
+    @for (plant of plantImpacts(); track plant.name) {
+      <article><div class="plant-head"><span class="plant-icon material-symbols-outlined" aria-hidden="true">{{ plant.icon }}</span><span class="status" [class]="plant.tone"><span class="material-symbols-outlined" aria-hidden="true">{{ plant.tone === 'ok' ? 'check_circle' : plant.tone === 'danger' ? 'error' : 'warning' }}</span>{{ plant.status }}</span></div><h3>{{ plant.name }}</h3><p class="place"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ plant.place }}</p><p>{{ plant.action }}</p></article>
+    }
+  </div>
+</section>
+
+<section class="season-card"><span class="season-icon material-symbols-outlined" aria-hidden="true">calendar_month</span><div><p class="eyebrow">CUIDADOS DE SEPTIEMBRE</p><h2>Prepará tus plantas para la primavera</h2><p>Es un buen momento para revisar raíces, renovar sustrato y planificar trasplantes. Esperá a que pase el riesgo de heladas antes de mover especies sensibles al exterior.</p></div><button type="button">Ver calendario estacional</button></section>
