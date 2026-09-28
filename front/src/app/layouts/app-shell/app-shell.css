@@ -33,7 +33,9 @@
 .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #263c25; color: var(--lime); }
 .workspace { min-height: 100vh; margin-left: 250px; padding: 0 38px 42px; }
 .topbar { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #d4dfce; font-size: 12px; }
-.breadcrumb { margin-left: 8px; color: #849381; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 2px; }
+.crumb-sep, .breadcrumb { color: #849381; }
+.crumb-current { color: var(--lime); }
 .skip-link { position: fixed; top: -60px; left: 270px; z-index: 20; padding: 10px 14px; background: var(--lime); color: #152016; }
 .skip-link:focus { top: 10px; }
 @media (max-width: 900px) {

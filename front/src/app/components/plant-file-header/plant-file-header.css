@@ -1,0 +1,95 @@
+:host { display: block; }
+.file-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid #405331;
+  border-radius: 18px;
+  background: radial-gradient(circle at 80% 120%, #31442a, #172719 58%, #132016);
+}
+img {
+  display: block;
+  width: 76px;
+  height: 76px;
+  flex: none;
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: 14px;
+  background: #0a120e;
+}
+.file-copy { min-width: 0; flex: 1; }
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 8px;
+}
+.case-badge {
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #3a2a16;
+  color: #e8c07a;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+}
+h1 i {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.file-copy p {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 7px 0 0;
+  color: #93a18e;
+  font-size: 12px;
+}
+.file-copy p span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.file-copy .material-symbols-outlined { font-size: 15px; }
+.file-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex: none;
+}
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--lime);
+  color: #192617;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-button .material-symbols-outlined { font-size: 15px; color: #192617; }
+@media (max-width: 900px) {
+  .file-card { align-items: flex-start; flex-wrap: wrap; }
+  .file-actions { width: 100%; align-items: stretch; }
+  .back-button { justify-content: center; }
+  h1 { font-size: 22px; }
+  h1 i { display: inline-block; margin: 4px 0 0; }
+}
+@media (max-width: 520px) {
+  img { width: 64px; height: 64px; }
+  .back-button { width: 100%; }
+}

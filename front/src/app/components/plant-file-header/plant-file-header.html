@@ -1,0 +1,24 @@
+<section class="file-card" [attr.aria-label]="'Ficha de ' + plant().name">
+  <img [src]="plant().photo" [alt]="plant().photoAlt" width="76" height="76" />
+
+  <div class="file-copy">
+    <div class="meta-row">
+      <span class="case-badge">{{ plant().caseLabel }}</span>
+    </div>
+    <h1>
+      {{ plant().name }}
+      <i>({{ plant().scientificName }})</i>
+    </h1>
+    <p>
+      <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+      <span>{{ plant().location }}</span>
+    </p>
+  </div>
+
+  <div class="file-actions">
+    <a class="back-button" [routerLink]="plant().backLink">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Volver a la ficha de la planta
+    </a>
+  </div>
+</section>

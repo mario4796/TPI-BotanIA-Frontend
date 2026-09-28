@@ -1,0 +1,101 @@
+<header class="page-head">
+  <div>
+    <h1>
+      Plan de Sanación
+      <span>{{ plant.name }} <i>({{ plant.scientificName }})</i></span>
+    </h1>
+  </div>
+  <div class="head-actions">
+    <button
+      class="text-action"
+      type="button"
+      [class.active]="alertsOn()"
+      [attr.aria-pressed]="alertsOn()"
+      (click)="toggleAlerts()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">{{ alertsOn() ? 'notifications_active' : 'notifications' }}</span>
+      {{ alertsOn() ? 'Alertas activas' : 'Activar alertas' }}
+    </button>
+    <button class="text-action" type="button" (click)="scheduleReevaluation()">
+      <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+      Reevaluar en 48 hs
+    </button>
+  </div>
+</header>
+
+<div class="rescue-layout">
+  <section class="status-column" aria-label="Diagnóstico actual del jazmín">
+    <article class="photo-card">
+      <img [src]="plant.photo" [alt]="plant.name + ' con deshidratación severa'" />
+      <p class="critical-badge">{{ plant.status }}</p>
+      <div class="diagnosis-bar">
+        <div>
+          <span><span class="material-symbols-outlined" aria-hidden="true">cardiology</span> Diagnóstico express</span>
+          <p>{{ plant.diagnosis }}</p>
+        </div>
+        <div class="recovery">
+          <span>Recuperable:</span>
+          <strong>{{ plant.recovery }}%</strong>
+        </div>
+      </div>
+    </article>
+
+    <section class="realtime" aria-label="Estado en tiempo real">
+      <h2>
+        <span class="material-symbols-outlined" aria-hidden="true">monitor_heart</span>
+        ESTADO EN TIEMPO REAL
+      </h2>
+      <div class="metrics">
+        <article>
+          <span>Humedad <span class="material-symbols-outlined" aria-hidden="true">water_drop</span></span>
+          <strong>{{ plant.humidity }}%</strong>
+          <small>Crítica (ideal {{ plant.humidityIdeal }})</small>
+        </article>
+        <article>
+          <span>Luz solar <span class="material-symbols-outlined" aria-hidden="true">sunny</span></span>
+          <strong>{{ plant.lightNote }}</strong>
+        </article>
+        <article>
+          <span>Salud foliar <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span></span>
+          <strong>{{ plant.foliar }}</strong>
+          <small>{{ plant.foliarNote }}</small>
+        </article>
+      </div>
+    </section>
+
+    <p-button type="button" label="Volver a la ficha de la planta" [fluid]="true" styleClass="plan-cta">
+      <ng-template #icon>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </ng-template>
+    </p-button>
+  </section>
+
+  <section class="plan-column" aria-label="Plan de sanación">
+    <article class="save-card">
+      <div class="save-top">
+        <span class="save-icon material-symbols-outlined" aria-hidden="true">psychiatry</span>
+        <div>
+          <h2>¿Cómo salvar tu jazmín hoy?</h2>
+          <p>Seguí estos 4 pasos simples y ordenados por prioridad de rescate.</p>
+        </div>
+      </div>
+      <p-message severity="error" styleClass="urgent-message">
+        <ng-template #icon>
+          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+        </ng-template>
+        <span class="urgent-copy">
+          <strong>ACCIÓN URGENTE</strong>
+          Las raíces están resecas. No apliques fertilizante ni dejes la maceta bajo el rayo del sol.
+        </span>
+      </p-message>
+    </article>
+
+    <div class="steps-grid">
+      @for (step of steps; track step.id) {
+        <app-rescue-step-card [step]="step" />
+      }
+    </div>
+  </section>
+</div>
+
+<app-photo-reevaluation />

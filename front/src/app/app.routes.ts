@@ -23,6 +23,24 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },
+      {
+        path: 'plantas/jazmin-chino/plan-rescate',
+        title: 'BotanIA · Plan de Sanación',
+        data: {
+          breadcrumb: 'Mis plantas / Jazmín Chino / Plan de Rescate Crítico',
+        },
+        loadComponent: () =>
+          import('./pages/plants/emergency-plan').then((m) => m.EmergencyPlan),
+      },
+      {
+        path: 'plantas/jazmin-chino/historial',
+        title: 'BotanIA · Historial y Línea de Tiempo',
+        data: {
+          breadcrumb: 'Mis plantas / Jazmín Chino / Historial y Línea de Tiempo',
+        },
+        loadComponent: () =>
+          import('./pages/plants/plant-timeline').then((m) => m.PlantTimeline),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

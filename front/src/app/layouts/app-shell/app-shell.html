@@ -35,7 +35,13 @@
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
-      <span>Mi jardín <span class="breadcrumb">/ Panel general</span></span>
+      <span class="crumbs">
+        Mi jardín
+        @for (part of breadcrumbParts(); track $index; let last = $last) {
+          <span class="crumb-sep">/</span>
+          <span class="breadcrumb" [class.crumb-current]="last && breadcrumbParts().length > 1">{{ part }}</span>
+        }
+      </span>
       <app-weather-widget />
     </div>
     <router-outlet />
