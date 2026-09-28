@@ -5,39 +5,59 @@
       <img src="/botania-logo.svg" alt="BotanIA" width="545" height="120" />
     </a>
 
-    <p class="nav-label">MI ESPACIO VERDE</p>
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
         <a
           [routerLink]="item.path"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
-          {{ item.label }}
+          <span class="material-symbols-outlined nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span class="nav-text">{{ item.label }}</span>
         </a>
       }
     </nav>
 
-    <div class="sidebar-note">
-      <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
-      <h2>Pequeños cuidados.<br />Grandes cambios.</h2>
-      <p>Revisá hoy lo que tus plantas necesitan mañana.</p>
-      <a routerLink="/">Ver recomendaciones →</a>
+    <div class="user-profile-badge">
+      <div class="avatar-box">JF</div>
+      <div class="user-meta">
+        <span class="user-name">Julián Flores</span>
+        <span class="user-plan">ADMIN HUERTA #1</span>
+      </div>
+      <button class="profile-switch-btn" type="button" aria-label="Cambiar cuenta o configuración">
+        <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
+      </button>
     </div>
-
-    <a routerLink="/perfil" class="profile-link">
-      <span class="avatar">J</span>
-      <span>Julián<small>Mi jardín personal</small></span>
-      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-    </a>
   </aside>
 
   <main class="workspace" id="main-content" tabindex="-1">
-    <div class="topbar">
-      <span>Mi jardín <span class="breadcrumb">/ Panel general</span></span>
-      <app-weather-widget />
+    <header class="topbar">
+      <div class="breadcrumb-container">
+        <span class="crumb-root">{{ breadcrumb().section }}</span>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">{{ breadcrumb().page }}</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="topbar-pill location-pill" title="Ubicación configurada">
+          <span class="material-symbols-outlined pill-icon" aria-hidden="true">location_on</span>
+          <span>Palermo, CABA</span>
+        </div>
+
+        <div class="topbar-pill weather-pill" title="Condición climática actual">
+          <span class="material-symbols-outlined pill-icon weather-icon" aria-hidden="true">sunny</span>
+          <span>24°C, Soleado</span>
+        </div>
+
+        <button class="icon-circle-btn" type="button" aria-label="Notificaciones">
+          <span class="material-symbols-outlined bell-icon" aria-hidden="true">notifications</span>
+          <span class="notification-indicator"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <router-outlet />
     </div>
-    <router-outlet />
   </main>
 </div>

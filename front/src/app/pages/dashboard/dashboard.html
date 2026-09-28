@@ -4,7 +4,7 @@
     <h1>Buen día, Julián.</h1>
     <p>Hay dos plantas que necesitan tu atención. Empecemos por lo importante.</p>
   </div>
-  <button class="primary-button" type="button"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nueva planta</button>
+  <a class="primary-button" routerLink="/plantas"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nueva planta</a>
 </header>
 
 <section class="summary-grid" aria-label="Resumen del jardín">
@@ -19,7 +19,7 @@
   <div class="focus-metric"><span>HUMEDAD ACTUAL</span><strong>28<small>%</small></strong><p>Ideal: 50–65%</p><div class="meter"><i style="width: 28%"></i><b style="left: 50%"></b><b style="left: 65%"></b></div><em>Fuera del rango ideal</em></div>
 </section>
 
-<div class="section-heading"><div><h2>Estado de tus plantas</h2><p>Valores actuales y recomendaciones para cada especie.</p></div><a href="/plantas">Ver todas →</a></div>
+<div class="section-heading"><div><h2>Estado de tus plantas</h2><p>Valores actuales y recomendaciones para cada especie.</p></div><a routerLink="/plantas">Ver todas →</a></div>
 <section class="plants-grid">
   @for (plant of plants; track plant.name) {
     <article class="plant-card">

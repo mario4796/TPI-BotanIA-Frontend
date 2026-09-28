@@ -19,9 +19,35 @@ export const routes: Routes = [
       },
       {
         path: 'plantas',
-        title: 'BotanIA · Crear ficha',
+        title: 'BotanIA · Sumá una nueva planta',
+        loadComponent: () =>
+          import('./pages/plants/select-type/select-type').then((m) => m.SelectType),
+      },
+      {
+        path: 'plantas/tipo',
+        title: 'BotanIA · Elegí el tipo de planta',
+        loadComponent: () =>
+          import('./pages/plants/select-type/select-type').then((m) => m.SelectType),
+      },
+      {
+        path: 'plantas/metodo',
+        title: 'BotanIA · Método de identificación',
+        loadComponent: () =>
+          import('./pages/plants/select-method/select-method').then((m) => m.SelectMethod),
+      },
+      {
+        path: 'plantas/crear',
+        title: 'BotanIA · Crear ficha de planta',
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
+      },
+      {
+        path: 'diagnostico',
+        title: 'BotanIA · Diagnóstico Recreativo',
+        loadComponent: () =>
+          import('./pages/plants/recreational-diagnosis/recreational-diagnosis').then(
+            (m) => m.RecreationalDiagnosis,
+          ),
       },
     ],
   },
