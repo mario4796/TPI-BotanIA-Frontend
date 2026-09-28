@@ -117,4 +117,13 @@ export class Climate {
       { name: 'Suculenta', place: 'Galería', status: 'Estable', tone: 'ok', icon: 'potted_plant', action: 'No necesita cambios por el clima.' },
     ];
   });
+
+  plantImage(name: string): string {
+    const images: Record<string, string> = {
+      Albahaca: '/plant-albahaca.jpg',
+      Monstera: '/plant-monstera.jpg',
+      Suculenta: '/plant-suculenta.jpg',
+    };
+    return images[name] ?? '/plant-suculenta.jpg';
+  }
 }

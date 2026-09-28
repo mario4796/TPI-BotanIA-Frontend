@@ -69,7 +69,15 @@
   <div class="section-heading"><div><p class="eyebrow">TU JARDÍN HOY</p><h2>Cómo impacta en tus plantas</h2><p>Recomendaciones calculadas localmente según especie y ubicación.</p></div><a href="/plantas">Ver mis plantas →</a></div>
   <div class="plant-impact-grid">
     @for (plant of plantImpacts(); track plant.name) {
-      <article><div class="plant-head"><span class="plant-icon material-symbols-outlined" aria-hidden="true">{{ plant.icon }}</span><span class="status" [class]="plant.tone"><span class="material-symbols-outlined" aria-hidden="true">{{ plant.tone === 'ok' ? 'check_circle' : plant.tone === 'danger' ? 'error' : 'warning' }}</span>{{ plant.status }}</span></div><h3>{{ plant.name }}</h3><p class="place"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ plant.place }}</p><p>{{ plant.action }}</p></article>
+      <article>
+        <div class="plant-card-content">
+          <span class="status" [class]="plant.tone"><span class="material-symbols-outlined" aria-hidden="true">{{ plant.tone === 'ok' ? 'check_circle' : plant.tone === 'danger' ? 'error' : 'warning' }}</span>{{ plant.status }}</span>
+          <h3>{{ plant.name }}</h3>
+          <p class="place"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ plant.place }}</p>
+          <p>{{ plant.action }}</p>
+        </div>
+        <img class="plant-photo" [src]="plantImage(plant.name)" [alt]="plant.name" width="256" height="256" />
+      </article>
     }
   </div>
 </section>
