@@ -14,6 +14,7 @@ export class AppShell {
     { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant' },
     { path: '/diagnostico', label: 'Diagnóstico IA', icon: 'auto_awesome' },
     { path: '/calendario', label: 'Calendario', icon: 'calendar_month' },
+    { path: '/tienda', label: 'Tienda', icon:'store'},
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors' },
   ];
 }

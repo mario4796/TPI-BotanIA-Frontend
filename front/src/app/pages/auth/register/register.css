@@ -1,0 +1,258 @@
+:host {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.auth-page {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* Ocupa el 100% de la pantalla */
+.auth-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100vw;
+  height: 100vh;
+  background: #111b13;
+  overflow: hidden
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 80px;
+  background: #111b13;
+  overflow: hidden;
+}
+
+.form-box {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  color: #eaf1e6;
+}
+
+.underline-accent {
+  width: 32px;
+  height: 3px;
+  background: var(--lime);
+  margin: 8px 0 24px;
+  border-radius: 2px;
+}
+
+/* Filas de dos columnas para formularios extensos */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 10px 32px 10px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #273829;
+  color: #eaf1e6;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+/* Ajuste específico para input date */
+.input-group input[type="date"] {
+  color-scheme: dark;
+}
+
+.input-group input:focus {
+  border-bottom-color: var(--cyan, #38bdf8);
+}
+
+.input-group input::placeholder {
+  color: var(--muted);
+}
+
+.input-icon {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted, #819180);
+  font-size: 18px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+.hint-text {
+  display: block;
+  margin: -8px 0 18px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--lime);
+  color: #121f14;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+
+.switch-text {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.inline-link {
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 4px;
+  text-decoration: underline;
+}
+
+/* Panel Decorativo con imagen a pantalla completa */
+.overlay-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 80px 60px;
+  background: 
+    linear-gradient(140deg, rgba(20, 38, 23, 0.50) 0%, rgba(12, 22, 14, 0.60) 100%),
+    url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwYJO6jgZFTOu_19ohkHDHFbARwCENjnK-mSC8zRmJ0A&s=10') center/cover no-repeat;
+}
+
+.overlay-panel * {
+  position: relative;
+  z-index: 2;
+}
+
+.overlay-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -20px;
+  width: 40px;
+  background: #111b13;
+  border-radius: 50% 0 0 50%;
+  z-index: 1;
+}
+
+.brand-tag {
+  color: var(--lime);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.overlay-panel h1 {
+  margin: 0 0 16px;
+  font-size: 42px;
+  line-height: 1.15;
+  font-weight: 400;
+  color: #eaf1e6;
+}
+
+.highlight-text {
+  font-family: Georgia, serif;
+  color: var(--lime);
+  font-weight: 300;
+}
+
+.overlay-desc {
+  margin: 0;
+  color: #8c9e8a;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 340px;
+}
+
+.location-picker-group {
+  margin-bottom: 18px;
+}
+
+.map-preview {
+  position: relative;
+  width: 100%;
+  height: 70px;
+  border-radius: 12px;
+  border: 1px solid #273829;
+  overflow: hidden;
+  background: 
+    linear-gradient(rgba(17, 27, 19, 0.7), rgba(17, 27, 19, 0.7)),
+    url('https://tile.openstreetmap.org/15/10756/20803.png') center/cover no-repeat #152217;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-overlay-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: rgba(13, 23, 15, 0.88);
+  border: 1px solid var(--lime);
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.pin-icon {
+  color: var(--lime);
+  font-size: 16px;
+}
+
+.map-overlay-pin small {
+  color: #eaf1e6;
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .auth-card {
+    grid-template-columns: 1fr;
+  }
+  .overlay-panel {
+    display: none;
+  }
+  .form-container {
+    padding: 30px 24px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
