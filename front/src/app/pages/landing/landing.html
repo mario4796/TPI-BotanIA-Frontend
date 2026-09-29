@@ -22,7 +22,7 @@
       ><a href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)">Cómo funciona</a
       ><a href="/#planes" (click)="scrollToSection('planes', $event)">Planes</a
       ><span class="nav-disabled" aria-disabled="true">Tienda IoT</span
-      ><span class="nav-login" aria-disabled="true">Ingresar</span
+      ><a class="nav-login" routerLink="/login">Ingresar</a
       ><a class="nav-demo" routerLink="/inicio"
         >Entrar a BotanIA
         <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a
@@ -39,7 +39,7 @@
         <strong>Un buen día para crecer.</strong> Tus macetas, sus fichas y cuidados inteligentes en un solo lugar. Sin complicaciones.
       </p>
       <div class="hero-actions">
-        <a class="landing-button" routerLink="/inicio"
+        <a class="landing-button" routerLink="/register"
           >Comenzá Gratis
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a
         ><a class="quiet-link" href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)"
@@ -172,7 +172,7 @@
                 </li>
               }
             </ul>
-            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/inicio">{{
+            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/register">{{
               plan.action
             }}</a>
           </article>
