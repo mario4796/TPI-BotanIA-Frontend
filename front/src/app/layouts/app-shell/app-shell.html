@@ -1,7 +1,7 @@
 <a class="skip-link" href="#main-content">Ir al contenido</a>
 <div class="app-layout">
   <aside class="sidebar">
-    <a class="brand" routerLink="/" aria-label="BotanIA, inicio">
+    <a class="brand" routerLink="/inicio" aria-label="BotanIA, ir al inicio">
       <img src="/botania-logo.svg" alt="BotanIA" width="2803" height="1082" />
     </a>
 
@@ -23,7 +23,7 @@
       <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
       <h2>Pequeños cuidados.<br />Grandes cambios.</h2>
       <p>Revisá hoy lo que tus plantas necesitan mañana.</p>
-      <a routerLink="/dashboard">Ver recomendaciones →</a>
+      <a routerLink="/inicio">Ver recomendaciones →</a>
     </div>
 
     <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
@@ -35,7 +35,7 @@
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
-      <span>Mi jardín <span class="breadcrumb">/ {{ breadcrumb }}</span></span>
+      <span>Mi jardín <span class="breadcrumb">/ {{ currentSection }}</span></span>
       <app-weather-widget />
     </div>
     <router-outlet />

@@ -9,35 +9,20 @@ export const routes: Routes = [
   },
   { path: 'landing', redirectTo: '', pathMatch: 'full' },
   {
-    path: 'dashboard',
-    title: 'BotanIA · Dashboard',
+    path: '',
+    title: 'BotanIA · Panel general',
     loadComponent: () =>
       import('./layouts/app-shell/app-shell').then((m) => m.AppShell),
     children: [
       {
-        path: '',
-        pathMatch: 'full',
+        path: 'inicio',
+        title: 'BotanIA · Panel general',
         loadComponent: () =>
           import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
-    ],
-  },
-  {
-    path: 'plantas',
-    title: 'BotanIA · Catálogo',
-    loadComponent: () =>
-      import('./layouts/app-shell/app-shell').then((m) => m.AppShell),
-    children: [
       {
-        path: '',
-        pathMatch: 'full',
-        title: 'BotanIA · Catálogo de plantas',
-        loadComponent: () =>
-          import('./pages/plants/catalog').then((m) => m.PlantCatalog),
-      },
-      {
-        path: 'nueva',
-        title: 'BotanIA · Nueva planta',
+        path: 'plantas',
+        title: 'BotanIA · Crear ficha',
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },
@@ -55,4 +40,5 @@ export const routes: Routes = [
       },
     ],
   },
+  { path: '**', redirectTo: '' },
 ];
