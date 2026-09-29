@@ -54,13 +54,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },
+      
       {
-        path: 'diagnostico',
-        title: 'BotanIA · Diagnóstico Recreativo',
+        path: 'dispositivos',
+        title: 'BotanIA · Dispositivos',
         loadComponent: () =>
-          import('./pages/plants/recreational-diagnosis/recreational-diagnosis').then(
-            (m) => m.RecreationalDiagnosis,
-          )
+          import('./pages/panel-dispositivos/panel-dispositivos').then((m) => m.PanelDispositivos),
+      },
+      {
+        path: 'viveros',
+        title: 'BotanIA · Viveros Cercanos',
+        loadComponent: () =>
+          import('./pages/viveros-cercanos/viveros-cercanos').then((m) => m.ViverosCercanos),
       },
       {
         path: 'clima',
@@ -74,6 +79,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/profile/profile').then((m) => m.Profile),
       },
+      
     ],
   },
   { path: '**', redirectTo: '' },
