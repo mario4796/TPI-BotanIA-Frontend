@@ -26,15 +26,27 @@ export class AppShell {
     if (url.includes('/diagnostico')) {
       return { section: 'EXPLORACIÓN BOTÁNICA', page: 'DIAGNÓSTICO RECREATIVO' };
     }
-    if (url.includes('/plantas')) {
+    if (url.includes('/plantas/nueva') || url.includes('/plantas/tipo') || url.includes('/plantas/agregar')) {
       return { section: 'MI JARDÍN', page: 'NUEVA PLANTA' };
+    }
+    if (url.includes('/plantas/metodo') || url.includes('/plantas/crear')) {
+      return { section: 'MI JARDÍN', page: 'FICHA DE PLANTA' };
+    }
+    if (url.includes('/plantas')) {
+      return { section: 'MI JARDÍN', page: 'MIS PLANTAS' };
+    }
+    if (url.includes('/clima')) {
+      return { section: 'MI JARDÍN', page: 'CLIMA Y CUIDADOS' };
+    }
+    if (url.includes('/perfil')) {
+      return { section: 'MI JARDÍN', page: 'MI PERFIL' };
     }
     return { section: 'MI JARDÍN', page: 'PANEL GENERAL' };
   });
 
   readonly navigation = [
     { path: '/inicio', label: 'Inicio', icon: 'dashboard' },
-    { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant' },
+    { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant', exact: true },
     { path: '/plantas/metodo', label: 'Ficha de Planta', icon: 'description', exact: true },
     { path: '/clima', label: 'Clima y cuidados', icon: 'partly_cloudy_day' },
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors', exact: true },
@@ -42,12 +54,19 @@ export class AppShell {
     { path: '/tienda', label: 'Tienda', icon: 'storefront', exact: true },
   ];
   get currentSection(): string {
+    const path = this.router.url.split('?')[0];
     const labels: Record<string, string> = {
       '/inicio': 'Panel general',
       '/plantas': 'Mis plantas',
+      '/plantas/nueva': 'Nueva planta',
+      '/plantas/agregar': 'Nueva planta',
+      '/plantas/tipo': 'Nueva planta',
+      '/plantas/metodo': 'Ficha de Planta',
+      '/plantas/crear': 'Crear ficha',
+      '/diagnostico': 'Diagnóstico recreativo',
       '/clima': 'Clima y cuidados',
       '/perfil': 'Mi perfil',
     };
-    return labels[this.router.url.split('?')[0]] ?? 'Panel general';
+    return labels[path] ?? (path.startsWith('/plantas') ? 'Mis plantas' : 'Panel general');
   }
 }

@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 type ScenarioId = 'templado' | 'lluvia' | 'calor' | 'frio';
 
@@ -29,6 +30,7 @@ interface WeatherScenario {
 
 @Component({
   selector: 'app-climate',
+  imports: [RouterLink],
   templateUrl: './climate.html',
   styleUrl: './climate.css',
 })
@@ -85,13 +87,13 @@ export class Climate {
   });
 
   readonly daily = [
-    { day: 'Hoy', icon: 'partly_cloudy_day', min: 17, max: 26, pop: 10},
-    { day: 'Domingo', icon: 'sunny', min: 18, max: 28, pop: 5},
-    { day: 'Lunes', icon: 'rainy', min: 16, max: 22, pop: 70},
-    { day: 'Martes', icon: 'cloud', min: 15, max: 21, pop: 35},
-    { day: 'Miércoles', icon: 'sunny', min: 16, max: 25, pop: 10},
-    { day: 'Jueves', icon: 'partly_cloudy_day', min: 18, max: 27, pop: 20},
-    { day: 'Viernes', icon: 'air', min: 17, max: 24, pop: 15},
+    { day: 'Hoy', icon: 'partly_cloudy_day', min: 17, max: 26, pop: 10 },
+    { day: 'Domingo', icon: 'sunny', min: 18, max: 28, pop: 5 },
+    { day: 'Lunes', icon: 'rainy', min: 16, max: 22, pop: 70 },
+    { day: 'Martes', icon: 'cloud', min: 15, max: 21, pop: 35 },
+    { day: 'Miércoles', icon: 'sunny', min: 16, max: 25, pop: 10 },
+    { day: 'Jueves', icon: 'partly_cloudy_day', min: 18, max: 27, pop: 20 },
+    { day: 'Viernes', icon: 'air', min: 17, max: 24, pop: 15 },
   ];
 
   readonly plantImpacts = computed(() => {

@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-select-type',
+  imports: [RouterLink],
   templateUrl: './select-type.html',
   styleUrl: './select-type.css',
 })

@@ -4,21 +4,17 @@
 
 .app-layout {
   min-height: 100vh;
-  display: flex;
-  background-color: #090f0c;
-  color: #edf2e9;
 }
 
-/* Sidebar */
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
-  z-index: 20;
-  width: 246px;
+  z-index: 5;
+  width: 250px;
   display: flex;
   flex-direction: column;
-  padding: 28px 18px 20px;
-  background: #09120d;
+  padding: 34px 20px 22px;
+  background: #0c1510;
   border-right: 1px solid var(--line);
 }
 
@@ -48,19 +44,34 @@
 .side-nav a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  color: #92a495;
-  border-radius: 10px;
+  gap: 10px;
+  padding: 11px 12px;
+  color: #a9b7aa;
+  border-radius: 9px;
   text-decoration: none;
-  font-size: 13.5px;
-  font-weight: 500;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  font-size: 14px;
 }
 
 .side-nav a:hover {
-  background: #111e15;
-  color: #f0f5ee;
+  background: #17251a;
+  color: #eaf1e6;
+}
+
+.side-nav a.active {
+  background: #213321;
+  color: var(--lime);
+}
+
+.side-nav .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.sidebar-note {
+  margin-top: auto;
+  padding: 22px 16px;
+  border: 1px solid #293d26;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #1d301d, #101b13);
 }
 
 .sidebar-note>span {

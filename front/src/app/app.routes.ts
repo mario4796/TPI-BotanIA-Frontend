@@ -22,15 +22,25 @@ export const routes: Routes = [
       },
       {
         path: 'plantas',
+        title: 'BotanIA · Mis plantas',
+        loadComponent: () =>
+          import('./pages/plants/catalog').then((m) => m.PlantCatalog),
+      },
+      {
+        path: 'plantas/nueva',
         title: 'BotanIA · Sumá una nueva planta',
         loadComponent: () =>
           import('./pages/plants/select-type/select-type').then((m) => m.SelectType),
       },
       {
+        path: 'plantas/agregar',
+        redirectTo: 'plantas/nueva',
+        pathMatch: 'full',
+      },
+      {
         path: 'plantas/tipo',
-        title: 'BotanIA · Elegí el tipo de planta',
-        loadComponent: () =>
-          import('./pages/plants/select-type/select-type').then((m) => m.SelectType),
+        redirectTo: 'plantas/nueva',
+        pathMatch: 'full',
       },
       {
         path: 'plantas/metodo',

@@ -1,6 +1,10 @@
 <div class="method-container">
   <!-- Encabezado -->
   <header class="header-section">
+    <a routerLink="/plantas/nueva" class="back-link">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      <span>Volver a selección de tipo</span>
+    </a>
     <h1 class="main-title">Sumá una nueva planta a tu colección</h1>
     <p class="subtitle">
       Elegí el método para registrar tu planta. Nuestro sistema botánico configurará los parámetros
@@ -26,53 +30,37 @@
       </p>
 
       <!-- Dropzone interactiva -->
-      <div
-        class="dropzone-area"
-        [class.dragging]="isDragging()"
-        (dragover)="onDragOver($event)"
-        (dragleave)="onDragLeave($event)"
-        (drop)="onDrop($event)"
-        (click)="fileInput.click()"
-      >
-        <input
-          #fileInput
-          type="file"
-          accept="image/png, image/jpeg, image/webp"
-          class="hidden-file-input"
-          (change)="onFileSelected($event)"
-        />
+      <div class="dropzone-area" [class.dragging]="isDragging()" (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" (click)="fileInput.click()">
+        <input #fileInput type="file" accept="image/png, image/jpeg, image/webp" class="hidden-file-input"
+          (change)="onFileSelected($event)" />
 
         @if (previewUrl()) {
-          <div class="preview-box">
-            <img [src]="previewUrl()" alt="Vista previa de planta" class="preview-img" />
-            <div class="preview-info">
-              <strong>{{ selectedFile()?.name }}</strong>
-              <small>{{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB</small>
-              <button
-                type="button"
-                class="remove-file-btn"
-                (click)="clearFile($event)"
-                aria-label="Quitar fotografía"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                Quitar
-              </button>
-            </div>
+        <div class="preview-box">
+          <img [src]="previewUrl()" alt="Vista previa de planta" class="preview-img" />
+          <div class="preview-info">
+            <strong>{{ selectedFile()?.name }}</strong>
+            <small>{{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB</small>
+            <button type="button" class="remove-file-btn" (click)="clearFile($event)" aria-label="Quitar fotografía">
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              Quitar
+            </button>
           </div>
+        </div>
         } @else {
-          <div class="camera-icon-box">
-            <span class="material-symbols-outlined camera-icon" aria-hidden="true">add_a_photo</span>
-          </div>
+        <div class="camera-icon-box">
+          <span class="material-symbols-outlined camera-icon" aria-hidden="true">add_a_photo</span>
+        </div>
 
-          <p class="dropzone-label">
-            Arrastrá tu foto acá o <span class="highlight-link">elegí un archivo</span>
-          </p>
-          <p class="dropzone-formats">Formatos compatibles: JPG, PNG o WEBP (máx. 12 MB)</p>
+        <p class="dropzone-label">
+          Arrastrá tu foto acá o <span class="highlight-link">elegí un archivo</span>
+        </p>
+        <p class="dropzone-formats">Formatos compatibles: JPG, PNG o WEBP (máx. 12 MB)</p>
 
-          <div class="dropzone-tip">
-            <span class="material-symbols-outlined tip-icon" aria-hidden="true">light_mode</span>
-            <span>Procurá fotografiar hojas y ápice con buena iluminación</span>
-          </div>
+        <div class="dropzone-tip">
+          <span class="material-symbols-outlined tip-icon" aria-hidden="true">light_mode</span>
+          <span>Procurá fotografiar hojas y ápice con buena iluminación</span>
+        </div>
         }
       </div>
 
@@ -85,11 +73,7 @@
           </span>
         </div>
 
-        <button
-          type="button"
-          class="primary-action-btn"
-          (click)="onAnalyzeWithAi()"
-        >
+        <button type="button" class="primary-action-btn" (click)="onAnalyzeWithAi()">
           <span class="material-symbols-outlined sparkle-icon" aria-hidden="true">auto_awesome</span>
           <span>Analizar con BotanIA</span>
           <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
@@ -108,34 +92,24 @@
 
       <h2 class="method-title">Carga manual completa</h2>
       <p class="method-description">
-        ¿Conocés exactamente el nombre botánico o preferís completar los datos de riego, sustrato y fecha de adquisición vos mismo?
+        ¿Conocés exactamente el nombre botánico o preferís completar los datos de riego, sustrato y fecha de adquisición
+        vos mismo?
       </p>
 
       <!-- Formulario manual -->
       <form class="manual-form" (submit)="$event.preventDefault(); onCompleteManual()">
         <div class="form-field">
           <label for="commonNameInput" class="field-label">NOMBRE COMÚN O APODO</label>
-          <input
-            id="commonNameInput"
-            type="text"
-            class="custom-input"
-            placeholder="Ej: Monstera deliciosa, Jazmín..."
-            [(ngModel)]="commonName"
-            name="commonName"
-          />
+          <input id="commonNameInput" type="text" class="custom-input" placeholder="Ej: Monstera deliciosa, Jazmín..."
+            [(ngModel)]="commonName" name="commonName" />
         </div>
 
         <div class="form-field">
           <label for="locationSelect" class="field-label">UBICACIÓN INICIAL</label>
           <div class="select-wrapper">
-            <select
-              id="locationSelect"
-              class="custom-select"
-              [(ngModel)]="location"
-              name="location"
-            >
+            <select id="locationSelect" class="custom-select" [(ngModel)]="location" name="location">
               @for (loc of locationOptions; track loc) {
-                <option [value]="loc">{{ loc }}</option>
+              <option [value]="loc">{{ loc }}</option>
               }
             </select>
             <span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span>
@@ -143,11 +117,7 @@
         </div>
 
         <div class="manual-card-footer">
-          <button
-            type="button"
-            class="primary-action-btn manual-submit-btn"
-            (click)="onCompleteManual()"
-          >
+          <button type="button" class="primary-action-btn manual-submit-btn" (click)="onCompleteManual()">
             <span>Completar ficha manual</span>
             <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
           </button>
@@ -169,7 +139,8 @@
       </div>
       <h3 class="recreational-title">¿Solo querés consultar o diagnosticar una planta?</h3>
       <p class="recreational-description">
-        Hacé una consulta libre con foto para identificar una especie o analizar su salud (de tu casa, de la calle o de internet).
+        Hacé una consulta libre con foto para identificar una especie o analizar su salud (de tu casa, de la calle o de
+        internet).
         <strong>Es 100% recreativo:</strong> no se sumará a tus plantas registradas ni afectará tu panel de riego.
       </p>
     </div>
