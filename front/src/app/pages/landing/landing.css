@@ -56,7 +56,8 @@ nav {
   gap: 30px;
   font-size: 14px;
 }
-nav a {
+nav a,
+nav .nav-disabled {
   color: #bec9bd;
 }
 nav a:hover,
@@ -540,7 +541,8 @@ h3 {
     flex-direction: column;
     gap: 6px;
   }
-  nav a {
+  nav a,
+  nav .nav-disabled {
     padding: 12px;
   }
   .landing-hero {

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { vi } from 'vitest';
 import { routes } from '../../app.routes';
 import { Garden } from '../../services/garden';
 import { Landing } from './landing';
@@ -39,5 +40,20 @@ describe('Landing', () => {
     section.click();
     await fixture.whenStable();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('keeps the IoT store inactive and scrolls to the top from the logo', async () => {
+    TestBed.configureTestingModule({ imports: [Landing], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Landing);
+    await fixture.whenStable();
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+
+    const store = fixture.nativeElement.querySelector('.nav-disabled');
+    expect(store.textContent.trim()).toBe('Tienda IoT');
+    expect(store.closest('a')).toBeNull();
+
+    fixture.nativeElement.querySelector('.landing-header .landing-brand').click();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    scrollTo.mockRestore();
   });
 });

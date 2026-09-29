@@ -9,6 +9,21 @@ import { RouterLink } from '@angular/router';
 })
 export class Landing {
   readonly menuOpen = signal(false);
+
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  scrollToSection(sectionId: string, event: MouseEvent): void {
+    event.preventDefault();
+    this.menuOpen.set(false);
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    window.history.pushState(null, '', `#${sectionId}`);
+    target.scrollIntoView?.({ behavior: 'smooth' });
+  }
+
   readonly benefits = [
     {
       icon: 'photo_camera',

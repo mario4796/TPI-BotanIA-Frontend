@@ -1,7 +1,7 @@
 <a class="landing-skip" href="/#contenido">Ir al contenido</a>
 <header class="landing-header">
   <div class="nav-container">
-    <a class="landing-brand" routerLink="/" aria-label="BotanIA, inicio"
+    <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio"
       ><span class="botania-logo"
         ><img src="/botania-logo.svg" alt="BotanIA" width="2803" height="1082" /></span
     ></a>
@@ -18,10 +18,10 @@
       }}</span>
     </button>
     <nav id="landing-nav" [class.is-open]="menuOpen()" aria-label="Navegación de la landing">
-      <a href="/#beneficios" (click)="menuOpen.set(false)">Beneficios</a
-      ><a href="/#como-funciona" (click)="menuOpen.set(false)">Cómo funciona</a
-      ><a href="/#planes" (click)="menuOpen.set(false)">Planes</a
-      ><a href="/#planes" (click)="menuOpen.set(false)">Tienda IoT</a
+      <a href="/#beneficios" (click)="scrollToSection('beneficios', $event)">Beneficios</a
+      ><a href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)">Cómo funciona</a
+      ><a href="/#planes" (click)="scrollToSection('planes', $event)">Planes</a
+      ><span class="nav-disabled" aria-disabled="true">Tienda IoT</span
       ><span class="nav-login" aria-disabled="true">Ingresar</span
       ><a class="nav-demo" routerLink="/inicio"
         >Entrar a BotanIA
@@ -42,7 +42,7 @@
         <a class="landing-button" routerLink="/inicio"
           >Comenzá Gratis
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a
-        ><a class="quiet-link" href="/#como-funciona"
+        ><a class="quiet-link" href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)"
           >Así funciona <span class="material-symbols-outlined" aria-hidden="true">south</span></a
         >
       </div>
@@ -182,7 +182,7 @@
   </section>
 </main>
 <footer class="landing-container landing-footer">
-  <a class="landing-brand" routerLink="/" aria-label="BotanIA, inicio"
+  <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio"
     ><span class="botania-logo"
       ><img src="/botania-logo.svg" alt="BotanIA" width="2803" height="1082" /></span
   ></a>
