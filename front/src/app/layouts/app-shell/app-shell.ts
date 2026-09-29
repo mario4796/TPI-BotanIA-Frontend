@@ -64,8 +64,12 @@ export class AppShell {
       '/plantas/metodo': 'Ficha de Planta',
       '/plantas/crear': 'Crear ficha',
       '/diagnostico': 'Diagnóstico recreativo',
+      '/dispositivos': 'Dispositivos',
+      '/viveros': 'Viveros cercanos',
       '/clima': 'Clima y cuidados',
       '/perfil': 'Mi perfil',
+      '/tienda': 'Tienda',
+      '/producto': 'Detalle del producto',
     };
     return labels[path] ?? (path.startsWith('/plantas') ? 'Mis plantas' : 'Panel general');
   }

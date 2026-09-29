@@ -212,7 +212,11 @@
   .sidebar {
     position: static;
     width: 100%;
-    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
   }
 
   .brand img {
@@ -224,22 +228,39 @@
   }
 
   .profile-link {
-    order: 3;
-    width: 100%;
-    margin-top: 12px;
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    margin: 0;
+    padding: 7px;
     border: 1px solid var(--line);
   }
 
+  .profile-summary,
+  .profile-arrow { display: none; }
+
+  .avatar { width: 36px; height: 36px; flex-basis: 36px; }
+
   .side-nav {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin-top: 16px;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 0;
   }
 
   .side-nav a {
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
     justify-content: center;
-    padding: 9px 4px;
-    font-size: 0;
+    gap: 4px;
+    padding: 7px 3px;
+    font-size: 10px;
+    line-height: 1.1;
+    text-align: center;
   }
+
+  .nav-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .side-nav .material-symbols-outlined {
     font-size: 22px;

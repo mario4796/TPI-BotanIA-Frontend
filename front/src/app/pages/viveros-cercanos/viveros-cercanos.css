@@ -222,3 +222,19 @@ h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 500; lette
   color: #fff;
 }
 .map-pin.pin-active .pin-dot .material-symbols-outlined { font-size: 26px; }
+
+@media (max-width: 900px) {
+  .viveros-layout { grid-template-columns: 1fr; }
+  .viveros-map-container { min-width: 0; }
+  .map-placeholder { min-height: 480px; }
+}
+
+@media (max-width: 520px) {
+  .location-banner { align-items: flex-start; flex-wrap: wrap; }
+  .vivero-card { padding: 17px; }
+  .vivero-header { gap: 12px; }
+  .vivero-tags, .vivero-reviews { flex-wrap: wrap; }
+  .map-placeholder { min-height: 420px; }
+  .map-pin { max-width: 150px; }
+  .pin-label { max-width: 145px; padding-inline: 10px; }
+}

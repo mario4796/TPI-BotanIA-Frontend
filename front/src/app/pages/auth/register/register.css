@@ -37,6 +37,8 @@
   margin: 0 auto;
 }
 
+.mobile-brand { display: none; }
+
 h2 {
   margin: 0;
   font-size: 28px;
@@ -242,6 +244,15 @@ h2 {
 }
 
 @media (max-width: 900px) {
+  :host,
+  .auth-page,
+  .auth-card {
+    width: 100%;
+    min-height: 100vh;
+    height: auto;
+    overflow: visible;
+  }
+
   .auth-card {
     grid-template-columns: 1fr;
   }
@@ -251,6 +262,14 @@ h2 {
   .form-container {
     padding: 30px 24px;
   }
+
+  .mobile-brand {
+    display: block;
+    width: 135px;
+    margin-bottom: 26px;
+  }
+
+  .mobile-brand img { display: block; width: 100%; height: auto; }
   .form-row {
     grid-template-columns: 1fr;
     gap: 0;
