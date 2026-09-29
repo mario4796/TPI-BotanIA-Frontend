@@ -41,6 +41,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },
+      {
+        path: 'clima',
+        title: 'BotanIA · Clima y cuidados',
+        loadComponent: () =>
+          import('./pages/climate/climate').then((m) => m.Climate),
+      },
+      {
+        path: 'perfil',
+        title: 'BotanIA · Mi perfil',
+        loadComponent: () =>
+          import('./pages/profile/profile').then((m) => m.Profile),
+      },
     ],
   },
 ];
