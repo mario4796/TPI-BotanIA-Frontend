@@ -2,10 +2,12 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'landing',
+    path: '',
+    pathMatch: 'full',
     title: 'BotanIA · Dale espacio a lo que crece',
     loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing),
   },
+  { path: 'landing', redirectTo: '', pathMatch: 'full' },
   {
     path: 'login',
     title: 'BotanIA · Iniciar sesión',
@@ -31,15 +33,99 @@ export const routes: Routes = [
       import('./layouts/app-shell/app-shell').then((m) => m.AppShell),
     children: [
       {
-        path: '',
+        path: 'inicio',
+        title: 'BotanIA · Panel general',
         loadComponent: () =>
           import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'plantas',
-        title: 'BotanIA · Crear ficha',
+        title: 'BotanIA · Mis plantas',
+        loadComponent: () =>
+          import('./pages/plants/catalog').then((m) => m.PlantCatalog),
+      },
+      {
+        path: 'plantas/nueva',
+        title: 'BotanIA · Sumá una nueva planta',
+        loadComponent: () =>
+          import('./pages/plants/select-type/select-type').then((m) => m.SelectType),
+      },
+      {
+        path: 'plantas/agregar',
+        redirectTo: 'plantas/nueva',
+        pathMatch: 'full',
+      },
+      {
+        path: 'plantas/tipo',
+        redirectTo: 'plantas/nueva',
+        pathMatch: 'full',
+      },
+      {
+        path: 'plantas/metodo',
+        title: 'BotanIA · Método de identificación',
+        loadComponent: () =>
+          import('./pages/plants/select-method/select-method').then((m) => m.SelectMethod),
+      },
+      {
+        path: 'plantas/crear',
+        title: 'BotanIA · Crear ficha de planta',
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
+      },
+      {
+        path: 'plantas/jazmin-chino/plan-rescate',
+        title: 'BotanIA · Plan de Sanación',
+        data: {
+          breadcrumb: 'Mis plantas / Jazmín Chino / Plan de Rescate Crítico',
+        },
+        loadComponent: () =>
+          import('./pages/plants/emergency-plan').then((m) => m.EmergencyPlan),
+      },
+      {
+        path: 'plantas/jazmin-chino/historial',
+        title: 'BotanIA · Historial y Línea de Tiempo',
+        data: {
+          breadcrumb: 'Mis plantas / Jazmín Chino / Historial y Línea de Tiempo',
+        },
+        loadComponent: () =>
+          import('./pages/plants/plant-timeline').then((m) => m.PlantTimeline),
+      },
+      {
+        path: 'ficha-provisoria',
+        title: 'BotanIA · Ficha provisoria',
+        loadComponent: () =>
+          import('./pages/ficha-provisoria/ficha-provisoria').then((m) => m.FichaProvisoria),
+      },
+      {
+        path: 'ficha/:id',
+        title: 'BotanIA · Ficha de planta',
+        loadComponent: () =>
+          import('./pages/ficha-oficial/ficha-oficial').then((m) => m.FichaOficial),
+
+      },
+      {
+        path: 'dispositivos',
+        title: 'BotanIA · Dispositivos',
+        loadComponent: () =>
+          import('./pages/panel-dispositivos/panel-dispositivos').then((m) => m.PanelDispositivos),
+      },
+      {
+        path: 'viveros',
+        title: 'BotanIA · Viveros Cercanos',
+        loadComponent: () =>
+          import('./pages/viveros-cercanos/viveros-cercanos').then((m) => m.ViverosCercanos),
+      },
+      {
+        path: 'clima',
+        title: 'BotanIA · Clima y cuidados',
+        loadComponent: () =>
+          import('./pages/climate/climate').then((m) => m.Climate),
+      },
+      {
+        path: 'perfil',
+        title: 'BotanIA · Mi perfil',
+        loadComponent: () =>
+          import('./pages/profile/profile').then((m) => m.Profile),
       },
       {
         path: 'tienda',
@@ -52,9 +138,9 @@ export const routes: Routes = [
         title: 'BotanIA · Tienda',
         loadComponent: () =>
           import('./pages/store/product-detail/product-detail').then((m) => m.ProductDetail),
-      },
-      
-    ],
+
+      }],
+
   },
   { path: '**', redirectTo: '' },
 ];

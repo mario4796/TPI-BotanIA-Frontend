@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { StepperModule } from '@openng/optimus-ui/stepper';
 
 type RegisterType = 'plant' | 'seed' | null;
@@ -8,7 +9,7 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
 
 @Component({
   selector: 'app-create-plant',
-  imports: [FormsModule, StepperModule],
+  imports: [FormsModule, RouterLink, StepperModule],
   templateUrl: './create-plant.html',
   styleUrl: './create-plant.css',
 })
@@ -50,6 +51,11 @@ export class CreatePlant {
   chooseType(type: Exclude<RegisterType, null>): void {
     this.registerType.set(type);
     this.identificationMethod.set(type === 'seed' ? 'manual' : null);
+  }
+
+  startRegistration(type: Exclude<RegisterType, null>): void {
+    this.chooseType(type);
+    this.goTo(2);
   }
 
   goTo(step: number): void {

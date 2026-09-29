@@ -1,0 +1,83 @@
+:host { display: block; --p-button-border-radius: 10px; }
+.reeval {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.reeval-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border: 1px solid #314531;
+  border-radius: 50%;
+  color: #d5e4cf;
+  font-size: 26px;
+}
+.reeval-copy { flex: 1; min-width: 0; }
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--lime);
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+.eyebrow span { margin: 0 6px; color: #6f7f70; }
+h2 { margin: 0 0 6px; font-size: 20px; font-weight: 500; }
+.reeval-copy > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; max-width: 520px; }
+.status-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px !important;
+  color: #c6e3a8 !important;
+}
+.status-line .material-symbols-outlined { font-size: 16px; }
+.preview {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.reeval-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+:host ::ng-deep .plan-cta.p-button,
+:host ::ng-deep .plan-cta {
+  border: 0;
+  border-radius: 10px;
+  background: var(--lime);
+  color: #192617;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:host ::ng-deep .plan-cta .material-symbols-outlined { font-size: 18px; color: #192617; }
+.ghost-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #c5d2c1;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ghost-button.active { color: var(--lime); }
+.ghost-button .material-symbols-outlined { font-size: 18px; }
+@media (max-width: 980px) {
+  .reeval { flex-wrap: wrap; }
+  .reeval-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  .reeval { padding: 18px; }
+  .reeval-icon { width: 44px; height: 44px; font-size: 22px; }
+  :host ::ng-deep .plan-cta { width: 100%; }
+}

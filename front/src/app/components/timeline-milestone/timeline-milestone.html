@@ -1,0 +1,126 @@
+<article class="milestone" [attr.data-status]="milestone().status">
+  <button
+    class="milestone-head"
+    type="button"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="'milestone-body-' + milestone().id"
+    (click)="toggled.emit()"
+  >
+    <span class="head-copy">
+      <span class="status-pill">
+        <i aria-hidden="true"></i>
+        {{ milestone().title }}
+      </span>
+      <span class="date-label">{{ milestone().dateLabel }}</span>
+      @if (!expanded() && milestone().actionBadge) {
+        <span class="ghost-badge">{{ milestone().actionBadge }}</span>
+      }
+      @if (milestone().extraBadge) {
+        <span class="extra-badge">{{ milestone().extraBadge }}</span>
+      }
+    </span>
+    <span class="head-meta">
+      <span>{{ milestone().time }} — {{ milestone().source }}</span>
+      <span class="material-symbols-outlined chevron" aria-hidden="true">{{
+        expanded() ? 'expand_less' : 'expand_more'
+      }}</span>
+    </span>
+  </button>
+
+  @if (expanded()) {
+    <div class="milestone-body" [id]="'milestone-body-' + milestone().id">
+      @if (milestone().actionBadge) {
+        <p class="action-chip">{{ milestone().actionBadge }}</p>
+      }
+
+      <p class="description">{{ milestone().description }}</p>
+
+      @if (milestone().protocol; as protocol) {
+        <aside class="protocol">
+          <strong>
+            <span class="material-symbols-outlined" aria-hidden="true">{{ statusIcon() === 'info' ? 'warning' : statusIcon() }}</span>
+            {{ protocol.title }}
+          </strong>
+          <p>{{ protocol.body }}</p>
+        </aside>
+      }
+
+      @if (milestone().hasPhoto && milestone().photoUrl) {
+        <figure class="evidence">
+          <img [src]="milestone().photoUrl" [alt]="milestone().photoCaption || 'Evidencia fotográfica del hito'" />
+          @if (milestone().photoCaption) {
+            <figcaption>{{ milestone().photoCaption }}</figcaption>
+          }
+        </figure>
+      }
+
+      <section class="notes" [attr.aria-label]="'Observaciones de ' + milestone().title">
+        <header>
+          <h3>
+            <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+            Feedback &amp; Observaciones del Cuidador
+          </h3>
+          <span class="count-badge">{{ milestone().observations.length }} {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span>
+        </header>
+
+        @if (milestone().observations.length) {
+          <ul>
+            @for (note of milestone().observations; track note.id) {
+              <li>
+                <div>
+                  <strong>{{ note.author }}</strong>
+                  <time>{{ note.timeLabel }}</time>
+                </div>
+                <p>“{{ note.text }}”</p>
+              </li>
+            }
+          </ul>
+        }
+
+        <form class="note-form" (submit)="$event.preventDefault(); submitObservation()">
+          <label class="sr-only" [attr.for]="'note-' + milestone().id">Nueva observación</label>
+          <input
+            [id]="'note-' + milestone().id"
+            type="text"
+            [value]="draft()"
+            [placeholder]="milestone().observationPlaceholder"
+            (input)="onDraftInput($event)"
+          />
+          <button type="submit" [disabled]="!draft().trim()">
+            <span aria-hidden="true">+</span>
+            Registrar
+          </button>
+        </form>
+      </section>
+
+      <footer class="milestone-foot">
+        <div class="feedback">
+          <span>¿Te sirvió este consejo?</span>
+          <button
+            type="button"
+            [class.selected]="vote() === 'yes'"
+            [disabled]="vote() !== null"
+            [attr.aria-pressed]="vote() === 'yes'"
+            (click)="choose('yes')"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
+            Sí
+          </button>
+          <button
+            type="button"
+            [class.selected]="vote() === 'no'"
+            [disabled]="vote() !== null"
+            [attr.aria-pressed]="vote() === 'no'"
+            (click)="choose('no')"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">thumb_down</span>
+            No
+          </button>
+        </div>
+        <p class="telemetry">
+          Telemetría: Humedad {{ milestone().telemetry.humidity }}% · Luz {{ luxLabel(milestone().telemetry.lux) }} Lux · T {{ milestone().telemetry.temperature }}°C
+        </p>
+      </footer>
+    </div>
+  }
+</article>

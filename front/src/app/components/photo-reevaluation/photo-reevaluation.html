@@ -1,0 +1,51 @@
+<section class="reeval" aria-labelledby="reeval-title">
+  <span class="reeval-icon material-symbols-outlined" aria-hidden="true">schedule</span>
+
+  <div class="reeval-copy">
+    <p class="eyebrow">PRÓXIMO CHEQUEO <span aria-hidden="true">·</span> En 48 horas exactas</p>
+    <h2 id="reeval-title">Reevaluación fotográfica del Jazmín</h2>
+    <p>
+      Sacale una foto al cabo de 2 días para comprobar si las hojas se levantaron y confirmar que superó la zona de riesgo.
+    </p>
+    @if (photoName()) {
+      <p class="status-line">
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+        Foto cargada: {{ photoName() }}. Compararemos el progreso en la próxima evaluación.
+      </p>
+    }
+    @if (reminderMessage()) {
+      <p class="status-line">
+        <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+        {{ reminderMessage() }}
+      </p>
+    }
+  </div>
+
+  @if (photoPreview()) {
+    <img class="preview" [src]="photoPreview()" [alt]="'Vista previa de ' + photoName()" />
+  }
+
+  <div class="reeval-actions">
+    <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+    <p-button
+      type="button"
+      [label]="photoName() ? 'Reemplazar foto' : 'Subir foto para evaluar progreso'"
+      styleClass="plan-cta"
+      (onClick)="photoInput.click()"
+    >
+      <ng-template #icon>
+        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+      </ng-template>
+    </p-button>
+    <button
+      class="ghost-button"
+      type="button"
+      [class.active]="reminderOn()"
+      [attr.aria-pressed]="reminderOn()"
+      (click)="toggleReminder()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">{{ reminderOn() ? 'notifications_active' : 'notifications' }}</span>
+      {{ reminderOn() ? 'Recordatorio activo' : 'Recordarme' }}
+    </button>
+  </div>
+</section>

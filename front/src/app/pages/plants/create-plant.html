@@ -1,10 +1,8 @@
 <header class="page-header">
   <div>
-    <p class="eyebrow">NUEVA FICHA</p>
-    <h1>Sumá vida a tu jardín</h1>
-    <p>Contanos qué vas a cuidar y armaremos una ficha a su medida.</p>
+    <h1>Sumá una nueva planta a tu colección</h1>
+    <p>Elegí si vas a iniciar una semilla en almácigo o registrar una planta ya desarrollada. Nuestro sistema botánico calibrará los parámetros ideales de riego, germinación y fotoperiodo.</p>
   </div>
-  <span class="draft"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>Modo demostración</span>
 </header>
 
 @if (created()) {
@@ -15,10 +13,30 @@
     <p>La información se creó solamente para esta demostración. Todavía no se guarda en un servidor.</p>
     <div class="success-actions">
       <button class="primary-button" type="button" (click)="reset()">Crear otra ficha</button>
-      <a class="secondary-button" href="/">Volver al panel</a>
+      <a class="secondary-button" routerLink="/plantas">Volver a Mis plantas</a>
     </div>
   </section>
 } @else {
+  @if (activeStep() === 1) {
+    <section class="plant-options" aria-label="Elegí qué querés sumar a tu colección">
+      <button class="plant-option seed-option" type="button" (click)="startRegistration('seed')">
+        <img src="/seedling.png" alt="Pequeño brote creciendo en la tierra" />
+        <span class="plant-option-copy">
+          <strong>Semilla</strong>
+          <span>Seguimiento desde la siembra, control de humedad de sustrato inicial y recordatorios de trasplante.</span>
+          <span class="plant-option-action">Cargar Semilla <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+        </span>
+      </button>
+      <button class="plant-option pot-option" type="button" (click)="startRegistration('plant')">
+        <img src="/potted-plant.png" alt="Planta tropical en maceta dentro de una vivienda" />
+        <span class="plant-option-copy">
+          <strong>Planta en Maceta</strong>
+          <span>Diagnóstico instantáneo, recordatorio de riego y enlace a sensores de humedad.</span>
+          <span class="plant-option-action">Cargar Planta <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+        </span>
+      </button>
+    </section>
+  } @else {
   <section class="stepper-shell">
     <p-stepper [value]="activeStep()" [linear]="true" (valueChange)="activeStep.set($event ?? 1)">
       <p-step-list>
@@ -135,4 +153,5 @@
       </p-step-panels>
     </p-stepper>
   </section>
+  }
 }

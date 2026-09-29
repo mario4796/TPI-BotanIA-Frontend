@@ -1,0 +1,52 @@
+<app-plant-file-header [plant]="plant" />
+
+<section class="timeline-panel" aria-labelledby="timeline-title">
+  <header class="timeline-toolbar">
+    <div class="toolbar-title">
+      <h2 id="timeline-title">Línea de Tiempo Evolutiva</h2>
+      <span class="hitos-badge">{{ hitCount() }} {{ hitCount() === 1 ? 'HITO' : 'HITOS' }}</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="ghost-button" type="button" (click)="toggleAll()">
+        <span class="material-symbols-outlined" aria-hidden="true">{{
+          allCollapsed() ? 'unfold_more' : 'unfold_less'
+        }}</span>
+        {{ allCollapsed() ? 'Expandir todos' : 'Colapsar todos' }}
+      </button>
+      <div class="filters" role="group" aria-label="Filtrar hitos de la línea de tiempo">
+        @for (option of filters; track option.id) {
+          <button
+            type="button"
+            [class.active]="filter() === option.id"
+            [attr.aria-pressed]="filter() === option.id"
+            (click)="setFilter(option.id)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (filteredMilestones().length) {
+    <ol class="timeline">
+      @for (item of filteredMilestones(); track item.id) {
+        <li [attr.data-status]="item.status">
+          <span class="axis" aria-hidden="true">
+            <span class="dot">
+              <span class="material-symbols-outlined">{{ statusIcon(item.status) }}</span>
+            </span>
+          </span>
+          <app-timeline-milestone
+            [milestone]="item"
+            [expanded]="isExpanded(item.id)"
+            (toggled)="toggle(item.id)"
+            (observationAdded)="addObservation(item.id, $event)"
+          />
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="empty">No hay hitos para este filtro en el historial del jazmín.</p>
+  }
+</section>

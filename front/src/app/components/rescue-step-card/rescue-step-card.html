@@ -1,0 +1,41 @@
+<article class="step-card" [attr.data-tone]="step().tone" [attr.data-step]="step().number">
+  <header class="step-head">
+    <div class="step-label">
+      <span class="step-number">{{ step().number }}</span>
+      <p><em>{{ step().category }}</em></p>
+    </div>
+    <span class="step-icon material-symbols-outlined" aria-hidden="true">{{ step().icon }}</span>
+  </header>
+
+  <h3>{{ step().title }}</h3>
+  <p class="body">@for (part of step().body; track $index) {@if (part.emph) {<strong>{{ part.text }}</strong>} @else {{{ part.text }}}}</p>
+
+  <p class="tip">
+    <span class="material-symbols-outlined" aria-hidden="true">check</span>
+    {{ step().tip }}
+  </p>
+
+  <div class="feedback">
+    <span>¿Te sirvió?</span>
+    <div class="votes">
+      <button
+        type="button"
+        [class.selected]="vote() === 'yes'"
+        [attr.aria-pressed]="vote() === 'yes'"
+        (click)="choose('yes')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
+        Sí
+      </button>
+      <button
+        type="button"
+        [class.selected]="vote() === 'no'"
+        [attr.aria-pressed]="vote() === 'no'"
+        (click)="choose('no')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">thumb_down</span>
+        No
+      </button>
+    </div>
+  </div>
+</article>

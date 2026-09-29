@@ -1,0 +1,170 @@
+<header class="page-header">
+  <div>
+    <h1>Viveros Cercanos</h1>
+    <p>Geolocalización automática de viveros premium compatibles con las recomendaciones del Guardián Botánico BotaniA.</p>
+  </div>
+</header>
+
+<div class="viveros-layout">
+  
+  <!-- Columna Izquierda: Lista de Viveros -->
+  <div class="viveros-list">
+    <div class="location-banner">
+      <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+      Ubicación detectada: <strong>Av. Santa Fe 4145, Palermo, CABA</strong>
+    </div>
+
+    <!-- Vivero 1: EcoSemilla (Seleccionado) -->
+    <article class="summary-card vivero-card selected">
+      <div class="vivero-header">
+        <div>
+          <h3>Vivero Orgánico "EcoSemilla"</h3>
+          <p>Av. Santa Fe 3421 · Abierto · Cierra 19:30</p>
+        </div>
+        <span class="distance text-lime">0.8 km</span>
+      </div>
+      
+      <div class="vivero-tags">
+        <span class="tag">Plantas Exóticas</span>
+        <span class="tag">Nutrientes IA</span>
+      </div>
+      
+      <div class="vivero-reviews">
+        <div class="rating">
+          <span class="material-symbols-outlined star" aria-hidden="true">star</span>
+          <strong>4.8</strong> <small>(142 reseñas de Google)</small>
+        </div>
+
+      </div>
+      
+      <blockquote class="review-quote">
+        "Excelente variedad de sustratos orgánicos y plantas de interior. El asesoramiento fue impecable."
+        <footer>— Mariana R.</footer>
+      </blockquote>
+    </article>
+
+    <!-- Vivero 2: Jardín Botánico -->
+    <article class="summary-card vivero-card">
+      <div class="vivero-header">
+        <div>
+          <h3>Jardín Botánico de Suministros</h3>
+          <p>Gorriti 5120 · Abierto · Cierra 20:00</p>
+        </div>
+        <span class="distance">2.1 km</span>
+      </div>
+      
+      <div class="vivero-tags">
+        <span class="tag">Tierra Premium</span>
+        <span class="tag">Huerta Orgánica</span>
+      </div>
+      
+      <div class="vivero-reviews">
+        <div class="rating">
+          <span class="material-symbols-outlined star" aria-hidden="true">star</span>
+          <strong>4.6</strong> <small>(89 reseñas de Google)</small>
+        </div>
+      </div>
+      
+      <blockquote class="review-quote">
+        "Tienen macetas autorriego ideales y plantines aromáticos súper sanos."
+        <footer>— Lucas M.</footer>
+      </blockquote>
+    </article>
+
+    <!-- Vivero 3: Palermo Verde -->
+    <article class="summary-card vivero-card">
+      <div class="vivero-header">
+        <div>
+          <h3>Vivero Botánico Palermo Verde</h3>
+          <p>Honduras 4890 · Abierto · Cierra 20:00</p>
+        </div>
+        <span class="distance">2.9 km</span>
+      </div>
+      
+      <div class="vivero-tags">
+        <span class="tag">Plantas de Interior</span>
+        <span class="tag">Fertilizantes</span>
+      </div>
+      
+      <div class="vivero-reviews">
+        <div class="rating">
+          <span class="material-symbols-outlined star" aria-hidden="true">star</span>
+          <strong>4.9</strong> <small>(215 reseñas)</small>
+        </div>
+      </div>
+      
+      <blockquote class="review-quote">
+        "Muy buena atención y stock permanente de orquídeas y monsteras."
+        <footer>— Sofía C.</footer>
+      </blockquote>
+    </article>
+  </div>
+
+  <!-- Columna Derecha: Mapa Ficticio (Cuadrícula CSS) -->
+  <div class="viveros-map-container">
+    <div class="map-placeholder">
+       
+       <div class="map-header">
+
+         <strong>MAPA INTERACTIVO</strong>
+         <span class="material-symbols-outlined" aria-hidden="true">search</span>
+       </div>
+       
+       <!-- Acá se dibuja la ciudad automáticamente con CSS -->
+       <div class="map-image-wrapper">
+
+         <!-- Controles Superiores Oscuros (Solo etiqueta Mapa) -->
+         <div class="map-controls-top dark-controls">
+           <button class="active">Mapa</button>
+         </div>
+
+         <!-- PIN 1: EcoSemilla (Activo) -->
+         <div class="map-pin pin-active" style="top: 35%; left: 75%;">
+           <div class="pin-label">
+             <strong>Vivero Orgánico<br>"EcoSemilla"</strong>
+             <span>(0.8 km)</span>
+           </div>
+           <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
+         </div>
+
+         <!-- PIN 2: Jardín Botánico de Suministros -->
+         <div class="map-pin" style="top: 55%; left: 55%;">
+           <div class="pin-label">
+             <strong>Jardín Botánico<br>de Suministros</strong>
+             <span>(2.1 km)</span>
+           </div>
+           <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
+         </div>
+
+         <!-- PIN 3: Palermo Verde -->
+         <div class="map-pin" style="top: 75%; left: 35%;">
+           <div class="pin-label">
+             <strong>Vivero Botánico<br>Palermo Verde</strong>
+             <span>(2.9 km)</span>
+           </div>
+           <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
+         </div>
+
+         <!-- PIN 4: Genérico 1 -->
+         <div class="map-pin" style="top: 25%; left: 25%;">
+           <div class="pin-label">
+             <strong>Vivero<br>"La Raíz"</strong>
+             <span>(1.5 km)</span>
+           </div>
+           <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
+         </div>
+
+         <!-- PIN 5: Genérico 2 -->
+         <div class="map-pin" style="top: 85%; left: 75%;">
+           <div class="pin-label">
+             <strong>Vivero<br>"El Brote"</strong>
+             <span>(3.2 km)</span>
+           </div>
+           <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
+         </div>
+
+       </div>
+    </div>
+  </div>
+
+</div>

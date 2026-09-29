@@ -1,0 +1,156 @@
+<div class="diagnosis-container">
+  <!-- Botón de regreso -->
+  <div class="back-nav">
+    <a routerLink="/plantas/metodo" class="back-link">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      <span>Volver a Ficha de Planta</span>
+    </a>
+  </div>
+
+  <header class="header-section">
+    <div class="badge-pill">
+      <span class="material-symbols-outlined" aria-hidden="true">science</span>
+      <span>MODO RECREATIVO · SIN REGISTRO</span>
+    </div>
+    <h1 class="main-title">Diagnóstico Botánico Libre</h1>
+    <p class="subtitle">
+      Identificá y analizá cualquier planta por simple curiosidad botánica: una que viste en la calle,
+      en un parque, en la casa de un amigo o en internet.
+      <strong>Esta consulta no se guardará en tu colección ni programará recordatorios de riego.</strong>
+    </p>
+  </header>
+
+  <!-- Tarjeta interactiva de diagnóstico libre -->
+  <div class="diagnosis-card">
+    @if (!simulatedResult()) {
+      <div
+        class="dropzone-area"
+        [class.dragging]="isDragging()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="fileInput.click()"
+      >
+        <input
+          #fileInput
+          type="file"
+          accept="image/*"
+          class="hidden-input"
+          (change)="onFileSelected($event)"
+        />
+
+        @if (previewUrl()) {
+          <div class="preview-box">
+            <img [src]="previewUrl()" alt="Planta a consultar" class="preview-thumb" />
+            <div class="preview-details">
+              <strong>{{ selectedFile()?.name }}</strong>
+              <small>{{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB</small>
+            </div>
+            <button
+              type="button"
+              class="clear-btn"
+              (click)="$event.stopPropagation(); reset()"
+            >
+              Cambiar
+            </button>
+          </div>
+        } @else {
+          <div class="camera-icon-wrapper">
+            <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+          </div>
+          <p class="dropzone-title">
+            Subí una foto de cualquier planta para <span>consultar al instante</span>
+          </p>
+          <p class="dropzone-help">
+            Acepta fotos tomadas en la calle, viveros, captura de pantalla o de tu casa
+          </p>
+        }
+      </div>
+
+      <div class="card-footer">
+        <div class="scope-notice">
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+          <span>No consume cupo de plantas en tu cuenta</span>
+        </div>
+
+        <button
+          type="button"
+          class="primary-action-btn"
+          [disabled]="!selectedFile()"
+          (click)="simulateAnalysis()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+          <span>Analizar Planta</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    } @else {
+      <!-- Resultado recreativo simulado -->
+      <div class="result-view">
+        <div class="result-header">
+          <span class="material-symbols-outlined success-icon" aria-hidden="true">check_circle</span>
+          <div>
+            <span class="confidence-tag">RESULTADO RECREATIVO · 98% COINCIDENCIA</span>
+            <h2>Jacarandá · <i>Jacaranda mimosifolia</i></h2>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">park</span>
+            <div>
+              <strong>Hábito y Porte</strong>
+              <p>Árbol caducifolio nativo, común en veredas y parques urbanos.</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
+            <div>
+              <strong>Requerimiento de luz</strong>
+              <p>Sol directo pleno. Muy resistente una vez establecido.</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
+            <div>
+              <strong>Diagnóstico visual</strong>
+              <p>Follaje saludable sin signos aparentes de hongos o plagas.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="secondary-btn" (click)="reset()">
+            Consultar otra planta
+          </button>
+          <a routerLink="/plantas/metodo" class="primary-action-btn">
+            <span>Volver a Ficha de Planta</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Banner explicativo comparativo -->
+  <div class="comparison-grid">
+    <div class="comparison-item mode-recreational">
+      <span class="material-symbols-outlined icon-mode" aria-hidden="true">travel_explore</span>
+      <h4>Diagnóstico Recreativo</h4>
+      <ul>
+        <li>Consultá cualquier planta que veas sin registrarla.</li>
+        <li>No suma a tu lista de plantas personales.</li>
+        <li>Ideal para caminatas, fotos curiosas o dudas rápidas.</li>
+      </ul>
+    </div>
+    <div class="comparison-item mode-collection">
+      <span class="material-symbols-outlined icon-mode" aria-hidden="true">potted_plant</span>
+      <h4>Ficha de Planta (Mi Jardín)</h4>
+      <ul>
+        <li>Registra tu planta para seguimiento continuo.</li>
+        <li>Genera recordatorios inteligentes de riego y luz.</li>
+        <li>Permite conectar sensores IoT de humedad de sustrato.</li>
+      </ul>
+    </div>
+  </div>
+</div>
