@@ -15,5 +15,6 @@ export class AppShell {
     { path: '/diagnostico', label: 'Diagnóstico IA', icon: 'auto_awesome' },
     { path: '/calendario', label: 'Calendario', icon: 'calendar_month' },
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors' },
+    { path: '/viveros', label: 'Viveros cercanos', icon: 'location_on' },
   ];
 }

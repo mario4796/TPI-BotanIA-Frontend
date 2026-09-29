@@ -24,7 +24,6 @@ export const routes: Routes = [
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },
       
-      // --- TUS NUEVAS RUTAS ---
       {
         path: 'dispositivos',
         title: 'BotanIA · Dispositivos',
@@ -37,7 +36,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/viveros-cercanos/viveros-cercanos').then((m) => m.ViverosCercanos),
       }
-      // ------------------------
       
     ],
   },
