@@ -104,6 +104,14 @@ export const routes: Routes = [
 
       },
       {
+        path: 'diagnostico',
+        title: 'BotanIA · Diagnóstico Recreativo',
+        loadComponent: () =>
+          import('./pages/plants/recreational-diagnosis/recreational-diagnosis').then(
+            (m) => m.RecreationalDiagnosis,
+          )
+      },
+      {
         path: 'dispositivos',
         title: 'BotanIA · Dispositivos',
         loadComponent: () =>
