@@ -47,7 +47,7 @@ export class FichaOficial {
       id: 1,
       nombre: 'Jazmín Común',
       nombreCientifico: 'Jasminum officinale',
-      imagenUrl: 'jazmin.png', 
+      imagenUrl: 'jazmin.png',
       etiquetas: 'Jasminum officinale • Enredadera aromática • Planta de Balcón',
       descripcion: 'El Jazmín común requiere luz solar directa o filtrada muy brillante y un sustrato rico con excelente drenaje. Nuestra IA monitorea la humedad de la maceta cada 5 minutos para maximizar la fragancia.',
       sensor: { conectado: true, idUnidad: '#04' },
@@ -99,7 +99,7 @@ export class FichaOficial {
   ];
 
   // 3. Variable que el HTML va a renderizar (por defecto cargamos la posición 0)
-  plantaActual: PlantaFicha = this.plantasBD[2];
+  plantaActual: PlantaFicha = this.plantasBD[0];
 
 getColorStatusDot(): string {
   switch (this.plantaActual.diagnostico.colorTema) {

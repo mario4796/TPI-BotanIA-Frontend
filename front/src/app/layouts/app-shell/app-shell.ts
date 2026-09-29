@@ -47,7 +47,6 @@ export class AppShell {
   readonly navigation = [
     { path: '/inicio', label: 'Inicio', icon: 'dashboard' },
     { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant', exact: true },
-    { path: '/plantas/metodo', label: 'Ficha de Planta', icon: 'description', exact: true },
     { path: '/clima', label: 'Clima y cuidados', icon: 'partly_cloudy_day' },
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors', exact: true },
     { path: '/viveros', label: 'Viveros cercanos', icon: 'location_on', exact: true },

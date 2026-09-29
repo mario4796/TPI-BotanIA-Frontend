@@ -56,8 +56,7 @@ nav {
   gap: 30px;
   font-size: 14px;
 }
-nav a,
-nav .nav-disabled {
+nav a {
   color: #bec9bd;
 }
 nav a:hover,
@@ -223,12 +222,6 @@ h1 em {
   font-size: 15px;
   font-weight: 500;
 }
-.scene-action {
-  position: absolute;
-  inset: auto 18px 16px;
-  text-align: center;
-}
-
 .landing-manifesto {
   display: flex;
   justify-content: center;
@@ -541,8 +534,7 @@ h3 {
     flex-direction: column;
     gap: 6px;
   }
-  nav a,
-  nav .nav-disabled {
+  nav a {
     padding: 12px;
   }
   .landing-hero {

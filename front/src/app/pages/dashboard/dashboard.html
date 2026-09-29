@@ -4,9 +4,10 @@
     <h1>Buen día, Julián.</h1>
     <p>Hay dos alertas que necesitan tu atención. Empecemos por lo importante.</p>
   </div>
-  
+
   <div class="header-actions">
     <a routerLink="/diagnostico" class="recreational-button">
+      <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
       <span>Identificar planta</span>
       <span class="material-symbols-outlined icon-arrow" aria-hidden="true">arrow_forward</span>
     </a>
@@ -17,16 +18,12 @@
     </button>
   </div>
 </header>
-<!-- Botón Flotante exclusivo para Mobile (Oculto en Desktop) -->
-<a routerLink="/diagnostico" class="mobile-floating-camera" aria-label="Identificar planta">
-  <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
-</a>
 
 <section class="summary-grid" aria-label="Resumen del jardín">
   <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">potted_plant</span>
     <p>Plantas registradas</p><strong>3</strong><small>1 saludable · 2 por revisar</small>
   </article>
-  <article class="summary-card alert-card"><span class="card-icon material-symbols-outlined"
+  <article class="summary-card"><span class="card-icon material-symbols-outlined"
       aria-hidden="true">notifications_active</span>
     <p>Cuidados para hoy</p><strong>2</strong><small>1 riego · 1 control de humedad</small>
   </article>

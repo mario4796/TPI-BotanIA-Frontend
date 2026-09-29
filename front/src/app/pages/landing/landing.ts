@@ -60,7 +60,7 @@ export class Landing {
       title: 'Plan Gratuito',
       price: '$ 0',
       period: 'para siempre',
-      badge: 'Sin tarjeta',
+      badge: '',
       premium: false,
       features: [
         'Hasta 3 macetas monitoreadas',

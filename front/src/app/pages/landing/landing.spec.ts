@@ -48,15 +48,11 @@ describe('Landing', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('keeps the IoT store inactive and scrolls to the top from the logo', async () => {
+  it('scrolls to the top from the logo', async () => {
     TestBed.configureTestingModule({ imports: [Landing], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Landing);
     await fixture.whenStable();
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-
-    const store = fixture.nativeElement.querySelector('.nav-disabled');
-    expect(store.textContent.trim()).toBe('Tienda IoT');
-    expect(store.closest('a')).toBeNull();
 
     fixture.nativeElement.querySelector('.landing-header .landing-brand').click();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
