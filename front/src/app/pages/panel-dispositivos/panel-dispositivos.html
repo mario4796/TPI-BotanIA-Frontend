@@ -1,0 +1,167 @@
+<header class="page-header">
+  <div>
+    <h1>Sensores BotaniA</h1>
+    <p>Monitoreo de humedad en tiempo real con placas ESP32 vinculadas a tus macetas.</p>
+  </div>
+</header>
+
+<!-- Grilla de Dispositivos -->
+<div class="devices-grid">
+  
+  <!-- DISPOSITIVO 1: Tomates (Humedad OK) -->
+  <article class="summary-card device-card" title="Doble clic para ver historial de notificaciones">
+    <div class="device-image-wrapper">
+      <img src="https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&q=80&w=200&h=200" alt="Tomates" class="plant-thumb" />
+    </div>
+
+    <div class="device-content">
+      <div class="device-top">
+        <div class="device-title">
+          <span class="status-dot online"></span>
+          <h3>Mi Sensor Tomates <span class="device-number">#001</span></h3>
+          <button class="edit-btn" title="Renombrar dispositivo"><span class="material-symbols-outlined">edit</span></button>
+        </div>
+        <span class="tag tag--online">Conectado</span>
+      </div>
+
+      <div class="device-assignment">
+        <span class="material-symbols-outlined">potted_plant</span>
+        Asignado a: <strong>Tomates (Balcón)</strong>
+      </div>
+
+      <div class="reading device-metrics">
+        <div>
+          <span>PORCENTAJE DE HUMEDAD</span>
+          <strong class="text-cyan">58%</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DISPOSITIVO 2: Monstera (Desconectado) -->
+  <article class="summary-card device-card" title="Doble clic para ver historial de notificaciones">
+    <div class="device-image-wrapper">
+      <img src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&q=80&w=200&h=200" alt="Monstera" class="plant-thumb" />
+    </div>
+
+    <div class="device-content">
+      <div class="device-top">
+        <div class="device-title">
+          <span class="status-dot offline"></span>
+          <h3>Sensor Living <span class="device-number">#002</span></h3>
+          <button class="edit-btn" title="Renombrar dispositivo"><span class="material-symbols-outlined">edit</span></button>
+        </div>
+        <span class="tag tag--offline">Sin Conexión</span>
+      </div>
+
+      <div class="device-assignment">
+        <span class="material-symbols-outlined">potted_plant</span>
+        Asignado a: <strong>Monstera (Interior)</strong>
+      </div>
+
+      <div class="reading device-metrics">
+        <div>
+          <span>PORCENTAJE DE HUMEDAD</span>
+          <strong class="text-muted">-- %</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DISPOSITIVO 3: Albahaca (ALERTA DE RIEGO - Foto corregida) -->
+  <article class="summary-card device-card" title="Doble clic para ver historial de notificaciones">
+    <div class="device-image-wrapper">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpqv9dcjKCGBQ_7UL-W97iKcouhSIHrOFqIjBKlBoA9uwPCxFWSNK7A38P&s=10" alt="Albahaca" class="plant-thumb" />
+    </div>
+
+    <div class="device-content">
+      <div class="device-top">
+        <div class="device-title">
+          <span class="status-dot online"></span>
+          <h3>Aromáticas Cocina <span class="device-number">#003</span></h3>
+          <button class="edit-btn" title="Renombrar dispositivo"><span class="material-symbols-outlined">edit</span></button>
+        </div>
+        <span class="tag tag--online">Conectado</span>
+      </div>
+
+      <div class="device-assignment">
+        <span class="material-symbols-outlined">potted_plant</span>
+        Asignado a: <strong>Albahaca (Cocina)</strong>
+      </div>
+
+      <div class="reading device-metrics">
+        <div>
+          <span class="porcentaje">PORCENTAJE DE HUMEDAD</span>
+          <div class="metric-value-row">
+            <strong class="text-warning">32%</strong>
+            <span class="alert-pill"><span class="material-symbols-outlined">water_drop</span> Regar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DISPOSITIVO 4: Suculenta (ALERTA DE RIEGO) -->
+  <article class="summary-card device-card" title="Doble clic para ver historial de notificaciones">
+    <div class="device-image-wrapper">
+      <img src="https://images.unsplash.com/photo-1446071103084-c257b5f70672?auto=format&fit=crop&q=80&w=200&h=200" alt="Suculenta" class="plant-thumb" />
+    </div>
+
+    <div class="device-content">
+      <div class="device-top">
+        <div class="device-title">
+          <span class="status-dot online"></span>
+          <h3>Suculenta Ventana <span class="device-number">#004</span></h3>
+          <button class="edit-btn" title="Renombrar dispositivo"><span class="material-symbols-outlined">edit</span></button>
+        </div>
+        <span class="tag tag--online">Conectado</span>
+      </div>
+
+      <div class="device-assignment">
+        <span class="material-symbols-outlined">potted_plant</span>
+        Asignado a: <strong>Echeveria (Dormitorio)</strong>
+      </div>
+
+      <div class="reading device-metrics">
+        <div>
+          <span class="porcentaje">PORCENTAJE DE HUMEDAD</span>
+          <div class="metric-value-row">
+            <strong class="text-warning">15%</strong>
+            <span class="alert-pill"><span class="material-symbols-outlined">water_drop</span> Regar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DISPOSITIVO 5: Helecho (Humedad OK) -->
+  <article class="summary-card device-card" title="Doble clic para ver historial de notificaciones">
+    <div class="device-image-wrapper">
+      <img src="https://images.unsplash.com/photo-1453904300235-0f2f60b15b5d?auto=format&fit=crop&q=80&w=200&h=200" alt="Helecho" class="plant-thumb" />
+    </div>
+
+    <div class="device-content">
+      <div class="device-top">
+        <div class="device-title">
+          <span class="status-dot online"></span>
+          <h3>Helecho Baño <span class="device-number">#005</span></h3>
+          <button class="edit-btn" title="Renombrar dispositivo"><span class="material-symbols-outlined">edit</span></button>
+        </div>
+        <span class="tag tag--online">Conectado</span>
+      </div>
+
+      <div class="device-assignment">
+        <span class="material-symbols-outlined">potted_plant</span>
+        Asignado a: <strong>Helecho (Baño)</strong>
+      </div>
+
+      <div class="reading device-metrics">
+        <div>
+          <span>PORCENTAJE DE HUMEDAD</span>
+          <strong class="text-cyan">75%</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</div>
