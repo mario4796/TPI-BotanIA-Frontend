@@ -1,21 +1,16 @@
 <a class="skip-link" href="#main-content">Ir al contenido</a>
 <div class="app-layout">
   <aside class="sidebar">
-    <a class="brand" routerLink="/" aria-label="BotanIA, inicio">
-      <img src="/botania-logo.svg" alt="BotanIA" width="545" height="120" />
+    <a class="brand" routerLink="/inicio" aria-label="BotanIA, ir al inicio">
+      <img src="/botania-logo.svg" alt="BotanIA" width="2803" height="1082" />
     </a>
 
-    <p class="nav-label">MI ESPACIO VERDE</p>
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
-        <a
-          [routerLink]="item.path"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
-          {{ item.label }}
-        </a>
+      <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">{{ item.icon }}</span>
+        <span class="nav-text">{{ item.label }}</span>
+      </a>
       }
     </nav>
 
@@ -23,19 +18,20 @@
       <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
       <h2>Pequeños cuidados.<br />Grandes cambios.</h2>
       <p>Revisá hoy lo que tus plantas necesitan mañana.</p>
-      <a routerLink="/">Ver recomendaciones →</a>
+      <a routerLink="/inicio">Ver recomendaciones →</a>
     </div>
 
-    <a routerLink="/perfil" class="profile-link">
-      <span class="avatar">J</span>
-      <span>Julián<small>Mi jardín personal</small></span>
-      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    <a routerLink="/perfil" routerLinkActive="active" class="profile-link"
+      aria-label="Ir a Mi perfil de Julián Álvarez">
+      <img class="avatar" src="/julian-alvarez-profile.png" alt="" width="96" height="96" />
+      <span class="profile-summary"><strong>Julián Álvarez</strong><small>Mi perfil</small></span>
+      <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
     </a>
   </aside>
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
-      <span>Mi jardín <span class="breadcrumb">/ Panel general</span></span>
+      <span>Mi jardín <span class="breadcrumb">/ {{ currentSection }}</span></span>
       <app-weather-widget />
     </div>
     <router-outlet />

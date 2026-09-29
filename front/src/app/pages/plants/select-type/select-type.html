@@ -1,0 +1,73 @@
+<div class="selection-container">
+  <header class="header-section">
+    <a routerLink="/plantas" class="back-link">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      <span>Volver a Mis plantas</span>
+    </a>
+    <h1 class="main-title">Sumá una nueva planta a tu colección</h1>
+    <p class="subtitle">
+      Elegí si vas a iniciar una semilla en almácigo o registrar una planta ya desarrollada. Nuestro sistema
+      botánico calibrará los parámetros ideales de riego, germinación y fotoperiodo.
+    </p>
+  </header>
+
+  <div class="cards-grid">
+    <!-- Tarjeta Semilla -->
+    <article class="type-card" (click)="onSelectSeed()">
+      <div class="card-bg-wrap">
+        <img
+          src="/assets/seed-card.jpg"
+          alt="Semilla germinando en almácigo"
+          class="card-img"
+          loading="eager"
+        />
+        <div class="card-gradient-overlay"></div>
+      </div>
+
+      <div class="card-content">
+        <h2 class="card-title">Semilla</h2>
+        <p class="card-description">
+          Seguimiento desde la siembra, control de humedad de sustrato inicial y recordatorios de trasplante.
+        </p>
+        <button
+          type="button"
+          class="action-button seed-btn"
+          (click)="$event.stopPropagation(); onSelectSeed()"
+          aria-label="Cargar Semilla"
+        >
+          <span>Cargar Semilla</span>
+          <span class="material-symbols-outlined icon-arrow" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- Tarjeta Planta en Maceta -->
+    <article class="type-card" (click)="onSelectPlant()">
+      <div class="card-bg-wrap">
+        <img
+          src="/assets/plant-card.jpg"
+          alt="Planta en maceta en interior"
+          class="card-img"
+          loading="eager"
+        />
+        <div class="card-gradient-overlay"></div>
+      </div>
+
+      <div class="card-content">
+        <h2 class="card-title">Planta en Maceta</h2>
+        <p class="card-description">
+          Diagnóstico instantáneo, recordatorio de riego y enlace a sensores de humedad.
+        </p>
+        <button
+          type="button"
+          class="action-button plant-btn"
+          (click)="$event.stopPropagation(); onSelectPlant()"
+          aria-label="Cargar Planta"
+        >
+          <span>Cargar Planta</span>
+          <span class="material-symbols-outlined icon-arrow" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </article>
+  </div>
+</div>
