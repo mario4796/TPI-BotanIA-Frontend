@@ -2,34 +2,70 @@
   <div>
     <p class="eyebrow">TU ESPACIO VERDE, MÁS CONECTADO</p>
     <h1>Buen día, Julián.</h1>
-    <p>Hay dos plantas que necesitan tu atención. Empecemos por lo importante.</p>
+    <p>Hay dos alertas que necesitan tu atención. Empecemos por lo importante.</p>
   </div>
-  <a class="primary-button" routerLink="/plantas"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nueva planta</a>
+  <button class="primary-button" type="button" routerLink="/plantas/nueva"><span class="material-symbols-outlined"
+      aria-hidden="true">add</span>Nueva planta</button>
 </header>
 
 <section class="summary-grid" aria-label="Resumen del jardín">
-  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">potted_plant</span><p>Plantas registradas</p><strong>6</strong><small>4 saludables · 2 por revisar</small></article>
-  <article class="summary-card alert-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">notifications_active</span><p>Cuidados para hoy</p><strong>2</strong><small>1 riego · 1 control de humedad</small></article>
-  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">water_drop</span><p>Consumo de agua</p><strong>8,4 <em>L/día</em></strong><small>Promedio de los últimos 7 días</small></article>
-  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">sensors</span><p>Dispositivos</p><strong>3 <em>activos</em></strong><small>Todos conectados</small></article>
+  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">potted_plant</span>
+    <p>Plantas registradas</p><strong>3</strong><small>1 saludable · 2 por revisar</small>
+  </article>
+  <article class="summary-card alert-card"><span class="card-icon material-symbols-outlined"
+      aria-hidden="true">notifications_active</span>
+    <p>Cuidados para hoy</p><strong>2</strong><small>1 riego · 1 control de humedad</small>
+  </article>
+  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">water_drop</span>
+    <p>Próximas lluvias</p><strong>En 3 días</strong><small>Sin precipitaciones hoy</small>
+  </article>
+  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">sensors</span>
+    <p>Dispositivos</p><strong>1 <em>activo</em></strong><small>ESP32 conectado</small>
+  </article>
 </section>
 
 <section class="focus-card">
-  <div class="focus-copy"><span class="tag">PRIORIDAD DE HOY</span><h2>Tu albahaca necesita agua</h2><p>La humedad actual está por debajo de su rango ideal. Regá de forma moderada y volvé a medir en 30 minutos.</p><button class="secondary-button" type="button">Ver recomendación completa <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button></div>
-  <div class="focus-metric"><span>HUMEDAD ACTUAL</span><strong>28<small>%</small></strong><p>Ideal: 50–65%</p><div class="meter"><i style="width: 28%"></i><b style="left: 50%"></b><b style="left: 65%"></b></div><em>Fuera del rango ideal</em></div>
+  <div class="focus-copy">
+    <span class="tag">ATENCIÓN REQUERIDA</span>
+    <h2>Alertas críticas</h2>
+    <p>Revisá las condiciones de tus plantas y del espacio.</p>
+    <div class="alert-list">
+      @for (alert of alerts; track alert.title) {
+      <article class="alert-item" [class]="alert.severity">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ alert.icon }}</span>
+        <div><strong>{{ alert.title }}</strong>
+          <p>{{ alert.description }}</p>
+        </div>
+        <small>{{ alert.label }}</small>
+      </article>
+      }
+    </div>
+  </div>
+  <div class="focus-metric battery-panel">
+    <div class="battery-heading"><span>DISPOSITIVO</span><span class="battery-status">BATERÍA BAJA</span></div>
+    <h3>ESP32 · Philodendron</h3>
+    <strong>15<small>%</small></strong>
+    <p>El sensor de Philodendron requiere carga solar.</p>
+    <div class="meter"><i style="width: 15%"></i></div>
+    <em>Carga pendiente</em>
+  </div>
 </section>
 
-<div class="section-heading"><div><h2>Estado de tus plantas</h2><p>Valores actuales y recomendaciones para cada especie.</p></div><a routerLink="/plantas">Ver todas →</a></div>
+<div class="section-heading">
+  <div>
+    <h2>Plantas activas</h2>
+    <p>Estado y próximo riego de cada planta.</p>
+  </div><a href="/plantas">Ver todas en Mis plantas →</a>
+</div>
 <section class="plants-grid">
   @for (plant of plants; track plant.name) {
-    <article class="plant-card">
-      <div class="plant-top"><span class="plant-icon material-symbols-outlined" aria-hidden="true">{{ plant.icon }}</span><span class="status" [class]="plant.statusClass">{{ plant.status }}</span></div>
-      <p class="location"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ plant.location }}</p>
-      <h3>{{ plant.name }}</h3><p class="scientific">{{ plant.scientificName }}</p>
-      <div class="reading"><div><span>HUMEDAD ACTUAL</span><strong>{{ plant.moisture }}%</strong></div><div><span>RANGO IDEAL</span><b>{{ plant.ideal }}</b></div></div>
-      <div class="plant-action"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ plant.nextAction }}</div>
-    </article>
+  <article class="plant-card">
+    <div class="plant-top"><span class="plant-icon material-symbols-outlined" aria-hidden="true">{{ plant.icon
+        }}</span><span class="status" [class]="plant.statusClass">{{ plant.status }}</span></div>
+    <h3>{{ plant.name }}</h3>
+    <div class="plant-info"><span>TIPO</span><strong>{{ plant.kind }}</strong></div>
+    <div class="plant-action"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span
+        class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong></div>
+  </article>
   }
 </section>
-
-<aside class="status-note"><span class="material-symbols-outlined" aria-hidden="true">info</span><div><strong>¿Cómo calculamos el estado?</strong><p>Comparamos humedad del sustrato, temperatura y necesidades de cada especie. “Saludable” está dentro del rango ideal; “estrés leve” indica un desvío moderado; “necesita agua” requiere una acción próxima.</p></div></aside>

@@ -3,13 +3,18 @@ import { RouterLink } from '@angular/router';
 
 interface PlantCard {
   name: string;
-  scientificName: string;
-  location: string;
+  kind: string;
   status: string;
-  statusClass: 'healthy' | 'attention' | 'warning';
-  moisture: number;
-  ideal: string;
-  nextAction: string;
+  statusClass: 'healthy' | 'attention' | 'critical';
+  nextWatering: string;
+  icon: string;
+}
+
+interface AlertItem {
+  title: string;
+  description: string;
+  label: string;
+  severity: 'critical' | 'warning';
   icon: string;
 }
 
@@ -21,8 +26,13 @@ interface PlantCard {
 })
 export class Dashboard {
   readonly plants: PlantCard[] = [
-    { name: 'Monstera', scientificName: 'Monstera deliciosa', location: 'Living', status: 'Saludable', statusClass: 'healthy', moisture: 64, ideal: '55–70%', nextAction: 'Revisar en 2 días', icon: 'psychiatry' },
-    { name: 'Albahaca', scientificName: 'Ocimum basilicum', location: 'Cocina', status: 'Necesita agua', statusClass: 'warning', moisture: 28, ideal: '50–65%', nextAction: 'Regar hoy', icon: 'eco' },
-    { name: 'Suculenta', scientificName: 'Echeveria elegans', location: 'Balcón', status: 'Estrés leve', statusClass: 'attention', moisture: 42, ideal: '20–35%', nextAction: 'Evitar riego', icon: 'potted_plant' },
+    { name: 'Philodendron', kind: 'Planta · Maceta', status: 'Saludable', statusClass: 'healthy', nextWatering: 'En ~18 horas', icon: 'psychiatry' },
+    { name: 'Poto', kind: 'Planta · Maceta', status: 'Atender', statusClass: 'attention', nextWatering: 'En ~4 horas', icon: 'eco' },
+    { name: 'Sansevieria', kind: 'Planta · Maceta', status: 'Crítica', statusClass: 'critical', nextWatering: 'Riego inmediato', icon: 'potted_plant' },
+  ];
+
+  readonly alerts: AlertItem[] = [
+    { title: 'Sansevieria · Humedad crítica (12%)', description: 'Sustrato seco en Maceta Living. Riego inmediato sugerido.', label: 'Urgente', severity: 'critical', icon: 'water_drop' },
+    { title: 'Temperatura elevada en balcón (31°C)', description: 'Fuerte radiación directa sobre Poto. Mover a semisombra.', label: 'Atención', severity: 'warning', icon: 'device_thermostat' },
   ];
 }

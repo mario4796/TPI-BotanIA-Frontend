@@ -40,17 +40,16 @@ button:disabled { cursor: not-allowed; }
 
 app-landing .landing-brand .botania-logo {
   display: block;
-  width: 180px;
+  width: 160px;
   line-height: 0;
 }
 app-landing .landing-brand .botania-logo img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 545 / 120;
 }
-app-landing .landing-footer .landing-brand .botania-logo { width: 150px; }
+app-landing .landing-footer .landing-brand .botania-logo { width: 140px; }
 @media (max-width: 700px) {
-  app-landing .landing-brand .botania-logo { width: 145px; }
+  app-landing .landing-brand .botania-logo { width: 135px; }
   app-landing .landing-footer .landing-brand .botania-logo { width: 130px; }
 }

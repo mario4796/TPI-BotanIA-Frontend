@@ -52,6 +52,11 @@ export class CreatePlant {
     this.identificationMethod.set(type === 'seed' ? 'manual' : null);
   }
 
+  startRegistration(type: Exclude<RegisterType, null>): void {
+    this.chooseType(type);
+    this.goTo(2);
+  }
+
   goTo(step: number): void {
     this.activeStep.set(step);
     window.scrollTo({ top: 0, behavior: 'smooth' });
