@@ -1,0 +1,363 @@
+/* Contenedor principal */
+.ficha-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Tipografía general de la vista */
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem 0;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    color: var(--muted);
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* 1. CAMBIO CLAVE: Hacer que ambas tarjetas midan exactamente lo mismo */
+.ficha-grid {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 1.5rem;
+    align-items: stretch;
+    /* <-- Cambiar 'start' por 'stretch' */
+}
+
+@media (max-width: 992px) {
+    .ficha-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Tarjetas (Cards) */
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Elementos de la Planta (Columna Izquierda) */
+.card-image-container {
+    flex-grow: 1;
+    width: 100%;
+    height: 300px;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background-color: #08100b;
+    /* bg-surface-container-lowest */
+}
+
+.card-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.card-left {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* 1. Hacemos que el contenedor rojo ocupe todo el espacio sobrante */
+.card-left .form-group {
+    display: flex;
+    flex-direction: column;
+
+    /* justify-content: center; mantendrá el título, input y texto agrupados pero centrados en el espacio vacío */
+    /* justify-content: space-evenly; separará el título, el input y el texto de ayuda repartiéndolos por todo el contenedor rojo */
+    justify-content: between;
+
+    margin: 0;
+    /* Quitamos márgenes superiores e inferiores que puedan interferir */
+}
+
+/* 2. Quitamos el margen automático del contenedor azul para que el rojo pueda estirarse sin restricciones */
+.card-left .action-container.mt-auto {
+    margin-top: 0;
+}
+
+/* Empuja el contenedor del botón (y su nueva leyenda) bien hacia abajo */
+.card-left .action-container.mt-auto {
+    margin-top: auto;
+}
+
+/* Agrandamiento de fuentes y paddings para mejor proporción visual */
+
+
+.card-left .input-control {
+    padding: 0.875rem 1.25rem;
+    font-size: 1.125rem;
+}
+
+.card-left .form-hint {
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+/* Alineación exacta de los botones */
+.card-right .form-hint {
+    margin: 0;
+    /* Previene desalineaciones por márgenes automáticos de la etiqueta <p> */
+}
+
+/* Quitamos el truco del ::after que habíamos usado antes porque ya no es necesario */
+.card-left .action-container::after {
+    display: none;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: between;
+    gap: 0.375rem;
+}
+
+.form-label {
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+.input-control {
+    background-color: #08100b;
+    border: 1px solid var(--line);
+    color: #edf2e9;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    width: 100%;
+    transition: border-color 0.2s;
+}
+
+.input-control:focus {
+    outline: none;
+    border-color: var(--lime);
+}
+
+.form-hint {
+    font-size: 0.6875rem;
+    /* 11px */
+    color: var(--muted);
+    line-height: 1.2;
+}
+
+.text-xs {
+    font-size: 0.75rem;
+}
+
+.text-s {
+    font-size: 1rem;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-cyan{
+    color: var(--cyan);
+}
+
+.text-amber{
+    color: var(--amber);
+}
+
+.text-lime{
+    color: var(--lime);
+}
+
+/* Botones */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--lime);
+    color: #00311f;
+    /* Texto oscuro para el botón lime */
+}
+
+.btn-primary:hover {
+    background-color: #a8d56b;
+    /* Un lime ligeramente más oscuro */
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.action-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+/* 4. Igualar la altura de las leyendas para alinear los botones milimétricamente */
+.action-container .form-hint {
+    min-height: 2.5rem;
+    /* Reserva espacio fijo sin importar si el texto ocupa 1 o 2 líneas */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin: 0;
+    /* Previene desalineaciones por márgenes automáticos de la etiqueta <p> */
+}
+
+.mt-auto {
+    margin-top: auto;
+}
+
+/* Tipografía de Ficha (Columna Derecha) */
+.plant-header {
+    display: flex;
+    flex-direction: column;
+}
+
+.plant-name {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.plant-scientific {
+    font-size: 0.6875rem;
+    /* 11px */
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.125rem;
+    font-family: 'JetBrains Mono', monospace;
+    /* Si estás usando font mono para labels */
+}
+
+/* Grilla de estadísticas */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.stat-box {
+    background-color: #19211c;
+    /* bg-surface-container */
+    border: 1px solid rgba(37, 54, 43, 0.6);
+    /* outline-variant/60 */
+    border-radius: 0.5rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-full {
+    grid-column: span 2;
+}
+
+.stat-label,
+.section-label {
+    font-size: 0.625rem;
+    /* 10px */
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+.stat-value {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+/* Secciones de cuidados y advertencias */
+.care-section,
+.warnings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.care-header {
+    display: flex;
+    flex-direction: column;
+}
+
+.section-hint {
+    font-size: 0.6875rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.125rem;
+}
+
+.care-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.care-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.care-item-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--lime);
+}
+
+.care-item-desc {
+    font-size: 1rem;
+    color: #bccabb;
+    /* on-surface-variant */
+}
+
+.warnings-list {
+    margin: 0;
+    padding-left: 1rem;
+    color: #bccabb;
+    font-size: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.warnings-list li::marker {
+    color: var(--muted);
+}

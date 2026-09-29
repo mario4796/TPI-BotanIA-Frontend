@@ -1,9 +1,9 @@
-<a class="landing-skip" href="/landing#contenido">Ir al contenido</a>
+<a class="landing-skip" href="/#contenido">Ir al contenido</a>
 <header class="landing-header">
   <div class="nav-container">
-    <a class="landing-brand" routerLink="/landing" aria-label="BotanIA, inicio"
+    <a class="landing-brand" routerLink="/" aria-label="BotanIA, inicio"
       ><span class="botania-logo"
-        ><img src="/botania-logo.svg" alt="BotanIA" width="545" height="120" /></span
+        ><img src="/botania-logo.svg" alt="BotanIA" width="2803" height="1082" /></span
     ></a>
     <button
       class="menu-toggle"
@@ -18,10 +18,12 @@
       }}</span>
     </button>
     <nav id="landing-nav" [class.is-open]="menuOpen()" aria-label="Navegación de la landing">
-      <a href="/landing#beneficios" (click)="menuOpen.set(false)">Beneficios</a
-      ><a href="/landing#como-funciona" (click)="menuOpen.set(false)">Cómo funciona</a
-      ><a href="/landing#planes" (click)="menuOpen.set(false)">Planes</a
-      ><a class="nav-demo" routerLink="/"
+      <a href="/#beneficios" (click)="menuOpen.set(false)">Beneficios</a
+      ><a href="/#como-funciona" (click)="menuOpen.set(false)">Cómo funciona</a
+      ><a href="/#planes" (click)="menuOpen.set(false)">Planes</a
+      ><a href="/#planes" (click)="menuOpen.set(false)">Tienda IoT</a
+      ><span class="nav-login" aria-disabled="true">Ingresar</span
+      ><a class="nav-demo" routerLink="/inicio"
         >Entrar a BotanIA
         <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a
       >
@@ -34,21 +36,20 @@
       <p class="landing-eyebrow"><span></span> TECNOLOGÍA CON RAÍCES</p>
       <h1>Dale espacio<br />a lo que <em>crece.</em></h1>
       <p class="hero-description">
-        Tus plantas, sus fichas y sus cuidados. Todo en un mismo lugar.
+        <strong>Un buen día para crecer.</strong> Tus macetas, sus fichas y cuidados inteligentes en un solo lugar. Sin complicaciones.
       </p>
       <div class="hero-actions">
-        <a class="landing-button" routerLink="/"
-          >Conocer BotanIA
+        <a class="landing-button" routerLink="/inicio"
+          >Comenzá Gratis
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a
-        ><a class="quiet-link" href="/landing#como-funciona"
+        ><a class="quiet-link" href="/#como-funciona"
           >Así funciona <span class="material-symbols-outlined" aria-hidden="true">south</span></a
         >
       </div>
     </div>
     <div class="garden-scene" aria-label="Ilustración de un potus con sus cuidados">
       <div class="scene-topline">
-        <span>CONOCÉ TU POTUS</span
-        ><span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+        <span>NODO BALCÓN #01</span><span class="feature-detail">En equilibrio</span>
       </div>
       <svg class="hero-plant" viewBox="0 0 440 440" aria-hidden="true">
         <defs>
@@ -86,15 +87,16 @@
       </svg>
       <div class="care-float sunlight">
         <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
-        <div><small>LUZ</small><b>Brillante e indirecta</b></div>
+        <div><small>LUZ</small><b>Brillante e indirecta</b><small>Balcón Este · 75%</small></div>
       </div>
       <div class="care-float water">
         <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
-        <div><small>AGUA</small><b>Riego moderado, sin encharcar</b></div>
+        <div><small>AGUA</small><b>Riego moderado</b><small>Sustrato húmedo (62%)</small></div>
       </div>
-      <div class="scene-caption">
-        <div><strong>Potus</strong><span>Epipremnum aureum</span></div>
+      <div class="scene-caption care-float">
+        <div><small>EPIPREMNUM AUREUM</small><strong>Potus Colgante</strong><small>SUSTRATO · Turba - Perlita</small></div>
       </div>
+      <div class="scene-action feature-detail"><span class="material-symbols-outlined" aria-hidden="true">water_drop</span>Probar riego dosificado (40 ml)</div>
     </div>
   </section>
   <div class="landing-manifesto">
@@ -170,7 +172,7 @@
                 </li>
               }
             </ul>
-            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/">{{
+            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/inicio">{{
               plan.action
             }}</a>
           </article>
@@ -180,10 +182,10 @@
   </section>
 </main>
 <footer class="landing-container landing-footer">
-  <a class="landing-brand" routerLink="/landing" aria-label="BotanIA, inicio"
+  <a class="landing-brand" routerLink="/" aria-label="BotanIA, inicio"
     ><span class="botania-logo"
-      ><img src="/botania-logo.svg" alt="BotanIA" width="545" height="120" /></span
+      ><img src="/botania-logo.svg" alt="BotanIA" width="2803" height="1082" /></span
   ></a>
-  <p>Cultivá con inteligencia. Cuidá con intención.</p>
-  <span>BotanIA · 2026</span>
+  <p><strong>BotanIA Eco-Tech</strong><span>· Un buen día para crecer</span></p>
+  <span>Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
 </footer>
