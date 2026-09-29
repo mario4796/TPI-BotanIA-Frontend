@@ -23,6 +23,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/plants/create-plant').then((m) => m.CreatePlant),
       },
+      {
+        path: 'ficha-provisoria',
+        title: 'BotanIA · Ficha provisoria',
+        loadComponent: () =>
+          import('./pages/ficha-provisoria/ficha-provisoria').then((m) => m.FichaProvisoria),
+      },
+      {
+        path: 'ficha/:id',
+        title: 'BotanIA · Ficha de planta',
+        loadComponent: () =>
+          import('./pages/ficha-oficial/ficha-oficial').then((m) => m.FichaOficial),
+
+      }
+
     ],
   },
   { path: '**', redirectTo: '' },
