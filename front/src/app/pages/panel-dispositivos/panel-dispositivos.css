@@ -85,8 +85,10 @@ h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 500; lette
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
 }
+
+.device-heading { min-width: 0; }
 
 .device-title {
   display: grid;
@@ -128,16 +130,19 @@ h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 500; lette
 .tag { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 20px; font-size: 10px; line-height: 1.15; letter-spacing: 1px; font-weight: 500; white-space: nowrap; }
 .tag--online { color: var(--lime); border-color: #3b5735; background-color: #1a2a1b; }
 .tag--offline { color: #d84c4c; border-color: #5c3535; background-color: #2a1a1a; }
+.device-status-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.tag--automatic { color: var(--cyan); border-color: #30565c; background-color: #152a2d; }
+.tag--manual { color: var(--amber); border-color: #776129; background-color: #302819; }
 
 .device-assignment {
   display: flex; align-items: center; gap: 6px;
   color: var(--muted); font-size: 14px; /* Aumentado */
-  margin-bottom: 20px;
+  margin: 8px 0 0;
 }
 .device-assignment .material-symbols-outlined { font-size: 18px; } /* Aumentado */
 .device-assignment strong { color: var(--edf2e9); font-weight: 500; }
 
-/* Sección de la humedad */
+/* Lecturas de humedad del suelo y luminosidad */
 .reading {
   display: flex;
   justify-content: space-between;
@@ -147,7 +152,11 @@ h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 500; lette
   margin-top: auto; 
 }
 
-.reading span { display: block; color: var(--muted); font-size: 10px; letter-spacing: 1px; } /* Aumentado */
+.device-metrics { flex-wrap: wrap; gap: 18px 24px; align-items: flex-start; }
+.device-metrics > div { min-width: 0; }
+.text-light { color: #fff; }
+
+.reading > div > span { display: block; color: var(--muted); font-size: 10px; letter-spacing: 1px; } /* Aumentado */
 .reading strong { display: block; margin-top: 6px; font-size: 28px; font-weight: 500; } /* Aumentado */
 .text-cyan { color: var(--cyan) !important; }
 .text-muted { color: #6b7a70 !important; }
@@ -176,9 +185,12 @@ h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 500; lette
 .metric-value-row {
     display: flex;
     align-items: center;
-    gap: 18px;
-    margin-top: 7px;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
 }
+
+.metric-value-row strong { margin-top: 0; line-height: 1.2; }
 
 .text-warning {
     color: var(--amber) !important;
@@ -188,21 +200,28 @@ h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 500; lette
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    min-height: 42px;
-    gap: 7px;
-    padding: 9px 16px;
+    min-height: 32px;
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 5px 9px;
     border: 1px solid #776129;
-    border-radius: 10px;
+    border-radius: 8px;
 
     background: #4a3b1c;
     color: #f0c75e;
-    font-size: 14px !important;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.2;
     font-weight: 600; 
 
     white-space: nowrap;
 
     letter-spacing: 0;
+    cursor: pointer;
 }
+
+.reading .alert-pill:hover { background: #5b4821; border-color: #a08336; }
+.reading .alert-pill:focus-visible { outline: 2px solid #f0c75e; outline-offset: 3px; }
 
 /* Ícono de gota */
 .reading .alert-pill .material-symbols-outlined {
@@ -210,5 +229,6 @@ h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 500; lette
     align-items: center;
     justify-content: center;
 
-    font-size: 21px;
+    font-size: 17px;
+    line-height: 1;
 }

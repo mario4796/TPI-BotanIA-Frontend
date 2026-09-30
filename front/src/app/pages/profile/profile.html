@@ -6,7 +6,6 @@
     </div>
     <div><p class="eyebrow">MI CUENTA</p><h1>Julián Álvarez</h1><p>Administrá tus datos, tu ubicación y cómo querés recibir novedades de tu jardín.</p></div>
   </div>
-  <span class="demo-badge"><span class="material-symbols-outlined" aria-hidden="true">science</span>Datos de demostración</span>
 </header>
 
 <nav class="profile-tabs" aria-label="Secciones del perfil">
@@ -35,9 +34,13 @@
       <div class="card-heading"><span class="material-symbols-outlined" aria-hidden="true">home_pin</span><div><h3>Clima y ubicación</h3><p>Configurá la ubicación y las unidades usadas para el pronóstico y las recomendaciones.</p></div></div>
       <div class="form-grid">
         <label><span>Nombre del lugar</span><input type="text" [(ngModel)]="locationName" /></label>
-        <label><span>Unidad de temperatura</span><select [(ngModel)]="temperatureUnit"><option>Celsius (°C)</option><option>Fahrenheit (°F)</option></select></label>
+        <label><span>Dirección</span><input type="text" [(ngModel)]="address" autocomplete="street-address" placeholder="Calle y número" /></label>
+        <label class="full"><span>Unidad de temperatura</span><select [(ngModel)]="temperatureUnit"><option>Celsius (°C)</option><option>Fahrenheit (°F)</option></select></label>
       </div>
       <p class="location-note"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>Ubicación climática actual: Buenos Aires, CABA</p>
+      <div class="climate-actions">
+        <button type="button"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar cambios</button>
+      </div>
     </section>
   </div>
 }
@@ -89,11 +92,3 @@
   </section>
 }
 
-<div class="save-bar">
-  <p><span class="material-symbols-outlined" aria-hidden="true">info</span>Los cambios se guardan únicamente en esta demostración.</p>
-  <button type="button" (click)="save()"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar cambios</button>
-</div>
-
-@if (saved()) {
-  <div class="toast" role="status"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Cambios guardados correctamente</div>
-}
