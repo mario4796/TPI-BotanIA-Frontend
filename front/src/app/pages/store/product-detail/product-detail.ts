@@ -27,7 +27,7 @@ export class ProductDetail {
       spec1: 'Incluye: Maceta + Bomba 5V + Sensor + ESP32',
       spec2: 'Capacidad de reserva: 1.5 Litros',
       price: '$60.000 ARS',
-      imageUrl: '/kit-botania.jpg',
+      imageUrl: '/products/kit-botania.jpg',
     },
   ]
 }

@@ -135,7 +135,9 @@
             <div class="step-content">
               <div class="step-heading"><span>04</span><div><h2>Todo listo para empezar</h2><p>Revisá la información antes de crear la ficha.</p></div></div>
               <div class="review-layout">
-                <article class="review-hero"><span class="material-symbols-outlined" aria-hidden="true">{{ registerType() === 'seed' ? 'grain' : 'psychiatry' }}</span><small>{{ typeLabel() }} · {{ environmentLabel() }}</small><h3>{{ customName }}</h3><p>{{ commonName }} <i>{{ scientificName }}</i></p></article>
+                <article class="review-hero">
+                  <img class="imgjazmin"  src="/jazmin.png"><img>
+                  <small>{{ typeLabel() }} · {{ environmentLabel() }}</small><h3>{{ customName }}</h3><p>{{ commonName }} <i>{{ scientificName }}</i></p></article>
                 <dl class="review-list">
                   <div><dt>Identificación</dt><dd>{{ methodLabel() }}</dd></div>
                   <div><dt>Ubicación</dt><dd>{{ room }} · Buenos Aires</dd></div>
@@ -145,7 +147,6 @@
                   @if (registerType() === 'seed') { <div><dt>Cantidad</dt><dd>{{ quantity }} semillas</dd></div> }
                 </dl>
               </div>
-              <p class="mock-notice"><span class="material-symbols-outlined" aria-hidden="true">science</span>Esta es una simulación. La ficha se perderá al recargar la página.</p>
               <div class="step-actions"><button class="text-button" type="button" (click)="goTo(3)">Editar información</button><button class="primary-button" type="button" (click)="createMockRecord()">Crear ficha <span class="material-symbols-outlined" aria-hidden="true">check</span></button></div>
             </div>
           </ng-template>

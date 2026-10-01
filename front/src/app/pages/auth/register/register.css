@@ -153,7 +153,7 @@ h2 {
   padding: 0 80px 60px;
   background: 
     linear-gradient(140deg, rgba(20, 38, 23, 0.50) 0%, rgba(12, 22, 14, 0.60) 100%),
-    url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwYJO6jgZFTOu_19ohkHDHFbARwCENjnK-mSC8zRmJ0A&s=10') center/cover no-repeat;
+    url('/login&register/imagen-recuperar.jpg') center/cover no-repeat;
 }
 
 .overlay-panel * {
