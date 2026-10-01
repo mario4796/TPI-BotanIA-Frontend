@@ -122,10 +122,10 @@ export class Climate {
 
   plantImage(name: string): string {
     const images: Record<string, string> = {
-      Albahaca: '/plant-albahaca.jpg',
-      Monstera: '/plant-monstera.jpg',
-      Suculenta: '/plant-suculenta.jpg',
+      Albahaca: '/plants/plant-albahaca.jpg',
+      Monstera: '/plants/plant-monstera.jpg',
+      Suculenta: '/plants/plant-suculenta.jpg',
     };
-    return images[name] ?? '/plant-suculenta.jpg';
+    return images[name] ?? '/plants/plant-suculenta.jpg';
   }
 }
