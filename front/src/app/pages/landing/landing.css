@@ -153,10 +153,7 @@ h1 em {
   position: relative;
   min-width: 0;
   height: 486px;
-  border: 1px solid #34442d;
-  border-radius: 24px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 40%, #465c32, #253421 60%, #1b281b);
 }
 .scene-topline {
   position: absolute;
@@ -168,13 +165,15 @@ h1 em {
   font-size: 9px;
   letter-spacing: 1.7px;
 }
-.hero-plant {
+.hero-plant-video {
   position: absolute;
-  width: 360px;
-  height: 360px;
+  width: 100%;
+  height: 100%;
   left: 50%;
-  top: 46px;
   transform: translateX(-50%);
+  object-fit: cover;
+  border-radius: 16px;
+  z-index: 1;
 }
 .care-float {
   position: absolute;

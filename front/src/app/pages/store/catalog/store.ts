@@ -25,7 +25,7 @@ export class Store {
     spec1: 'Compatibilidad: ESP32 / Arduino (3.3V - 5V DC)',
     spec2: 'Tecnología: Capacitiva resistente a la corrosión',
     price: '$3.500 ARS',
-    imageUrl: '/sensor-humedad.jpg',
+    imageUrl: '/products/sensor-humedad.jpg',
   },
   {
     id: 'electrovalvula-12v',
@@ -34,7 +34,7 @@ export class Store {
     spec1: 'Rosca / Conexión: 1/2 Pulgada (12V DC)',
     spec2: 'Uso: Jardinería, acuarios y sistemas de riego',
     price: '$8.900 ARS',
-    imageUrl: '/valvula-solenoide.jpg',
+    imageUrl: '/products/valvula-solenoide.jpg',
   },
   {
     id: 'panel-solar-5w',
@@ -43,7 +43,7 @@ export class Store {
     spec1: 'Conexión: USB Tipo C (5.4V / 6.8V)',
     spec2: 'Protección: Estanqueidad IP65 exterior',
     price: '$70.000 ARS',
-    imageUrl: '/panel-solar.jpg',
+    imageUrl: '/products/panel-solar.jpg',
   },
   {
     id: 'lampara-cultivo-full-spectrum',
@@ -52,7 +52,7 @@ export class Store {
     spec1: 'Alimentación: 220V AC directo (Driver integrado)',
     spec2: 'Espectro: Full Spectrum (Grow / Crecimiento)',
     price: '$10.000 ARS',
-    imageUrl: 'lampara-led.jpg',
+    imageUrl: '/products/lampara-led.jpg',
   },
   {
     id: 'kit-maceta-inteligente',
@@ -61,7 +61,7 @@ export class Store {
     spec1: 'Incluye: Maceta + Bomba 5V + Sensor + ESP32',
     spec2: 'Capacidad de reserva: 1.5 Litros',
     price: '$60.000 ARS',
-    imageUrl: '/kit-botania.jpg',
+    imageUrl: '/products/kit-botania.jpg',
   },
 ];
 
