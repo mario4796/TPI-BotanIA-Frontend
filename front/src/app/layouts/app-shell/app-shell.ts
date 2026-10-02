@@ -3,6 +3,7 @@ import { filter, map, startWith } from 'rxjs';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { WeatherWidget } from '../../components/weather-widget/weather-widget';
+import { ThemeService } from '../../services/theme';
 
 @Component({
   selector: 'app-shell',
@@ -12,6 +13,7 @@ import { WeatherWidget } from '../../components/weather-widget/weather-widget';
 })
 export class AppShell {
   private readonly router = inject(Router);
+  readonly themeService = inject(ThemeService);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -26,7 +28,11 @@ export class AppShell {
     if (url.includes('/diagnostico')) {
       return { section: 'EXPLORACIÓN BOTÁNICA', page: 'DIAGNÓSTICO RECREATIVO' };
     }
-    if (url.includes('/plantas/nueva') || url.includes('/plantas/tipo') || url.includes('/plantas/agregar')) {
+    if (
+      url.includes('/plantas/nueva') ||
+      url.includes('/plantas/tipo') ||
+      url.includes('/plantas/agregar')
+    ) {
       return { section: 'MI JARDÍN', page: 'NUEVA PLANTA' };
     }
     if (url.includes('/plantas/metodo') || url.includes('/plantas/crear')) {

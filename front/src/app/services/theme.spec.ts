@@ -1,0 +1,36 @@
+import { TestBed } from '@angular/core/testing';
+import { ThemeService } from './theme';
+
+describe('ThemeService', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+    TestBed.resetTestingModule();
+  });
+
+  it('starts in dark mode when there is no saved preference', () => {
+    const service = TestBed.inject(ThemeService);
+
+    expect(service.theme()).toBe('dark');
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+  });
+
+  it('restores the saved light mode', () => {
+    localStorage.setItem('botania-theme', 'light');
+
+    const service = TestBed.inject(ThemeService);
+
+    expect(service.theme()).toBe('light');
+    expect(document.documentElement.dataset['theme']).toBe('light');
+  });
+
+  it('toggles the theme and persists it', () => {
+    const service = TestBed.inject(ThemeService);
+
+    service.toggle();
+
+    expect(service.theme()).toBe('light');
+    expect(localStorage.getItem('botania-theme')).toBe('light');
+    expect(document.documentElement.style.colorScheme).toBe('light');
+  });
+});

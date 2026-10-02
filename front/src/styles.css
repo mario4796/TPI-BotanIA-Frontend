@@ -2,29 +2,98 @@
 
 :root {
   font-family: 'Google Sans', Arial, sans-serif;
-  color: #edf2e9;
-  background: #090f0c;
   color-scheme: dark;
+  --page-bg: #090f0c;
   --surface: #101c17;
+  --surface-soft: #17251a;
+  --surface-strong: #0c1510;
   --line: #25362b;
+  --line-strong: #405331;
+  --text: #edf2e9;
+  --text-soft: #c4d0c0;
   --muted: #9daea1;
   --lime: #c3ec88;
+  --accent-text: #c3ec88;
+  --accent-surface: #213321;
+  --accent-contrast: #192617;
   --cyan: #47c7da;
   --amber: #e8bd57;
+  --focus-ring: #c3ec88;
+  color: var(--text);
+  background: var(--page-bg);
 }
 
-* { box-sizing: border-box; }
-html { background: #090f0c; }
-body { margin: 0; min-width: 320px; background: #090f0c; }
-button, input, textarea, select { font: inherit; }
-a { color: inherit; }
-button, a, input, summary { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible {
-  outline: 2px solid var(--lime);
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page-bg: #f4f7f2;
+  --surface: #ffffff;
+  --surface-soft: #eaf0e9;
+  --surface-strong: #e6ede5;
+  --line: #ccd7cd;
+  --line-strong: #9caf9d;
+  --text: #17231b;
+  --text-soft: #3d5042;
+  --muted: #5d6d61;
+  --lime: #426b2d;
+  --accent-text: #365d25;
+  --accent-surface: #dcebd3;
+  --accent-contrast: #ffffff;
+  --cyan: #167487;
+  --amber: #8a6418;
+  --focus-ring: #365d25;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--page-bg);
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--page-bg);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+a {
+  color: inherit;
+}
+button,
+a,
+input,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+.theme-logo--light {
+  display: none !important;
+}
+
+:root[data-theme='light'] .theme-logo--dark {
+  display: none !important;
+}
+
+:root[data-theme='light'] .theme-logo--light {
+  display: block !important;
+}
 
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
@@ -48,8 +117,14 @@ app-landing .landing-brand .botania-logo img {
   width: 100%;
   height: auto;
 }
-app-landing .landing-footer .landing-brand .botania-logo { width: 140px; }
+app-landing .landing-footer .landing-brand .botania-logo {
+  width: 140px;
+}
 @media (max-width: 700px) {
-  app-landing .landing-brand .botania-logo { width: 135px; }
-  app-landing .landing-footer .landing-brand .botania-logo { width: 130px; }
+  app-landing .landing-brand .botania-logo {
+    width: 135px;
+  }
+  app-landing .landing-footer .landing-brand .botania-logo {
+    width: 130px;
+  }
 }

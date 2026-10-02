@@ -20,18 +20,26 @@
 </header>
 
 <section class="summary-grid" aria-label="Resumen del jardín">
-  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">potted_plant</span>
-    <p>Plantas registradas</p><strong>3</strong><small>1 saludable · 2 por revisar</small>
+  <article class="summary-card">
+    <span class="card-icon material-symbols-outlined" aria-hidden="true">potted_plant</span>
+    <p>Plantas registradas</p>
+    <strong>3</strong><small>1 saludable · 2 por revisar</small>
   </article>
-  <article class="summary-card"><span class="card-icon material-symbols-outlined"
-      aria-hidden="true">notifications_active</span>
-    <p>Cuidados para hoy</p><strong>2</strong><small>1 riego · 1 control de humedad</small>
+  <article class="summary-card">
+    <span class="card-icon material-symbols-outlined" aria-hidden="true">notifications_active</span>
+    <p>Cuidados para hoy</p>
+    <strong>2</strong><small>1 riego · 1 control de humedad</small>
   </article>
-  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">water_drop</span>
-    <p>Próximas lluvias</p><strong>En 3 días</strong><small>Sin precipitaciones hoy</small>
+  <article class="summary-card">
+    <span class="card-icon material-symbols-outlined" aria-hidden="true">water_drop</span>
+    <p>Próximas lluvias</p>
+    <strong>En 3 días</strong><small>Sin precipitaciones hoy</small>
   </article>
-  <article class="summary-card"><span class="card-icon material-symbols-outlined" aria-hidden="true">sensors</span>
-    <p>Dispositivos</p><strong>1 <em>activo</em></strong><small>ESP32 conectado</small>
+  <article class="summary-card">
+    <span class="card-icon material-symbols-outlined" aria-hidden="true">sensors</span>
+    <p>Dispositivos</p>
+    <strong>1 <em>activo</em></strong
+    ><small>ESP32 conectado</small>
   </article>
 </section>
 
@@ -42,18 +50,21 @@
     <p>Revisá las condiciones de tus plantas y del espacio.</p>
     <div class="alert-list">
       @for (alert of alerts; track alert.title) {
-      <article class="alert-item" [class]="alert.severity">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ alert.icon }}</span>
-        <div><strong>{{ alert.title }}</strong>
-          <p>{{ alert.description }}</p>
-        </div>
-        <small>{{ alert.label }}</small>
-      </article>
+        <article class="alert-item" [class]="alert.severity">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ alert.icon }}</span>
+          <div>
+            <strong>{{ alert.title }}</strong>
+            <p>{{ alert.description }}</p>
+          </div>
+          <small>{{ alert.label }}</small>
+        </article>
       }
     </div>
   </div>
   <div class="focus-metric device-panel">
-    <div class="device-heading"><span>DISPOSITIVO</span><span class="device-status">HUMEDAD BAJA</span></div>
+    <div class="device-heading">
+      <span>DISPOSITIVO</span><span class="device-status">HUMEDAD BAJA</span>
+    </div>
     <h3>ESP32 · Ambiente del living</h3>
     <strong>28<small>%</small></strong>
     <p>La humedad ambiental está por debajo del nivel recomendado.</p>
@@ -66,17 +77,31 @@
   <div>
     <h2>Plantas activas</h2>
     <p>Estado y próximo riego de cada planta.</p>
-  </div><a routerLink="/plantas">Ver todas en Mis plantas →</a>
+  </div>
+  <a routerLink="/plantas">Ver todas en Mis plantas →</a>
 </div>
 <section class="plants-grid">
   @for (plant of plants; track plant.name) {
-  <article class="plant-card">
-    <div class="plant-top"><span class="plant-icon material-symbols-outlined" aria-hidden="true">{{ plant.icon
-        }}</span><span class="status" [class]="plant.statusClass">{{ plant.status }}</span></div>
-    <h3>{{ plant.name }}</h3>
-    <div class="plant-info"><span>TIPO</span><strong>{{ plant.kind }}</strong></div>
-    <div class="plant-action"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span
-        class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong></div>
-  </article>
+    <article class="plant-card">
+      <div class="plant-top">
+        <img
+          class="plant-photo"
+          [src]="plant.image"
+          [alt]="plant.imageAlt"
+          width="900"
+          height="900"
+          loading="lazy"
+        />
+        <span class="status" [class]="plant.statusClass">{{ plant.status }}</span>
+      </div>
+      <h3>{{ plant.name }}</h3>
+      <div class="plant-info">
+        <span>TIPO</span><strong>{{ plant.kind }}</strong>
+      </div>
+      <div class="plant-action">
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span
+        ><span class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+      </div>
+    </article>
   }
 </section>
