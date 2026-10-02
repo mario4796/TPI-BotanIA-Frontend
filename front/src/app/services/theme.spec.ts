@@ -5,6 +5,7 @@ describe('ThemeService', () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.classList.remove('theme-changing');
     TestBed.resetTestingModule();
   });
 
@@ -32,5 +33,20 @@ describe('ThemeService', () => {
     expect(service.theme()).toBe('light');
     expect(localStorage.getItem('botania-theme')).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
+  });
+
+  it('forces dark mode on public routes without replacing the saved preference', () => {
+    localStorage.setItem('botania-theme', 'light');
+    const service = TestBed.inject(ThemeService);
+
+    service.applyDarkOnlyRoute(true);
+
+    expect(service.theme()).toBe('light');
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(localStorage.getItem('botania-theme')).toBe('light');
+
+    service.applyDarkOnlyRoute(false);
+
+    expect(document.documentElement.dataset['theme']).toBe('light');
   });
 });

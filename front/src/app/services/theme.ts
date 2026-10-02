@@ -9,6 +9,7 @@ const THEME_STORAGE_KEY = 'botania-theme';
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly selectedTheme = signal<Theme>(this.readStoredTheme());
+  private transitionTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly theme = this.selectedTheme.asReadonly();
   readonly isDark = computed(() => this.selectedTheme() === 'dark');
@@ -18,6 +19,7 @@ export class ThemeService {
   }
 
   toggle(): void {
+    this.startThemeTransition();
     this.setTheme(this.isDark() ? 'light' : 'dark');
   }
 
@@ -32,6 +34,10 @@ export class ThemeService {
     }
   }
 
+  applyDarkOnlyRoute(forceDark: boolean): void {
+    this.applyTheme(forceDark ? 'dark' : this.selectedTheme());
+  }
+
   private readStoredTheme(): Theme {
     try {
       return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
@@ -43,5 +49,12 @@ export class ThemeService {
   private applyTheme(theme: Theme): void {
     this.document.documentElement.dataset['theme'] = theme;
     this.document.documentElement.style.colorScheme = theme;
+  }
+
+  private startThemeTransition(): void {
+    const root = this.document.documentElement;
+    root.classList.add('theme-changing');
+    clearTimeout(this.transitionTimer);
+    this.transitionTimer = setTimeout(() => root.classList.remove('theme-changing'), 240);
   }
 }
