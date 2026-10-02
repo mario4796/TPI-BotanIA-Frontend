@@ -18,6 +18,18 @@
       />
     </a>
 
+    <button
+      class="theme-toggle mobile-theme-toggle"
+      type="button"
+      (click)="themeService.toggle()"
+      [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">{{
+        themeService.isDark() ? 'light_mode' : 'dark_mode'
+      }}</span>
+    </button>
+
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
         <a
@@ -70,4 +82,57 @@
     </div>
     <router-outlet />
   </main>
+
+  <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
+    @for (item of mobileNavigation; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+        (click)="closeMobileMenu()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+    <button
+      type="button"
+      [class.active]="mobileMenuOpen() || moreMenuActive()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-controls="mobile-more-menu"
+      (click)="toggleMobileMenu()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+      <span>Más</span>
+    </button>
+  </nav>
+
+  @if (mobileMenuOpen()) {
+    <button
+      class="mobile-menu-backdrop"
+      type="button"
+      aria-label="Cerrar menú Más"
+      (click)="closeMobileMenu()"
+    ></button>
+    <section id="mobile-more-menu" class="mobile-more-menu" aria-label="Más opciones">
+      <header>
+        <strong>Más opciones</strong>
+        <button type="button" aria-label="Cerrar menú" (click)="closeMobileMenu()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        <span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span>
+      </a>
+      <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">store</span>
+        <span><strong>Tienda</strong><small>Productos para el cuidado</small></span>
+      </a>
+      <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+        <span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span>
+      </a>
+    </section>
+  }
 </div>
