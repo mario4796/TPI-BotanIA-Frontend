@@ -200,9 +200,46 @@
   font-size: 12px;
 }
 
-.breadcrumb {
-  margin-left: 8px;
+.topbar p-breadcrumb {
+  min-width: 0;
+}
+
+:host ::ng-deep .app-breadcrumb {
+  --p-breadcrumb-item-hover-color: var(--text);
+  --p-breadcrumb-item-icon-hover-color: var(--text);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+:host ::ng-deep .app-breadcrumb .p-breadcrumb-item-link {
+  border-radius: 6px;
   color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+:host ::ng-deep .app-breadcrumb .p-breadcrumb-item-link:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+:host ::ng-deep .app-breadcrumb .p-breadcrumb-item-link:hover .p-breadcrumb-item-label,
+:host ::ng-deep .app-breadcrumb .p-breadcrumb-item-link:hover .p-breadcrumb-item-icon {
+  color: var(--text);
+}
+
+:host ::ng-deep .app-breadcrumb .p-breadcrumb-item:last-child .p-breadcrumb-item-link {
+  color: var(--text-soft);
+}
+
+:host ::ng-deep .app-breadcrumb .p-breadcrumb-separator {
+  color: var(--muted);
+}
+
+:host ::ng-deep .app-breadcrumb .p-breadcrumb-item-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .topbar-actions {
@@ -336,7 +373,7 @@
     padding-block: 12px 6px;
   }
 
-  .topbar > span,
+  .topbar > p-breadcrumb,
   .topbar .theme-toggle {
     display: none;
   }

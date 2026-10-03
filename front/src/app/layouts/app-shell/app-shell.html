@@ -68,9 +68,12 @@
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
-      <span
-        >Mi jardín <span class="breadcrumb">/ {{ currentSection }}</span></span
-      >
+      <p-breadcrumb
+        styleClass="app-breadcrumb"
+        [home]="breadcrumbHome"
+        [model]="breadcrumbItems()"
+        homeAriaLabel="Ir al inicio"
+      />
       <div class="topbar-actions">
         <button
           class="theme-toggle"
