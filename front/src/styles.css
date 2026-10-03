@@ -18,6 +18,10 @@
   --accent-contrast: #192617;
   --cyan: #47c7da;
   --amber: #e8bd57;
+  --positive: #aee28e;
+  --positive-surface: #1f3b27;
+  --danger: #efaa8f;
+  --danger-surface: #40251f;
   --focus-ring: #c3ec88;
   color: var(--text);
   background: var(--page-bg);
@@ -40,6 +44,10 @@
   --accent-contrast: #ffffff;
   --cyan: #167487;
   --amber: #8a6418;
+  --positive: #275f32;
+  --positive-surface: #dcefdc;
+  --danger: #963d2d;
+  --danger-surface: #ffe1db;
   --focus-ring: #365d25;
 }
 
@@ -138,6 +146,7 @@ app-landing .landing-brand .botania-logo img {
 app-landing .landing-footer .landing-brand .botania-logo {
   width: 140px;
 }
+
 @media (max-width: 700px) {
   app-landing .landing-brand .botania-logo {
     width: 135px;

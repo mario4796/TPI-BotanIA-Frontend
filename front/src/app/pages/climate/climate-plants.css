@@ -1,0 +1,184 @@
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-inline: 2px;
+}
+.section-heading h2 {
+  margin: 0 0 4px;
+  font-size: 23px;
+  font-weight: 500;
+}
+.section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.plants-section {
+  margin-top: 16px;
+  padding: 22px 0 0;
+}
+.plants-section .section-heading .eyebrow {
+  margin-bottom: 7px;
+}
+.plants-section .section-heading a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent-text);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.plant-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.plant-impact-grid article {
+  display: grid;
+  min-height: 150px;
+  grid-template-columns: minmax(0, 1fr) 118px;
+  align-items: stretch;
+  gap: 15px;
+  padding: 17px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 13px;
+  background: linear-gradient(115deg, var(--surface) 55%, var(--surface-soft));
+  box-shadow: 0 8px 24px rgba(5, 20, 12, 0.08);
+}
+.plant-card-content {
+  min-width: 0;
+}
+.plant-photo {
+  width: 118px;
+  height: 100%;
+  min-height: 116px;
+  align-self: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.24);
+}
+.status {
+  display: inline-flex;
+  height: fit-content;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.status .material-symbols-outlined {
+  font-size: 16px;
+}
+.status.ok {
+  background: var(--positive-surface);
+  color: var(--positive);
+}
+.status.warning {
+  background: var(--accent-surface);
+  color: var(--amber);
+}
+.status.danger {
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+.plant-impact-grid h3 {
+  margin: 12px 0 3px;
+  font-size: 21px;
+}
+.plant-impact-grid .place {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.plant-impact-grid .place span {
+  font-size: 17px;
+}
+.plant-card-content > p:last-child {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.season-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 19px 22px;
+  border-left: 3px solid var(--accent-text);
+  border-radius: 4px 14px 14px 4px;
+  background: linear-gradient(120deg, var(--surface), var(--accent-surface));
+}
+.season-icon {
+  color: var(--accent-text);
+  font-size: 36px;
+}
+.season-card h2 {
+  margin: 0 0 5px;
+  font-size: 22px;
+}
+.season-card div > p:last-child {
+  max-width: 760px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.season-card button {
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+  .plant-impact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .season-card {
+    grid-template-columns: auto 1fr;
+  }
+  .season-card button {
+    grid-column: 2;
+    width: fit-content;
+  }
+}
+
+@media (max-width: 600px) {
+  .plants-section {
+    padding-top: 18px;
+  }
+  .plant-impact-grid article {
+    grid-template-columns: minmax(0, 1fr) 92px;
+    gap: 12px;
+    padding: 14px;
+  }
+  .plant-photo {
+    width: 92px;
+    min-height: 108px;
+  }
+  .season-card {
+    grid-template-columns: 1fr;
+  }
+  .season-card button {
+    grid-column: auto;
+  }
+}
