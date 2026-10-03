@@ -1,0 +1,101 @@
+<div class="ficha-container">
+  
+  <!-- Encabezado del Paso 03 (Igual al Paso 02) -->
+  <div class="step-heading">
+    <span>03</span>
+    <div>
+      <h2>Ficha provisoria</h2>
+      <p>Verificá la especie detectada y sus requerimientos antes de continuar.</p>
+    </div>
+  </div>
+
+  <!-- Grilla principal -->
+  <div class="ficha-grid">
+    
+    <!-- Columna Izquierda: Tu Planta -->
+    <div class="card card-left">
+      <div class="card-header">
+        <h2 class="card-title">Tu planta</h2>
+        <span class="material-symbols-outlined text-lime">nest_eco_leaf</span>
+      </div>
+      <div class="card-image-container">
+        <img src="/plants/jazmin.png" alt="Jazmín en maceta">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre de la planta <span class="text-muted text-s">(opcional)</span></label>
+        <input type="text" class="input-control" value="Jazmín (Jasminum officinale)" placeholder="Ej.: albahaca, menta, monstera">
+        <span class="form-hint">Si sabés el nombre, ayuda a orientar la identificación. Podés corregirlo y generar la ficha nuevamente.</span>
+      </div>
+      <div class="action-container mt-auto">
+        <button type="button" class="btn btn-primary btn-full">
+          <span>Regenerar ficha</span>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+        <p class="form-hint text-center">Podés editar el nombre y volver a generar la ficha si es necesario.</p>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Ficha inicial y cuidados -->
+    <div class="card card-right">
+      <div class="card-header">
+        <h2 class="card-title">Ficha inicial y cuidados</h2>
+        <span class="material-symbols-outlined text-lime">auto_awesome</span>
+      </div>
+      <div class="plant-header">
+        <h3 class="plant-name">Jasminum officinale</h3>
+        <span class="plant-scientific">Jasminum officinale (Jazmín común / Jazmín del país)</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box stat-full">
+          <span class="stat-label">TIPO DE PLANTA</span>
+          <span class="stat-value text-cyan">Arbusto trepador / Flor de interior y balcón</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">DEMANDA DE AGUA</span>
+          <span class="stat-value text-amber">Media</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">CERTEZA DE IDENT.</span>
+          <span class="stat-value text-lime">Alta</span>
+        </div>
+      </div>
+      <div class="care-section">
+        <div class="care-header">
+          <span class="section-label">CUIDADOS ORIENTATIVOS</span>
+        </div>
+        <div class="care-list">
+          <div class="care-item">
+            <span class="care-item-title">Luz</span>
+            <span class="care-item-desc">Luz solar directa o muy brillante indirecta (mínimo 4-6 horas diarias).</span>
+          </div>
+          <div class="care-item">
+            <span class="care-item-title">Sustrato</span>
+            <span class="care-item-desc">Sustrato liviano, rico en materia orgánica y con excelente drenaje en maceta.</span>
+          </div>
+          <div class="care-item">
+            <span class="care-item-title">Criterio de riego</span>
+            <span class="care-item-desc">Comprobar la humedad del sustrato antes de regar (regar cuando los primeros 3 cm se sientan secos).</span>
+          </div>
+        </div>
+      </div>
+      <div class="warnings-section">
+        <span class="section-label">ADVERTENCIAS</span>
+        <ul class="warnings-list">
+          <li>Evitar el encharcamiento prolongado para prevenir la pudrición radicular.</li>
+          <li>Proteger de heladas intensas y corrientes de aire frío directo.</li>
+        </ul>
+      </div>
+      
+      <div class="action-container mt-auto">
+        <div>
+          <button type="button" class="btn btn-primary btn-full" (click)="onContinuar()">
+            <span>Continuar</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </div>
+        <p class="form-hint text-center">Revisá la identificación antes de guardar. Luego podés completar la ubicación y los cuidados.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
