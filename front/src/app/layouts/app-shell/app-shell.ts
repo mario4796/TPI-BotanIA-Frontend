@@ -1,18 +1,28 @@
 import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { filter, map, startWith } from 'rxjs';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { BreadcrumbModule } from '@openng/optimus-ui/breadcrumb';
+import { MenuItem } from '@openng/optimus-ui/api';
 import { WeatherWidget } from '../../components/weather-widget/weather-widget';
 import { ThemeService } from '../../services/theme';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget],
+  imports: [BreadcrumbModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })
 export class AppShell {
   private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
   readonly themeService = inject(ThemeService);
 
   private readonly currentUrl = toSignal(
@@ -23,32 +33,22 @@ export class AppShell {
     { initialValue: this.router.url },
   );
 
-  readonly breadcrumb = computed(() => {
-    const url = this.currentUrl();
-    if (url.includes('/diagnostico')) {
-      return { section: 'EXPLORACIÓN BOTÁNICA', page: 'DIAGNÓSTICO RECREATIVO' };
-    }
-    if (
-      url.includes('/plantas/nueva') ||
-      url.includes('/plantas/tipo') ||
-      url.includes('/plantas/agregar')
-    ) {
-      return { section: 'MI JARDÍN', page: 'NUEVA PLANTA' };
-    }
-    if (url.includes('/plantas/metodo') || url.includes('/plantas/crear')) {
-      return { section: 'MI JARDÍN', page: 'FICHA DE PLANTA' };
-    }
-    if (url.includes('/plantas')) {
-      return { section: 'MI JARDÍN', page: 'MIS PLANTAS' };
-    }
-    if (url.includes('/clima')) {
-      return { section: 'MI JARDÍN', page: 'CLIMA Y CUIDADOS' };
-    }
-    if (url.includes('/perfil')) {
-      return { section: 'MI JARDÍN', page: 'MI PERFIL' };
-    }
-    return { section: 'MI JARDÍN', page: 'PANEL GENERAL' };
-  });
+  readonly breadcrumbHome: MenuItem = { label: 'Mi jardín', routerLink: '/inicio' };
+  readonly breadcrumbItems = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      startWith(null),
+      map(() => {
+        let route = this.activatedRoute.snapshot;
+        while (route.firstChild) {
+          route = route.firstChild;
+        }
+
+        return (route.data['breadcrumb'] as MenuItem[] | undefined) ?? [];
+      }),
+    ),
+    { initialValue: [] as MenuItem[] },
+  );
 
   readonly navigation = [
     { path: '/inicio', label: 'Inicio', icon: 'dashboard' },
@@ -80,26 +80,5 @@ export class AppShell {
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((isOpen) => !isOpen);
-  }
-
-  get currentSection(): string {
-    const path = this.router.url.split('?')[0];
-    const labels: Record<string, string> = {
-      '/inicio': 'Panel general',
-      '/plantas': 'Mis plantas',
-      '/plantas/nueva': 'Nueva planta',
-      '/plantas/agregar': 'Nueva planta',
-      '/plantas/tipo': 'Nueva planta',
-      '/plantas/metodo': 'Ficha de Planta',
-      '/plantas/crear': 'Crear ficha',
-      '/diagnostico': 'Diagnóstico recreativo',
-      '/dispositivos': 'Dispositivos',
-      '/viveros': 'Viveros cercanos',
-      '/clima': 'Clima y cuidados',
-      '/perfil': 'Mi perfil',
-      '/tienda': 'Tienda',
-      '/producto': 'Detalle del producto',
-    };
-    return labels[path] ?? (path.startsWith('/plantas') ? 'Mis plantas' : 'Panel general');
   }
 }

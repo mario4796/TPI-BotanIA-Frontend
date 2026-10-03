@@ -11,24 +11,12 @@
   </button>
 </header>
 
-<div class="demo-bar">
-  <span><span class="material-symbols-outlined" aria-hidden="true">science</span>Escenarios de demostración
-    (Pruebas)</span>
-  <div class="scenario-picker" role="group" aria-label="Escenario climático">
-    @for (scenario of scenarios; track scenario.id) {
-    <button type="button" [class.active]="selectedScenario() === scenario.id"
-      [attr.aria-pressed]="selectedScenario() === scenario.id" (click)="selectedScenario.set(scenario.id)">
-      <span class="material-symbols-outlined" aria-hidden="true">{{ scenario.icon }}</span>{{ scenario.label }}
-    </button>
-    }
-  </div>
-</div>
-
-<section class="weather-hero">
+<section class="weather-hero" aria-label="Clima actual y recomendación del día">
+  <span class="hero-ambient-icon material-symbols-outlined" aria-hidden="true">{{ current().icon }}</span>
   <div class="current-weather">
     <div class="weather-title"><span class="weather-icon material-symbols-outlined" aria-hidden="true">{{ current().icon
         }}</span>
-      <div><span>AHORA · ACTUALIZADO 14:10</span>
+      <div><span>AHORA · DATOS DE DEMOSTRACIÓN</span>
         <h2>{{ current().condition }}</h2>
         <p>{{ current().description }}</p>
       </div>
@@ -45,35 +33,50 @@
       <h2>{{ current().advice.title }}</h2>
       <p>{{ current().advice.detail }}</p>
     </div>
-    <button type="button">Ver plantas afectadas <span class="material-symbols-outlined"
-        aria-hidden="true">arrow_downward</span></button>
+    <a href="#plantas-afectadas">Ver plantas afectadas <span class="material-symbols-outlined"
+        aria-hidden="true">arrow_downward</span></a>
   </article>
 </section>
 
 <section class="metric-grid" aria-label="Condiciones actuales">
-  <article><span class="material-symbols-outlined humidity" aria-hidden="true">humidity_percentage</span>
-    <div><small>HUMEDAD</small><strong>{{ current().humidity }}%</strong>
-      <p>Punto de rocío {{ current().dewPoint }}°</p>
+  <article class="metric-card humidity-card"><span class="material-symbols-outlined humidity" aria-hidden="true">humidity_percentage</span>
+    <div class="metric-copy"><small>HUMEDAD</small><strong>{{ current().humidity }}%</strong>
+      <p>{{ humidityLabel(current().humidity) }}</p>
+      <div class="metric-track" role="progressbar" aria-label="Humedad relativa" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="current().humidity">
+        <i [style.width.%]="current().humidity"></i>
+      </div>
+      <span class="metric-detail">Punto de rocío {{ current().dewPoint }}°C</span>
     </div>
   </article>
-  <article><span class="material-symbols-outlined" aria-hidden="true">air</span>
-    <div><small>VIENTO</small><strong>{{ current().wind }} <em>km/h</em></strong>
-      <p>Dirección {{ current().windDirection }}</p>
+  <article class="metric-card wind-card"><span class="material-symbols-outlined" aria-hidden="true">air</span>
+    <div class="metric-copy"><small>VIENTO</small><strong>{{ current().wind }} <em>km/h</em></strong>
+      <p>{{ windLabel(current().wind) }}</p>
+      <div class="wind-direction"><span class="material-symbols-outlined" aria-hidden="true" [style.transform]="windRotation(current().windDirection)">navigation</span><b>{{ current().windDirection }}</b><span>Dirección</span></div>
     </div>
   </article>
-  <article><span class="material-symbols-outlined uv" aria-hidden="true">sunny</span>
-    <div><small>ÍNDICE UV</small><strong>{{ current().uvi }}</strong>
-      <p>{{ current().uvi >= 8 ? 'Muy alto' : current().uvi >= 5 ? 'Moderado' : 'Bajo' }}</p>
+  <article class="metric-card uv-card"><span class="material-symbols-outlined uv" aria-hidden="true">sunny</span>
+    <div class="metric-copy"><small>ÍNDICE UV</small><strong>{{ current().uvi }}</strong>
+      <p>{{ uvLabel(current().uvi) }}</p>
+      <div class="uv-scale" aria-hidden="true">
+        @for (level of uvLevels; track level) { <i [class.active]="current().uvi >= level"></i> }
+      </div>
+      <span class="metric-detail">Escala de 0 a 11+</span>
     </div>
   </article>
-  <article><span class="material-symbols-outlined" aria-hidden="true">rainy</span>
-    <div><small>PROB. DE LLUVIA</small><strong>{{ current().rainProbability }}%</strong>
-      <p>Próximas horas</p>
+  <article class="metric-card rain-card"><span class="material-symbols-outlined humidity" aria-hidden="true">rainy</span>
+    <div class="metric-copy"><small>PROB. DE LLUVIA</small><strong>{{ current().rainProbability }}%</strong>
+      <p>{{ current().rainProbability >= 70 ? 'Muy probable' : current().rainProbability >= 30 ? 'Posible' : 'Poco probable' }}</p>
+      <div class="metric-track" role="progressbar" aria-label="Probabilidad de lluvia" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="current().rainProbability">
+        <i [style.width.%]="current().rainProbability"></i>
+      </div>
+      <span class="metric-detail">Durante las próximas horas</span>
     </div>
   </article>
-  <article><span class="material-symbols-outlined pressure" aria-hidden="true">speed</span>
-    <div><small>PRESIÓN</small><strong>{{ current().pressure }} <em>hPa</em></strong>
-      <p>Presión atmosférica</p>
+  <article class="metric-card pressure-card"><span class="material-symbols-outlined pressure" aria-hidden="true">speed</span>
+    <div class="metric-copy"><small>PRESIÓN</small><strong>{{ current().pressure }} <em>hPa</em></strong>
+      <p>{{ pressureLabel(current().pressure) }}</p>
+      <div class="pressure-scale" aria-hidden="true"><i [style.left.%]="pressurePosition(current().pressure)"></i></div>
+      <span class="metric-detail">Escala de 980 a 1040 hPa</span>
     </div>
   </article>
 </section>
@@ -90,7 +93,8 @@
 </section>
 }
 
-<details class="panel hourly-panel forecast-disclosure">
+<section class="climate-forecast" aria-label="Pronóstico extendido">
+<details class="hourly-panel forecast-disclosure">
   <summary><span class="summary-icon material-symbols-outlined" aria-hidden="true">schedule</span><span><strong>Próximas
         horas</strong><small>Pronóstico horario · 48 horas disponibles</small></span><span class="disclosure-action"
       aria-hidden="true"><span class="show-label">Mostrar</span><span class="hide-label">Ocultar</span><span
@@ -104,7 +108,7 @@
   </div>
 </details>
 
-<details class="forecast-section forecast-disclosure">
+<details class="weekly-panel forecast-disclosure">
   <summary><span class="summary-icon material-symbols-outlined"
       aria-hidden="true">calendar_month</span><span><strong>Pronóstico de la semana</strong><small>Siete días mostrados
         · hasta ocho disponibles</small></span><span class="disclosure-action" aria-hidden="true"><span
@@ -120,6 +124,7 @@
     }
   </div>
 </details>
+</section>
 
 <section class="plants-section" id="plantas-afectadas">
   <div class="section-heading">
@@ -130,7 +135,7 @@
     </div><a routerLink="/plantas">Ver mis plantas →</a>
   </div>
   <div class="plant-impact-grid">
-    @for (plant of plantImpacts(); track plant.name) {
+    @for (plant of plantImpacts; track plant.name) {
     <article>
       <div class="plant-card-content">
         <span class="status" [class]="plant.tone"><span class="material-symbols-outlined" aria-hidden="true">{{
