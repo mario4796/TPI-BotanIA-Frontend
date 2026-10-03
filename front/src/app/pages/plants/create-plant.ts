@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StepperModule } from '@openng/optimus-ui/stepper';
+import { FichaProvisoria } from '../../components/ficha-provisoria/ficha-provisoria';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -9,21 +10,28 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
 
 @Component({
   selector: 'app-create-plant',
-  imports: [FormsModule, RouterLink, StepperModule],
+  imports: [FormsModule, RouterLink, StepperModule, FichaProvisoria],
   templateUrl: './create-plant.html',
   styleUrl: './create-plant.css',
 })
 export class CreatePlant {
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
+  readonly revision = signal(null)
   readonly identificationMethod = signal<IdentificationMethod>(null);
   readonly environment = signal<Environment>(null);
   readonly created = signal(false);
+
+  // Estados para Drag & Drop e IA
+  readonly isDragging = signal(false);
+  readonly selectedFile = signal<File | null>(null);
+  readonly previewUrl = signal<string | null>(null);
 
   commonName = '';
   scientificName = '';
   customName = '';
   room = '';
+  location = 'Living / Luz indirecta';
   cultivation = 'Maceta';
   light = 'Luz indirecta';
   date = '';
@@ -31,7 +39,17 @@ export class CreatePlant {
   notes = '';
   aiPhotoName = '';
 
+  readonly locationOptions = [
+    'Living / Luz indirecta',
+    'Balcón / Sol pleno',
+    'Dormitorio / Luz media',
+    'Jardín / Exterior',
+    'Cocina / Ventana este',
+    'Galería / Sombra exterior',
+  ];
+
   readonly typeLabel = computed(() => (this.registerType() === 'seed' ? 'Semilla' : 'Planta'));
+  
   readonly methodLabel = computed(() =>
     this.registerType() === 'seed'
       ? 'Selección manual'
@@ -39,6 +57,7 @@ export class CreatePlant {
         ? 'Identificación con IA'
         : 'Carga manual',
   );
+  
   readonly environmentLabel = computed(() => {
     const labels: Record<Exclude<Environment, null>, string> = {
       indoor: 'Interior',
@@ -50,7 +69,8 @@ export class CreatePlant {
 
   chooseType(type: Exclude<RegisterType, null>): void {
     this.registerType.set(type);
-    this.identificationMethod.set(type === 'seed' ? 'manual' : null);
+    // Reiniciamos el método si cambia el tipo
+    this.identificationMethod.set(null); 
   }
 
   startRegistration(type: Exclude<RegisterType, null>): void {
@@ -63,13 +83,75 @@ export class CreatePlant {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  onPhotoSelected(event: Event): void {
+  // --- Lógica de Manejo de Archivos (Drag & Drop) ---
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(false);
+
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      this.handleFile(event.dataTransfer.files[0]);
+    }
+  }
+
+  onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.aiPhotoName = input.files?.[0]?.name ?? '';
-    if (this.aiPhotoName && !this.commonName) {
-      this.commonName = 'Monstera';
+    if (input.files && input.files.length > 0) {
+      this.handleFile(input.files[0]);
+    }
+  }
+
+  handleFile(file: File): void {
+    if (!file.type.startsWith('image/')) {
+      return;
+    }
+    this.selectedFile.set(file);
+    this.aiPhotoName = file.name;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.previewUrl.set(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearFile(event: Event): void {
+    event.stopPropagation();
+    this.selectedFile.set(null);
+    this.previewUrl.set(null);
+    this.aiPhotoName = '';
+  }
+
+  // --- Transiciones desde el Paso 2 hacia el Paso 3 ---
+  onAnalyzeWithAi(): void {
+    this.identificationMethod.set('ai');
+    // Simulamos un resultado si no había un nombre previo
+    if (this.selectedFile()?.name && !this.commonName) {
+      this.commonName = '';
       this.scientificName = 'Monstera deliciosa';
     }
+    this.goTo(3);
+  }
+
+  onCompleteManual(): void {
+    this.identificationMethod.set('manual');
+    // Sincronizamos la ubicación inicial con el ambiente (room) si aún no se definió
+    if (this.location && !this.room) {
+      this.room = this.location;
+    }
+    this.goTo(3);
   }
 
   createMockRecord(): void {
@@ -87,11 +169,14 @@ export class CreatePlant {
     this.scientificName = '';
     this.customName = '';
     this.room = '';
+    this.location = 'Living / Luz indirecta';
     this.cultivation = 'Maceta';
     this.light = 'Luz indirecta';
     this.date = '';
     this.quantity = 1;
     this.notes = '';
     this.aiPhotoName = '';
+    this.selectedFile.set(null);
+    this.previewUrl.set(null);
   }
 }

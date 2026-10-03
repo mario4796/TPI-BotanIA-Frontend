@@ -42,15 +42,6 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/plants/catalog').then((m) => m.PlantCatalog),
       },
       {
-        path: 'plantas/nueva',
-        title: 'BotanIA · Sumá una nueva planta',
-        data: {
-          breadcrumb: [{ label: 'Mis plantas', routerLink: '/plantas' }, { label: 'Nueva planta' }],
-        },
-        loadComponent: () =>
-          import('./pages/plants/select-type/select-type').then((m) => m.SelectType),
-      },
-      {
         path: 'plantas/agregar',
         redirectTo: 'plantas/nueva',
         pathMatch: 'full',
@@ -59,19 +50,6 @@ export const routes: Routes = [
         path: 'plantas/tipo',
         redirectTo: 'plantas/nueva',
         pathMatch: 'full',
-      },
-      {
-        path: 'plantas/metodo',
-        title: 'BotanIA · Método de identificación',
-        data: {
-          breadcrumb: [
-            { label: 'Mis plantas', routerLink: '/plantas' },
-            { label: 'Nueva planta', routerLink: '/plantas/nueva' },
-            { label: 'Método de identificación' },
-          ],
-        },
-        loadComponent: () =>
-          import('./pages/plants/select-method/select-method').then((m) => m.SelectMethod),
       },
       {
         path: 'plantas/crear',
@@ -108,18 +86,6 @@ export const routes: Routes = [
           ],
         },
         loadComponent: () => import('./pages/plants/plant-timeline').then((m) => m.PlantTimeline),
-      },
-      {
-        path: 'ficha-provisoria',
-        title: 'BotanIA · Ficha provisoria',
-        data: {
-          breadcrumb: [
-            { label: 'Mis plantas', routerLink: '/plantas' },
-            { label: 'Ficha provisoria' },
-          ],
-        },
-        loadComponent: () =>
-          import('./pages/ficha-provisoria/ficha-provisoria').then((m) => m.FichaProvisoria),
       },
       {
         path: 'ficha/:id',

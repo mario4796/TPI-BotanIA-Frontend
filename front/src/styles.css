@@ -101,6 +101,15 @@ html.theme-changing *::after {
     box-shadow 220ms ease;
 }
 
+.eyebrow {
+margin: 0 0 10px !important;
+  color: var(--lime) !important;
+  font-size: 13px !important;
+  letter-spacing: 1.8px !important;
+  text-transform: uppercase !important;
+  font-weight: 600 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.theme-changing *,
   html.theme-changing *::before,
