@@ -11,7 +11,6 @@ type ProfileSection = 'personal' | 'notifications' | 'account';
 })
 export class Profile {
   readonly activeSection = signal<ProfileSection>('personal');
-  readonly saved = signal(false);
 
   firstName = 'Julián';
   lastName = 'Álvarez';
@@ -19,6 +18,7 @@ export class Profile {
   phone = '+54 11 5555 0148';
   birthDate = '1994-02-15';
   locationName = 'Casa';
+  address = '';
   city = 'Buenos Aires';
   province = 'Ciudad Autónoma de Buenos Aires';
   temperatureUnit = 'Celsius (°C)';
@@ -44,12 +44,6 @@ export class Profile {
 
   selectSection(section: ProfileSection): void {
     this.activeSection.set(section);
-    this.saved.set(false);
-  }
-
-  save(): void {
-    this.saved.set(true);
-    window.setTimeout(() => this.saved.set(false), 3000);
   }
 
   connectTelegram(): void {

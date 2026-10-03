@@ -20,7 +20,7 @@
   @if (activeStep() === 1) {
     <section class="plant-options" aria-label="Elegí qué querés sumar a tu colección">
       <button class="plant-option seed-option" type="button" (click)="startRegistration('seed')">
-        <img src="/seedling.png" alt="Pequeño brote creciendo en la tierra" />
+        <img src="/plants/seedling.png" alt="Pequeño brote creciendo en la tierra" />
         <span class="plant-option-copy">
           <strong>Semilla</strong>
           <span>Seguimiento desde la siembra, control de humedad de sustrato inicial y recordatorios de trasplante.</span>
@@ -28,7 +28,7 @@
         </span>
       </button>
       <button class="plant-option pot-option" type="button" (click)="startRegistration('plant')">
-        <img src="/potted-plant.png" alt="Planta tropical en maceta dentro de una vivienda" />
+        <img src="/plants/potted-plant.png" alt="Planta tropical en maceta dentro de una vivienda" />
         <span class="plant-option-copy">
           <strong>Planta en Maceta</strong>
           <span>Diagnóstico instantáneo, recordatorio de riego y enlace a sensores de humedad.</span>
@@ -135,7 +135,9 @@
             <div class="step-content">
               <div class="step-heading"><span>04</span><div><h2>Todo listo para empezar</h2><p>Revisá la información antes de crear la ficha.</p></div></div>
               <div class="review-layout">
-                <article class="review-hero"><span class="material-symbols-outlined" aria-hidden="true">{{ registerType() === 'seed' ? 'grain' : 'psychiatry' }}</span><small>{{ typeLabel() }} · {{ environmentLabel() }}</small><h3>{{ customName }}</h3><p>{{ commonName }} <i>{{ scientificName }}</i></p></article>
+                <article class="review-hero">
+                  <img class="imgjazmin" src="/plants/jazmin.png" alt="Jazmín"><img>
+                  <small>{{ typeLabel() }} · {{ environmentLabel() }}</small><h3>{{ customName }}</h3><p>{{ commonName }} <i>{{ scientificName }}</i></p></article>
                 <dl class="review-list">
                   <div><dt>Identificación</dt><dd>{{ methodLabel() }}</dd></div>
                   <div><dt>Ubicación</dt><dd>{{ room }} · Buenos Aires</dd></div>
@@ -145,7 +147,6 @@
                   @if (registerType() === 'seed') { <div><dt>Cantidad</dt><dd>{{ quantity }} semillas</dd></div> }
                 </dl>
               </div>
-              <p class="mock-notice"><span class="material-symbols-outlined" aria-hidden="true">science</span>Esta es una simulación. La ficha se perderá al recargar la página.</p>
               <div class="step-actions"><button class="text-button" type="button" (click)="goTo(3)">Editar información</button><button class="primary-button" type="button" (click)="createMockRecord()">Crear ficha <span class="material-symbols-outlined" aria-hidden="true">check</span></button></div>
             </div>
           </ng-template>

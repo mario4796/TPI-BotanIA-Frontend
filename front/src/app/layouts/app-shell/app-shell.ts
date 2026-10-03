@@ -1,8 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { filter, map, startWith } from 'rxjs';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { WeatherWidget } from '../../components/weather-widget/weather-widget';
+import { ThemeService } from '../../services/theme';
 
 @Component({
   selector: 'app-shell',
@@ -12,6 +13,7 @@ import { WeatherWidget } from '../../components/weather-widget/weather-widget';
 })
 export class AppShell {
   private readonly router = inject(Router);
+  readonly themeService = inject(ThemeService);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -26,7 +28,11 @@ export class AppShell {
     if (url.includes('/diagnostico')) {
       return { section: 'EXPLORACIÓN BOTÁNICA', page: 'DIAGNÓSTICO RECREATIVO' };
     }
-    if (url.includes('/plantas/nueva') || url.includes('/plantas/tipo') || url.includes('/plantas/agregar')) {
+    if (
+      url.includes('/plantas/nueva') ||
+      url.includes('/plantas/tipo') ||
+      url.includes('/plantas/agregar')
+    ) {
       return { section: 'MI JARDÍN', page: 'NUEVA PLANTA' };
     }
     if (url.includes('/plantas/metodo') || url.includes('/plantas/crear')) {
@@ -52,6 +58,30 @@ export class AppShell {
     { path: '/viveros', label: 'Viveros cercanos', icon: 'location_on', exact: true },
     { path: '/tienda', label: 'Tienda', icon: 'store', exact: true },
   ];
+
+  readonly mobileNavigation = [
+    { path: '/inicio', label: 'Inicio', icon: 'dashboard' },
+    { path: '/plantas', label: 'Plantas', icon: 'potted_plant', exact: true },
+    { path: '/clima', label: 'Clima', icon: 'partly_cloudy_day' },
+    { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors', exact: true },
+  ];
+
+  readonly mobileMenuOpen = signal(false);
+  readonly moreMenuActive = computed(() =>
+    ['/viveros', '/tienda', '/producto', '/perfil'].some((path) =>
+      this.currentUrl().startsWith(path),
+    ),
+  );
+
+  @HostListener('document:keydown.escape')
+  closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen.update((isOpen) => !isOpen);
+  }
+
   get currentSection(): string {
     const path = this.router.url.split('?')[0];
     const labels: Record<string, string> = {
