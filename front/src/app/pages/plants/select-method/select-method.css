@@ -129,6 +129,11 @@
   line-height: 1.6;
 }
 
+.method-description-spacer {
+  height: 67px;
+  flex: 0 0 67px;
+}
+
 /* Dropzone de carga */
 .dropzone-area {
   display: flex;
@@ -275,27 +280,9 @@
   padding-top: 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   flex-wrap: wrap;
-}
-
-.ai-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.check-icon {
-  color: var(--lime);
-  font-size: 18px;
-}
-
-.status-text strong {
-  color: #edf2e9;
-  font-weight: 500;
 }
 
 /* Botón Primario Lime (idéntico al de inicio y landing) */

@@ -24,10 +24,7 @@
       </div>
 
       <h2 class="method-title">Identificar con foto mediante la IA de BotanIA</h2>
-      <p class="method-description">
-        Arrastrá o seleccioná una fotografía clara de tu planta. Nuestro modelo botánico detectará la
-        especie probable, requerimientos hídricos y exposición solar ideal.
-      </p>
+        <div class="method-description-spacer" aria-hidden="true"></div>
 
       <!-- Dropzone interactiva -->
       <div class="dropzone-area" [class.dragging]="isDragging()" (dragover)="onDragOver($event)"
@@ -66,13 +63,6 @@
 
       <!-- Footer Tarjeta IA -->
       <footer class="ai-card-footer">
-        <div class="ai-status">
-          <span class="material-symbols-outlined check-icon" aria-hidden="true">check_circle</span>
-          <span class="status-text">
-            <strong>Modelo BotanIA Vision v2.4 activo</strong> · 98.4% precisión
-          </span>
-        </div>
-
         <button type="button" class="primary-action-btn" (click)="onAnalyzeWithAi()">
           <span class="material-symbols-outlined sparkle-icon" aria-hidden="true">auto_awesome</span>
           <span>Analizar con BotanIA</span>
@@ -114,6 +104,13 @@
             </select>
             <span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span>
           </div>
+        </div>
+        <div class="manual-card-footer">
+          <button type="submit" class="primary-action-btn manual-submit-btn">
+            <span class="material-symbols-outlined sparkle-icon" aria-hidden="true">edit_note</span>
+            <span>Completar ficha</span>
+            <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
+          </button>
         </div>
       </form>
     </article>
