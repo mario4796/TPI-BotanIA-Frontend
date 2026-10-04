@@ -38,7 +38,12 @@ export class PlantSheet {
     humedad: { actual: 58, rangoOptimo: '50% - 65%' },
     proximaFertilizacion: '15 de Octubre',
     calendario: [
-      { dia: 'Lunes', tarea: 'Riego Automático Ejecutado (180ml)', colorTexto: 'text-lime', esHoy: true },
+      {
+        dia: 'Lunes',
+        tarea: 'Riego Automático Ejecutado (180ml)',
+        colorTexto: 'text-lime',
+        esHoy: true,
+      },
       { dia: 'Miércoles', tarea: 'Limpieza de hojas y control florales', colorTexto: 'text-muted' },
       { dia: 'Viernes', tarea: 'Inspección IA de plagas por foto', colorTexto: 'text-muted' },
       { dia: 'Domingo', tarea: 'Rotación recomendada (luz óptima)', colorTexto: 'text-amber' },

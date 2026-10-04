@@ -58,8 +58,8 @@ export class CreatePlant {
     this.registerType() === 'seed'
       ? 'Selección manual'
       : this.identificationMethod() === 'ai'
-      ? 'Identificación con IA'
-      : 'Carga manual'
+        ? 'Identificación con IA'
+        : 'Carga manual',
   );
 
   readonly environmentLabel = computed(() => {
@@ -78,20 +78,27 @@ export class CreatePlant {
 
     return {
       list: [
-        { id: 'type',   label: 'Tipo',           value: 1, disabled: false },
-        { id: 'ident',  label: 'Identificación', value: 2, disabled: !type },
+        { id: 'type', label: 'Tipo', value: 1, disabled: false },
+        { id: 'ident', label: 'Identificación', value: 2, disabled: !type },
         // Agregamos Revisión solo si no es semilla
-        ...(isSeed ? [] : [{ id: 'review', label: 'Revisión', value: 3, disabled: !this.revision() }]),
-        { id: 'env',    label: 'Entorno',        value: isSeed ? 3 : 4, disabled: !this.identificationMethod() },
-        { id: 'conf',   label: 'Confirmación',   value: isSeed ? 4 : 5, disabled: !this.environment() }
+        ...(isSeed
+          ? []
+          : [{ id: 'review', label: 'Revisión', value: 3, disabled: !this.revision() }]),
+        {
+          id: 'env',
+          label: 'Entorno',
+          value: isSeed ? 3 : 4,
+          disabled: !this.identificationMethod(),
+        },
+        { id: 'conf', label: 'Confirmación', value: isSeed ? 4 : 5, disabled: !this.environment() },
       ],
       values: {
         type: 1,
         ident: 2,
-        review: 3, 
+        review: 3,
         env: isSeed ? 3 : 4,
-        conf: isSeed ? 4 : 5
-      }
+        conf: isSeed ? 4 : 5,
+      },
     };
   });
 
@@ -178,7 +185,11 @@ export class CreatePlant {
       this.room = this.location;
     }
     // Lógica dinámica: Semilla va a Entorno, Planta va a Revisión
-    this.goTo(this.registerType() === 'seed' ? this.stepConfig().values.env : this.stepConfig().values.review);
+    this.goTo(
+      this.registerType() === 'seed'
+        ? this.stepConfig().values.env
+        : this.stepConfig().values.review,
+    );
   }
 
   createMockRecord(): void {
