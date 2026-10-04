@@ -54,13 +54,12 @@ export class CreatePlant {
   ];
 
   readonly typeLabel = computed(() => (this.registerType() === 'seed' ? 'Semilla' : 'Planta'));
-
   readonly methodLabel = computed(() =>
     this.registerType() === 'seed'
       ? 'Selección manual'
       : this.identificationMethod() === 'ai'
-        ? 'Identificación con IA'
-        : 'Carga manual',
+      ? 'Identificación con IA'
+      : 'Carga manual'
   );
 
   readonly environmentLabel = computed(() => {
@@ -72,6 +71,30 @@ export class CreatePlant {
     return this.environment() ? labels[this.environment()!] : 'Sin seleccionar';
   });
 
+  // --- NUEVO: CONFIGURACIÓN DINÁMICA DE PASOS ---
+  readonly stepConfig = computed(() => {
+    const type = this.registerType();
+    const isSeed = type === 'seed';
+
+    return {
+      list: [
+        { id: 'type',   label: 'Tipo',           value: 1, disabled: false },
+        { id: 'ident',  label: 'Identificación', value: 2, disabled: !type },
+        // Agregamos Revisión solo si no es semilla
+        ...(isSeed ? [] : [{ id: 'review', label: 'Revisión', value: 3, disabled: !this.revision() }]),
+        { id: 'env',    label: 'Entorno',        value: isSeed ? 3 : 4, disabled: !this.identificationMethod() },
+        { id: 'conf',   label: 'Confirmación',   value: isSeed ? 4 : 5, disabled: !this.environment() }
+      ],
+      values: {
+        type: 1,
+        ident: 2,
+        review: 3, 
+        env: isSeed ? 3 : 4,
+        conf: isSeed ? 4 : 5
+      }
+    };
+  });
+
   chooseType(type: Exclude<RegisterType, null>): void {
     this.registerType.set(type);
     // Reiniciamos el método si cambia el tipo
@@ -80,7 +103,7 @@ export class CreatePlant {
 
   startRegistration(type: Exclude<RegisterType, null>): void {
     this.chooseType(type);
-    this.goTo(2);
+    this.goTo(this.stepConfig().values.ident); // Navega inteligente al paso 2
   }
 
   goTo(step: number): void {
@@ -105,7 +128,6 @@ export class CreatePlant {
     event.preventDefault();
     event.stopPropagation();
     this.isDragging.set(false);
-
     if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
       this.handleFile(event.dataTransfer.files[0]);
     }
@@ -124,7 +146,6 @@ export class CreatePlant {
     }
     this.selectedFile.set(file);
     this.aiPhotoName = file.name;
-
     const reader = new FileReader();
     reader.onload = () => {
       this.previewUrl.set(reader.result as string);
@@ -139,7 +160,7 @@ export class CreatePlant {
     this.aiPhotoName = '';
   }
 
-  // --- Transiciones desde el Paso 2 hacia el Paso 3 ---
+  // --- Transiciones ---
   onAnalyzeWithAi(): void {
     this.identificationMethod.set('ai');
     // Simulamos un resultado si no había un nombre previo
@@ -147,7 +168,7 @@ export class CreatePlant {
       this.commonName = '';
       this.scientificName = 'Monstera deliciosa';
     }
-    this.goTo(3);
+    this.goTo(this.stepConfig().values.review); // IA siempre es planta, va a revisión
   }
 
   onCompleteManual(): void {
@@ -156,7 +177,8 @@ export class CreatePlant {
     if (this.location && !this.room) {
       this.room = this.location;
     }
-    this.goTo(3);
+    // Lógica dinámica: Semilla va a Entorno, Planta va a Revisión
+    this.goTo(this.registerType() === 'seed' ? this.stepConfig().values.env : this.stepConfig().values.review);
   }
 
   createMockRecord(): void {
