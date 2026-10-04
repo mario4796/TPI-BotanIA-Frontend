@@ -12,12 +12,17 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
   selector: 'app-create-plant',
   imports: [FormsModule, RouterLink, StepperModule, FichaProvisoria],
   templateUrl: './create-plant.html',
-  styleUrl: './create-plant.css',
+  styleUrls: [
+    './create-plant.css',
+    './create-plant-review.css',
+    './create-plant-light.css',
+    './create-plant-responsive.css',
+  ],
 })
 export class CreatePlant {
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
-  readonly revision = signal(null)
+  readonly revision = signal(null);
   readonly identificationMethod = signal<IdentificationMethod>(null);
   readonly environment = signal<Environment>(null);
   readonly created = signal(false);
@@ -49,7 +54,7 @@ export class CreatePlant {
   ];
 
   readonly typeLabel = computed(() => (this.registerType() === 'seed' ? 'Semilla' : 'Planta'));
-  
+
   readonly methodLabel = computed(() =>
     this.registerType() === 'seed'
       ? 'Selección manual'
@@ -57,7 +62,7 @@ export class CreatePlant {
         ? 'Identificación con IA'
         : 'Carga manual',
   );
-  
+
   readonly environmentLabel = computed(() => {
     const labels: Record<Exclude<Environment, null>, string> = {
       indoor: 'Interior',
@@ -70,7 +75,7 @@ export class CreatePlant {
   chooseType(type: Exclude<RegisterType, null>): void {
     this.registerType.set(type);
     // Reiniciamos el método si cambia el tipo
-    this.identificationMethod.set(null); 
+    this.identificationMethod.set(null);
   }
 
   startRegistration(type: Exclude<RegisterType, null>): void {

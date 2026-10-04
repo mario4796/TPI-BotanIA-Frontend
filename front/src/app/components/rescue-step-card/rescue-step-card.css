@@ -1,12 +1,15 @@
-:host { display: block; min-width: 0; }
+:host {
+  display: block;
+  min-width: 0;
+}
 .step-card {
   height: 100%;
   display: flex;
   flex-direction: column;
   padding: 18px 18px 14px;
-  border: 1px solid #405331;
+  border: 1px solid var(--line-strong);
   border-radius: 18px;
-  background: radial-gradient(circle at 80% 120%, #31442a, #172719 58%, #132016);
+  background: radial-gradient(circle at 80% 120%, var(--accent-surface), var(--surface) 64%);
 }
 .step-head {
   display: flex;
@@ -27,15 +30,15 @@
   height: 42px;
   flex: none;
   border-radius: 12px;
-  background: #203321;
-  color: var(--lime);
+  background: var(--accent-surface);
+  color: var(--accent-text);
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.4px;
 }
 .step-head p {
   margin: 0;
-  color: #8fa392;
+  color: var(--muted);
   font-size: 10px;
   letter-spacing: 1.1px;
   font-style: normal;
@@ -44,30 +47,59 @@
   font-style: normal;
   font-weight: 600;
 }
-.step-card[data-tone='urgent'] .step-head em { color: #efb56a; }
-.step-card[data-tone='care'] .step-head em { color: var(--lime); }
+.step-card[data-tone='urgent'] .step-head em {
+  color: var(--amber);
+}
+.step-card[data-tone='care'] .step-head em {
+  color: var(--accent-text);
+}
 .step-icon {
-  color: #c5d4c0;
+  color: var(--text-soft);
   font-size: 38px;
   font-variation-settings: 'FILL' 1;
 }
-.step-card[data-step='1'] .step-icon { color: var(--cyan); }
-.step-card[data-step='2'] .step-icon { color: var(--amber); }
-.step-card[data-step='3'] .step-icon { color: #f0b875; }
-.step-card[data-step='4'] .step-icon { color: var(--lime); }
-h3 { margin: 14px 0 8px; font-size: 18px; font-weight: 500; letter-spacing: -0.3px; }
-.body { margin: 0; color: #c5d2c1; font-size: 12px; line-height: 1.65; }
-.body strong { color: #eef5e8; font-weight: 600; }
+.step-card[data-step='1'] .step-icon {
+  color: var(--cyan);
+}
+.step-card[data-step='2'] .step-icon {
+  color: var(--amber);
+}
+.step-card[data-step='3'] .step-icon {
+  color: var(--amber);
+}
+.step-card[data-step='4'] .step-icon {
+  color: var(--accent-text);
+}
+h3 {
+  margin: 14px 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+.body {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.body strong {
+  color: var(--text);
+  font-weight: 600;
+}
 .tip {
   display: flex;
   align-items: flex-start;
   gap: 7px;
   margin: 14px 0 0;
-  color: #aebdaa;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
 }
-.tip .material-symbols-outlined { margin-top: 1px; color: var(--lime); font-size: 16px; }
+.tip .material-symbols-outlined {
+  margin-top: 1px;
+  color: var(--accent-text);
+  font-size: 16px;
+}
 .feedback {
   display: flex;
   align-items: center;
@@ -79,7 +111,10 @@ h3 { margin: 14px 0 8px; font-size: 18px; font-weight: 500; letter-spacing: -0.3
   color: var(--muted);
   font-size: 11px;
 }
-.votes { display: flex; gap: 6px; }
+.votes {
+  display: flex;
+  gap: 6px;
+}
 .votes button {
   display: inline-flex;
   align-items: center;
@@ -88,17 +123,26 @@ h3 { margin: 14px 0 8px; font-size: 18px; font-weight: 500; letter-spacing: -0.3
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
-  color: #b7c6b4;
+  color: var(--text-soft);
   font-size: 11px;
 }
-.votes button .material-symbols-outlined { font-size: 16px; }
-.votes button:hover { background: #17251a; }
-.votes button.selected {
-  border-color: #3d5436;
-  background: #1a2c1e;
-  color: var(--lime);
+.votes button .material-symbols-outlined {
+  font-size: 16px;
 }
-.votes button.selected .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+.votes button:hover {
+  background: var(--surface-soft);
+}
+.votes button.selected {
+  border-color: var(--line-strong);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+.votes button.selected .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1;
+}
 @media (max-width: 520px) {
-  .feedback { align-items: flex-start; flex-direction: column; }
+  .feedback {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

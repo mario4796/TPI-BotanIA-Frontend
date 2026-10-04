@@ -1,0 +1,206 @@
+:host-context([data-theme='light']) .method-card,
+:host-context([data-theme='light']) .stepper-shell {
+  background: var(--surface);
+}
+
+:host-context([data-theme='light']) .method-card:hover {
+  border-color: var(--line-strong);
+}
+:host-context([data-theme='light']) .step-heading > span,
+:host-context([data-theme='light']) .camera-icon-box,
+:host-context([data-theme='light']) .dropzone-tip,
+:host-context([data-theme='light']) .preview-box,
+:host-context([data-theme='light']) .pills-section {
+  background: var(--accent-surface);
+  border-color: var(--line);
+}
+
+:host-context([data-theme='light']) .method-title,
+:host-context([data-theme='light']) .dropzone-label,
+:host-context([data-theme='light']) .preview-info strong,
+:host-context([data-theme='light']) .manual-info-box strong {
+  color: var(--text);
+}
+
+:host-context([data-theme='light']) .dropzone-area,
+:host-context([data-theme='light']) .custom-input,
+:host-context([data-theme='light']) .custom-select {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+:host-context([data-theme='light']) .dropzone-area {
+  border-color: var(--line-strong);
+}
+:host-context([data-theme='light']) .dropzone-area:hover,
+:host-context([data-theme='light']) .dropzone-area.dragging {
+  background: var(--accent-surface);
+  box-shadow: 0 0 0 3px rgba(54, 93, 37, 0.12);
+}
+:host-context([data-theme='light']) .dropzone-formats,
+:host-context([data-theme='light']) .manual-info-box p {
+  color: var(--muted);
+}
+:host-context([data-theme='light']) .dropzone-tip {
+  color: var(--text-soft);
+}
+:host-context([data-theme='light']) .custom-input::placeholder {
+  color: var(--muted);
+}
+:host-context([data-theme='light']) .custom-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+:host-context([data-theme='light']) .manual-info-box {
+  background: var(--accent-surface);
+  border-color: var(--line-strong);
+}
+
+:host-context([data-theme='light']) .recommended-badge,
+:host-context([data-theme='light']) .pill-group button.active {
+  background: var(--accent-surface);
+  border-color: var(--line-strong);
+  color: var(--accent-text);
+}
+:host-context([data-theme='light']) .expert-badge {
+  background: var(--surface-soft);
+  border-color: var(--line);
+}
+:host-context([data-theme='light']) .expert-badge .badge-dot {
+  color: var(--muted);
+}
+
+:host-context([data-theme='light']) .env-card.selected {
+  border-color: #c3ec88;
+  box-shadow:
+    0 0 0 2px rgba(54, 93, 37, 0.28),
+    0 10px 26px rgba(23, 35, 27, 0.2);
+}
+:host-context([data-theme='light']) .env-card.selected::before {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  background: #c3ec88;
+  color: #192617;
+  content: 'check';
+  font-family: 'Material Symbols Outlined';
+  font-size: 19px;
+  font-variation-settings: 'FILL' 1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+:host-context([data-theme='light']) .env-card.selected .env-overlay {
+  background: linear-gradient(
+    to top,
+    rgba(11, 24, 15, 0.96) 0%,
+    rgba(11, 24, 15, 0.68) 52%,
+    rgba(11, 24, 15, 0.2) 100%
+  );
+}
+:host-context([data-theme='light']) .env-card.selected .env-content .material-symbols-outlined {
+  color: #c3ec88;
+}
+:host-context([data-theme='light']) .env-card .env-content .material-symbols-outlined {
+  color: #c3ec88;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+}
+:host-context([data-theme='light']) .env-card.selected .env-content strong {
+  color: #ffffff;
+}
+
+:host-context([data-theme='light']) .pill-group button {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text-soft);
+}
+:host-context([data-theme='light']) .pill-group button:hover {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+:host-context([data-theme='light'])
+  .modern-form-grid
+  input[type='date']::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+:host-context([data-theme='light']) .secondary-button {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--text);
+}
+:host-context([data-theme='light']) .text-button {
+  color: var(--text-soft);
+}
+:host-context([data-theme='light']) .remove-file-btn {
+  background: var(--danger-surface);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-steplist {
+  background: transparent;
+}
+:host-context([data-theme='light']) ::ng-deep .p-step-number {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+}
+:host-context([data-theme='light']) ::ng-deep .p-step-active .p-step-number {
+  border-color: var(--lime);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+:host-context([data-theme='light']) ::ng-deep .p-stepper-separator {
+  background: var(--line);
+}
+
+/* Confirmación: el resumen usa superficies claras; la foto conserva su contraste propio. */
+:host-context([data-theme='light']) .step-heading h2 {
+  color: var(--text);
+}
+:host-context([data-theme='light']) .review-hero {
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 28px rgba(23, 35, 27, 0.14);
+}
+:host-context([data-theme='light']) .review-hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 18, 14, 0.02) 0%,
+    rgba(11, 18, 14, 0.08) 36%,
+    rgba(11, 18, 14, 0.48) 68%,
+    rgba(11, 18, 14, 0.94) 100%
+  );
+}
+:host-context([data-theme='light']) .review-badge {
+  border-color: rgba(54, 93, 37, 0.28);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--accent-text);
+  box-shadow: 0 5px 16px rgba(23, 35, 27, 0.16);
+}
+:host-context([data-theme='light']) .review-badge .material-symbols-outlined {
+  color: var(--accent-text);
+}
+:host-context([data-theme='light']) .review-list {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgba(23, 35, 27, 0.08);
+}
+:host-context([data-theme='light']) .review-list-item {
+  border-color: var(--line);
+}
+:host-context([data-theme='light']) .review-dt-wrap {
+  color: var(--text-soft);
+}
+:host-context([data-theme='light']) .review-list-item dd {
+  color: var(--text);
+}
+:host-context([data-theme='light']) .review-layout + .step-actions {
+  border-color: var(--line);
+}

@@ -1,14 +1,15 @@
-:root {
-  --b-surface: #0d1510;
-  --b-surface-card: #141d18;
-  --b-surface-hover: #1e2a22;
-  --b-line: rgba(255, 255, 255, 0.06);
-  --b-text-main: #edf2e9;
-  --b-text-muted: #869486;
-  --b-lime: #a8d56b;
-  --b-lime-dim: rgba(168, 213, 107, 0.15);
-  --b-amber: #fbbf24;
-  --b-cyan: #38bdf8;
+:host {
+  display: block;
+  --b-surface: var(--surface);
+  --b-surface-card: var(--surface);
+  --b-surface-hover: var(--surface-soft);
+  --b-line: var(--line);
+  --b-text-main: var(--text);
+  --b-text-muted: var(--muted);
+  --b-lime: var(--accent-text);
+  --b-lime-dim: var(--accent-surface);
+  --b-amber: var(--amber);
+  --b-cyan: var(--cyan);
 }
 
 .ficha-botanica-container {
@@ -61,7 +62,7 @@
 
 .card {
   background-color: var(--surface);
-  border: 1px solid var(--b-line);
+  border: 1px solid var(--line);
   border-radius: 1rem;
   overflow: hidden;
   display: flex;
@@ -83,8 +84,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 70%;
-  /* Podés bajarlo a 50% si querés menos difuminado */
+  height: 48%;
 
   /* El color inicial (0%) DEBE ser el mismo color de fondo que tiene tu tarjeta (.card) */
   background: linear-gradient(to top, var(--surface) 0%, transparent 100%);
@@ -96,25 +96,6 @@
 }
 
 .plant-hero-card img {
-  .image-wrapper::after {
-    content: '';
-    /* Obligatorio para que ::after exista */
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 50%;
-    /* Cubre la mitad inferior de la foto. Podés subirlo a 70% si querés más difuminado */
-
-    /* El color inicial (0%) DEBE ser el mismo color de fondo que tiene tu tarjeta (.card) */
-    background: linear-gradient(to top, var(--b-surface-card) 0%, transparent 100%);
-
-    pointer-events: none;
-    /* Evita que el difuminado bloquee clics en la imagen */
-    z-index: 1;
-    /* Lo pone por encima de la imagen */
-  }
-
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -137,13 +118,27 @@
   border-radius: 2rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--b-text-main);
+  color: #edf2e9;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   border: 1px solid var(--b-line);
 }
 
+.badge-overlay .status-dot {
+  background: #c3ec88;
+}
+
+:host-context([data-theme='light']) .badge-overlay {
+  border-color: rgba(156, 175, 157, 0.72);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text);
+  box-shadow: 0 5px 16px rgba(23, 35, 27, 0.18);
+}
+
+:host-context([data-theme='light']) .badge-overlay .status-dot {
+  background: var(--positive);
+}
 
 .plant-info {
   position: relative;
@@ -200,7 +195,7 @@
 
 .plant-desc {
   font-size: 0.95rem;
-  color: #bccabb;
+  color: var(--text-soft);
   line-height: 1.5;
   margin: 0.5rem 0 0 0;
 }
@@ -256,7 +251,7 @@
 .progress-bar-bg {
   width: 100%;
   height: 6px;
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--surface-soft);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -292,7 +287,7 @@
 }
 
 .reco-item {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--surface-soft);
   border: 1px solid var(--b-line);
   padding: 1.25rem;
   border-radius: 0.75rem;
@@ -303,11 +298,11 @@
 }
 
 .reco-item:hover {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--accent-surface);
 }
 
 .icon-box {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--accent-surface);
   color: var(--b-lime);
   width: 40px;
   height: 40px;
@@ -346,7 +341,7 @@
 }
 
 .cal-row:hover {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--surface-soft);
   border-radius: 0.5rem;
 }
 
@@ -371,7 +366,7 @@
 
 /* Botones y Utilidades */
 .btn-secondary {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--surface-soft);
   color: var(--b-lime);
   border: 1px solid var(--b-line);
   padding: 0.75rem;
@@ -387,7 +382,7 @@
 }
 
 .btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--accent-surface);
 }
 
 .status-dot {
@@ -450,11 +445,11 @@
 }
 
 .text-white {
-  color: var(--text-main);
+  color: var(--text) !important;
 }
 
 .text-muted {
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .text-lime {
@@ -464,45 +459,50 @@
 .text-amber {
   color: var(--amber);
 }
-.text-black{
-  color: black !important;
+.text-black {
+  color: var(--text) !important;
 }
-.bg-black{
+.bg-black {
   background-color: black !important;
 }
 .text-cyan {
   color: var(--cyan);
 }
 
-.text-alert{
-  color:#E53E3E;
+.text-alert {
+  color: var(--danger);
 }
 
-.text-healthy{
-  color: #00311f;
+.text-healthy {
+  color: var(--positive);
 }
 
-.bg-healthy{
-  background-color: #00311f;
+.bg-healthy {
+  background-color: var(--positive-surface);
 }
 
-.text-white{
-  color: white!important;
+.bg-white {
+  background-color: white !important;
+}
+.bg-alert {
+  background-color: var(--danger-surface);
 }
 
-.bg-white{
-  background-color: white!important;
-}
-.bg-alert{
-  background-color:#C53030;
-}
-
-.bg-warning{
-  background-color: #BDA026;
+.bg-warning {
+  background-color: color-mix(in srgb, var(--amber) 16%, var(--surface));
 }
 
 .bg-lime {
-  background-color: var(--lime);
+  background-color: var(--positive-surface);
+}
+
+.diagnosis-badge .status-dot.bg-healthy {
+  background-color: var(--positive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 14%, transparent);
+}
+
+.progress-bar-fill.bg-lime {
+  background-color: var(--positive);
 }
 
 .bg-amber {

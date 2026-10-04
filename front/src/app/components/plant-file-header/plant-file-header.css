@@ -1,12 +1,14 @@
-:host { display: block; }
+:host {
+  display: block;
+}
 .file-card {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 18px 20px;
-  border: 1px solid #405331;
+  border: 1px solid var(--line-strong);
   border-radius: 18px;
-  background: radial-gradient(circle at 80% 120%, #31442a, #172719 58%, #132016);
+  background: radial-gradient(circle at 80% 120%, var(--accent-surface), var(--surface) 64%);
 }
 img {
   display: block;
@@ -18,7 +20,10 @@ img {
   border-radius: 14px;
   background: #0a120e;
 }
-.file-copy { min-width: 0; flex: 1; }
+.file-copy {
+  min-width: 0;
+  flex: 1;
+}
 .meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -30,8 +35,8 @@ img {
   display: inline-flex;
   padding: 7px 12px;
   border-radius: 8px;
-  background: #3a2a16;
-  color: #e8c07a;
+  background: color-mix(in srgb, var(--amber) 14%, var(--surface));
+  color: var(--amber);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -56,11 +61,16 @@ h1 i {
   align-items: flex-start;
   gap: 4px;
   margin: 7px 0 0;
-  color: #93a18e;
+  color: var(--muted);
   font-size: 12px;
 }
-.file-copy p span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.file-copy .material-symbols-outlined { font-size: 15px; }
+.file-copy p span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.file-copy .material-symbols-outlined {
+  font-size: 15px;
+}
 .file-actions {
   display: flex;
   flex-direction: column;
@@ -76,20 +86,41 @@ h1 i {
   padding: 7px 10px;
   border-radius: 8px;
   background: var(--lime);
-  color: #192617;
+  color: var(--accent-contrast);
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
 }
-.back-button .material-symbols-outlined { font-size: 15px; color: #192617; }
+.back-button .material-symbols-outlined {
+  font-size: 15px;
+  color: var(--accent-contrast);
+}
 @media (max-width: 900px) {
-  .file-card { align-items: flex-start; flex-wrap: wrap; }
-  .file-actions { width: 100%; align-items: stretch; }
-  .back-button { justify-content: center; }
-  h1 { font-size: 22px; }
-  h1 i { display: inline-block; margin: 4px 0 0; }
+  .file-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .file-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+  .back-button {
+    justify-content: center;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  h1 i {
+    display: inline-block;
+    margin: 4px 0 0;
+  }
 }
 @media (max-width: 520px) {
-  img { width: 64px; height: 64px; }
-  .back-button { width: 100%; }
+  img {
+    width: 64px;
+    height: 64px;
+  }
+  .back-button {
+    width: 100%;
+  }
 }
