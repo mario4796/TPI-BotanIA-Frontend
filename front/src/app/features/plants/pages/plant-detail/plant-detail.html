@@ -12,11 +12,11 @@
     <!-- Evaluamos la nueva propiedad 'tipo' del registro encontrado -->
     @if (tipoRegistro() === 'semilla') {
       
-      <app-ficha-semilla [semillaInput]="registroActual()"></app-ficha-semilla>
+      <app-seed-sheet [semillaInput]="registroActual()"></app-seed-sheet>
       
     } @else {
       
-      <app-ficha-planta [plantaActual]="registroActual()"></app-ficha-planta>
+      <app-plant-sheet [plantaActual]="registroActual()"></app-plant-sheet>
       
     }
     

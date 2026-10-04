@@ -5,6 +5,6 @@ export const devicesRoutes: Routes = [
     path: '',
     title: 'BotanIA · Dispositivos',
     data: { breadcrumb: [{ label: 'Dispositivos' }] },
-    loadComponent: () => import('./panel-dispositivos').then((m) => m.PanelDispositivos),
+    loadComponent: () => import('./device-panel').then((m) => m.DevicePanel),
   },
 ];

@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FichaProvisoria } from './ficha-provisoria';
+import { ProvisionalSheet } from './provisional-sheet';
 
-describe('FichaProvisoria', () => {
-  let component: FichaProvisoria;
-  let fixture: ComponentFixture<FichaProvisoria>;
+describe('ProvisionalSheet', () => {
+  let component: ProvisionalSheet;
+  let fixture: ComponentFixture<ProvisionalSheet>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FichaProvisoria],
+      imports: [ProvisionalSheet],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(FichaProvisoria);
+    fixture = TestBed.createComponent(ProvisionalSheet);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

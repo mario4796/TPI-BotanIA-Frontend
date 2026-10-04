@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StepperModule } from '@openng/optimus-ui/stepper';
-import { FichaProvisoria } from '../../components/ficha-provisoria/ficha-provisoria';
+import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -10,7 +10,7 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
 
 @Component({
   selector: 'app-create-plant',
-  imports: [FormsModule, RouterLink, StepperModule, FichaProvisoria],
+  imports: [FormsModule, RouterLink, StepperModule, ProvisionalSheet],
   templateUrl: './create-plant.html',
   styleUrls: [
     './create-plant.css',

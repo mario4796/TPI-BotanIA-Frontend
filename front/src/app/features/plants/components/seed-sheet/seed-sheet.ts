@@ -12,19 +12,21 @@ export interface Semilla {
   notas: string;
 }
 
+export type SeedSheetData = Semilla;
+
 @Component({
-  selector: 'app-ficha-semilla',
+  selector: 'app-seed-sheet',
   standalone: true,
-  templateUrl: './ficha-semilla.html',
-  styleUrls: ['./ficha-semilla.css'],
+  templateUrl: './seed-sheet.html',
+  styleUrl: './seed-sheet.css',
 })
-export class FichaSemilla {
+export class SeedSheet {
   readonly semillaInput = input<Semilla>({
     id: 'sem-001',
     nombre: 'Tomate Platense',
     nombreCientifico: 'Solanum lycopersicum',
-    imagenUrl: '/plants/seedling.png', // Podés reemplazarlo por una URL real
-    fechaSiembra: '2026-09-29', 
+    imagenUrl: '/plants/seedling.png',
+    fechaSiembra: '2026-09-29',
     ubicacion: 'Almácigo Cocina',
     diasEstimadosGerminacion: 14,
     regadaHoy: false,
@@ -72,3 +74,5 @@ export class FichaSemilla {
     console.log('¡La semilla ha brotado! Iniciando flujo de conversión a Planta...');
   }
 }
+
+export { SeedSheet as FichaSemilla };

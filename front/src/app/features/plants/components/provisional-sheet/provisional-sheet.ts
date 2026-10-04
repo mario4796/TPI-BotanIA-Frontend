@@ -1,16 +1,17 @@
 import { Component, EventEmitter, Output } from '@angular/core';
+
 @Component({
   imports: [],
-  selector: 'app-ficha-provisoria',
-  styleUrl: './ficha-provisoria.css',
-  templateUrl: './ficha-provisoria.html',
+  selector: 'app-provisional-sheet',
+  styleUrl: './provisional-sheet.css',
+  templateUrl: './provisional-sheet.html',
 })
-export class FichaProvisoria {
+export class ProvisionalSheet {
   @Output() continuar = new EventEmitter<void>();
 
   onContinuar(): void {
     this.continuar.emit();
   }
-
 }
 
+export { ProvisionalSheet as FichaProvisoria };

@@ -71,7 +71,7 @@ export const plantsRoutes: Routes = [
     data: {
       breadcrumb: [{ label: 'Mis plantas', routerLink: '/plantas' }, { label: 'Ficha de planta' }],
     },
-    loadComponent: () => import('./pages/plant-detail/ficha-oficial').then((m) => m.FichaOficial),
+    loadComponent: () => import('./pages/plant-detail/plant-detail').then((m) => m.PlantDetail),
   },
   {
     path: 'diagnostico',

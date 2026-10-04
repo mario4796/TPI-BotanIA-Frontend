@@ -218,7 +218,7 @@
           <ng-template #content>
             <div class="step-content">
               <!-- El componente hijo avisa cuando terminar e ir al entorno -->
-              <app-ficha-provisoria (continuar)="goTo(stepConfig().values.env)"></app-ficha-provisoria>
+              <app-provisional-sheet (continuar)="goTo(stepConfig().values.env)"></app-provisional-sheet>
             </div>
             <div class="step-actions">
               <button class="text-button" type="button" (click)="goTo(stepConfig().values.ident)">Atrás</button>
