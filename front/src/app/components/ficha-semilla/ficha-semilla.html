@@ -1,0 +1,116 @@
+<div class="ficha-botanica-container">
+  
+  <div class="page-header">
+    <h1 class="page-title text-cyan">Modo Germinación Activo</h1>
+    <p class="page-subtitle">
+      Control estricto de humedad del sustrato y cuenta regresiva para el brote.
+    </p>
+  </div>
+
+  <div class="ficha-grid">
+    
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="left-col">
+      
+      <div class="card plant-hero-card">
+        <div class="image-wrapper">
+          <img [src]="semillaInput().imagenUrl" [alt]="semillaInput().nombre" />
+          <div class="badge-overlay">
+            <span class="status-dot pulse bg-cyan"></span>
+            {{ estadoGerminacion() }}
+          </div>
+        </div>
+        
+        <div class="plant-info">
+          <div class="info-header">
+            <h2>
+              {{ semillaInput().nombre }} 
+              <span>{{ semillaInput().nombreCientifico }}</span>
+            </h2>
+            
+            <div class="diagnosis-action-bar">
+              <!-- Botón con estilo similar al "Rehacer diagnóstico" pero enfocado en brotar -->
+              <button class="btn-redo-diagnosis text-cyan border-cyan" (click)="registrarBrote()">
+                <span class="material-symbols-outlined text-sm">psychiatry</span>
+                ¡Ya brotó! (Pasar a Planta)
+              </button>
+            </div>
+          </div>
+          
+          <p class="plant-desc">
+            <strong>Ubicación:</strong> {{ semillaInput().ubicacion }} <br />
+            <strong>Fecha de siembra:</strong> {{ semillaInput().fechaSiembra }} 
+            (Hace {{ diasDesdeSiembra() }} días) <br />
+            @if (semillaInput().notas) {
+              <em>Nota: {{ semillaInput().notas }}</em>
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        
+        <div class="card metric-card">
+          <div class="metric-header">
+            <span class="metric-label">TIEMPO ESTIMADO</span>
+            <span class="material-symbols-outlined text-amber">hourglass_bottom</span>
+          </div>
+          <div class="metric-content">
+            <span class="metric-value text-amber">{{ diasFaltantes() }} Días</span>
+            <span class="metric-sub">Para que rompa el sustrato</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill bg-amber" [style.width.%]="progresoGerminacion()"></div>
+          </div>
+        </div>
+
+        <div class="card metric-card">
+          <div class="metric-header">
+            <span class="metric-label">HUMEDAD DEL ALMÁCIGO</span>
+            <span class="material-symbols-outlined text-cyan">water_drop</span>
+          </div>
+          <div class="metric-content">
+            <span class="metric-value text-cyan">
+              {{ regadaHoy() ? 'Óptima' : 'Revisar' }}
+            </span>
+            <span class="metric-sub">No dejar secar la tierra</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill bg-cyan" [style.width.%]="regadaHoy() ? 100 : 20"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA -->
+    <div class="right-col">
+      
+      <div class="card section-card">
+        <div class="card-header">
+          <h3>Control de Humedad</h3>
+          <span class="material-symbols-outlined text-cyan">check_circle</span>
+        </div>
+        
+        <div class="reco-list">
+          <p class="text-muted" style="font-size: 0.95rem; margin-bottom: 0.5rem; line-height: 1.5;">
+            Durante la germinación, el sustrato debe mantenerse constantemente húmedo pero no encharcado. Verificá la humedad a diario.
+          </p>
+          
+          <button 
+            class="btn-primary-action w-full" 
+            [class.btn-disabled]="regadaHoy()"
+            [disabled]="regadaHoy()" 
+            (click)="confirmarRiego()"
+          >
+            <span class="material-symbols-outlined">
+              {{ regadaHoy() ? 'done_all' : 'water_drop' }}
+            </span>
+            {{ regadaHoy() ? 'Humedad confirmada hoy (OK)' : 'Confirmar sustrato húmedo' }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

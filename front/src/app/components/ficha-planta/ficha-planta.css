@@ -1,0 +1,522 @@
+:host {
+  display: block;
+  --b-surface: var(--surface);
+  --b-surface-card: var(--surface);
+  --b-surface-hover: var(--surface-soft);
+  --b-line: var(--line);
+  --b-text-main: var(--text);
+  --b-text-muted: var(--muted);
+  --b-lime: var(--accent-text);
+  --b-lime-dim: var(--accent-surface);
+  --b-amber: var(--amber);
+  --b-cyan: var(--cyan);
+}
+
+.ficha-botanica-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--b-text-main);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  color: var(--b-text-muted);
+  font-size: 1rem;
+  margin: 0;
+  max-width: 800px;
+}
+
+.ficha-grid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+@media (max-width: 1024px) {
+  .ficha-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.left-col,
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- COLUMNA IZQUIERDA --- */
+.plant-hero-card .image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  overflow: hidden;
+}
+
+.image-wrapper::after {
+  content: '';
+  /* Obligatorio para que ::after exista */
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 48%;
+
+  /* El color inicial (0%) DEBE ser el mismo color de fondo que tiene tu tarjeta (.card) */
+  background: linear-gradient(to top, var(--surface) 0%, transparent 100%);
+
+  pointer-events: none;
+  /* Evita que el difuminado bloquee clics en la imagen */
+  z-index: 1;
+  /* Lo pone por encima de la imagen */
+}
+
+.plant-hero-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.plant-hero-card .image-wrapper:hover img {
+  transform: scale(1.03);
+}
+
+.badge-overlay {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  /* CRUCIAL: Debe ser mayor que 1 para que el difuminado no lo tape */
+  background-color: rgba(8, 16, 11, 0.8);
+  backdrop-filter: blur(8px);
+  padding: 0.35rem 0.75rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #edf2e9;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--b-line);
+}
+
+.badge-overlay .status-dot {
+  background: #c3ec88;
+}
+
+:host-context([data-theme='light']) .badge-overlay {
+  border-color: rgba(156, 175, 157, 0.72);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text);
+  box-shadow: 0 5px 16px rgba(23, 35, 27, 0.18);
+}
+
+:host-context([data-theme='light']) .badge-overlay .status-dot {
+  background: var(--positive);
+}
+
+.plant-info {
+  position: relative;
+  z-index: 2;
+  background-color: var(--surface);
+  /* Asegurate de que tenga el mismo color que el inicio del gradiente */
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.info-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--b-text-main);
+}
+
+.info-header h2 span {
+  font-weight: 400;
+  color: var(--b-text-muted);
+  font-size: 1.125rem;
+}
+
+.diagnosis-badge {
+  padding: 0.4rem 0.85rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.plant-tags {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--b-text-muted);
+  font-weight: 600;
+  margin: 0;
+}
+
+.plant-desc {
+  font-size: 0.95rem;
+  color: var(--text-soft);
+  line-height: 1.5;
+  margin: 0.5rem 0 0 0;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-card {
+  padding: 1.25rem;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.metric-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.metric-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--b-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.metric-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.metric-sub {
+  font-size: 0.75rem;
+  color: var(--b-text-muted);
+  margin-top: 0.25rem;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: var(--surface-soft);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+}
+
+/* --- COLUMNA DERECHA --- */
+.section-card {
+  padding: 1.5rem;
+  gap: 1.25rem;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--b-text-main);
+  margin: 0;
+}
+
+.reco-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.reco-item {
+  background-color: var(--surface-soft);
+  border: 1px solid var(--b-line);
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  transition: background-color 0.2s;
+}
+
+.reco-item:hover {
+  background-color: var(--accent-surface);
+}
+
+.icon-box {
+  background-color: var(--accent-surface);
+  color: var(--b-lime);
+  width: 40px;
+  height: 40px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reco-text h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--b-text-main);
+  margin: 0 0 0.25rem 0;
+}
+
+.reco-text p {
+  font-size: 0.875rem;
+  color: var(--b-text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.calendar-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 0.75rem;
+  gap: 1.25rem;
+}
+
+.cal-row:hover {
+  background-color: var(--surface-soft);
+  border-radius: 0.5rem;
+}
+
+.cal-day {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--b-text-muted);
+  white-space: nowrap;
+}
+
+.cal-task {
+  font-size: 0.85rem;
+  color: var(--b-text-muted);
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  background-color: var(--b-line);
+  margin: 0;
+}
+
+/* Botones y Utilidades */
+.btn-secondary {
+  background-color: var(--surface-soft);
+  color: var(--b-lime);
+  border: 1px solid var(--b-line);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background-color: var(--accent-surface);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+/* El contenedor (lo que antes era tu div rojo) */
+.diagnosis-action-bar {
+  display: flex;
+  justify-content: space-between; /* Esto empuja el botón hacia la zona amarilla */
+  align-items: center;
+  width: 100%;
+  flex-wrap: wrap; /* Si la pantalla es muy chica, el botón baja automáticamente */
+  gap: 1rem;
+}
+
+/* El botón secundario Cyan */
+.btn-redo-diagnosis {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: rgba(56, 189, 248, 0.05); /* Un fondo cyan súper sutil, casi transparente */
+  border: 1px solid var(--cyan); /* Borde del color de la marca */
+  color: var(--cyan);
+  padding: 0.35rem 0.85rem;
+  border-radius: 2rem; /* Mismo borde redondeado que el badge de Saludable */
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+}
+
+.btn-redo-diagnosis:hover {
+  background-color: rgba(56, 189, 248, 0.15);
+}
+
+.btn-redo-diagnosis .material-symbols-outlined {
+  font-size: 1rem;
+}
+.pulse {
+  animation: pulse-animation 2s infinite;
+}
+
+@keyframes pulse-animation {
+  0% {
+    box-shadow: 0 0 0 0 rgba(168, 213, 107, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 6px rgba(168, 213, 107, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(168, 213, 107, 0);
+  }
+}
+
+.text-white {
+  color: var(--text) !important;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.text-lime {
+  color: var(--lime);
+}
+
+.text-amber {
+  color: var(--amber);
+}
+.text-black {
+  color: var(--text) !important;
+}
+.bg-black {
+  background-color: black !important;
+}
+.text-cyan {
+  color: var(--cyan);
+}
+
+.text-alert {
+  color: var(--danger);
+}
+
+.text-healthy {
+  color: var(--positive);
+}
+
+.bg-healthy {
+  background-color: var(--positive-surface);
+}
+
+.bg-white {
+  background-color: white !important;
+}
+.bg-alert {
+  background-color: var(--danger-surface);
+}
+
+.bg-warning {
+  background-color: color-mix(in srgb, var(--amber) 16%, var(--surface));
+}
+
+.bg-lime {
+  background-color: var(--positive-surface);
+}
+
+.diagnosis-badge .status-dot.bg-healthy {
+  background-color: var(--positive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 14%, transparent);
+}
+
+.progress-bar-fill.bg-lime {
+  background-color: var(--positive);
+}
+
+.bg-amber {
+  background-color: var(--amber);
+}
+
+.w-full {
+  width: 100%;
+}
+
+.mt-auto {
+  margin-top: auto;
+}
+
+.text-right {
+  text-align: right;
+}

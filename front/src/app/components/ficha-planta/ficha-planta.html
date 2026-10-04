@@ -1,0 +1,164 @@
+<div class="ficha-botanica-container">
+  <!-- Encabezado de la página -->
+  <div class="page-header">
+    <h1 class="page-title">Ficha Botánica Inteligente (IA)</h1>
+    <p class="page-subtitle">
+      Diagnóstico fitosanitario avanzado y plan de cultivo personalizado generado por nuestro
+      guardián botánico.
+    </p>
+  </div>
+
+  <!-- Grilla principal (7 columnas izq / 5 columnas der) -->
+  <div class="ficha-grid">
+    <!-- COLUMNA IZQUIERDA: Planta y Métricas -->
+    <div class="left-col">
+      <!-- Tarjeta principal de la planta -->
+      <div class="card plant-hero-card">
+        <div class="image-wrapper">
+          <img src="{{ this.plantaActual().imagenUrl }}" alt="Jazmín Común" />
+          @if (this.plantaActual().sensor.conectado) {
+            <div class="badge-overlay">
+              <span class="status-dot pulse"></span>
+              Sensor EcoNode {{ this.plantaActual().sensor.idUnidad }} · Sincronizado
+            </div>
+          }
+        </div>
+
+        <div class="plant-info">
+          <div class="info-header">
+            <h2>
+              {{ this.plantaActual().nombre }} <span>{{ this.plantaActual().nombreCientifico }}</span>
+            </h2>
+            <div class="diagnosis-action-bar">
+              <div class="diagnosis-badge  bg-{{this.plantaActual().diagnostico.colorTema}} text-{{this.getColorStatusDot()}}">
+                <span class="status-dot bg-{{this.getColorStatusDot()}}"></span> {{ this.plantaActual().diagnostico.estado }}
+              </div>
+              <button class="btn-redo-diagnosis">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+                Rehacer Diagnóstico
+              </button>
+            </div>
+          </div>
+
+          <p class="plant-tags">
+            {{ this.plantaActual().etiquetas }}
+          </p>
+          <p class="plant-desc">
+            {{ this.plantaActual().descripcion }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Métricas en 2 columnas -->
+      <div class="metrics-grid">
+        <!-- Métrica 1 -->
+        <div class="card metric-card">
+          <div class="metric-header">
+            <span class="metric-label">LUZ SOLAR REQUERIDA</span>
+            <span class="material-symbols-outlined text-amber">wb_sunny</span>
+          </div>
+          <div class="metric-content">
+            <span class="metric-value text-amber">{{ this.plantaActual().luz.tipo }}</span>
+            <span class="metric-sub">{{ this.plantaActual().luz.detalle }}</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div
+              class="progress-bar-fill bg-amber"
+              [style]="{ width: this.plantaActual().luz.porcentaje + '%' }"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Métrica 2 -->
+        <div class="card metric-card">
+          <div class="metric-header">
+            <span class="metric-label">HUMEDAD ACTUAL</span>
+            <span class="material-symbols-outlined text-lime">water_drop</span>
+          </div>
+          <div class="metric-content">
+            <span class="metric-value text-lime">{{ this.plantaActual().humedad.actual }} %</span>
+            <span class="metric-sub"
+              >Óptimo recomendado: {{ this.plantaActual().humedad.rangoOptimo }}</span
+            >
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill bg-lime"  [style]="{ width: this.plantaActual().humedad.actual + '%' }"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: Recomendaciones y Calendario -->
+    <div class="right-col">
+      <!-- Recomendaciones Automatizadas -->
+      <div class="card section-card">
+        <div class="card-header">
+          <h3>Recomendaciones Automatizadas</h3>
+          <span class="material-symbols-outlined text-lime">smart_toy</span>
+        </div>
+        <div class="reco-list">
+          <div class="reco-item">
+            <div class="icon-box">
+              <span class="material-symbols-outlined text-lime">water_drop</span>
+            </div>
+            <div class="reco-text">
+              <h4>Riego Eco-Adaptativo Activo</h4>
+              <p>
+                El sistema riega solo si la humedad desciende de 45% y la temperatura es inferior a
+                28°C.
+              </p>
+            </div>
+          </div>
+          <div class="reco-item">
+            <div class="icon-box">
+              <span class="material-symbols-outlined text-lime">temp_preferences_custom</span>
+            </div>
+            <div class="reco-text">
+              <h4>Frecuencia de Fertilización IA</h4>
+              <p>
+                Próxima dosis de nutrientes orgánicos de floración recomendada para el
+                {{ this.plantaActual().proximaFertilizacion }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendario de Cuidado Semanal -->
+      <div class="card section-card">
+        <div class="card-header">
+          <h3>Calendario de Cuidado Semanal</h3>
+          <span class="material-symbols-outlined text-muted">calendar_month</span>
+        </div>
+        <div class="calendar-list">
+          @for (tarea of this.plantaActual().calendario; track $index) {
+            <div class="cal-row">
+              <!-- Se renderiza el día y, si esHoy es true, se le pega el texto plano (Hoy) -->
+              <span class="cal-day" [class.text-white]="tarea.esHoy">
+                {{ tarea.dia }}
+                @if (tarea.esHoy) {
+                  (Hoy)
+                }
+              </span>
+
+              <!-- Mantenemos el color dinámico que viene del TypeScript -->
+              <span class="cal-task text-right {{ tarea.colorTexto }}">
+                {{ tarea.tarea }}
+              </span>
+            </div>
+
+            <!-- El divisor <hr> se muestra condicionalmente si NO es el último elemento -->
+            @if (!$last) {
+              <hr class="divider" />
+            }
+          }
+        </div>
+
+        <button class="btn-secondary w-full mt-auto text-lime">
+          <span class="material-symbols-outlined">history</span>
+          Ver Historial Completo de Telemetría
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

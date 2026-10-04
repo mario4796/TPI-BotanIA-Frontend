@@ -1,49 +1,32 @@
-import { Component } from '@angular/core';
-// 1. Definimos las interfaces para mantener el tipado estricto
-export interface TareaCalendario {
-  dia: string;
-  tarea: string;
-  colorTexto: string; // ej: 'text-lime', 'text-cyan', 'text-muted'
-  esHoy?: boolean;
-}
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
-export interface PlantaFicha {
-  id: number;
-  nombre: string;
-  nombreCientifico: string;
-  imagenUrl: string;
-  etiquetas: string;
-  descripcion: string;
-  sensor: {
-    conectado: boolean;
-    idUnidad?: string; // ej: '#04'
-  };
-  diagnostico: {
-    estado: string; // 'Saludable', 'Atención', 'Critico'
-    colorTema: string; // 'lime', 'warning', 'alert' -> Para inyectar clases dinámicas
-  };
-  luz: {
-    tipo: string;
-    detalle: string;
-    porcentaje: number;
-  };
-  humedad: {
-    actual: number;
-    rangoOptimo: string;
-  };
-  proximaFertilizacion: string; // ej: '15 de Octubre'
-  calendario: TareaCalendario[];
-}
+import { FichaSemilla, Semilla } from '../../components/ficha-semilla/ficha-semilla';
+import { FichaPlanta, PlantaFicha } from '../../components/ficha-planta/ficha-planta';
+
+// 1. Creamos un Union Type para el array mixto. 
+// Le agregamos un campo 'tipo' a cada interfaz solo para el Mock.
+type PlantaMock = PlantaFicha & { tipo: 'planta' };
+type SemillaMock = Semilla & { tipo: 'semilla' };
+type RegistroBotanico = PlantaMock | SemillaMock;
+
 @Component({
-  imports: [],
   selector: 'app-ficha-oficial',
-  styleUrl: './ficha-oficial.css',
-  templateUrl: './ficha-oficial.html',
+  standalone: true,
+  imports: [FichaSemilla, FichaPlanta],
+  templateUrl: './ficha-oficial.html'
 })
-export class FichaOficial {
-  // 2. Creamos el array con los 3 estados
-  plantasBD: PlantaFicha[] = [
+export class FichaOficial implements OnInit {
+  private route = inject(ActivatedRoute);
+
+  readonly isLoading = signal<boolean>(true);
+  readonly registroActual = signal<any>(null); 
+  readonly tipoRegistro = signal<'planta' | 'semilla' | null>(null);
+
+  // 2. El Array Mixto Tipado
+  private dbMock: RegistroBotanico[] = [
     {
+      tipo: 'planta', // Discriminador
       id: 1,
       nombre: 'Jazmín Común',
       nombreCientifico: 'Jasminum officinale',
@@ -63,13 +46,14 @@ export class FichaOficial {
       ]
     },
     {
+      tipo: 'planta',
       id: 2,
       nombre: 'Albahaca',
       nombreCientifico: 'Ocimum basilicum',
       imagenUrl: '/plants/albahaca.png',
       etiquetas: 'Ocimum basilicum • Hierba aromática • Interior / Cocina',
       descripcion: 'La albahaca necesita un riego constante pero sin encharcar. Ideal para tener cerca de una ventana soleada en la cocina.',
-      sensor: { conectado: false }, // Sin sensor
+      sensor: { conectado: false }, 
       diagnostico: { estado: 'Critico', colorTema: 'alert' },
       luz: { tipo: 'Sol directo', detalle: '6-8h de sol pleno', porcentaje: 90 },
       humedad: { actual: 28, rangoOptimo: '50% - 65%' },
@@ -80,6 +64,7 @@ export class FichaOficial {
       ]
     },
     {
+      tipo: 'planta',
       id: 3,
       nombre: 'Suculenta',
       nombreCientifico: 'Echeveria elegans',
@@ -95,22 +80,45 @@ export class FichaOficial {
         { dia: 'Lunes', tarea: 'Evitar riego esta semana', colorTexto: 'text-amber' },
         { dia: 'Viernes', tarea: 'Control de drenaje de maceta', colorTexto: 'text-muted' }
       ]
+    },
+    {
+      tipo: 'semilla', // Discriminador clave
+      id: 4, // Ahora podés usar el 4 tranquilamente
+      nombre: 'Tomate Platense',
+      nombreCientifico: 'Solanum lycopersicum',
+      imagenUrl: '/plants/seedling.png', 
+      fechaSiembra: '2026-09-29', 
+      ubicacion: 'Almácigo Cocina',
+      diasEstimadosGerminacion: 14,
+      regadaHoy: false,
+      notas: 'Semillas orgánicas guardadas de la temporada anterior.',
     }
   ];
 
-  // 3. Variable que el HTML va a renderizar (por defecto cargamos la posición 0)
-  plantaActual: PlantaFicha = this.plantasBD[0];
-
-getColorStatusDot(): string {
-  switch (this.plantaActual.diagnostico.colorTema) {
-    case 'lime':
-      return 'healthy';
-    case 'warning':
-      return 'healthy'; // O el color que uses para contrastar el amarillo
-    case 'alert':
-      return 'white'; // <-- CAMBIO CLAVE: antes decía 'alert'
-    default:
-      return 'white';
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    this.cargarFicha(id);
   }
-}
+
+  private cargarFicha(id: string | null): void {
+    setTimeout(() => {
+      // 3. Convertimos el ID de la URL a número
+      const idNumerico = Number(id);
+
+      // 4. Buscamos en toda la base de datos (sea planta o semilla)
+      const registroEncontrado = this.dbMock.find(r => r.id === idNumerico);
+
+      if (registroEncontrado) {
+        // 5. Seteamos el tipo (para que el HTML sepa qué dibujar) y guardamos la data
+        this.tipoRegistro.set(registroEncontrado.tipo);
+        this.registroActual.set(registroEncontrado);
+      } else {
+        // Fallback por si ponen un ID que no existe (ej: /ficha/99)
+        this.tipoRegistro.set('planta');
+        this.registroActual.set(this.dbMock[0]);
+      }
+
+      this.isLoading.set(false);
+    }, 1000); 
+  }
 }
