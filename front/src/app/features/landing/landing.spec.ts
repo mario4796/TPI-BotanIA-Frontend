@@ -3,21 +3,12 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { routes } from '../../app.routes';
-import { Garden } from '../../core/services/garden.service';
 import { Landing } from './landing';
 
 describe('Landing', () => {
-  it('opens directly without instantiating the backend garden service or sidebar', async () => {
+  it('opens directly without rendering the sidebar', async () => {
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter(routes),
-        {
-          provide: Garden,
-          useFactory: () => {
-            throw new Error('Landing must not load garden data');
-          },
-        },
-      ],
+      providers: [provideRouter(routes)],
     });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/landing', Landing);

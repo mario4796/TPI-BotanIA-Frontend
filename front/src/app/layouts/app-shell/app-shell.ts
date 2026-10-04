@@ -12,7 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { BreadcrumbModule } from '@openng/optimus-ui/breadcrumb';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { WeatherWidget } from '../../shared/components/weather-widget/weather-widget';
-import { ThemeService } from '../../core/services/theme.service';
+import { ThemeService } from '../../core/services/theme/theme.service';
 
 @Component({
   selector: 'app-shell',

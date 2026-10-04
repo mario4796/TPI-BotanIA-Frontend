@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import { ThemeService } from './core/services/theme.service';
+import { ThemeService } from './core/services/theme/theme.service';
 
 @Component({
   imports: [RouterOutlet],
