@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { routes } from '../../app.routes';
-import { Garden } from '../../services/garden';
+import { Garden } from '../../core/services/garden.service';
 import { Landing } from './landing';
 
 describe('Landing', () => {
@@ -24,11 +24,15 @@ describe('Landing', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Dale espacio');
     expect(harness.routeNativeElement?.querySelector('.sidebar')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('#planes')).not.toBeNull();
-    expect(harness.routeNativeElement?.querySelector('.hero-actions .landing-button')?.getAttribute('href')).toBe('/register');
     expect(
-      Array.from(harness.routeNativeElement?.querySelectorAll('#planes .plan-card .landing-button') ?? []).map(
-        (button) => button.getAttribute('href'),
-      ),
+      harness.routeNativeElement
+        ?.querySelector('.hero-actions .landing-button')
+        ?.getAttribute('href'),
+    ).toBe('/register');
+    expect(
+      Array.from(
+        harness.routeNativeElement?.querySelectorAll('#planes .plan-card .landing-button') ?? [],
+      ).map((button) => button.getAttribute('href')),
     ).toEqual(['/register', '/register']);
   });
 
