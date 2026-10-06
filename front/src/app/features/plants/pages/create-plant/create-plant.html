@@ -40,16 +40,13 @@
 } @else {
   <section class="stepper-shell">
     <p-stepper [value]="activeStep()" [linear]="true" (valueChange)="activeStep.set($event ?? 1)">
-      <!-- CABECERA LIMPIA: Solo se muestra del paso 2 en adelante -->
-      @if (activeStep() > 1) {
-        <p-step-list>
-          @for (step of stepConfig().list; track step.id) {
-            <p-step [value]="step.value" [disabled]="step.disabled">
-              {{ step.label }}
-            </p-step>
-          }
-        </p-step-list>
-      }
+      <p-step-list>
+        @for (step of stepConfig().list; track step.id) {
+          <p-step [value]="step.value" [disabled]="step.disabled">
+            {{ step.label }}
+          </p-step>
+        }
+      </p-step-list>
 
       <p-step-panels>
         <!-- PASO 1: TIPO -->
