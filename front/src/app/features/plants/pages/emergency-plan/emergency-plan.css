@@ -3,6 +3,7 @@
   padding-bottom: 8px;
   --p-button-border-radius: 10px;
 }
+
 .page-head {
   display: flex;
   align-items: flex-end;
@@ -10,6 +11,7 @@
   gap: 20px;
   padding: 6px 0 20px;
 }
+
 h1 {
   margin: 0;
   font-size: 28px;
@@ -17,6 +19,7 @@ h1 {
   font-weight: 500;
   letter-spacing: -0.8px;
 }
+
 h1 span {
   display: inline-block;
   margin-left: 8px;
@@ -25,14 +28,18 @@ h1 span {
   font-weight: 400;
   letter-spacing: 0;
 }
+
 h1 i {
   font-weight: 400;
 }
+
 .head-actions {
   display: flex;
   gap: 6px;
   flex: none;
 }
+
+/* --- Botones de texto sin hover verde agua --- */
 .text-action {
   display: inline-flex;
   align-items: center;
@@ -42,43 +49,66 @@ h1 i {
   background: transparent;
   color: var(--text-soft);
   font-size: 13px;
+  cursor: pointer;
 }
+
+.text-action:hover,
+.text-action:focus {
+  background: transparent;
+  color: var(--text-soft);
+}
+
+.text-action.active:hover,
+.text-action.active:focus {
+  color: var(--accent-text);
+  background: transparent;
+}
+
 .text-action .material-symbols-outlined {
   font-size: 18px;
   color: var(--text-soft);
 }
+
 .text-action.active {
   color: var(--accent-text);
 }
+
 .text-action.active .material-symbols-outlined {
   color: var(--accent-text);
   font-variation-settings: 'FILL' 1;
 }
+
 .rescue-layout {
   display: grid;
   grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.18fr);
   gap: 16px;
   align-items: start;
 }
+
 .status-column,
 .plan-column {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
   min-width: 0;
+  height: 100%;
 }
+
 .photo-card {
   position: relative;
   overflow: hidden;
   border-radius: 16px;
   background: #0a120e;
 }
+
 .photo-card img {
   display: block;
   width: 100%;
-  height: 340px;
+  height: 424px;
   object-fit: cover;
   object-position: center 55%;
 }
+
 .critical-badge {
   position: absolute;
   top: 14px;
@@ -93,6 +123,7 @@ h1 i {
   font-weight: 500;
   backdrop-filter: blur(8px);
 }
+
 .diagnosis-bar {
   position: absolute;
   inset: auto 12px 12px;
@@ -105,6 +136,7 @@ h1 i {
   background: #101a14e6;
   backdrop-filter: blur(10px);
 }
+
 .diagnosis-bar span {
   display: flex;
   align-items: center;
@@ -112,10 +144,12 @@ h1 i {
   color: #b7c6b2;
   font-size: 11px;
 }
+
 .diagnosis-bar .material-symbols-outlined {
   font-size: 16px;
   color: #c3ec88;
 }
+
 .diagnosis-bar p {
   margin: 6px 0 0;
   color: #edf2e9;
@@ -123,14 +157,17 @@ h1 i {
   line-height: 1.4;
   max-width: 210px;
 }
+
 .recovery {
   text-align: right;
 }
+
 .recovery span {
   display: block;
   color: #c4d0c0;
   font-size: 11px;
 }
+
 .recovery strong {
   display: block;
   margin-top: 4px;
@@ -138,57 +175,89 @@ h1 i {
   font-size: 22px;
   font-weight: 500;
 }
+
+/* Título de tiempo real recuperado */
 .realtime h2 {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 4px 0 10px;
+  margin: 0 0 6px 0;
   color: var(--muted);
   font-size: 11px;
   letter-spacing: 1.2px;
   font-weight: 500;
 }
+
 .realtime h2 .material-symbols-outlined {
-  font-size: 16px;
+  font-size: 18px;
 }
+
+/* Contenedor inferior izquierdo con justify-content: space-between para repartir el espacio */
+.realtime-metrics-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  flex: 1;
 }
+
 .metrics article {
-  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
 }
+
+/* Títulos chiquititos (Humedad, Luz solar, Salud foliar) con letra más visible */
 .metrics span {
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
 }
+
 .metrics .material-symbols-outlined {
-  font-size: 16px;
+  font-size: 32px;
   color: var(--cyan);
 }
+
 .metrics article:nth-child(2) .material-symbols-outlined {
   color: var(--amber);
 }
+
 .metrics article:nth-child(3) .material-symbols-outlined {
   color: var(--accent-text);
 }
+
+/* Letra de los valores principales */
 .metrics strong {
   display: block;
-  margin: 8px 0 4px;
-  font-size: 20px;
-  font-weight: 500;
+  margin: 6px 0;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
 }
+
 .metrics small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
+
+/* --- Botón principal de Primeng sin hover alterado --- */
 :host ::ng-deep .plan-cta.p-button,
 :host ::ng-deep .plan-cta {
   min-height: 44px;
@@ -198,21 +267,32 @@ h1 i {
   color: var(--accent-contrast);
   font-weight: 600;
 }
+
+:host ::ng-deep .plan-cta.p-button:hover,
+:host ::ng-deep .plan-cta:hover {
+  background: var(--lime);
+  color: var(--accent-contrast);
+  filter: none;
+}
+
 :host ::ng-deep .plan-cta .material-symbols-outlined {
   font-size: 18px;
   color: var(--accent-contrast);
 }
+
 .save-card {
   padding: 18px 18px 16px;
   border: 1px solid var(--line-strong);
   border-radius: 16px;
   background: linear-gradient(180deg, var(--accent-surface), var(--surface));
 }
+
 .save-top {
   display: flex;
   align-items: flex-start;
   gap: 12px;
 }
+
 .save-icon {
   display: grid;
   place-items: center;
@@ -224,31 +304,37 @@ h1 i {
   color: var(--accent-text);
   font-size: 22px;
 }
+
 .save-top h2 {
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 500;
 }
+
 .save-top p {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
 }
+
 :host ::ng-deep .urgent-message.p-message {
   margin-top: 14px;
   border: 0;
   background: var(--danger-surface);
   color: var(--danger);
 }
+
 :host ::ng-deep .urgent-message .p-message-content {
   align-items: flex-start;
   gap: 10px;
 }
+
 :host ::ng-deep .urgent-message .material-symbols-outlined {
   color: var(--danger);
   font-size: 20px;
 }
+
 .urgent-copy {
   display: grid;
   gap: 3px;
@@ -256,16 +342,19 @@ h1 i {
   font-size: 12px;
   line-height: 1.55;
 }
+
 .urgent-copy strong {
   color: var(--danger);
   font-size: 13px;
   font-weight: 600;
 }
+
 .steps-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+
 app-photo-reevaluation {
   display: block;
   margin-top: 16px;
@@ -274,29 +363,36 @@ app-photo-reevaluation {
 :host-context([data-theme='light']) .photo-card {
   border: 1px solid var(--line-strong);
 }
+
 :host-context([data-theme='light']) .critical-badge {
   border-color: color-mix(in srgb, var(--danger) 50%, var(--line));
   background: color-mix(in srgb, var(--danger-surface) 92%, transparent);
   color: var(--danger);
   box-shadow: 0 4px 14px rgba(23, 35, 27, 0.16);
 }
+
 :host-context([data-theme='light']) .diagnosis-bar {
   border: 1px solid rgba(156, 175, 157, 0.72);
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 8px 24px rgba(23, 35, 27, 0.18);
 }
+
 :host-context([data-theme='light']) .diagnosis-bar span {
   color: var(--text-soft);
 }
+
 :host-context([data-theme='light']) .diagnosis-bar .material-symbols-outlined {
   color: var(--accent-text);
 }
+
 :host-context([data-theme='light']) .diagnosis-bar p {
   color: var(--text);
 }
+
 :host-context([data-theme='light']) .recovery span {
   color: var(--muted);
 }
+
 :host-context([data-theme='light']) .recovery strong {
   color: var(--accent-text);
 }
@@ -310,6 +406,7 @@ app-photo-reevaluation {
     margin: 6px 0 0;
   }
 }
+
 @media (max-width: 760px) {
   .page-head {
     align-items: flex-start;
@@ -335,6 +432,7 @@ app-photo-reevaluation {
     flex-wrap: wrap;
   }
 }
+
 @media (max-width: 640px) {
   .steps-grid {
     grid-template-columns: 1fr;

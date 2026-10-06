@@ -1,19 +1,10 @@
 <header class="page-head">
   <div>
-    <h1>
-      Plan de Sanación
-      <span>{{ plant.name }} <i>({{ plant.scientificName }})</i></span>
-    </h1>
+    <h1>Plan de Sanación<span>{{ plant.name }} <i>({{ plant.scientificName }})</i></span></h1>
   </div>
   <div class="head-actions">
-    <button
-      class="text-action"
-      type="button"
-      [class.active]="alertsOn()"
-      [attr.aria-pressed]="alertsOn()"
-      (click)="toggleAlerts()"
-    >
-      <span class="material-symbols-outlined" aria-hidden="true">{{ alertsOn() ? 'notifications_active' : 'notifications' }}</span>
+    <button class="text-action" type="button" [class.active]="alertsOn()" [attr.aria-pressed]="alertsOn()"(click)="toggleAlerts()">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ alertsOn() ? 'notifications_active' :'notifications' }}</span>
       {{ alertsOn() ? 'Alertas activas' : 'Activar alertas' }}
     </button>
     <button class="text-action" type="button" (click)="scheduleReevaluation()">
@@ -24,7 +15,10 @@
 </header>
 
 <div class="rescue-layout">
+  <!-- Columna Izquierda -->
   <section class="status-column" aria-label="Diagnóstico actual del jazmín">
+    
+    <!-- Tarjeta de foto con diagnóstico -->
     <article class="photo-card">
       <img [src]="plant.photo" [alt]="plant.name + ' con deshidratación severa'" />
       <p class="critical-badge">{{ plant.status }}</p>
@@ -40,11 +34,15 @@
       </div>
     </article>
 
-    <section class="realtime" aria-label="Estado en tiempo real">
-      <h2>
-        <span class="material-symbols-outlined" aria-hidden="true">monitor_heart</span>
-        ESTADO EN TIEMPO REAL
-      </h2>
+    <!-- Bloque inferior: Título restaurado, tarjetas con espacio repartido y botón alineado -->
+    <div class="realtime-metrics-wrapper">
+      <section class="realtime" aria-label="Estado en tiempo real">
+        <h2>
+          <span class="material-symbols-outlined" aria-hidden="true">monitor_heart</span>
+          ESTADO EN TIEMPO REAL
+        </h2>
+      </section>
+
       <div class="metrics">
         <article>
           <span>Humedad <span class="material-symbols-outlined" aria-hidden="true">water_drop</span></span>
@@ -54,6 +52,7 @@
         <article>
           <span>Luz solar <span class="material-symbols-outlined" aria-hidden="true">sunny</span></span>
           <strong>{{ plant.lightNote }}</strong>
+          <small>{{ plant.lightNoteDesc }}</small>
         </article>
         <article>
           <span>Salud foliar <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span></span>
@@ -61,15 +60,17 @@
           <small>{{ plant.foliarNote }}</small>
         </article>
       </div>
-    </section>
 
-    <p-button type="button" label="Volver a la ficha de la planta" [fluid]="true" styleClass="plan-cta">
-      <ng-template #icon>
-        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      </ng-template>
-    </p-button>
+      <p-button type="button" label="Volver a la ficha de la planta" [fluid]="true" styleClass="plan-cta">
+        <ng-template #icon>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </ng-template>
+      </p-button>
+    </div>
+
   </section>
 
+  <!-- Columna Derecha (Plan de sanación) -->
   <section class="plan-column" aria-label="Plan de sanación">
     <article class="save-card">
       <div class="save-top">
@@ -83,10 +84,7 @@
         <ng-template #icon>
           <span class="material-symbols-outlined" aria-hidden="true">warning</span>
         </ng-template>
-        <span class="urgent-copy">
-          <strong>ACCIÓN URGENTE</strong>
-          Las raíces están resecas. No apliques fertilizante ni dejes la maceta bajo el rayo del sol.
-        </span>
+        <span class="urgent-copy"><strong>ACCIÓN URGENTE</strong>Las raíces están resecas. No apliques fertilizante ni dejes la maceta bajo el rayo del sol.</span>
       </p-message>
     </article>
 
