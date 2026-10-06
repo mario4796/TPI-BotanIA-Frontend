@@ -31,11 +31,7 @@ export const plantsRoutes: Routes = [
     path: 'plantas/crear',
     title: 'BotanIA · Crear ficha de planta',
     data: {
-      breadcrumb: [
-        { label: 'Mis plantas', routerLink: '/plantas' },
-        { label: 'Nueva planta', routerLink: '/plantas/nueva' },
-        { label: 'Crear ficha' },
-      ],
+      breadcrumb: [{ label: 'Mis plantas', routerLink: '/plantas' }, { label: 'Crear planta' }],
     },
     loadComponent: () => import('./pages/create-plant/create-plant').then((m) => m.CreatePlant),
   },
@@ -77,7 +73,10 @@ export const plantsRoutes: Routes = [
     path: 'diagnostico',
     title: 'BotanIA · Diagnóstico Recreativo',
     data: {
-      breadcrumb: [{ label: 'Exploración botánica' }, { label: 'Diagnóstico recreativo' }],
+      breadcrumb: [
+        { label: 'Mis plantas', routerLink: '/plantas' },
+        { label: 'Diagnóstico recreativo' },
+      ],
     },
     loadComponent: () =>
       import('./pages/diagnosis/recreational-diagnosis').then((m) => m.RecreationalDiagnosis),
