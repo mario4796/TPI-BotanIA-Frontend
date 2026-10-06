@@ -27,6 +27,7 @@ export class EmergencyPlan {
     humidity: 12,
     humidityIdeal: '50–65%',
     lightNote: 'Exceso de sol',
+    lightNoteDesc: 'Ubicación directa dañina',
     foliar: 'Marchita',
     foliarNote: 'Flores y hojas secas',
   };
