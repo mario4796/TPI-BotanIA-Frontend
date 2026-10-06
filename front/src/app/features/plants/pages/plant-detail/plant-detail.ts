@@ -20,7 +20,6 @@ type RegistroBotanico = PlantaMock | SemillaMock;
 export class PlantDetail implements OnInit {
   private route = inject(ActivatedRoute);
 
-  readonly isLoading = signal<boolean>(true);
   readonly registroActual = signal<any>(null);
   readonly tipoRegistro = signal<'planta' | 'semilla' | null>(null);
 
@@ -123,7 +122,6 @@ export class PlantDetail implements OnInit {
   }
 
   private cargarFicha(id: string | null): void {
-    setTimeout(() => {
       // 3. Convertimos el ID de la URL a número
       const idNumerico = Number(id);
 
@@ -138,10 +136,7 @@ export class PlantDetail implements OnInit {
         // Fallback por si ponen un ID que no existe (ej: /ficha/99)
         this.tipoRegistro.set('planta');
         this.registroActual.set(this.dbMock[0]);
-      }
-
-      this.isLoading.set(false);
-    }, 1000);
+      };
   }
 }
 
