@@ -23,9 +23,9 @@ export class DevicePanel {
   readonly devices: Device[] = [
     {
       id: '001',
-      name: 'Mi Sensor Tomates',
-      plant: 'Tomates',
-      location: 'Balcón',
+      name: 'Mi sensor de tomates',
+      plant: 'tomates',
+      location: 'balcón',
       image:
         'https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&q=80&w=200&h=200',
       connected: true,
@@ -36,9 +36,9 @@ export class DevicePanel {
     },
     {
       id: '002',
-      name: 'Sensor Living',
-      plant: 'Monstera',
-      location: 'Interior',
+      name: 'Sensor del living',
+      plant: 'monstera',
+      location: 'interior',
       image:
         'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&q=80&w=200&h=200',
       connected: false,
@@ -49,9 +49,9 @@ export class DevicePanel {
     },
     {
       id: '003',
-      name: 'Aromáticas Cocina',
-      plant: 'Albahaca',
-      location: 'Cocina',
+      name: 'Aromáticas de la cocina',
+      plant: 'albahaca',
+      location: 'cocina',
       image: '/plants/Albahaca%20Dulce.jpg',
       connected: true,
       irrigationMode: 'manual',
@@ -61,9 +61,9 @@ export class DevicePanel {
     },
     {
       id: '004',
-      name: 'Suculenta Ventana',
-      plant: 'Echeveria',
-      location: 'Dormitorio',
+      name: 'Suculenta de la ventana',
+      plant: 'echeveria',
+      location: 'dormitorio',
       image:
         'https://images.unsplash.com/photo-1446071103084-c257b5f70672?auto=format&fit=crop&q=80&w=200&h=200',
       connected: true,
@@ -74,9 +74,9 @@ export class DevicePanel {
     },
     {
       id: '005',
-      name: 'Helecho Baño',
-      plant: 'Helecho',
-      location: 'Baño',
+      name: 'Helecho del baño',
+      plant: 'helecho',
+      location: 'baño',
       image:
         'https://images.unsplash.com/photo-1453904300235-0f2f60b15b5d?auto=format&fit=crop&q=80&w=200&h=200',
       connected: true,

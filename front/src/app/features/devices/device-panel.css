@@ -254,8 +254,9 @@ h1 {
 .reading > div > span {
   display: block;
   color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 1px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
 } /* Aumentado */
 .reading strong {
   display: block;
