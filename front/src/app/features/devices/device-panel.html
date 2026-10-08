@@ -1,14 +1,20 @@
 <header class="page-header">
   <div>
-    <p class="eyebrow">MONITOREO INTELIGENTE</p>
+    <p class="eyebrow">Monitoreo inteligente</p>
     <h1>Sensores BotanIA</h1>
-    <p>Monitoreo de humedad del suelo y luminosidad en tiempo real con placas ESP32 vinculadas a tus macetas.</p>
+    <p>
+      Monitoreo de humedad del suelo y luminosidad en tiempo real con placas ESP32 vinculadas a tus
+      macetas.
+    </p>
   </div>
 </header>
 
 <div class="devices-grid">
   @for (device of devices; track device.id) {
-    <article class="summary-card device-card" title="Doble clic para ver historial de notificaciones">
+    <article
+      class="summary-card device-card"
+      title="Doble clic para ver historial de notificaciones"
+    >
       <div class="device-image-wrapper">
         <img [src]="device.image" [alt]="device.plant" class="plant-thumb" />
       </div>
@@ -17,34 +23,68 @@
         <div class="device-top">
           <div class="device-heading">
             <div class="device-title">
-            <span class="status-dot" [class.online]="device.connected" [class.offline]="!device.connected" aria-hidden="true"></span>
-            <h3>{{ device.name }} <span class="device-number">#{{ device.id }}</span></h3>
-            <button type="button" class="edit-btn" title="Renombrar dispositivo"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>
+              <span
+                class="status-dot"
+                [class.online]="device.connected"
+                [class.offline]="!device.connected"
+                aria-hidden="true"
+              ></span>
+              <h3>
+                {{ device.name }} <span class="device-number">#{{ device.id }}</span>
+              </h3>
+              <button type="button" class="edit-btn" title="Renombrar dispositivo">
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              </button>
             </div>
             <div class="device-assignment">
               <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
-              <span>Asignado a: <strong>{{ device.plant }} ({{ device.location }})</strong></span>
+              <span
+                >Asignado a: <strong>{{ device.plant }} ({{ device.location }})</strong></span
+              >
             </div>
           </div>
           <div class="device-status-tags">
-            <span class="tag" [class.tag--online]="device.connected" [class.tag--offline]="!device.connected">{{ device.connected ? 'Conectado' : 'Sin Conexión' }}</span>
-            <span class="tag" [class.tag--automatic]="device.irrigationMode === 'automatic'" [class.tag--manual]="device.irrigationMode === 'manual'">{{ device.irrigationMode === 'automatic' ? 'Riego automático' : 'Riego manual' }}</span>
+            <span
+              class="tag"
+              [class.tag--online]="device.connected"
+              [class.tag--offline]="!device.connected"
+              >{{ device.connected ? 'Conectado' : 'Sin conexión' }}</span
+            >
+            <span
+              class="tag"
+              [class.tag--automatic]="device.irrigationMode === 'automatic'"
+              [class.tag--manual]="device.irrigationMode === 'manual'"
+              >{{
+                device.irrigationMode === 'automatic' ? 'Riego automático' : 'Riego manual'
+              }}</span
+            >
           </div>
         </div>
 
         <div class="reading device-metrics">
           <div>
-            <span>HUMEDAD DEL SUELO</span>
+            <span>Humedad del suelo</span>
             <div class="metric-value-row">
-              <strong [class.text-muted]="device.soilMoisture === null" [class.text-warning]="device.needsWater" [class.text-cyan]="device.soilMoisture !== null && !device.needsWater">{{ device.soilMoisture === null ? '-- %' : device.soilMoisture + '%' }}</strong>
+              <strong
+                [class.text-muted]="device.soilMoisture === null"
+                [class.text-warning]="device.needsWater"
+                [class.text-cyan]="device.soilMoisture !== null && !device.needsWater"
+                >{{ device.soilMoisture === null ? '-- %' : device.soilMoisture + '%' }}</strong
+              >
               @if (device.connected && device.needsWater && device.irrigationMode === 'manual') {
-                <button type="button" class="alert-pill"><span class="material-symbols-outlined" aria-hidden="true">water_drop</span>Regar</button>
+                <button type="button" class="alert-pill">
+                  <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>Regar
+                </button>
               }
             </div>
           </div>
           <div>
-            <span>LUMINOSIDAD</span>
-            <strong [class.text-muted]="device.luminosity === null" [class.text-light]="device.luminosity !== null">{{ device.luminosity === null ? '-- %' : device.luminosity + '%' }}</strong>
+            <span>Luminosidad</span>
+            <strong
+              [class.text-muted]="device.luminosity === null"
+              [class.text-light]="device.luminosity !== null"
+              >{{ device.luminosity === null ? '-- %' : device.luminosity + '%' }}</strong
+            >
           </div>
         </div>
       </div>

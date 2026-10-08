@@ -1,27 +1,46 @@
 <header class="page-header">
   <div>
-    <p class="eyebrow">HARDWARE / TIENDA OFICIAL</p>
-    <h1>Tienda Oficial de Sensores BotanIA</h1>
-    <p>Adquiere módulos y extensiones oficiales compatibles con el ecosistema de cuidado inteligente con IA.</p>
+    <p class="eyebrow">Hardware / Tienda oficial</p>
+    <h1>Tienda oficial de sensores BotanIA</h1>
+    <p>
+      Adquirí módulos y extensiones oficiales compatibles con el ecosistema de cuidado inteligente
+      con IA.
+    </p>
   </div>
 </header>
 
-<!-- Banner Promocional -->
+<!-- Producto destacado -->
 <section class="banner-card">
   <div class="banner-content">
+    <p class="banner-kicker">Ecosistema BotanIA</p>
     <div class="banner-title">
       <span class="material-symbols-outlined icon-hub" aria-hidden="true">sensors</span>
-      <h2>BotanIA Hub & Sensores Inalámbricos</h2>
+      <h2>BotanIA Hub y sensores inalámbricos</h2>
     </div>
     <p>
-      Toda la tecnología de medición de humedad capacitiva resistente a la corrosión,
-      transmisión por Wi-Fi de largo alcance y paneles solares ecológicos integrados.
+      Toda la tecnología de medición de humedad capacitiva resistente a la corrosión, transmisión
+      por Wi-Fi de largo alcance y paneles solares ecológicos integrados.
     </p>
+    <ul class="banner-benefits" aria-label="Beneficios del kit">
+      <li>
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Instalación
+        sencilla
+      </li>
+      <li>
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Integración
+        con BotanIA
+      </li>
+    </ul>
+    <button class="primary-button banner-btn" type="button">
+      Ver kit completo
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+    </button>
   </div>
-  <button class="primary-button banner-btn" type="button">
-    Ver Kit Completo
-    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-  </button>
+
+  <div class="banner-visual" aria-hidden="true">
+    <span class="banner-badge">Kit destacado</span>
+    <img src="/products/kit-botania.jpg" alt="" />
+  </div>
 </section>
 
 <!-- Grilla de Productos -->
@@ -31,14 +50,26 @@
       <div class="product-image-container">
         <img [src]="product.imageUrl" [alt]="product.name" />
       </div>
-      
+
       <div class="product-info">
         <h3>{{ product.name }}</h3>
         <p class="description">{{ product.description }}</p>
-        
+
+        <ul class="specs-list">
+          <li>
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+            {{ product.spec1 }}
+          </li>
+          <li>
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+            {{ product.spec2 }}
+          </li>
+        </ul>
+
         <div class="product-footer">
           <span class="price">{{ product.price }}</span>
           <button class="cart-button" type="button" (click)="addToCart(product)">
+            <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
             Añadir al carrito
           </button>
         </div>
