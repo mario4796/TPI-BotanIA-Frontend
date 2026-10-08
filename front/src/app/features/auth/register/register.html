@@ -1,6 +1,6 @@
 <div class="auth-page">
   <div class="auth-card">
-    <!-- Lado Izquierdo: Panel Decorativo Oscuro (Imagen de fondo a pantalla completa) -->
+    <!-- Lado Izquierdo: Panel Decorativo Oscuro -->
     <div class="overlay-panel">
       <p class="brand-tag">BOTANIA</p>
       <h1>Empezá tu <br /><em class="highlight-text">primer espacio.</em></h1>
@@ -11,34 +11,28 @@
 
     <!-- Lado Derecho: Formulario Registro -->
     <div class="form-container">
-      <form class="form-box">
+      <!-- Agregamos ngForm y el evento ngSubmit -->
+      <form class="form-box" #registerForm="ngForm" (ngSubmit)="registerForm.form.valid && onSubmit()">
         <a routerLink="/" class="mobile-brand" aria-label="BotanIA, volver al inicio">
-          <img
-            class="theme-logo--dark"
-            src="/logos/Botania-logo - modo oscuro.svg"
-            alt="BotanIA"
-            width="300"
-            height="116"
-          />
-          <img
-            class="theme-logo--light"
-            src="/logos/Botania-logo - modo claro.svg"
-            alt="BotanIA"
-            width="300"
-            height="116"
-          />
+          <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="300" height="116" />
+          <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="300" height="116" />
         </a>
         <h2>Crear cuenta</h2>
         <div class="underline-accent"></div>
 
+        <!-- Mensaje de error dinámico -->
+        <div *ngIf="errorMessage" class="error-alert" style="color: #e8bd57; margin-bottom: 1rem;">
+          {{ errorMessage }}
+        </div>
+
         <!-- Fila: Nombre y Apellido -->
         <div class="form-row">
           <div class="input-group">
-            <input type="text" placeholder="Nombre" name="regFirstName" required />
+            <input type="text" placeholder="Nombre" name="regFirstName" required [(ngModel)]="formData.firstName" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
           </div>
           <div class="input-group">
-            <input type="text" placeholder="Apellido" name="regLastName" required />
+            <input type="text" placeholder="Apellido" name="regLastName" required [(ngModel)]="formData.lastName" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
           </div>
         </div>
@@ -46,11 +40,11 @@
         <!-- Fila: Email y Teléfono (Opcional) -->
         <div class="form-row">
           <div class="input-group">
-            <input type="email" placeholder="Correo electrónico" name="regEmail" required />
+            <input type="email" placeholder="Correo electrónico" name="regEmail" required [(ngModel)]="formData.email" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">mail</span>
           </div>
           <div class="input-group">
-            <input type="tel" placeholder="Teléfono (opcional)" name="regPhone" />
+            <input type="tel" placeholder="Teléfono (opcional)" name="regPhone" [(ngModel)]="formData.phone" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">call</span>
           </div>
         </div>
@@ -58,10 +52,10 @@
         <!-- Fila: Fecha de nacimiento y Provincia -->
         <div class="form-row">
           <div class="input-group">
-            <input type="date" placeholder="Fecha de nacimiento" name="regBirthDate" required title="Fecha de nacimiento" />
+            <input type="date" placeholder="Fecha de nacimiento" name="regBirthDate" required title="Fecha de nacimiento" [(ngModel)]="formData.birthDate" />
           </div>
           <div class="input-group">
-            <input type="text" placeholder="Provincia" name="regProvince" required />
+            <input type="text" placeholder="Provincia" name="regProvince" required [(ngModel)]="formData.province" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">map</span>
           </div>
         </div>
@@ -69,13 +63,8 @@
         <!-- Selector de Ubicación / Ciudad con Mapa -->
         <div class="location-picker-group">
           <div class="input-group location-input">
-            <input type="text" placeholder="Ciudad / Localidad" name="regCity" required />
-            <button
-              type="button"
-              class="material-symbols-outlined input-icon"
-              title="Usar mi ubicación actual"
-              aria-label="Usar mi ubicación actual"
-            >
+            <input type="text" placeholder="Ciudad / Localidad" name="regCity" required [(ngModel)]="formData.city" />
+            <button type="button" class="material-symbols-outlined input-icon" title="Usar mi ubicación actual" aria-label="Usar mi ubicación actual">
               my_location
             </button>
           </div>
@@ -91,18 +80,21 @@
         <!-- Fila: Contraseña y Confirmar Contraseña -->
         <div class="form-row">
           <div class="input-group">
-            <input type="password" placeholder="Contraseña" name="regPassword" required />
+            <input type="password" placeholder="Contraseña" name="regPassword" required [(ngModel)]="formData.password" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">visibility</span>
           </div>
           <div class="input-group">
-            <input type="password" placeholder="Confirmar contraseña" name="regConfirmPassword" required />
+            <input type="password" placeholder="Confirmar contraseña" name="regConfirmPassword" required [(ngModel)]="formData.confirmPassword" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">lock</span>
           </div>
         </div>
 
         <small class="hint-text">Mínimo 8 caracteres.</small>
 
-        <button type="submit" class="submit-btn">Crear cuenta</button>
+        <!-- Botón deshabilitado mientras carga -->
+        <button type="submit" class="submit-btn" [disabled]="isLoading || registerForm.invalid">
+          {{ isLoading ? 'Creando cuenta...' : 'Crear cuenta' }}
+        </button>
 
         <p class="switch-text">
           ¿Ya tenés una cuenta?
