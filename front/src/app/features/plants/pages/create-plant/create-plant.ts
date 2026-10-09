@@ -1,8 +1,10 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StepperModule } from '@openng/optimus-ui/stepper';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
+import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../plant.model';
+import { PlantService } from '../../plant.service';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -20,12 +22,19 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
   ],
 })
 export class CreatePlant {
+  private readonly plantService = inject(PlantService);
+
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
-  readonly revision = signal(null);
+  readonly revision = signal(false);
   readonly identificationMethod = signal<IdentificationMethod>(null);
   readonly environment = signal<Environment>(null);
   readonly created = signal(false);
+  readonly saving = signal(false);
+  readonly saveError = signal(false);
+  readonly provisionalPlant = signal<ProvisionalPlantData | null>(null);
+  readonly provisionalLoading = signal(false);
+  readonly provisionalError = signal(false);
 
   // Estados para Drag & Drop e IA
   readonly isDragging = signal(false);
@@ -61,6 +70,31 @@ export class CreatePlant {
         ? 'Identificación con IA'
         : 'Carga manual',
   );
+
+  loadProvisionalPlant(query = this.scientificName || this.commonName): void {
+    if (!query.trim()) {
+      this.provisionalPlant.set(null);
+      this.provisionalError.set(false);
+      return;
+    }
+    this.provisionalLoading.set(true);
+    this.provisionalError.set(false);
+    this.provisionalPlant.set(null);
+    this.plantService.getProvisionalPlant(query).subscribe({
+      next: (plant) => {
+        if (!plant) {
+          this.provisionalError.set(true);
+        } else {
+          this.provisionalPlant.set(plant);
+        }
+        this.provisionalLoading.set(false);
+      },
+      error: () => {
+        this.provisionalError.set(true);
+        this.provisionalLoading.set(false);
+      },
+    });
+  }
 
   readonly environmentLabel = computed(() => {
     const labels: Record<Exclude<Environment, null>, string> = {
@@ -106,6 +140,8 @@ export class CreatePlant {
     this.registerType.set(type);
     // Reiniciamos el método si cambia el tipo
     this.identificationMethod.set(null);
+    this.revision.set(false);
+    this.provisionalPlant.set(null);
   }
 
   startRegistration(type: Exclude<RegisterType, null>): void {
@@ -170,16 +206,39 @@ export class CreatePlant {
   // --- Transiciones ---
   onAnalyzeWithAi(): void {
     this.identificationMethod.set('ai');
-    // Simulamos un resultado si no había un nombre previo
-    if (this.selectedFile()?.name && !this.commonName) {
-      this.commonName = '';
-      this.scientificName = 'Monstera deliciosa';
+    this.revision.set(true);
+    const selectedFile = this.selectedFile();
+    if (!selectedFile) {
+      this.provisionalError.set(true);
+      this.goTo(this.stepConfig().values.review);
+      return;
     }
+    this.provisionalLoading.set(true);
+    this.provisionalError.set(false);
+    this.provisionalPlant.set(null);
     this.goTo(this.stepConfig().values.review); // IA siempre es planta, va a revisión
+    this.plantService.identifyPlantFromPhoto(selectedFile.name).subscribe({
+      next: (plant) => {
+        if (!plant) {
+          this.provisionalError.set(true);
+        } else {
+          this.provisionalPlant.set(plant);
+          this.commonName = plant.commonName;
+          this.scientificName = plant.scientificName;
+        }
+        this.provisionalLoading.set(false);
+      },
+      error: () => {
+        this.provisionalError.set(true);
+        this.provisionalLoading.set(false);
+      },
+    });
   }
 
   onCompleteManual(): void {
     this.identificationMethod.set('manual');
+    this.revision.set(true);
+    this.loadProvisionalPlant();
     // Sincronizamos la ubicación inicial con el ambiente (room) si aún no se definió
     if (this.location && !this.room) {
       this.room = this.location;
@@ -193,16 +252,61 @@ export class CreatePlant {
   }
 
   createMockRecord(): void {
-    this.created.set(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const environment = this.environment();
+    if (!environment || this.saving()) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.saveError.set(false);
+
+    if (this.registerType() === 'seed') {
+      const request: CreateSeedRequest = {
+        commonName: this.customName.trim() || this.commonName.trim() || 'Semilla sin identificar',
+        scientificName: this.scientificName.trim() || 'Sin identificar',
+        locationName: this.room,
+        environment,
+        potType: this.cultivation,
+        imageUrl: '/plants/seedling.png',
+        acquiredAt: this.date || undefined,
+        notes: this.notes.trim() || undefined,
+        quantity: Math.max(1, Number(this.quantity) || 1),
+      };
+      this.plantService.createSeed(request).subscribe({
+        next: (seed) => this.completeCreate(seed.id),
+        error: () => this.failCreate(),
+      });
+      return;
+    }
+
+    const request: CreatePlantRequest = {
+      name: this.customName.trim() || this.commonName.trim() || 'Planta sin nombre',
+      lifecycleStage: 'juvenile',
+      environment,
+      potType: this.cultivation,
+      acquiredAt: this.date || undefined,
+      notes: this.notes.trim() || undefined,
+      commonName: this.commonName.trim() || this.customName.trim() || 'Planta sin identificar',
+      scientificName: this.scientificName.trim() || 'Sin identificar',
+      locationName: this.room,
+      imageUrl: this.previewUrl() ?? '/plants/potted-plant.png',
+    };
+    this.plantService.createPlant(request).subscribe({
+      next: (plant) => this.completeCreate(plant.id),
+      error: () => this.failCreate(),
+    });
   }
 
   reset(): void {
     this.activeStep.set(1);
     this.registerType.set(null);
+    this.revision.set(false);
     this.identificationMethod.set(null);
     this.environment.set(null);
     this.created.set(false);
+    this.saving.set(false);
+    this.saveError.set(false);
+    this.provisionalPlant.set(null);
     this.commonName = '';
     this.scientificName = '';
     this.customName = '';
@@ -216,5 +320,21 @@ export class CreatePlant {
     this.aiPhotoName = '';
     this.selectedFile.set(null);
     this.previewUrl.set(null);
+    this.createdId.set(null);
+    this.provisionalPlant.set(null);
   }
+
+  private completeCreate(id: string): void {
+    this.createdId.set(id);
+    this.saving.set(false);
+    this.created.set(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private failCreate(): void {
+    this.saving.set(false);
+    this.saveError.set(true);
+  }
+
+  readonly createdId = signal<string | null>(null);
 }

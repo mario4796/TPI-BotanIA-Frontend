@@ -1,20 +1,7 @@
 import { Component, input, signal } from '@angular/core';
+import { RescueStep } from '../../plant.model';
 
-export interface RescueStepBodyPart {
-  text: string;
-  emph?: boolean;
-}
-
-export interface RescueStep {
-  id: string;
-  number: string;
-  category: string;
-  tone: 'urgent' | 'neutral' | 'care';
-  icon: string;
-  title: string;
-  body: RescueStepBodyPart[];
-  tip: string;
-}
+export type { RescueStep, RescueStepBodyPart } from '../../plant.model';
 
 @Component({
   selector: 'app-rescue-step-card',

@@ -36,12 +36,12 @@ export const plantsRoutes: Routes = [
     loadComponent: () => import('./pages/create-plant/create-plant').then((m) => m.CreatePlant),
   },
   {
-    path: 'plantas/jazmin-chino/plan-rescate',
+    path: 'plantas/:id/plan-rescate',
     title: 'BotanIA · Plan de Sanación',
     data: {
       breadcrumb: [
         { label: 'Mis plantas', routerLink: '/plantas' },
-        { label: 'Jazmín chino', routerLink: '/ficha/jazmin-chino' },
+        { label: 'Planta', routerLink: '/ficha/jazmin-chino' },
         { label: 'Plan de rescate' },
       ],
     },
@@ -49,12 +49,12 @@ export const plantsRoutes: Routes = [
       import('./pages/emergency-plan/emergency-plan').then((m) => m.EmergencyPlan),
   },
   {
-    path: 'plantas/jazmin-chino/historial',
+    path: 'plantas/:id/historial',
     title: 'BotanIA · Historial y Línea de Tiempo',
     data: {
       breadcrumb: [
         { label: 'Mis plantas', routerLink: '/plantas' },
-        { label: 'Jazmín chino', routerLink: '/ficha/jazmin-chino' },
+        { label: 'Planta', routerLink: '/ficha/jazmin-chino' },
         { label: 'Historial' },
       ],
     },

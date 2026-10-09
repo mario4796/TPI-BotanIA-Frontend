@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { RecreationalDiagnosisResult } from '../../plant.model';
+import { PlantService } from '../../plant.service';
 
 @Component({
   selector: 'app-recreational-diagnosis',
@@ -8,10 +10,14 @@ import { RouterLink } from '@angular/router';
   styleUrl: './recreational-diagnosis.css',
 })
 export class RecreationalDiagnosis {
+  private readonly plantService = inject(PlantService);
+
   readonly isDragging = signal(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
-  readonly simulatedResult = signal<boolean>(false);
+  readonly simulatedResult = signal<RecreationalDiagnosisResult | null>(null);
+  readonly analyzing = signal(false);
+  readonly analysisError = signal(false);
 
   onDragOver(event: DragEvent): void {
     event.preventDefault();
@@ -47,12 +53,25 @@ export class RecreationalDiagnosis {
   }
 
   simulateAnalysis(): void {
-    this.simulatedResult.set(true);
+    this.analyzing.set(true);
+    this.analysisError.set(false);
+    this.plantService.getRecreationalDiagnosis().subscribe({
+      next: (result) => {
+        this.simulatedResult.set(result);
+        this.analyzing.set(false);
+      },
+      error: () => {
+        this.analyzing.set(false);
+        this.analysisError.set(true);
+      },
+    });
   }
 
   reset(): void {
     this.selectedFile.set(null);
     this.previewUrl.set(null);
-    this.simulatedResult.set(false);
+    this.simulatedResult.set(null);
+    this.analyzing.set(false);
+    this.analysisError.set(false);
   }
 }

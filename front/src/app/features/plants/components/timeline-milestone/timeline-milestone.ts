@@ -1,45 +1,13 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { TimelineMilestoneData, TimelineStatus } from '../../plant.model';
 
-export type TimelineStatus = 'critical' | 'attention' | 'healthy';
-
-export interface TimelineObservation {
-  id: string;
-  author: string;
-  timeLabel: string;
-  text: string;
-}
-
-export interface TimelineProtocol {
-  title: string;
-  body: string;
-}
-
-export interface TimelineTelemetry {
-  humidity: number;
-  lux: number;
-  temperature: number;
-}
-
-export interface TimelineMilestoneData {
-  id: string;
-  status: TimelineStatus;
-  title: string;
-  dateLabel: string;
-  time: string;
-  source: string;
-  actionBadge?: string;
-  extraBadge?: string;
-  description: string;
-  protocol?: TimelineProtocol;
-  observations: TimelineObservation[];
-  helpfulYes: number;
-  helpfulNo: number;
-  telemetry: TimelineTelemetry;
-  hasPhoto: boolean;
-  photoUrl?: string;
-  photoCaption?: string;
-  observationPlaceholder: string;
-}
+export type {
+  TimelineMilestoneData,
+  TimelineObservation,
+  TimelineProtocol,
+  TimelineStatus,
+  TimelineTelemetry,
+} from '../../plant.model';
 
 @Component({
   selector: 'app-timeline-milestone',

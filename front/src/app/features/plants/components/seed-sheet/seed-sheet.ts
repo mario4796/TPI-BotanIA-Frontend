@@ -1,18 +1,8 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import { SeedSheetData } from '../../plant.model';
 
-export interface Semilla {
-  id: number | string;
-  nombre: string;
-  nombreCientifico: string;
-  imagenUrl: string;
-  fechaSiembra: string;
-  ubicacion: string;
-  diasEstimadosGerminacion: number;
-  regadaHoy: boolean;
-  notas: string;
-}
-
-export type SeedSheetData = Semilla;
+export type Semilla = SeedSheetData;
+export type { SeedSheetData };
 
 @Component({
   selector: 'app-seed-sheet',
@@ -21,23 +11,10 @@ export type SeedSheetData = Semilla;
   styleUrl: './seed-sheet.css',
 })
 export class SeedSheet {
-  readonly semillaInput = input<Semilla>({
-    id: 'sem-001',
-    nombre: 'Tomate Platense',
-    nombreCientifico: 'Solanum lycopersicum',
-    imagenUrl: '/plants/seedling.png',
-    fechaSiembra: '2026-09-29',
-    ubicacion: 'Almácigo Cocina',
-    diasEstimadosGerminacion: 14,
-    regadaHoy: false,
-    notas: 'Semillas orgánicas guardadas de la temporada anterior.',
-  });
-
-  readonly regadaHoy = signal<boolean>(false);
-
-  constructor() {
-    this.regadaHoy.set(this.semillaInput().regadaHoy);
-  }
+  readonly semillaInput = input.required<SeedSheetData>();
+  readonly wateringConfirmed = output<void>();
+  readonly sprouted = output<void>();
+  readonly regadaHoy = computed(() => this.semillaInput().regadaHoy);
 
   readonly diasDesdeSiembra = computed(() => {
     const siembra = new Date(this.semillaInput().fechaSiembra);
@@ -66,12 +43,11 @@ export class SeedSheet {
   });
 
   confirmarRiego(): void {
-    this.regadaHoy.set(true);
-    console.log(`Humedad confirmada para la semilla: ${this.semillaInput().nombre}`);
+    this.wateringConfirmed.emit();
   }
 
   registrarBrote(): void {
-    console.log('¡La semilla ha brotado! Iniciando flujo de conversión a Planta...');
+    this.sprouted.emit();
   }
 }
 

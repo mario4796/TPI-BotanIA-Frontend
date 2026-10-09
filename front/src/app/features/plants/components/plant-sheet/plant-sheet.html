@@ -15,7 +15,7 @@
       <!-- Tarjeta principal de la planta -->
       <div class="card plant-hero-card">
         <div class="image-wrapper">
-          <img src="{{ this.plantaActual().imagenUrl }}" alt="Jazmín Común" />
+          <img [src]="plantaActual().imagenUrl" [alt]="plantaActual().nombre" />
           @if (this.plantaActual().sensor.conectado) {
             <div class="badge-overlay">
               <span class="status-dot pulse"></span>
@@ -30,13 +30,20 @@
               {{ this.plantaActual().nombre }} <span>{{ this.plantaActual().nombreCientifico }}</span>
             </h2>
             <div class="diagnosis-action-bar">
-              <div class="diagnosis-badge  bg-{{this.plantaActual().diagnostico.colorTema}} text-{{this.getColorStatusDot()}}">
+              <div
+                class="diagnosis-badge"
+                [class.attention]="plantaActual().diagnostico.estado === 'Atender'"
+                [class.critical]="plantaActual().diagnostico.estado === 'Crítico'"
+              >
                 <span class="status-dot bg-{{this.getColorStatusDot()}}"></span> {{ this.plantaActual().diagnostico.estado }}
               </div>
-              <button class="btn-redo-diagnosis">
+              <a
+                class="btn-redo-diagnosis"
+                [routerLink]="['/plantas', plantaActual().id, 'plan-rescate']"
+              >
                 <span class="material-symbols-outlined text-sm">refresh</span>
                 Rehacer Diagnóstico
-              </button>
+              </a>
             </div>
           </div>
 
@@ -76,13 +83,20 @@
             <span class="material-symbols-outlined text-lime">water_drop</span>
           </div>
           <div class="metric-content">
-            <span class="metric-value text-lime">{{ this.plantaActual().humedad.actual }} %</span>
+            @if (plantaActual().humedad.actual !== null) {
+              <span class="metric-value text-lime">{{ plantaActual().humedad.actual }} %</span>
+            } @else {
+              <span class="metric-value text-muted">Sin medición</span>
+            }
             <span class="metric-sub"
               >Óptimo recomendado: {{ this.plantaActual().humedad.rangoOptimo }}</span
             >
           </div>
           <div class="progress-bar-bg">
-            <div class="progress-bar-fill bg-lime"  [style]="{ width: this.plantaActual().humedad.actual + '%' }"></div>
+            <div
+              class="progress-bar-fill bg-lime"
+              [style]="{ width: (plantaActual().humedad.actual ?? 0) + '%' }"
+            ></div>
           </div>
         </div>
       </div>
@@ -97,30 +111,17 @@
           <span class="material-symbols-outlined text-lime">smart_toy</span>
         </div>
         <div class="reco-list">
-          <div class="reco-item">
-            <div class="icon-box">
-              <span class="material-symbols-outlined text-lime">water_drop</span>
+          @for (recommendation of plantaActual().recomendaciones; track recommendation.title) {
+            <div class="reco-item">
+              <div class="icon-box">
+                <span class="material-symbols-outlined text-lime">eco</span>
+              </div>
+              <div class="reco-text">
+                <h4>{{ recommendation.title }}</h4>
+                <p>{{ recommendation.description }}</p>
+              </div>
             </div>
-            <div class="reco-text">
-              <h4>Riego Eco-Adaptativo Activo</h4>
-              <p>
-                El sistema riega solo si la humedad desciende de 45% y la temperatura es inferior a
-                28°C.
-              </p>
-            </div>
-          </div>
-          <div class="reco-item">
-            <div class="icon-box">
-              <span class="material-symbols-outlined text-lime">temp_preferences_custom</span>
-            </div>
-            <div class="reco-text">
-              <h4>Frecuencia de Fertilización IA</h4>
-              <p>
-                Próxima dosis de nutrientes orgánicos de floración recomendada para el
-                {{ this.plantaActual().proximaFertilizacion }}
-              </p>
-            </div>
-          </div>
+          }
         </div>
       </div>
 
@@ -131,7 +132,7 @@
           <span class="material-symbols-outlined text-muted">calendar_month</span>
         </div>
         <div class="calendar-list">
-          @for (tarea of this.plantaActual().calendario; track $index) {
+          @for (tarea of this.plantaActual().calendario; track tarea.id) {
             <div class="cal-row">
               <!-- Se renderiza el día y, si esHoy es true, se le pega el texto plano (Hoy) -->
               <span class="cal-day" [class.text-white]="tarea.esHoy">
@@ -154,10 +155,13 @@
           }
         </div>
 
-        <button class="btn-secondary w-full mt-auto text-lime">
+        <a
+          class="btn-secondary w-full mt-auto text-lime"
+          [routerLink]="['/plantas', plantaActual().id, 'historial']"
+        >
           <span class="material-symbols-outlined">history</span>
           Ver Historial Completo de Telemetría
-        </button>
+        </a>
       </div>
     </div>
   </div>

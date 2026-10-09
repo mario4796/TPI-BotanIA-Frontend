@@ -1,15 +1,8 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PlantFile } from '../../plant.model';
 
-export interface PlantFile {
-  name: string;
-  scientificName: string;
-  photo: string;
-  photoAlt: string;
-  caseLabel: string;
-  location: string;
-  backLink: string;
-}
+export type { PlantFile };
 
 @Component({
   selector: 'app-plant-file-header',

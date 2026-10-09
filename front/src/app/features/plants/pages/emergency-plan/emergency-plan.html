@@ -1,3 +1,12 @@
+@if (loading()) {
+  <p role="status">Cargando el plan de recuperación...</p>
+} @else if (loadError()) {
+  <div role="alert">
+    <p>No se pudo cargar el plan de recuperación.</p>
+    <button type="button" (click)="loadPlan()">Reintentar</button>
+  </div>
+} @else if (plant(); as plant) {
+<p class="demo-notice" role="note">Plan de demostración; no activa riego ni controla dispositivos.</p>
 <header class="page-head">
   <div>
     <h1>Plan de Sanación<span>{{ plant.name }} <i>({{ plant.scientificName }})</i></span></h1>
@@ -61,7 +70,13 @@
         </article>
       </div>
 
-      <p-button type="button" label="Volver a la ficha de la planta" [fluid]="true" styleClass="plan-cta">
+      <p-button
+        type="button"
+        label="Volver a la ficha de la planta"
+        [fluid]="true"
+        styleClass="plan-cta"
+        [routerLink]="['/ficha', plantId()]"
+      >
         <ng-template #icon>
           <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
         </ng-template>
@@ -89,7 +104,7 @@
     </article>
 
     <div class="steps-grid">
-      @for (step of steps; track step.id) {
+      @for (step of steps(); track step.id) {
         <app-rescue-step-card [step]="step" />
       }
     </div>
@@ -97,3 +112,4 @@
 </div>
 
 <app-photo-reevaluation />
+}
