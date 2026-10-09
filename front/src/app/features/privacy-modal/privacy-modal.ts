@@ -18,7 +18,8 @@ interface PrivacySection {
 })
 export class PrivacyModalComponent {
   readonly isOpen = input.required<boolean>();
-  readonly accepted = output<void>(); // Se emite al llegar al final y aceptar
+  readonly readOnlyMode = input<boolean>(false); // Si es true, oculta la exigencia de aceptación
+  readonly accepted = output<void>(); 
   readonly close = output<void>();
 
   readonly hasScrolledToBottom = signal(false);
@@ -33,7 +34,7 @@ export class PrivacyModalComponent {
   }
 
   onAccept(): void {
-    if (this.hasScrolledToBottom()) {
+    if (this.hasScrolledToBottom() || this.readOnlyMode()) {
       this.accepted.emit();
       this.close.emit();
     }
@@ -149,7 +150,7 @@ export class PrivacyModalComponent {
       title: '13. Cambios en esta política',
       paragraphs: [
         'Esta Política de Privacidad podrá actualizarse cuando cambien las funcionalidades, las tecnologías utilizadas o las prácticas de tratamiento de datos de BotanIA.',
-        'La versión vigente indicará la fecha de su última actualización.'
+        'La versión vigente indicará la fecha de última actualización.'
       ]
     },
     {

@@ -17,6 +17,7 @@ interface TermsSection {
 })
 export class TermsModalComponent {
   readonly isOpen = input.required<boolean>();
+  readonly readOnlyMode = input<boolean>(false); // Si es true, oculta la exigencia de aceptación
   readonly accepted = output<void>(); 
   readonly close = output<void>();
 
@@ -32,7 +33,7 @@ export class TermsModalComponent {
   }
 
   onAccept(): void {
-    if (this.hasScrolledToBottom()) {
+    if (this.hasScrolledToBottom() || this.readOnlyMode()) {
       this.accepted.emit();
       this.close.emit();
     }
@@ -164,7 +165,7 @@ export class TermsModalComponent {
     {
       title: '14. Contacto',
       paragraphs: [
-        'Para consultas relacionadas con BotanIA, estos terms o el funcionamiento de la plataforma, se habilitará un canal de contacto del proyecto.',
+        'Para consultas relacionadas con BotanIA, estos términos o el funcionamiento de la plataforma, se habilitará un canal de contacto del proyecto.',
         'Correo electrónico: [Pendiente de definir].'
       ]
     }

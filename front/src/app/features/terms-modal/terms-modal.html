@@ -6,7 +6,9 @@
         <div>
           <p class="eyebrow">MARCO LEGAL Y CONDICIONES DE USO</p>
           <h2>Términos y Condiciones</h2>
-          <small class="scroll-hint">Leé el documento completo hasta el final para poder aceptar.</small>
+          @if (!readOnlyMode()) {
+            <small class="scroll-hint">Leé el documento completo hasta el final para poder aceptar.</small>
+          }
         </div>
         <button type="button" class="close-btn" (click)="onClose()">✕</button>
       </header>
@@ -29,21 +31,26 @@
           </section>
         }
 
-        <div class="end-marker">
-          <p>Fin del documento. Ya podés aceptar los términos.</p>
-        </div>
+        @if (!readOnlyMode()) {
+          <div class="end-marker">
+            <p>Fin del documento. Ya podés aceptar los términos.</p>
+          </div>
+        }
       </div>
 
-      <div class="modal-actions">
-        <button 
-          type="button" 
-          class="submit-btn" 
-          [disabled]="!hasScrolledToBottom()" 
-          [class.disabled-btn]="!hasScrolledToBottom()"
-          (click)="onAccept()">
-          {{ hasScrolledToBottom() ? 'Aceptar Términos' : 'Leé hasta el final para aceptar' }}
-        </button>
-      </div>
+      <!-- El botón de aceptación solo aparece si NO está en modo solo lectura -->
+      @if (!readOnlyMode()) {
+        <div class="modal-actions">
+          <button 
+            type="button" 
+            class="submit-btn" 
+            [disabled]="!hasScrolledToBottom()" 
+            [class.disabled-btn]="!hasScrolledToBottom()"
+            (click)="onAccept()">
+            {{ hasScrolledToBottom() ? 'Aceptar Términos' : 'Leé hasta el final para aceptar' }}
+          </button>
+        </div>
+      }
 
     </div>
   </div>

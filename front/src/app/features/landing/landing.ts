@@ -1,16 +1,19 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TermsModalComponent } from '../terms-modal/terms-modal';
+import { PrivacyModalComponent } from '../privacy-modal/privacy-modal';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink],
+  imports: [RouterLink, TermsModalComponent, PrivacyModalComponent],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })
 export class Landing {
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
-  
+  readonly isPrivacyModalOpen = signal(false);
+
   scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -20,7 +23,6 @@ export class Landing {
     this.menuOpen.set(false);
     const target = document.getElementById(sectionId);
     if (!target) return;
-
     window.history.pushState(null, '', `#${sectionId}`);
     target.scrollIntoView?.({ behavior: 'smooth' });
   }
@@ -51,11 +53,13 @@ export class Landing {
       detail: '100% hogar urbano',
     },
   ];
+
   readonly steps = [
     { icon: 'photo_camera', title: 'Foto o nombre', text: 'Subí una foto o elegí la especie.' },
     { icon: 'psychology', title: 'Diagnóstico IA', text: 'Cálculo de luz y riego al instante.' },
     { icon: 'water_drop', title: 'Riego a tiempo', text: 'Alertas exactas o sensores IoT.' },
   ];
+
   readonly plans = [
     {
       title: 'Plan Gratuito',

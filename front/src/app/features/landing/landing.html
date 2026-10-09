@@ -129,14 +129,27 @@
     </span>
   </a>
 
-  <!-- Enlaces legales integrados en el medio -->
+  <!-- Enlaces legales integrados en el medio que abren los modales -->
   <div class="footer-legal-links">
-    <a routerLink="/terminos-condiciones" class="legal-link">Términos y Condiciones</a>
+    <button type="button" class="link-button" (click)="isTermsModalOpen.set(true)">Términos y Condiciones</button>
     <span class="separator">·</span>
-    <a routerLink="/politica-privacidad" class="legal-link">Política de Privacidad</a>
+    <button type="button" class="link-button" (click)="isPrivacyModalOpen.set(true)">Política de Privacidad</button>
     <span class="separator">·</span>
     <a routerLink="/ayuda" class="legal-link">Preguntas Frecuentes</a>
   </div>
 
   <span>Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
 </footer>
+
+<!-- Modales legales en modo solo lectura (sin obligación de scroll ni botón de aceptar) -->
+<app-terms-modal 
+  [isOpen]="isTermsModalOpen()" 
+  [readOnlyMode]="true"
+  (close)="isTermsModalOpen.set(false)" 
+/>
+
+<app-privacy-modal 
+  [isOpen]="isPrivacyModalOpen()" 
+  [readOnlyMode]="true"
+  (close)="isPrivacyModalOpen.set(false)" 
+/>
