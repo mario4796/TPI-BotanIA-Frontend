@@ -6,123 +6,49 @@
       <p>Condiciones de uso de la plataforma web para la gestión, el seguimiento y el cuidado de plantas domésticas.</p>
     </div>
   </header>
+
   <main class="terms-content">
-    <section class="terms-section">
-      <h2>1. Identificación del Proyecto y Titularidad</h2>
-      <p>BotanIA es una plataforma web desarrollada en el marco del Trabajo Práctico Integrador (TPI) de la Tecnicatura en Desarrollo de Aplicaciones Web de la <strong>Universidad Nacional de La Matanza (UNLaM)</strong>, Departamento de Ingeniería e Investigaciones Tecnológicas.</p>
-      <p>El proyecto tiene una finalidad académica y busca facilitar el cuidado de plantas domésticas mediante herramientas digitales, información climática e inteligencia artificial. La participación en el proyecto académico no implica, por sí sola, que la Universidad sea titular comercial de la plataforma.</p>
-      <p><strong>Contacto:</strong> [Pendiente de definir].</p>
-    </section>
+    @for (section of sections; track section.title; let idx = $index) {
+      <section class="terms-section">
+        <h2>{{ section.title }}</h2>
 
-    <section class="terms-section">
-      <h2>2. Descripción del Servicio y Requisitos</h2>
-      <p>BotanIA permite registrar plantas, crear fichas individuales, guardar un historial de cuidados y consultar recomendaciones orientativas para mejorar su mantenimiento.</p>
-      <p>Según las funcionalidades disponibles, la plataforma puede incluir identificación de especies mediante fotografías, recomendaciones basadas en información meteorológica, búsqueda de viveros cercanos y vinculación opcional de dispositivos IoT, como placas ESP32 y sensores de humedad.</p>
-      <p>Las funcionalidades pueden variar según la versión y la etapa de desarrollo del proyecto. Las características que todavía no estén implementadas no se consideran servicios disponibles.</p>
-      <p>El uso de las funcionalidades que requieran una cuenta estará sujeto al proceso de registro correspondiente. Los usuarios deberán proporcionar información correcta y utilizar la plataforma de manera responsable.</p>
-    </section>
+        <!-- Renderizado especial para párrafos con negritas o enlaces en secciones clave -->
+        @if (idx === 0) {
+          <p>BotanIA es una plataforma web desarrollada en el marco del Trabajo Práctico Integrador (TPI) de la Tecnicatura en Desarrollo de Aplicaciones Web de la <strong>Universidad Nacional de La Matanza (UNLaM)</strong>, Departamento de Ingeniería e Investigaciones Tecnológicas.</p>
+          <p>El proyecto tiene una finalidad académica y busca facilitar el cuidado de plantas domésticas mediante herramientas digitales, información climática e inteligencia artificial. La participación en el proyecto académico no implica, por sí sola, que la Universidad sea titular comercial de la plataforma.</p>
+          <p><strong>Contacto:</strong> [Pendiente de definir].</p>
+        } @else if (idx === 4) {
+          <p>Las identificaciones de especies, interpretaciones visuales y recomendaciones generadas mediante inteligencia artificial tienen carácter <strong>orientativo</strong>.</p>
+          <p>Los resultados pueden ser incompletos, inexactos o erróneos debido a la calidad de las fotografías, la información disponible y las limitaciones de los modelos utilizados.</p>
+          <p>Las recomendaciones no garantizan la recuperación, supervivencia ni desarrollo adecuado de una planta. El usuario deberá evaluar las condiciones reales de cada ejemplar antes de aplicar las sugerencias.</p>
+          <p>Se recomienda considerar factores como el drenaje, el tipo de sustrato, la exposición solar, la humedad y las características particulares de cada planta.</p>
+        } @else if (idx === 9) {
+          <p>BotanIA puede tratar datos relacionados con las cuentas de los usuarios, fotografías de plantas, información de ubicación, historiales de cuidados e identificadores o mediciones de dispositivos IoT.</p>
+          <p>El tratamiento de datos personales deberá ajustarse a la legislación aplicable y a la Política de Privacidad de la plataforma, que deberá informar las finalidades del tratamiento, los proveedores involucrados, las medidas de protección y los derechos de los usuarios.</p>
+          <p><strong>Política de Privacidad: </strong> <a routerLink="/politica-privacidad" class="inline-link">Consultar Política de Privacidad</a></p>
+          <p>Estos Términos y Condiciones no sustituyen la Política de Privacidad ni la información que deba proporcionarse conforme a la normativa de protección de datos personales.</p>
+        } @else if (idx === 13) {
+          <p>Para consultas relacionadas con BotanIA, estos términos o el funcionamiento de la plataforma, se habilitará un canal de contacto del proyecto.</p>
+          <p><strong>Correo electrónico:</strong> [Pendiente de definir].</p>
+        } @else {
+          @for (p of section.paragraphs; track p) {
+            <p>{{ p }}</p>
+          }
+        }
 
-    <section class="terms-section">
-      <h2>3. Reglas de Uso y Conducta</h2>
-      <p>El usuario se compromete a utilizar BotanIA de forma lícita, responsable y conforme a la finalidad de la plataforma.</p>
-      <p>Queda prohibido:</p>
-      <ul>
-        <li>Intentar vulnerar la seguridad de la plataforma, acceder sin autorización a cuentas o sistemas, o realizar ataques de denegación de servicio (DoS).</li>
-        <li>Introducir código malicioso o interferir en el funcionamiento de los servidores y dispositivos conectados.</li>
-        <li>Manipular las comunicaciones MQTT o los dispositivos IoT con el propósito de comprometer su funcionamiento.</li>
-        <li>Suplantar la identidad de otras personas o utilizar cuentas ajenas sin autorización.</li>
-        <li>Cargar fotografías o contenidos que vulneren derechos de terceros.</li>
-      </ul>
-      <p>Ante un incumplimiento, podrán adoptarse medidas proporcionales, como restringir temporalmente funciones o suspender una cuenta, respetando la normativa aplicable.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>4. Propiedad Intelectual</h2>
-      <p>Los derechos sobre el código fuente, el diseño, los textos, las interfaces, los elementos gráficos y la marca BotanIA corresponderán a sus respectivos titulares de acuerdo con la autoría, los acuerdos aplicables y la legislación vigente.</p>
-      <p>El acceso a la plataforma no concede al usuario derechos de propiedad sobre el software ni autorización para reproducir, distribuir, modificar o explotar comercialmente sus componentes, salvo autorización expresa o licencia aplicable.</p>
-      <p>Los componentes, bibliotecas, modelos de inteligencia artificial y servicios de terceros se encuentran sujetos a sus respectivas licencias y condiciones.</p>
-      <p>El uso de nombres, marcas y logotipos institucionales deberá respetar los derechos de sus titulares y las autorizaciones correspondientes.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>5. Inteligencia Artificial y Recomendaciones</h2>
-      <p>Las identificaciones de especies, interpretaciones visuales y recomendaciones generadas mediante inteligencia artificial tienen carácter <strong>orientativo</strong>.</p>
-      <p>Los resultados pueden ser incompletos, inexactos o erróneos debido a la calidad de las fotografías, la información disponible y las limitaciones de los modelos utilizados.</p>
-      <p>Las recomendaciones no garantizan la recuperación, supervivencia ni desarrollo adecuado de una planta. El usuario deberá evaluar las condiciones reales de cada ejemplar antes de aplicar las sugerencias.</p>
-      <p>Se recomienda considerar factores como el drenaje, el tipo de sustrato, la exposición solar, la humedad y las características particulares de cada planta.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>6. Información Climática y Servicios Externos</h2>
-      <p>BotanIA puede utilizar servicios externos, como OpenWeather, para consultar información meteorológica y generar recomendaciones relacionadas con el cuidado de las plantas.</p>
-      <p>Los datos y pronósticos dependen de proveedores externos y pueden presentar demoras, diferencias o errores. Su disponibilidad también puede verse afectada por interrupciones o cambios realizados por dichos proveedores.</p>
-      <p>La información climática debe interpretarse como una referencia complementaria y no como una garantía de las condiciones reales del entorno de cada planta.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>7. Dispositivos IoT y Activación Manual del Riego</h2>
-      <p>Las funcionalidades IoT pueden permitir consultar mediciones de sensores de humedad y, cuando estén implementadas, activar manualmente mecanismos de riego.</p>
-      <p>Las mediciones de los sensores pueden variar según su calibración, instalación, ubicación y estado. Las fallas de conectividad, alimentación eléctrica o hardware también pueden afectar su funcionamiento.</p>
-      <p>Antes de activar un mecanismo de riego, el usuario deberá verificar las condiciones de la instalación, la disponibilidad de agua y la seguridad del entorno. También deberá controlar que la activación no provoque inundaciones, filtraciones o daños materiales.</p>
-      <p>BotanIA no debe considerarse un sistema de seguridad física ni un mecanismo infalible de control del agua. Las funcionalidades descritas no garantizan resultados específicos en el cuidado de las plantas.</p>
-      <p>Esta sección no excluye responsabilidades que legalmente correspondan por daños o incumplimientos.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>8. Fotografías y Contenidos del Usuario</h2>
-      <p>El usuario conserva los derechos que le correspondan sobre las fotografías, observaciones y demás contenidos propios que incorpore a BotanIA.</p>
-      <p>Al cargar contenidos, el usuario autoriza su utilización en la medida necesaria para prestar las funcionalidades solicitadas, como almacenar fotografías, mostrarlas en las fichas de plantas y procesarlas para generar resultados de identificación o recomendaciones.</p>
-      <p>El usuario declara contar con los derechos o permisos necesarios para cargar dichos contenidos y se compromete a no vulnerar derechos de terceros.</p>
-      <p>La conservación, eliminación y eventual utilización de estos contenidos se regirán por la Política de Privacidad y la normativa aplicable.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>9. Disponibilidad y Limitación de Responsabilidad</h2>
-      <p>BotanIA se encuentra en una etapa de desarrollo académico y puede estar sujeta a pruebas, actualizaciones, mantenimiento e interrupciones temporales.</p>
-      <p>El funcionamiento puede verse afectado por errores de software, problemas de conectividad, fallas de dispositivos físicos o interrupciones de servicios externos.</p>
-      <p>En la medida permitida por la legislación aplicable, el usuario reconoce los riesgos técnicos propios del uso de una plataforma digital y deberá verificar las recomendaciones antes de realizar acciones que puedan afectar sus plantas o sus bienes.</p>
-      <p>Ninguna disposición de estos términos excluye ni limita responsabilidades que no puedan excluirse legalmente, incluidos los derechos irrenunciables de los consumidores cuando correspondan.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>10. Privacidad y Datos Personales</h2>
-      <p>BotanIA puede tratar datos relacionados con las cuentas de los usuarios, fotografías de plantas, información de ubicación, historiales de cuidados e identificadores o mediciones de dispositivos IoT.</p>
-      <p>El tratamiento de datos personales deberá ajustarse a la legislación aplicable y a la Política de Privacidad de la plataforma, que deberá informar las finalidades del tratamiento, los proveedores involucrados, las medidas de protección y los derechos de los usuarios.</p>
-      <p><strong>Política de Privacidad: </strong> <a routerLink="/politica-privacidad" class="inline-link">Consultar Política de Privacidad</a></p>
-      <p>Estos Términos y Condiciones no sustituyen la Política de Privacidad ni la información que deba proporcionarse conforme a la normativa de protección de datos personales.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>11. Suspensión y Baja de Cuentas</h2>
-      <p>El usuario podrá solicitar la baja de su cuenta mediante el mecanismo habilitado en la plataforma o el canal de contacto que se establezca.</p>
-      <p>BotanIA podrá restringir o suspender cuentas cuando existan motivos razonables relacionados con la seguridad, el uso ilícito o el incumplimiento de estas condiciones.</p>
-      <p>Siempre que corresponda, se informarán los motivos de la medida y los mecanismos disponibles para solicitar su revisión.</p>
-      <p>La baja de una cuenta no implica necesariamente la eliminación inmediata de toda la información relacionada con ella. La conservación y eliminación de los datos deberán ajustarse a la Política de Privacidad y a las obligaciones legales aplicables.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>12. Modificaciones de los Términos y Condiciones</h2>
-      <p>Estos Términos y Condiciones podrán actualizarse cuando existan cambios en las funcionalidades, necesidades técnicas, medidas de seguridad o normativa aplicable.</p>
-      <p>La versión vigente estará disponible en esta sección e indicará la fecha de última actualización.</p>
-      <p>Cuando una modificación sea sustancial o la normativa así lo requiera, se adoptarán mecanismos de comunicación adecuados y, cuando corresponda, se solicitará una nueva aceptación.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>13. Ley Aplicable y Jurisdicción</h2>
-      <p>Estos Términos y Condiciones se interpretarán de conformidad con las leyes de la República Argentina, incluidas las disposiciones aplicables del Código Civil y Comercial de la Nación, la Ley 25.326 de Protección de los Datos Personales y, cuando corresponda, la Ley 24.240 de Defensa del Consumidor.</p>
-      <p>Las controversias se resolverán ante las autoridades administrativas o los tribunales competentes conforme a las normas de jurisdicción aplicables.</p>
-      <p>Ninguna disposición de este documento implica una renuncia a los derechos que la legislación reconoce a los usuarios y que no puedan ser válidamente modificados.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>14. Contacto</h2>
-      <p>Para consultas relacionadas con BotanIA, estos términos o el funcionamiento de la plataforma, se habilitará un canal de contacto del proyecto.</p>
-      <p><strong>Correo electrónico:</strong> [Pendiente de definir].</p>
-    </section>
+        @if (section.listItems) {
+          <ul>
+            @for (item of section.listItems; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      </section>
+    }
 
     <footer class="terms-footer">
       <p>Última actualización: {{ lastUpdated }}</p>
-      <a (click)="goBack()" class="back-link">← Volver atrás</a>
+      <a (click)="goBack()" class="back-link" style="cursor: pointer;">← Volver atrás</a>
     </footer>
   </main>
 </div>

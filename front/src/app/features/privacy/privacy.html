@@ -7,129 +7,46 @@
   </header>
 
   <main class="terms-content">
-    <section class="terms-section">
-      <h2>1. Introducción</h2>
-      <p>Esta Política de Privacidad describe el tratamiento de los datos personales en BotanIA, una plataforma orientada al cuidado de plantas domésticas y huertas pequeñas.</p>
-      <p>El objetivo de este documento es brindar información sobre los datos que pueden tratarse al utilizar la plataforma, sus finalidades, los posibles destinatarios y los derechos de las personas usuarias.</p>
-      <p>BotanIA se encuentra en etapa de desarrollo académico. Algunas funcionalidades mencionadas en este documento podrían no estar disponibles en la versión actual.</p>
-    </section>
+    @for (section of sections; track section.title; let idx = $index) {
+      <section class="terms-section">
+        <h2>{{ section.title }}</h2>
 
-    <section class="terms-section">
-      <h2>2. Responsable del tratamiento</h2>
-      <p>El responsable del tratamiento de los datos personales será identificado a continuación:</p>
-      <ul>
-        <li><strong>Responsable o titular:</strong> [Pendiente de definir].</li>
-        <li><strong>Correo electrónico de contacto:</strong> [Pendiente de definir].</li>
-      </ul>
-      <p>Estos datos deberán completarse antes de poner la plataforma a disposición del público, según corresponda.</p>
-    </section>
+        <!-- Renderizado condicional de párrafos -->
+        @if (idx === 10) {
+          <!-- Caso especial sección 11 (Derechos con enlace externo) -->
+          <p>De acuerdo con la normativa aplicable, las personas titulares de datos personales pueden ejercer los derechos que les correspondan, entre ellos solicitar acceso a sus datos y, cuando proceda, su rectificación, actualización o supresión.</p>
+          <p>Para realizar una consulta o solicitud, se podrá utilizar el siguiente canal: <strong>[Correo de contacto pendiente de definir]</strong>.</p>
+          <p>También puede consultarse información sobre los derechos de las personas titulares en la Agencia de Acceso a la Información Pública:</p>
+          <p><a class="inline-link" href="https://www.argentina.gob.ar/aaip/datospersonales/derechos" target="_blank" rel="noopener noreferrer">Derechos sobre datos personales</a></p>
+          <p>Si se considera que los derechos no fueron atendidos adecuadamente, podrán consultarse los canales y procedimientos disponibles ante la autoridad de control competente.</p>
+        } @else {
+          @for (p of section.paragraphs; track p) {
+            <p>{{ p }}</p>
+          }
+        }
 
-    <section class="terms-section">
-      <h2>3. Datos que podrían recopilarse</h2>
-      <p>Según las funcionalidades implementadas y utilizadas, BotanIA podría tratar las siguientes categorías de datos:</p>
-      <ul>
-        <li><strong>Datos de cuenta:</strong> información necesaria para registrar y administrar una cuenta, como nombre, correo electrónico y credenciales de acceso.</li>
-        <li><strong>Información de plantas:</strong> nombres, especies, fotografías, observaciones, fechas y registros relacionados con su cuidado.</li>
-        <li><strong>Ubicación:</strong> información de ubicación aproximada o precisa, únicamente si la funcionalidad correspondiente está implementada y se recopilan esos datos.</li>
-        <li><strong>Consultas e imágenes:</strong> fotografías y datos proporcionados voluntariamente para utilizar funciones de identificación o diagnóstico orientativo.</li>
-        <li><strong>Datos técnicos:</strong> información técnica necesaria para el funcionamiento, mantenimiento y seguridad de la plataforma, si se recopila.</li>
-        <li><strong>Datos de dispositivos IoT:</strong> en caso de incorporarse estas funcionalidades, podrían tratarse identificadores de dispositivos, mediciones de sensores y datos vinculados a una cuenta.</li>
-      </ul>
-      <p>No todas estas categorías necesariamente se recopilan en la versión actual. El tratamiento efectivo dependerá de las funcionalidades implementadas.</p>
-    </section>
+        @if (section.listItems) {
+          <ul>
+            @for (item of section.listItems; track item.normalText) {
+              <li>
+                @if (item.strongText) {
+                  <strong>{{ item.strongText }}</strong> 
+                }
+                {{ item.normalText }}
+              </li>
+            }
+          </ul>
+        }
 
-    <section class="terms-section">
-      <h2>4. Finalidades del tratamiento</h2>
-      <p>Los datos que efectivamente se recopilen podrán utilizarse para las siguientes finalidades, según corresponda:</p>
-      <ul>
-        <li>Crear y administrar cuentas de usuario.</li>
-        <li>Guardar y organizar información sobre las plantas.</li>
-        <li>Permitir el registro de observaciones e historial de cuidado.</li>
-        <li>Procesar consultas de identificación y orientación sobre plantas.</li>
-        <li>Mostrar información meteorológica relacionada con el cuidado.</li>
-        <li>Facilitar la búsqueda de viveros u otros establecimientos, si esta función está disponible.</li>
-        <li>Incorporar y administrar futuras funcionalidades vinculadas a dispositivos IoT, si se desarrollan.</li>
-        <li>Proteger la seguridad y el funcionamiento del sistema.</li>
-      </ul>
-      <p>Los datos no deberán utilizarse para finalidades incompatibles con aquellas informadas a las personas usuarias.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>5. Fotografías y funciones de inteligencia artificial</h2>
-      <p>BotanIA contempla funcionalidades de identificación y orientación sobre plantas mediante fotografías y herramientas de inteligencia artificial.</p>
-      <p>Si estas funciones se encuentran disponibles, las imágenes y la información ingresada podrán procesarse para generar resultados relacionados con la planta consultada.</p>
-      <p>La modalidad de procesamiento, los proveedores involucrados y los plazos de conservación de las imágenes deberán especificarse de acuerdo con la implementación efectiva.</p>
-      <p>Se recomienda evitar incluir rostros, documentos, direcciones u otros datos personales innecesarios en las fotografías.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>6. Ubicación e información meteorológica</h2>
-      <p>Si se implementan funciones de información meteorológica o búsqueda de establecimientos cercanos, podrían utilizarse datos de ubicación proporcionados por la persona usuaria o seleccionados manualmente.</p>
-      <p>La plataforma contempla la posible integración con servicios externos, como OpenWeather para información meteorológica y servicios de mapas para la búsqueda de establecimientos. La integración efectiva y los proveedores utilizados deberán confirmarse antes de la publicación.</p>
-      <p>Cuando intervengan servicios externos, el tratamiento de información por parte de esos proveedores estará sujeto también a sus propias políticas y condiciones.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>7. Dispositivos IoT y funciones de riego futuras</h2>
-      <p>BotanIA contempla evaluar, en futuras etapas, la incorporación de dispositivos IoT para el monitoreo de plantas y la gestión del riego.</p>
-      <p>La modalidad de funcionamiento todavía no está definida. Podría contemplar alternativas de riego manual, automático o ambas, dependiendo del diseño y de las funcionalidades que finalmente se implementen.</p>
-      <p>Si se incorporan estas funciones, podrían tratarse datos como identificadores de dispositivos, mediciones de sensores, estado de conexión y registros relacionados con su uso. La información concreta dependerá de la implementación.</p>
-      <p>Antes de habilitar estas funcionalidades, se actualizará esta política cuando sea necesario para explicar los datos efectivamente tratados y sus finalidades.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>8. Servicios de terceros y destinatarios</h2>
-      <p>Para ofrecer determinadas funcionalidades, BotanIA podría utilizar servicios de terceros, por ejemplo, proveedores de alojamiento, bases de datos, información meteorológica, mapas o inteligencia artificial.</p>
-      <p>Los proveedores concretos, los datos que podrían recibir y las condiciones de su intervención deberán determinarse de acuerdo con la arquitectura finalmente implementada.</p>
-      <p>Cuando corresponda, se informará sobre las comunicaciones de datos y las transferencias internacionales que pudieran producirse, de acuerdo con la normativa aplicable.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>9. Conservación y eliminación de datos</h2>
-      <p>Los datos se conservarán durante el tiempo necesario para cumplir las finalidades informadas y atender las obligaciones que pudieran resultar aplicables.</p>
-      <p>Los plazos concretos de conservación, los procedimientos de eliminación y el tratamiento de las copias de respaldo deberán definirse según el funcionamiento real del sistema.</p>
-      <p>Cuando corresponda, las personas usuarias podrán solicitar la eliminación de sus datos mediante los canales de contacto habilitados, sin perjuicio de las obligaciones legales que pudieran requerir conservar determinada información.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>10. Seguridad y confidencialidad</h2>
-      <p>Se deberán adoptar medidas técnicas y organizativas razonables para proteger la información frente a accesos no autorizados, pérdida, alteración, divulgación o destrucción.</p>
-      <p>Estas medidas deberán adecuarse al tipo de información tratada y a las características de la infraestructura utilizada.</p>
-      <p>Ningún sistema puede garantizar seguridad absoluta. Por ello, es importante mantener medidas de prevención y revisar periódicamente la seguridad de la plataforma.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>11. Derechos de las personas usuarias</h2>
-      <p>De acuerdo con la normativa aplicable, las personas titulares de datos personales pueden ejercer los derechos que les correspondan, entre ellos solicitar acceso a sus datos y, cuando proceda, su rectificación, actualización o supresión.</p>
-      <p>Para realizar una consulta o solicitud, se podrá utilizar el siguiente canal: <strong>[Correo de contacto pendiente de definir]</strong>.</p>
-      <p>También puede consultarse información sobre los derechos de las personas titulares en la Agencia de Acceso a la Información Pública:</p>
-      <p><a class="inline-link" href="https://www.argentina.gob.ar/aaip/datospersonales/derechos" target="_blank" rel="noopener noreferrer">Derechos sobre datos personales</a></p>
-      <p>Si se considera que los derechos no fueron atendidos adecuadamente, podrán consultarse los canales y procedimientos disponibles ante la autoridad de control competente.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>12. Datos de menores de edad</h2>
-      <p>La plataforma no está diseñada específicamente para menores de edad. Si se decide permitir su uso, deberán evaluarse las medidas y condiciones necesarias para el tratamiento adecuado de sus datos personales conforme a la normativa aplicable.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>13. Cambios en esta política</h2>
-      <p>Esta Política de Privacidad podrá actualizarse cuando cambien las funcionalidades, las tecnologías utilizadas o las prácticas de tratamiento de datos de BotanIA.</p>
-      <p>La versión vigente indicará la fecha de su última actualización. Cuando corresponda, los cambios relevantes se comunicarán por los medios adecuados.</p>
-    </section>
-
-    <section class="terms-section">
-      <h2>14. Contacto</h2>
-      <p>Para realizar consultas relacionadas con esta Política de Privacidad o con el tratamiento de datos personales, se podrá contactar al responsable mediante:</p>
-      <ul>
-        <li><strong>Responsable o titular:</strong> [Pendiente de definir].</li>
-        <li><strong>Correo electrónico:</strong> [Pendiente de definir].</li>
-      </ul>
-    </section>
+        @if (section.footerNote) {
+          <p>{{ section.footerNote }}</p>
+        }
+      </section>
+    }
 
     <footer class="terms-footer">
       <p>Última actualización: {{ lastUpdated }}</p>
-      <a (click)="goBack()" class="back-link">← Volver atrás</a>
+      <a (click)="goBack()" class="back-link" style="cursor: pointer;">← Volver atrás</a>
     </footer>
   </main>
 </div>
