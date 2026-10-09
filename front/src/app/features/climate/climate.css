@@ -46,16 +46,65 @@ h1 {
 .location-button > span:first-child {
   color: var(--accent-text);
 }
-.location-button > span:last-child {
-  color: var(--muted);
-  font-size: 17px;
-}
 .location-button small {
   display: block;
   margin-bottom: 3px;
   color: var(--muted);
   font-size: 13px;
   letter-spacing: 0.8px;
+}
+
+.weather-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.weather-status > span {
+  color: var(--accent-text);
+  font-size: 30px;
+}
+.weather-status div {
+  flex: 1;
+}
+.weather-status h2,
+.weather-status p {
+  margin: 0;
+}
+.weather-status h2 {
+  margin-bottom: 4px;
+  font-size: 18px;
+}
+.weather-status p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.weather-status button {
+  min-height: 42px;
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent-text);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+.weather-error {
+  border-color: color-mix(in srgb, var(--amber) 55%, var(--line));
+}
+.weather-error > span {
+  color: var(--amber);
+}
+.loading-icon {
+  animation: weather-spin 1s linear infinite;
+}
+@keyframes weather-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .weather-alert {
@@ -118,6 +167,13 @@ h1 {
     flex-direction: column;
   }
   .location-button {
+    width: 100%;
+  }
+  .weather-status {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .weather-status button {
     width: 100%;
   }
   .weather-alert {

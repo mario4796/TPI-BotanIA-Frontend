@@ -89,7 +89,7 @@
 
 .hourly-list {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(8, 1fr);
 }
 .hourly-list article,
 .forecast-grid article {
@@ -130,7 +130,7 @@
 
 .forecast-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 .forecast-grid article {
   padding: 11px 7px;
@@ -160,7 +160,7 @@
   }
   .hourly-list {
     overflow-x: auto;
-    grid-template-columns: repeat(6, minmax(90px, 1fr));
+    grid-template-columns: repeat(8, minmax(90px, 1fr));
   }
 }
 
