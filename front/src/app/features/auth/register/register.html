@@ -89,24 +89,18 @@
         <div class="legal-acceptance-group">
           <label class="checkbox-label">
             <input type="checkbox" name="termsAccepted" required [ngModel]="formData().termsAccepted" (ngModelChange)="updateField('termsAccepted', $event)" />
-            <span>Acepto los <a routerLink="/terminos-condiciones" class="inline-link">Términos y Condiciones</a>.</span>
+            <span>Acepto los <button type="button" class="link-button" (click)="isTermsModalOpen.set(true)">Términos y Condiciones</button>.</span>
           </label>
-          
           @if (hasAttemptedSubmit() && !formData().termsAccepted) {
-            <div class="validation-error">
-              Necesitás aceptar los términos y condiciones.
-            </div>
+            <div class="validation-error">Necesitás leer y aceptar los términos y condiciones.</div>
           }
 
           <label class="checkbox-label">
             <input type="checkbox" name="privacyAccepted" required [ngModel]="formData().privacyAccepted" (ngModelChange)="updateField('privacyAccepted', $event)" />
-            <span>Declaro haber leído la <a routerLink="/politica-privacidad" class="inline-link">Política de Privacidad</a>.</span>
+            <span>Declaro haber leído la <button type="button" class="link-button" (click)="isPrivacyModalOpen.set(true)">Política de Privacidad</button>.</span>
           </label>
-          
           @if (hasAttemptedSubmit() && !formData().privacyAccepted) {
-            <div class="validation-error">
-              Necesitás aceptar la política de privacidad.
-            </div>
+            <div class="validation-error">Necesitás aceptar la política de privacidad.</div>
           }
         </div>
 
@@ -120,3 +114,16 @@
     </div>
   </div>
 </div>
+
+<!-- Modales legales al final del HTML -->
+<app-terms-modal 
+  [isOpen]="isTermsModalOpen()" 
+  (accepted)="onTermsAcceptedFromModal()" 
+  (close)="isTermsModalOpen.set(false)" 
+/>
+
+<app-privacy-modal 
+  [isOpen]="isPrivacyModalOpen()" 
+  (accepted)="onPrivacyAcceptedFromModal()" 
+  (close)="isPrivacyModalOpen.set(false)" 
+/>

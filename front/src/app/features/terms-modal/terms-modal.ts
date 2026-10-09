@@ -1,7 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Location } from '@angular/common';
 
 interface TermsSection {
   title: string;
@@ -10,19 +9,38 @@ interface TermsSection {
 }
 
 @Component({
-  selector: 'app-terms',
+  selector: 'app-terms-modal',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  templateUrl: './terms.html',
-  styleUrl: './terms.css',
+  templateUrl: './terms-modal.html',
+  styleUrl: './terms-modal.css'
 })
-export class Terms {
+export class TermsModalComponent {
+  readonly isOpen = input.required<boolean>();
+  readonly readOnlyMode = input<boolean>(false); // Si es true, oculta la exigencia de aceptación
+  readonly accepted = output<void>(); 
+  readonly close = output<void>();
+
+  readonly hasScrolledToBottom = signal(false);
   readonly lastUpdated = 'Octubre de 2026';
 
-  constructor(private location: Location) {}
+  onScroll(event: Event): void {
+    const element = event.target as HTMLElement;
+    const atBottom = element.scrollHeight - element.scrollTop <= element.clientHeight + 10;
+    if (atBottom) {
+      this.hasScrolledToBottom.set(true);
+    }
+  }
 
-  goBack(): void {
-    this.location.back();
+  onAccept(): void {
+    if (this.hasScrolledToBottom() || this.readOnlyMode()) {
+      this.accepted.emit();
+      this.close.emit();
+    }
+  }
+
+  onClose(): void {
+    this.close.emit();
   }
 
   readonly sections: TermsSection[] = [
@@ -61,7 +79,7 @@ export class Terms {
       title: '4. Propiedad Intelectual',
       paragraphs: [
         'Los derechos sobre el código fuente, el diseño, los textos, las interfaces, los elementos gráficos y la marca BotanIA corresponderán a sus respectivos titulares de acuerdo con la autoría, los acuerdos aplicables y la legislación vigente.',
-        'El acceso a la plataforma no concede al usuario derechos de propiedad sobre el software ni autorización para reproducir, distribuir, modificar o explotar comercialmente seus componentes, salvo autorización expresa o licencia aplicable.',
+        'El acceso a la plataforma no concede al usuario derechos de propiedad sobre el software ni autorización para reproducir, distribuir, modificar o explotar comercialmente sus componentes, salvo autorización expresa o licencia aplicable.',
         'Los componentes, bibliotecas, modelos de inteligencia artificial y servicios de terceros se encuentran sujetos a sus respectivas licencias y condiciones.',
         'El uso de nombres, marcas y logotipos institucionales deberá respetar los derechos de sus titulares y las autorizaciones correspondientes.'
       ]

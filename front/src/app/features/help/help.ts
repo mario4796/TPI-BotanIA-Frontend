@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 interface FAQItem {
@@ -9,7 +10,7 @@ interface FAQItem {
 
 interface FAQCategory {
   title: string;
-  icon: string; // Nombre del icono de Material Symbols
+  icon: string;
   description: string;
   items: FAQItem[];
 }
@@ -17,25 +18,16 @@ interface FAQCategory {
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './help.html',
   styleUrl: './help.css',
 })
 export class Help {
-  readonly openIndex = signal<string | null>(null);
+  // Estado reactivo con Signals
+  readonly searchText = signal('');
+  readonly selectedCategoryIndex = signal<number | null>(null);
+  readonly openAccordionIndex = signal<number | null>(null);
 
-  toggleFAQ(categoryIndex: number, itemIndex: number): void {
-    const key = `${categoryIndex}-${itemIndex}`;
-    if (this.openIndex() === key) {
-      this.openIndex.set(null); // Si ya estaba abierta, la cerramos
-    } else {
-      this.openIndex.set(key); // Si no, abrimos esta
-    }
-  }
-
-  isQueryOpen(categoryIndex: number, itemIndex: number): boolean {
-    return this.openIndex() === `${categoryIndex}-${itemIndex}`;
-  }
   readonly categories: FAQCategory[] = [
     {
       title: 'Primeros pasos',
@@ -60,11 +52,11 @@ export class Help {
         },
         {
           question: '¿Puedo modificar la información de una planta que ya registré?',
-          answer: 'Si, la plataforma ofrece la opción de editar una planta, ingresá a su ficha y utilizá la función de edición para actualizar los datos disponibles. Revisá los cambios antes de guardarlos para mantener la información organizada.'
+          answer: 'Sí, la plataforma ofrece la opción de editar una planta. Ingresá a su ficha y utilizá la función de edición para actualizar los datos disponibles.'
         },
         {
           question: '¿Para qué sirve el historial de cuidados de una planta?',
-          answer: 'El historial permite llevar un registro de las observaciones y los cuidados realizados, según las funciones disponibles en BotanIA. Puede ayudarte a recordar cambios, comparar el estado de una planta a lo largo del tiempo y organizar mejor su mantenimiento.'
+          answer: 'El historial permite llevar un registro de las observaciones y los cuidados realizados, ayudando a recordar cambios y comparar el estado de la planta.'
         }
       ]
     },
@@ -75,31 +67,19 @@ export class Help {
       items: [
         {
           question: '¿Cómo puedo identificar una planta con una fotografía?',
-          answer: 'Si la función de identificación mediante inteligencia artificial está disponible, ingresá a la herramienta correspondiente y seleccioná o tomá una fotografía de la planta. Luego, seguí las indicaciones de la plataforma para obtener un resultado orientativo.'
+          answer: 'Si la función de identificación mediante inteligencia artificial está disponible, ingresá a la herramienta correspondiente y seleccioná o tomá una fotografía de la planta.'
         },
         {
           question: '¿Los resultados de la inteligencia artificial son siempre correctos?',
-          answer: 'No. Los resultados son orientativos y pueden contener errores. La calidad de la fotografía, la iluminación y las características visibles de la planta pueden influir en la respuesta. Si tenés dudas sobre una enfermedad o plaga, contrastá la información con una fuente especializada.'
+          answer: 'No. Los resultados son orientativos y pueden contener errores debidos a la iluminación o la calidad de la imagen.'
         },
         {
           question: '¿Cómo puedo saber cuánta agua necesita mi planta?',
-          answer: 'Las necesidades de agua varían según la especie, el tamaño de la planta, el tipo de sustrato, la temperatura y las condiciones ambientales. Utilizá la información disponible en BotanIA como orientación y verificá la humedad del sustrato antes de regar.'
+          answer: 'Las necesidades varían según la especie, el tamaño, el sustrato y las condiciones ambientales. Verificá la humedad antes de regar.'
         },
         {
           question: '¿BotanIA riega las plantas automáticamente?',
-          answer: 'No. Por el momento, el riego es manual: la persona usuaria debe encargarse de regar sus plantas. Las posibles funciones de automatización mediante dispositivos IoT se consideran una alternativa futura y no forman parte de las funcionalidades actuales.'
-        },
-        {
-          question: '¿Qué tipo de fotografía debería subir para identificar una planta?',
-          answer: 'Intentá tomar una fotografía nítida, con buena iluminación y en la que se vean claramente las hojas y otras características de la planta. Evitá imágenes borrosas o demasiado oscuras. Una fotografía de buena calidad puede ayudar a obtener una identificación más precisa, aunque el resultado no está garantizado.'
-        },
-        {
-          question: '¿Qué hago si la identificación de mi planta parece incorrecta?',
-          answer: 'Podés intentar nuevamente con una fotografía más clara y desde otro ángulo. Si el resultado sigue sin coincidir con tu planta, no lo tomes como una identificación definitiva y contrastá la información con una fuente especializada.'
-        },
-        {
-          question: '¿Cada cuánto debo regar mis plantas?',
-          answer: 'No existe una frecuencia de riego única para todas las plantas. Depende de la especie, el sustrato, el tamaño de la maceta, la temperatura y la exposición a la luz. Antes de regar, verificá la humedad del sustrato y consultá las recomendaciones específicas para tu planta, si están disponibles en BotanIA.'
+          answer: 'No. Por el momento, el riego es manual. Las funciones de automatización por IoT son una alternativa futura.'
         }
       ]
     },
@@ -110,11 +90,11 @@ export class Help {
       items: [
         {
           question: '¿Puedo consultar información meteorológica desde BotanIA?',
-          answer: 'Si la función meteorológica está habilitada, podrás consultar la información disponible para la ubicación seleccionada. Estos datos pueden servir como referencia para organizar el cuidado de tus plantas, pero no reemplazan la evaluación de sus necesidades particulares.'
+          answer: 'Sí, si la función meteorológica está habilitada, podrás consultar datos para la ubicación seleccionada.'
         },
         {
           question: '¿Puedo encontrar viveros cercanos?',
-          answer: 'Si la función de búsqueda de viveros está disponible, podrás utilizarla para localizar establecimientos y consultar la información que proporcione el servicio integrado. La disponibilidad de resultados dependerá de la ubicación y de los datos ofrecidos por dicho servicio.'
+          answer: 'Podrás utilizarlos para localizar establecimientos según la disponibilidad del servicio integrado.'
         }
       ]
     },
@@ -125,27 +105,11 @@ export class Help {
       items: [
         {
           question: '¿Qué hago si no puedo iniciar sesión?',
-          answer: 'Verificá que hayas ingresado correctamente tu correo electrónico y contraseña. Si el problema continúa, comprobá que tu cuenta esté registrada y utilizá las opciones de recuperación disponibles, si están implementadas.'
+          answer: 'Verificá que tus credenciales sean correctas y utilizá las opciones de recuperación si las hay.'
         },
         {
           question: '¿Qué hago si no puedo cargar una fotografía?',
-          answer: 'Verificá que el archivo sea compatible con los formatos admitidos y que tenga un tamaño permitido. También podés comprobar tu conexión a Internet e intentar nuevamente.'
-        },
-        {
-          question: '¿Por qué no aparecen resultados en una consulta?',
-          answer: 'Puede deberse a un problema de conexión, a una interrupción temporal del servicio o a que la información ingresada no sea suficiente. Revisá los datos e intentá nuevamente más tarde.'
-        },
-        {
-          question: '¿Qué hago si una función no está disponible?',
-          answer: 'Algunas herramientas pueden no estar disponibles temporalmente o formar parte de futuras versiones de BotanIA. Consultá las indicaciones de la plataforma y, si el problema persiste, comunicate con el equipo responsable.'
-        },
-        {
-          question: '¿Qué hago si la página no carga correctamente?',
-          answer: 'Comprobá tu conexión a Internet y volvé a cargar la página. Si el problema continúa, intentá acceder nuevamente después de unos minutos. Si persiste, informá el inconveniente mediante el canal de contacto disponible.'
-        },
-        {
-          question: '¿Qué hago si olvidé mi contraseña?',
-          answer: 'Si BotanIA cuenta con una función de recuperación de contraseña, utilizala siguiendo las instrucciones indicadas. Si esa función no está disponible, contactá al equipo responsable para consultar las alternativas de recuperación de tu cuenta.'
+          answer: 'Comprobá que el formato y tamaño del archivo sean compatibles y revisá tu conexión a Internet.'
         }
       ]
     },
@@ -156,17 +120,43 @@ export class Help {
       items: [
         {
           question: '¿Qué ocurre con la información que guardo en BotanIA?',
-          answer: 'La información se trata de acuerdo con las funcionalidades disponibles y la Política de Privacidad de la plataforma. Te recomendamos consultar ese documento para conocer qué datos se utilizan, con qué finalidad y qué derechos podés ejercer.'
+          answer: 'Se trata conforme a la Política de Privacidad de la plataforma.'
         },
         {
-          question: '¿Dónde puedo consultar los Términos y Condiciones y la Política de Privacidad?',
-          answer: 'Podés acceder a ambos documentos desde los enlaces correspondientes en el pie de página de la aplicación. Allí se detallan las condiciones de uso y la información relacionada con el tratamiento de datos personales.'
-        },
-        {
-          question: '¿Cómo puedo realizar una consulta o informar un problema?',
-          answer: 'Podés utilizar el canal de contacto que BotanIA habilite para recibir consultas o reportes de errores. Si todavía no existe un canal de contacto definido, esta información deberá incorporarse cuando el equipo lo establezca.'
+          question: '¿Dónde puedo consultar los Términos y Condiciones?',
+          answer: 'Podés acceder desde los enlaces correspondientes en el pie de página o mediante el modal institucional.'
         }
       ]
     }
   ];
+
+  // Búsqueda inteligente filtrada
+  readonly filteredCategories = computed(() => {
+    const query = this.searchText().toLowerCase().trim();
+    if (!query) return this.categories;
+
+    return this.categories
+      .map(cat => ({
+        ...cat,
+        items: cat.items.filter(
+          item => item.question.toLowerCase().includes(query) || item.answer.toLowerCase().includes(query)
+        )
+      }))
+      .filter(cat => cat.items.length > 0);
+  });
+
+  selectCategory(index: number): void {
+    this.selectedCategoryIndex.set(index);
+    this.openAccordionIndex.set(null);
+  }
+
+  clearSelection(): void {
+    this.selectedCategoryIndex.set(null);
+    this.searchText.set('');
+    this.openAccordionIndex.set(null);
+  }
+
+  toggleAccordion(index: number): void {
+    this.openAccordionIndex.update(current => (current === index ? null : index));
+  }
 }
