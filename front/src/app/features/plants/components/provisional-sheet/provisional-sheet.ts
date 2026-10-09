@@ -12,6 +12,7 @@ export class ProvisionalSheet {
   @Input() photoPreview: string | null = null;
   @Input() analysisDurationSeconds: number | null = null;
   @Output() continuar = new EventEmitter<void>();
+  @Output() nameChanged = new EventEmitter<string>();
 
   onContinuar(): void {
     this.continuar.emit();

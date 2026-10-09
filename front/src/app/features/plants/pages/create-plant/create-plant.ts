@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StepperModule } from '@openng/optimus-ui/stepper';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
+import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../plant.model';
+import { PlantService } from '../../plant.service';
 import {
   PlantIdentificationResponse,
   PlantIdentificationService,
@@ -46,6 +48,8 @@ export class CreatePlant implements OnDestroy {
   readonly analysisResult = signal<PlantIdentificationResponse | null>(null);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
+  readonly createdId = signal<string | null>(null);
+  private readonly plantService = inject(PlantService);
   private readonly plantIdentificationService = inject(PlantIdentificationService);
   private analysisStartedAt: number | null = null;
   private analysisTimer: ReturnType<typeof setInterval> | null = null;
@@ -380,11 +384,24 @@ export class CreatePlant implements OnDestroy {
     this.aiPhotoName = '';
     this.selectedFile.set(null);
     this.previewUrl.set(null);
+    this.createdId.set(null);
     this.analysisResult.set(null);
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
     this.isAnalyzing.set(false);
+  }
+
+  private completeCreate(id: string): void {
+    this.createdId.set(id);
+    this.saving.set(false);
+    this.created.set(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private failCreate(): void {
+    this.saving.set(false);
+    this.saveError.set(true);
   }
 
   private stopAnalysisTimer(): void {
