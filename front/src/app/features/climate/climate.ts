@@ -1,24 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-interface WeatherScenario {
-  icon: string;
-  condition: string;
-  description: string;
-  temp: number;
-  feelsLike: number;
-  min: number;
-  max: number;
-  humidity: number;
-  pressure: number;
-  wind: number;
-  windDirection: string;
-  uvi: number;
-  dewPoint: number;
-  rainProbability: number;
-  alert: { level: string; title: string; detail: string } | null;
-  advice: { title: string; detail: string; icon: string };
-}
+import { WeatherStore } from '../../core/services/weather/weather.store';
 
 @Component({
   selector: 'app-climate',
@@ -32,73 +14,50 @@ interface WeatherScenario {
     './climate-plants.css',
   ],
 })
-export class Climate {
-  readonly uvLevels = [2, 4, 6, 8, 10];
-  readonly current = signal<WeatherScenario>({
-    icon: 'rainy',
-    condition: 'Lluvias intermitentes',
-    description: 'Precipitaciones durante la tarde',
-    temp: 19,
-    feelsLike: 18,
-    min: 16,
-    max: 21,
-    humidity: 86,
-    pressure: 1007,
-    wind: 21,
-    windDirection: 'SE',
-    uvi: 2,
-    dewPoint: 17,
-    rainProbability: 85,
-    alert: {
-      level: 'Precaución',
-      title: 'Alerta amarilla por tormentas',
-      detail:
-        'Se esperan lluvias intensas, ráfagas y posible actividad eléctrica durante la tarde.',
-    },
-    advice: {
-      title: 'Posponé el riego exterior',
-      detail:
-        'La lluvia prevista puede cubrir las necesidades de hoy. Protegé las plantas sensibles al exceso de agua.',
-      icon: 'water_drop',
-    },
-  });
+export class Climate implements OnInit {
+  readonly weatherStore = inject(WeatherStore);
 
-  readonly hourly = computed(() => {
-    const current = this.current();
-    return [
-      { time: 'Ahora', temp: current.temp, icon: current.icon, pop: current.rainProbability },
-      { time: '15:00', temp: current.temp + 1, icon: current.icon, pop: current.rainProbability },
-      {
-        time: '18:00',
-        temp: current.temp - 2,
-        icon: 'rainy',
-        pop: Math.min(100, current.rainProbability + 5),
-      },
-      {
-        time: '21:00',
-        temp: current.temp - 4,
-        icon: 'cloud',
-        pop: Math.max(5, current.rainProbability - 10),
-      },
-      {
-        time: '00:00',
-        temp: current.min + 1,
-        icon: 'bedtime',
-        pop: Math.max(5, current.rainProbability - 15),
-      },
-      { time: '03:00', temp: current.min, icon: 'bedtime', pop: 5 },
-    ];
+  readonly current = computed(() => this.weatherStore.weather()?.current ?? null);
+  readonly location = computed(() => this.weatherStore.weather()?.location ?? null);
+  readonly today = computed(() => this.weatherStore.weather()?.dailyForecast[0] ?? null);
+  readonly rainProbability = computed(
+    () => this.weatherStore.weather()?.hourlyForecast[0]?.rainProbabilityPercent ?? 0,
+  );
+  readonly hourly = computed(() =>
+    (this.weatherStore.weather()?.hourlyForecast ?? []).slice(0, 8).map((period) => ({
+      forecastAt: period.forecastAt,
+      time: this.formatTime(period.forecastAt),
+      temp: Math.round(period.temperatureCelsius),
+      icon: this.weatherIcon(period.conditionCode, period.icon),
+      pop: period.rainProbabilityPercent,
+      description: period.description,
+    })),
+  );
+  readonly daily = computed(() =>
+    (this.weatherStore.weather()?.dailyForecast ?? []).map((day, index) => ({
+      date: day.date,
+      day: index === 0 ? 'Hoy' : this.formatDay(day.date),
+      icon: this.weatherIcon(day.conditionCode, day.icon),
+      min: Math.round(day.minimumTemperatureCelsius),
+      max: Math.round(day.maximumTemperatureCelsius),
+      pop: day.rainProbabilityPercent,
+      description: day.description,
+    })),
+  );
+  readonly updatedAt = computed(() => {
+    const value = this.weatherStore.weather()?.updatedAt;
+    return value ? this.formatDateTime(value) : '';
   });
+  readonly observedAt = computed(() => {
+    const value = this.current()?.observedAt;
+    return value ? this.formatDateTime(value) : '';
+  });
+  readonly locationLabel = computed(() => {
+    const location = this.location();
+    if (!location) return 'Ubicación no disponible';
 
-  readonly daily = [
-    { day: 'Hoy', icon: 'partly_cloudy_day', min: 17, max: 26, pop: 10 },
-    { day: 'Domingo', icon: 'sunny', min: 18, max: 28, pop: 5 },
-    { day: 'Lunes', icon: 'rainy', min: 16, max: 22, pop: 70 },
-    { day: 'Martes', icon: 'cloud', min: 15, max: 21, pop: 35 },
-    { day: 'Miércoles', icon: 'sunny', min: 16, max: 25, pop: 10 },
-    { day: 'Jueves', icon: 'partly_cloudy_day', min: 18, max: 27, pop: 20 },
-    { day: 'Viernes', icon: 'air', min: 17, max: 24, pop: 15 },
-  ];
+    return [location.city ?? location.name, location.province].filter(Boolean).join(', ');
+  });
 
   readonly plantImpacts = [
     {
@@ -127,6 +86,10 @@ export class Climate {
     },
   ];
 
+  ngOnInit(): void {
+    this.weatherStore.load();
+  }
+
   humidityLabel(value: number): string {
     if (value < 40) return 'Ambiente seco';
     if (value > 75) return 'Humedad alta';
@@ -139,25 +102,15 @@ export class Climate {
     return 'Viento fuerte';
   }
 
-  windRotation(direction: string): string {
-    const rotations: Record<string, number> = {
-      N: 0,
-      NE: 45,
-      E: 90,
-      SE: 135,
-      S: 180,
-      SO: 225,
-      O: 270,
-      NO: 315,
-    };
-    return `rotate(${rotations[direction] ?? 0}deg)`;
+  windDirection(degrees: number | null): string {
+    if (degrees === null) return '—';
+
+    const directions = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+    return directions[Math.round(degrees / 45) % directions.length];
   }
 
-  uvLabel(value: number): string {
-    if (value >= 8) return 'Muy alto';
-    if (value >= 6) return 'Alto';
-    if (value >= 3) return 'Moderado';
-    return 'Bajo';
+  windRotation(degrees: number | null): string {
+    return `rotate(${degrees ?? 0}deg)`;
   }
 
   pressurePosition(value: number): number {
@@ -170,6 +123,21 @@ export class Climate {
     return 'Rango habitual';
   }
 
+  conditionLabel(description: string): string {
+    if (!description) return 'Estado no disponible';
+    return description.charAt(0).toLocaleUpperCase('es-AR') + description.slice(1);
+  }
+
+  weatherIcon(conditionCode: number, providerIcon: string): string {
+    if (conditionCode >= 200 && conditionCode < 300) return 'thunderstorm';
+    if (conditionCode >= 300 && conditionCode < 600) return 'rainy';
+    if (conditionCode >= 600 && conditionCode < 700) return 'weather_snowy';
+    if (conditionCode >= 700 && conditionCode < 800) return 'foggy';
+    if (conditionCode === 800) return providerIcon.endsWith('n') ? 'bedtime' : 'sunny';
+    if (conditionCode < 803) return 'partly_cloudy_day';
+    return 'cloud';
+  }
+
   plantImage(name: string): string {
     const images: Record<string, string> = {
       Albahaca: '/plants/plant-albahaca.jpg',
@@ -177,5 +145,27 @@ export class Climate {
       Suculenta: '/plants/plant-suculenta.jpg',
     };
     return images[name] ?? '/plants/plant-suculenta.jpg';
+  }
+
+  private formatTime(value: string): string {
+    return new Intl.DateTimeFormat('es-AR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(value));
+  }
+
+  private formatDay(value: string): string {
+    const [year, month, day] = value.split('-').map(Number);
+    return new Intl.DateTimeFormat('es-AR', { weekday: 'long' }).format(
+      new Date(year, month - 1, day),
+    );
+  }
+
+  private formatDateTime(value: string): string {
+    return new Intl.DateTimeFormat('es-AR', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(new Date(value));
   }
 }

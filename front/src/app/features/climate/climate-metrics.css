@@ -4,7 +4,7 @@
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin: 16px 0;
 }
@@ -19,9 +19,6 @@
 }
 .metric-grid .humidity {
   color: var(--cyan);
-}
-.metric-grid .uv {
-  color: var(--amber);
 }
 .metric-grid .pressure {
   color: var(--text-soft);
@@ -115,23 +112,6 @@
   height: 100%;
   border-radius: inherit;
   background: var(--cyan);
-}
-
-.uv-scale {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-  margin-top: auto;
-}
-
-.uv-scale i {
-  height: 7px;
-  border-radius: 8px;
-  background: var(--surface-soft);
-}
-
-.uv-scale i.active {
-  background: var(--amber);
 }
 
 .wind-direction {

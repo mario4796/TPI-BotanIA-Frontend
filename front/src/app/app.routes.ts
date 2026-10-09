@@ -43,6 +43,11 @@ export const routes: Routes = [
           import('./features/climate/climate.routes').then((m) => m.climateRoutes),
       },
       {
+        path: 'clima-demo',
+        loadChildren: () =>
+          import('./features/climate-demo/climate.routes').then((m) => m.climateRoutes),
+      },
+      {
         path: 'perfil',
         loadChildren: () =>
           import('./features/profile/profile.routes').then((m) => m.profileRoutes),

@@ -109,6 +109,12 @@
   font-size: 16px;
   line-height: 1.65;
 }
+.weather-source small {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
 
 .weather-hero::after {
   position: absolute;

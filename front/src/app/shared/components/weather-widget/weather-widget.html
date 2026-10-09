@@ -1,18 +1,33 @@
-<div
-  class="weather"
-  aria-label="Clima de demostración en Buenos Aires: lluvia, 19 grados, humedad 86 por ciento y viento de 21 kilómetros por hora"
->
-  <span class="location"
-    ><span class="material-symbols-outlined" aria-hidden="true">location_on</span>Buenos Aires</span
-  >
-  <span class="weather-item"
-    ><span class="material-symbols-outlined rain" aria-hidden="true">rainy</span><b>19 °C</b></span
-  >
-  <span class="weather-item"
-    ><span class="material-symbols-outlined humidity" aria-hidden="true">humidity_percentage</span
-    ><b>86%</b></span
-  >
-  <span class="weather-item"
-    ><span class="material-symbols-outlined" aria-hidden="true">air</span><b>21 km/h</b></span
-  >
-</div>
+<a class="weather" routerLink="/clima" [attr.aria-label]="ariaLabel()">
+  @if (weather(); as data) {
+    <span class="location"
+      ><span class="material-symbols-outlined" aria-hidden="true">location_on</span
+      >{{ data.location.city ?? data.location.name }}</span
+    >
+    <span class="weather-item"
+      ><span class="material-symbols-outlined condition" aria-hidden="true">{{
+        weatherIcon(data.current.conditionCode, data.current.icon)
+      }}</span
+      ><b>{{ data.current.temperatureCelsius.toFixed(0) }} °C</b></span
+    >
+    <span class="weather-item"
+      ><span class="material-symbols-outlined humidity" aria-hidden="true">humidity_percentage</span
+      ><b>{{ data.current.humidityPercent }}%</b></span
+    >
+    <span class="weather-item"
+      ><span class="material-symbols-outlined" aria-hidden="true">air</span
+      ><b>{{ data.current.windSpeedKmh.toFixed(1) }} km/h</b></span
+    >
+  } @else if (weatherStore.loading()) {
+    <span class="widget-status"
+      ><span class="material-symbols-outlined loading-icon" aria-hidden="true"
+        >progress_activity</span
+      >Actualizando clima…</span
+    >
+  } @else {
+    <span class="widget-status error"
+      ><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>Clima no
+      disponible</span
+    >
+  }
+</a>
