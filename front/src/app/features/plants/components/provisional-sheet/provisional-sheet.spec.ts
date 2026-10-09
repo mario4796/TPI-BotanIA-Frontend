@@ -18,4 +18,12 @@ describe('ProvisionalSheet', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('shows the elapsed analysis time when provided', () => {
+    fixture.componentRef.setInput('analysisDurationSeconds', 46.2);
+    fixture.detectChanges();
+
+    const duration = fixture.nativeElement.querySelector('.analysis-duration');
+    expect(duration.textContent).toContain('46.2 s');
+  });
 });

@@ -1,8 +1,13 @@
-import { Component, computed, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StepperModule } from '@openng/optimus-ui/stepper';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
+import {
+  PlantIdentificationResponse,
+  PlantIdentificationService,
+} from '../../services/plant-identification.service';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -19,18 +24,26 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
     './create-plant-responsive.css',
   ],
 })
-export class CreatePlant {
+export class CreatePlant implements OnDestroy {
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
-  readonly revision = signal(null);
+  readonly revision = signal(false);
   readonly identificationMethod = signal<IdentificationMethod>(null);
   readonly environment = signal<Environment>(null);
   readonly created = signal(false);
 
   // Estados para Drag & Drop e IA
   readonly isDragging = signal(false);
+  readonly isAnalyzing = signal(false);
+  readonly analysisElapsedSeconds = signal(0);
+  readonly analysisDurationSeconds = signal<number | null>(null);
+  readonly analysisError = signal<string | null>(null);
+  readonly analysisResult = signal<PlantIdentificationResponse | null>(null);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
+  private readonly plantIdentificationService = inject(PlantIdentificationService);
+  private analysisStartedAt: number | null = null;
+  private analysisTimer: ReturnType<typeof setInterval> | null = null;
 
   commonName = '';
   scientificName = '';
@@ -106,6 +119,9 @@ export class CreatePlant {
     this.registerType.set(type);
     // Reiniciamos el método si cambia el tipo
     this.identificationMethod.set(null);
+    this.revision.set(false);
+    this.analysisResult.set(null);
+    this.analysisError.set(null);
   }
 
   startRegistration(type: Exclude<RegisterType, null>): void {
@@ -148,14 +164,44 @@ export class CreatePlant {
   }
 
   handleFile(file: File): void {
-    if (!file.type.startsWith('image/')) {
+    if (this.isAnalyzing()) {
       return;
     }
+
+    if (this.analysisResult()) {
+      this.commonName = '';
+      this.scientificName = '';
+    }
+    this.analysisError.set(null);
+    this.analysisResult.set(null);
+    this.analysisDurationSeconds.set(null);
+    this.analysisElapsedSeconds.set(0);
+    this.revision.set(false);
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.selectedFile.set(null);
+      this.previewUrl.set(null);
+      this.analysisError.set('El formato debe ser JPG, PNG o WEBP.');
+      return;
+    }
+
+    if (file.size > 12 * 1024 * 1024) {
+      this.selectedFile.set(null);
+      this.previewUrl.set(null);
+      this.analysisError.set('La imagen no puede superar los 12 MB.');
+      return;
+    }
+
     this.selectedFile.set(file);
     this.aiPhotoName = file.name;
     const reader = new FileReader();
     reader.onload = () => {
       this.previewUrl.set(reader.result as string);
+    };
+    reader.onerror = () => {
+      this.selectedFile.set(null);
+      this.previewUrl.set(null);
+      this.analysisError.set('No se pudo leer la imagen seleccionada.');
     };
     reader.readAsDataURL(file);
   }
@@ -165,17 +211,54 @@ export class CreatePlant {
     this.selectedFile.set(null);
     this.previewUrl.set(null);
     this.aiPhotoName = '';
+    this.analysisResult.set(null);
+    this.analysisError.set(null);
+    this.analysisDurationSeconds.set(null);
+    this.analysisElapsedSeconds.set(0);
+    this.revision.set(false);
   }
 
   // --- Transiciones ---
   onAnalyzeWithAi(): void {
-    this.identificationMethod.set('ai');
-    // Simulamos un resultado si no había un nombre previo
-    if (this.selectedFile()?.name && !this.commonName) {
-      this.commonName = '';
-      this.scientificName = 'Monstera deliciosa';
+    const photo = this.selectedFile();
+    if (!photo || this.isAnalyzing()) {
+      return;
     }
-    this.goTo(this.stepConfig().values.review); // IA siempre es planta, va a revisión
+
+    this.isAnalyzing.set(true);
+    this.analysisError.set(null);
+    this.analysisDurationSeconds.set(null);
+    this.analysisElapsedSeconds.set(0);
+    const analysisStartedAt = performance.now();
+    this.analysisStartedAt = analysisStartedAt;
+    this.analysisTimer = setInterval(() => {
+      if (this.analysisStartedAt !== null) {
+        this.analysisElapsedSeconds.set(
+          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
+        );
+      }
+    }, 1000);
+
+    this.plantIdentificationService.analyze(photo).subscribe({
+      next: (result) => {
+        this.analysisDurationSeconds.set(
+          Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1)),
+        );
+        this.stopAnalysisTimer();
+        this.analysisResult.set(result);
+        this.revision.set(true);
+        this.identificationMethod.set('ai');
+        this.commonName = result.planta ?? '';
+        this.scientificName = result.fichaPlanta.nombreCientifico ?? '';
+        this.isAnalyzing.set(false);
+        this.goTo(this.stepConfig().values.review);
+      },
+      error: (error: unknown) => {
+        this.stopAnalysisTimer();
+        this.isAnalyzing.set(false);
+        this.analysisError.set(this.getAnalysisErrorMessage(error));
+      },
+    });
   }
 
   onCompleteManual(): void {
@@ -183,6 +266,9 @@ export class CreatePlant {
     // Sincronizamos la ubicación inicial con el ambiente (room) si aún no se definió
     if (this.location && !this.room) {
       this.room = this.location;
+    }
+    if (this.registerType() === 'plant') {
+      this.revision.set(true);
     }
     // Lógica dinámica: Semilla va a Entorno, Planta va a Revisión
     this.goTo(
@@ -198,8 +284,10 @@ export class CreatePlant {
   }
 
   reset(): void {
+    this.stopAnalysisTimer();
     this.activeStep.set(1);
     this.registerType.set(null);
+    this.revision.set(false);
     this.identificationMethod.set(null);
     this.environment.set(null);
     this.created.set(false);
@@ -216,5 +304,40 @@ export class CreatePlant {
     this.aiPhotoName = '';
     this.selectedFile.set(null);
     this.previewUrl.set(null);
+    this.analysisResult.set(null);
+    this.analysisError.set(null);
+    this.analysisDurationSeconds.set(null);
+    this.analysisElapsedSeconds.set(0);
+    this.isAnalyzing.set(false);
+  }
+
+  private stopAnalysisTimer(): void {
+    if (this.analysisTimer !== null) {
+      clearInterval(this.analysisTimer);
+      this.analysisTimer = null;
+    }
+    this.analysisStartedAt = null;
+  }
+
+  ngOnDestroy(): void {
+    this.stopAnalysisTimer();
+  }
+
+  private getAnalysisErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const detail = error.error?.detail;
+      const title = error.error?.title;
+      if (typeof detail === 'string') {
+        return detail;
+      }
+      if (typeof title === 'string') {
+        return title;
+      }
+      if (error.status === 0) {
+        return 'No se pudo conectar con BotanIA. Verificá que el backend esté iniciado.';
+      }
+    }
+
+    return 'No se pudo analizar la imagen. Volvé a intentarlo.';
   }
 }
