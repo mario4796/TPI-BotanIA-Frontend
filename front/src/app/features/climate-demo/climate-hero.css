@@ -1,0 +1,221 @@
+.weather-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 8% 0%, var(--surface-soft), transparent 42%),
+    linear-gradient(125deg, var(--surface), var(--accent-surface));
+}
+
+.weather-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.weather-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 17px;
+  background: var(--accent-surface);
+  color: var(--amber);
+  font-size: 35px;
+}
+.weather-title span:not(.weather-icon) {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.8px;
+}
+.weather-title h2 {
+  margin: 5px 0 3px;
+  font-size: 24px;
+  font-weight: 500;
+}
+.weather-title p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 16px;
+}
+
+.temperature {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 22px 0 14px;
+}
+.temperature strong {
+  font-size: 61px;
+  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -3px;
+}
+.temperature span {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.temperature b {
+  color: var(--text);
+  font-size: 16px;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.range b {
+  color: var(--text);
+}
+.range i {
+  height: 1px;
+  flex: 1;
+  background: var(--line-strong);
+}
+
+.daily-advice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  gap: 0 17px;
+}
+.advice-icon {
+  grid-row: 1 / 3;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-size: 30px;
+}
+.daily-advice h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  font-weight: 500;
+}
+.daily-advice div > p:last-child {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.weather-hero::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--lime), var(--cyan));
+  content: '';
+  opacity: 0.75;
+}
+
+.hero-ambient-icon {
+  position: absolute;
+  top: -34px;
+  right: -22px;
+  color: var(--text);
+  font-size: 170px;
+  opacity: 0.035;
+  pointer-events: none;
+}
+
+.weather-hero > .current-weather,
+.weather-hero > .daily-advice {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.weather-hero > .current-weather {
+  padding: 28px 30px;
+}
+
+.weather-hero > .daily-advice {
+  padding: 28px 30px;
+  border-left: 1px solid var(--line);
+}
+
+.weather-hero .temperature {
+  margin-block: 26px 18px;
+}
+
+.weather-hero .daily-advice h2 {
+  max-width: 520px;
+}
+
+.weather-hero .daily-advice a {
+  grid-column: 2;
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--accent-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.weather-hero .daily-advice a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.weather-hero .daily-advice a .material-symbols-outlined {
+  font-size: 19px;
+}
+
+@media (max-width: 800px) {
+  .weather-hero > .current-weather,
+  .weather-hero > .daily-advice {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .weather-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-hero > .current-weather,
+  .weather-hero > .daily-advice {
+    padding: 20px;
+  }
+
+  .weather-hero > .daily-advice {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .weather-hero .daily-advice a {
+    grid-column: auto;
+  }
+
+  .hero-ambient-icon {
+    font-size: 130px;
+  }
+
+  .daily-advice {
+    grid-template-columns: 1fr;
+  }
+  .advice-icon {
+    grid-row: auto;
+    margin-bottom: 13px;
+  }
+  .temperature strong {
+    font-size: 50px;
+  }
+}

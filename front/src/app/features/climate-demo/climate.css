@@ -1,0 +1,134 @@
+:host {
+  display: block;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 14px 0 24px;
+}
+.eyebrow {
+  margin: 0 0 9px;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.35px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 33px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+.page-header > div > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.location-button {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  text-align: left;
+}
+.location-button > span:first-child {
+  color: var(--accent-text);
+}
+.location-button > span:last-child {
+  color: var(--muted);
+  font-size: 17px;
+}
+.location-button small {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.8px;
+}
+
+.weather-alert {
+  --alert-color: var(--amber);
+  --alert-border: color-mix(in srgb, var(--alert-color) 55%, var(--line));
+  --alert-bg: color-mix(in srgb, var(--alert-color) 14%, var(--surface));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 17px 19px;
+  border: 1px solid var(--alert-border);
+  border-left: 4px solid var(--alert-color);
+  border-radius: 13px;
+  background: var(--alert-bg);
+}
+.weather-alert.alert-important {
+  --alert-color: #b65c21;
+}
+.weather-alert.alert-urgent {
+  --alert-color: var(--danger);
+}
+.weather-alert > span {
+  color: var(--alert-color);
+  font-size: 32px;
+}
+.weather-alert div {
+  flex: 1;
+  min-width: 0;
+}
+.weather-alert small {
+  color: var(--alert-color);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.weather-alert h2 {
+  margin: 4px 0;
+  font-size: 20px;
+}
+.weather-alert p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.weather-alert button {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--alert-color);
+  font-size: 15px;
+}
+
+@media (max-width: 600px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .location-button {
+    width: 100%;
+  }
+  .weather-alert {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: flex-start;
+  }
+  .weather-alert button {
+    grid-column: 2;
+    justify-self: start;
+    min-height: 36px;
+    margin: 4px 0 0;
+  }
+}
