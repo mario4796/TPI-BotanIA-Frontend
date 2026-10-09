@@ -1,20 +1,19 @@
 :host {
   display: block;
   padding: 12px 1px 80px;
-  color: var(--muted, #b0c0b1);
+  color: var(--text);
   font-family: inherit;
-  
 }
 
 /* Cabecera del Centro de Ayuda */
 .page-header {
   margin-bottom: 40px;
-  border-bottom: 1px solid #273829;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 28px;
 }
 
 .back-link {
-  color: var(--lime, #c3ec88);
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 600;
   display: inline-block;
@@ -30,7 +29,7 @@
 
 .eyebrow {
   margin: 0 0 10px;
-  color: var(--lime, #c3ec88);
+  color: var(--accent-text);
   font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -43,12 +42,12 @@ h1 {
   line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.8px;
-  color: #edf2e9;
+  color: var(--text);
 }
 
 .page-description {
   margin: 0 0 24px;
-  color: #b0c0b1;
+  color: var(--text-soft);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -58,20 +57,22 @@ h1 {
   position: relative;
   display: flex;
   align-items: center;
-  background: #111b13;
-  border: 1px solid #273829;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   padding: 0 16px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .search-box:focus-within {
-  border-color: var(--lime, #c3ec88);
-  box-shadow: 0 0 0 3px rgba(195, 236, 136, 0.1);
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 14%, transparent);
 }
 
 .search-icon {
-  color: #72826c;
+  color: var(--muted);
   font-size: 20px;
   margin-right: 12px;
 }
@@ -81,20 +82,20 @@ h1 {
   background: transparent;
   border: none;
   padding: 14px 0;
-  color: #edf2e9;
+  color: var(--text);
   font-size: 15px;
   outline: none;
   font-family: inherit;
 }
 
 .search-box input::placeholder {
-  color: #6a7d67;
+  color: var(--muted);
 }
 
 .clear-search {
   background: transparent;
   border: none;
-  color: #aab7a8;
+  color: var(--muted);
   cursor: pointer;
   font-size: 16px;
   padding: 4px 8px;
@@ -103,8 +104,8 @@ h1 {
 }
 
 .clear-search:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #edf2e9;
+  background: var(--surface-soft);
+  color: var(--text);
 }
 
 /* Cuadrícula de Tarjetas Principal (Estilo Dashboard) */
@@ -115,8 +116,8 @@ h1 {
 }
 
 .category-card {
-  background: #152217;
-  border: 1px solid #273829;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 24px;
   cursor: pointer;
@@ -129,9 +130,9 @@ h1 {
 }
 
 .category-card:hover {
-  border-color: var(--lime, #c3ec88);
+  border-color: var(--accent-text);
   transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--text) 14%, transparent);
 }
 
 .card-top {
@@ -147,10 +148,10 @@ h1 {
   justify-content: center;
   width: 48px;
   height: 48px;
-  background: rgba(195, 236, 136, 0.08);
-  border: 1px solid rgba(195, 236, 136, 0.2);
+  background: var(--accent-surface);
+  border: 1px solid color-mix(in srgb, var(--accent-text) 30%, var(--line));
   border-radius: 12px;
-  color: var(--lime, #c3ec88);
+  color: var(--accent-text);
 }
 
 .banner-icon-box .material-symbols-outlined {
@@ -158,41 +159,44 @@ h1 {
 }
 
 .arrow-forward {
-  color: #5d6f58;
+  color: var(--muted);
   font-size: 22px;
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 }
 
 .category-card:hover .arrow-forward {
   transform: translateX(4px);
-  color: var(--lime, #c3ec88);
+  color: var(--accent-text);
 }
 
 .category-card h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #edf2e9;
+  color: var(--text);
   letter-spacing: -0.2px;
 }
 
 .category-card p {
   margin: 0;
   font-size: 14px;
-  color: #aab7a8;
+  color: var(--text-soft);
   line-height: 1.5;
   flex-grow: 1;
 }
 
 .articles-count {
   font-size: 12px;
-  color: #72826c;
+  color: var(--muted);
   font-weight: 500;
   margin-top: 8px;
 }
 
 /* Vista Detalle de Categoría Seleccionada */
-.category-detail-view, .search-results-view {
+.category-detail-view,
+.search-results-view {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -200,14 +204,20 @@ h1 {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .back-to-grid {
   background: transparent;
   border: none;
-  color: var(--lime, #c3ec88);
+  color: var(--accent-text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -227,21 +237,21 @@ h1 {
   align-items: center;
   gap: 16px;
   padding: 20px;
-  background: #111b13;
-  border: 1px solid #273829;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
   border-radius: 14px;
 }
 
 .active-banner h2 {
   margin: 0 0 4px;
   font-size: 20px;
-  color: #edf2e9;
+  color: var(--text);
 }
 
 .active-banner p {
   margin: 0;
   font-size: 14px;
-  color: #aab7a8;
+  color: var(--text-soft);
 }
 
 /* Acordeones Desplegables Animados */
@@ -252,15 +262,15 @@ h1 {
 }
 
 .faq-item {
-  background: #152217;
-  border: 1px solid #273829;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
   transition: border-color 0.2s ease;
 }
 
 .faq-item:hover {
-  border-color: #3b543d;
+  border-color: var(--line-strong);
 }
 
 .faq-toggle {
@@ -272,7 +282,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   text-align: left;
-  color: #edf2e9;
+  color: var(--text);
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
@@ -281,7 +291,7 @@ h1 {
 }
 
 .chevron-icon {
-  color: var(--lime, #c3ec88);
+  color: var(--accent-text);
   font-size: 20px;
   transition: transform 0.3s ease;
   flex-shrink: 0;
@@ -301,14 +311,15 @@ h1 {
 .faq-answer p {
   margin: 0;
   padding: 0 20px 20px 20px;
-  color: #b0c0b1;
+  color: var(--text-soft);
   font-size: 14.5px;
   line-height: 1.7;
 }
 
 /* Estado abierto del acordeón */
 .faq-item.is-open {
-  border-color: var(--lime, #c3ec88);
+  border-color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent-surface) 45%, var(--surface));
 }
 
 .faq-item.is-open .chevron-icon {
@@ -322,7 +333,7 @@ h1 {
 /* Vista de Búsqueda */
 .search-results-view h2 {
   font-size: 20px;
-  color: #edf2e9;
+  color: var(--text);
   margin: 0 0 10px;
 }
 
@@ -335,14 +346,14 @@ h1 {
 
 .search-cat-group h3 {
   font-size: 16px;
-  color: var(--lime, #c3ec88);
+  color: var(--accent-text);
   margin: 0;
-  border-bottom: 1px solid #273829;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 8px;
 }
 
 .no-results {
-  color: #72826c;
+  color: var(--muted);
   font-size: 14.5px;
   text-align: center;
   padding: 40px 0;
@@ -353,7 +364,7 @@ h1 {
   :host {
     padding: 20px 16px 60px;
   }
-  
+
   .categories-grid {
     grid-template-columns: 1fr;
   }
