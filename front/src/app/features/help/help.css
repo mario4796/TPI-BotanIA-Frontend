@@ -1,0 +1,213 @@
+:host {
+  display: block;
+  padding: 12px 1px 80px;
+  color: var(--muted, #b0c0b1);
+  font-family: inherit;
+  
+}
+
+/* Cabecera institucional */
+.page-header {
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--line, #273829);
+  padding-bottom: 24px;
+}
+
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.8px;
+  color: #edf2e9;
+}
+
+.page-description {
+  margin: 0;
+  color: #b0c0b1;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Contenido Principal */
+.help-content {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.help-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Banner de Categoría con Icono */
+.section-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #111b13;
+  border: 1px solid #273829;
+  border-radius: 14px;
+}
+
+.banner-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: rgba(195, 236, 136, 0.1);
+  border: 1px solid rgba(195, 236, 136, 0.3);
+  border-radius: 12px;
+  color: var(--lime);
+  flex-shrink: 0;
+}
+
+.banner-icon-box .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.section-banner h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #edf2e9;
+  letter-spacing: -0.2px;
+}
+
+.section-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #9cb299;
+}
+
+/* Lista de Acordeones */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 0px;
+}
+
+.faq-item {
+  background: #152217;
+  border: 1px solid #273829;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.faq-item:hover {
+  border-color: #3b543d;
+}
+
+.faq-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  color: #edf2e9;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  gap: 16px;
+}
+
+.chevron-icon {
+  color: var(--lime);
+  font-size: 20px;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+/* Contenedor colapsable animado */
+.faq-answer-wrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+
+.faq-answer {
+  overflow: hidden;
+}
+
+.faq-answer p {
+  margin: 0;
+  padding: 0 20px 20px 20px;
+  color: #b0c0b1;
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: justify;
+}
+
+/* Estado abierto del acordeón */
+.faq-item.is-open {
+  border-color: var(--lime);
+}
+
+.faq-item.is-open .chevron-icon {
+  transform: rotate(180deg);
+}
+
+.faq-item.is-open .faq-answer-wrapper {
+  grid-template-rows: 1fr;
+}
+
+/* Enlaces y botones */
+.inline-link {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.inline-link:hover {
+  color: #d6f7ac;
+}
+
+.back-link {
+  color: var(--lime);
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.help-footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line, #273829);
+  text-align: center;
+  font-size: 13.5px;
+  color: #b0c0b1;
+}
+
+@media (max-width: 600px) {
+  :host {
+    padding: 16px 16px 60px;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  .section-banner {
+    padding: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .faq-list {
+    padding-left: 0;
+  }
+}

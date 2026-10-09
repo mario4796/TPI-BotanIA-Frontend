@@ -57,6 +57,7 @@ export class AppShell {
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors', exact: true },
     { path: '/viveros', label: 'Viveros cercanos', icon: 'location_on', exact: true },
     { path: '/tienda', label: 'Tienda', icon: 'store', exact: true },
+    { path: '/ayuda', label: 'Ayuda', icon: 'help', exact: true },
   ];
 
   readonly mobileNavigation = [
