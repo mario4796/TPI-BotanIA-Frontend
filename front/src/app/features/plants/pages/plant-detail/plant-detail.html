@@ -1,7 +1,27 @@
 <main style="padding: 2rem">
-    @if (tipoRegistro() === 'semilla') {
-      <app-seed-sheet [semillaInput]="registroActual()"></app-seed-sheet>
-    } @else {
-      <app-plant-sheet [plantaActual]="registroActual()"></app-plant-sheet>
-    }
+  <p class="demo-notice" role="note">
+    Datos de demostración: los cambios se guardan en memoria y se pierden al recargar.
+  </p>
+  @if (loading()) {
+    <p role="status">Cargando ficha...</p>
+  } @else if (loadError()) {
+    <section role="alert">
+      <h1>No se pudo cargar la ficha</h1>
+      <button type="button" (click)="loadRegistration()">Reintentar</button>
+    </section>
+  } @else if (notFound()) {
+    <section role="alert">
+      <h1>No encontramos esta ficha</h1>
+      <p>Revisá el enlace o volvé a Mis plantas.</p>
+      <a routerLink="/plantas">Volver a Mis plantas</a>
+    </section>
+  } @else if (seed(); as seedData) {
+    <app-seed-sheet
+      [semillaInput]="seedData"
+      (wateringConfirmed)="confirmSeedWatering()"
+      (sprouted)="convertSeedToPlant()"
+    />
+  } @else if (plant(); as plantData) {
+    <app-plant-sheet [plantaActual]="plantData" />
+  }
 </main>

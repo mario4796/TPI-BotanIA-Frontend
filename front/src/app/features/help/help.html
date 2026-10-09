@@ -1,0 +1,102 @@
+<div class="help-container">
+  <header class="page-header">
+    <p class="eyebrow">BOTANIA · CENTRO DE AYUDA</p>
+    <h1>¿En qué podemos ayudarte?</h1>
+    <p class="page-description">Encontrá respuestas rápidas y organizadas para aprovechar al máximo BotanIA.</p>
+
+    <!-- Buscador General -->
+    <div class="search-box">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input type="text" [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event); selectedCategoryIndex.set(null)"
+        placeholder="Buscar una pregunta o tema..." aria-label="Buscar una pregunta" />
+      @if (searchText()) {
+      <button type="button" class="clear-search" (click)="searchText.set('')">✕</button>
+      }
+    </div>
+  </header>
+
+  <main class="help-content">
+    <!-- Si hay texto buscando, mostramos resultados directos -->
+    @if (searchText()) {
+    <div class="search-results-view">
+      <h2>Resultados para "{{ searchText() }}"</h2>
+      @for (cat of filteredCategories(); track cat.title) {
+      <div class="search-cat-group">
+        <h3>{{ cat.title }}</h3>
+        <div class="faq-list">
+          @for (faq of cat.items; track faq.question; let i = $index) {
+          <div class="faq-item" [class.is-open]="openAccordionIndex() === i">
+            <button type="button" class="faq-toggle" (click)="toggleAccordion(i)">
+              <span>{{ faq.question }}</span>
+              <span class="material-symbols-outlined chevron-icon">expand_more</span>
+            </button>
+            <div class="faq-answer-wrapper">
+              <div class="faq-answer">
+                <p>{{ faq.answer }}</p>
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+      } @empty {
+      <p class="no-results">No se encontraron preguntas que coincidan con tu búsqueda.</p>
+      }
+    </div>
+    }
+    @else if (selectedCategoryIndex() !== null) {
+    <!-- Vista de una tarjeta seleccionada -->
+    @let currentCat = categories[selectedCategoryIndex()!];
+    <div class="category-detail-view">
+      <button type="button" class="back-to-grid" (click)="clearSelection()">
+        ← Volver a todas las categorías
+      </button>
+
+      <div class="section-banner active-banner">
+        <div class="banner-icon-box">
+          <span class="material-symbols-outlined">{{ currentCat.icon }}</span>
+        </div>
+        <div>
+          <h2>{{ currentCat.title }}</h2>
+          <p>{{ currentCat.description }}</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        @for (faq of currentCat.items; track faq.question; let itemIdx = $index) {
+        <div class="faq-item" [class.is-open]="openAccordionIndex() === itemIdx">
+          <button type="button" class="faq-toggle" (click)="toggleAccordion(itemIdx)">
+            <span>{{ faq.question }}</span>
+            <span class="material-symbols-outlined chevron-icon">expand_more</span>
+          </button>
+          <div class="faq-answer-wrapper">
+            <div class="faq-answer">
+              <p>{{ faq.answer }}</p>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    }
+    @else {
+    <!-- Vista de Cuadrícula de Tarjetas Principal (Estilo Dashboard) -->
+    <div class="categories-grid">
+      @for (category of categories; track category.title; let idx = $index) {
+      <div class="category-card" (click)="selectCategory(idx)">
+        <div class="card-top">
+          <div class="banner-icon-box">
+            <span class="material-symbols-outlined">{{ category.icon }}</span>
+          </div>
+          <span class="material-symbols-outlined arrow-forward">chevron_right</span>
+        </div>
+        <h3>{{ category.title }}</h3>
+        <p>{{ category.description }}</p>
+        <span class="articles-count">{{ category.items.length }} artículos</span>
+      </div>
+      }
+    </div>
+    }
+  </main>
+</div>

@@ -51,6 +51,12 @@ export const routes: Routes = [
         path: '',
         loadChildren: () => import('./features/store/store.routes').then((m) => m.storeRoutes),
       },
+      {
+        path: 'ayuda',
+        data: { breadcrumb: [{ label: 'Ayuda' }] },
+        loadChildren: () =>
+          import('./features/help/help.routes').then((m) => m.helpRoutes),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -3,6 +3,9 @@
     <p class="eyebrow">INVENTARIO VERDE</p>
     <h1>Catálogo de Cultivos &amp; Plantas</h1>
     <p>Visualizá, administrá y monitoreá el estado botánico de cada planta registrada por tu IA.</p>
+    <p class="demo-notice" role="note">
+      Datos de demostración: se mantienen en memoria hasta que se recargue la página.
+    </p>
   </div>
 </header>
 
@@ -25,7 +28,7 @@
         [attr.aria-pressed]="selectedCategory() === category"
         (click)="selectedCategory.set(category)"
       >
-        {{ category }}@if (category === 'Todos') { ({{ plants.length }}) }
+        {{ category }}@if (category === 'Todos') { ({{ plants().length }}) }
       </button>
     }
   </div>
@@ -34,9 +37,16 @@
   </a>
 </section>
 
-@if (filteredPlants().length) {
+@if (loading()) {
+  <p class="empty-state" role="status">Cargando tus plantas...</p>
+} @else if (loadError()) {
+  <div class="empty-state" role="alert">
+    <p>No se pudieron cargar las plantas.</p>
+    <button type="button" (click)="loadPlants()">Reintentar</button>
+  </div>
+} @else if (filteredPlants().length) {
   <section class="plant-grid" aria-label="Plantas registradas">
-    @for (plant of filteredPlants(); track plant.name; let i = $index) {
+    @for (plant of filteredPlants(); track plant.id; let i = $index) {
       <article class="plant-card">
         <div class="plant-photo">
           <img [src]="plant.image" [alt]="plant.alt" [attr.loading]="i < 4 ? 'eager' : 'lazy'" />
@@ -44,14 +54,25 @@
         <div class="plant-card-body">
           <div class="plant-title-row">
             <h2>{{ plant.name }}</h2>
-            <span class="plant-status" [class.attention]="plant.status === 'Atender'">{{ plant.status }}</span>
+            <span
+              class="plant-status"
+              [class.attention]="plant.status === 'Atender'"
+              [class.critical]="plant.status === 'Crítico'"
+              [attr.aria-label]="'Estado: ' + plant.status"
+              >{{ plant.status }}</span
+            >
           </div>
           <p class="plant-location">{{ plant.location }}</p>
           <div class="plant-readings">
-            <div><span>HUMEDAD SUELO</span><strong>{{ plant.moisture }}%</strong></div>
+            <div>
+              <span>HUMEDAD SUELO</span>
+              <strong>{{ plant.moisture === null ? 'Sin medición' : plant.moisture + '%' }}</strong>
+            </div>
             <div><span>PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong></div>
           </div>
-          <span class="details-action">Ver Detalles <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span>
+          <a class="details-action" [routerLink]="['/ficha', plant.id]"
+            >Ver detalles <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
+          >
         </div>
       </article>
     }

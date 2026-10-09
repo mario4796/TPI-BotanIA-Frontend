@@ -40,13 +40,14 @@
 .plant-title-row h2 { min-width: 0; margin: 0; font-size: 22px; line-height: 1.2; font-weight: 500; }
 .plant-status { flex: 0 0 auto; padding: 6px 11px; border: 1px solid color-mix(in srgb, var(--positive) 55%, var(--line)); border-radius: 20px; background: var(--positive-surface); color: var(--positive); font-size: 13px; font-weight: 500; }
 .plant-status.attention { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); background: color-mix(in srgb, var(--amber) 16%, var(--surface)); color: var(--amber); }
+.plant-status.critical { border-color: color-mix(in srgb, var(--danger) 60%, var(--line)); background: var(--danger-surface); color: var(--danger); }
 .plant-location { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
 .plant-readings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding: 16px 0 0; border-top: 1px solid var(--line); }
 .plant-readings > div:last-child { text-align: right; }
 .plant-readings span { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; letter-spacing: 0.5px; }
 .plant-readings strong { display: block; margin-top: 5px; color: var(--cyan); font-size: 28px; line-height: 1.2; font-weight: 500; }
 .plant-readings > div:last-child strong { color: var(--text-soft); font-size: 14px; }
-.details-action { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; border-radius: 7px; background: var(--surface-strong); color: var(--text-soft); font-size: 12px; font-weight: 500; }
+.details-action { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; border-radius: 7px; background: var(--surface-strong); color: var(--text-soft); font-size: 12px; font-weight: 500; text-decoration: none; }
 .details-action .material-symbols-outlined { font-size: 16px; }
 .empty-state { padding: 36px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: center; font-size: 13px; }
 @media (max-width: 1050px) { .plant-grid { grid-template-columns: 1fr; } .catalog-toolbar { flex-wrap: wrap; } .category-tabs { order: 3; flex-basis: 100%; } }

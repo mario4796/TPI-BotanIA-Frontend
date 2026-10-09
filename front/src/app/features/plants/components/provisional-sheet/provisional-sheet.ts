@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
+import { ProvisionalPlantData } from '../../plant.model';
 
 @Component({
   imports: [],
@@ -7,10 +8,16 @@ import { Component, EventEmitter, Output } from '@angular/core';
   templateUrl: './provisional-sheet.html',
 })
 export class ProvisionalSheet {
-  @Output() continuar = new EventEmitter<void>();
+  readonly plant = input.required<ProvisionalPlantData>();
+  readonly continuar = output<void>();
+  readonly nameChanged = output<string>();
 
   onContinuar(): void {
     this.continuar.emit();
+  }
+
+  onNameInput(event: Event): void {
+    this.nameChanged.emit((event.target as HTMLInputElement).value);
   }
 }
 

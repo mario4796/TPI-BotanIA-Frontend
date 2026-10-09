@@ -1,9 +1,9 @@
 <div class="diagnosis-container">
   <!-- Botón de regreso -->
   <div class="back-nav">
-    <a routerLink="/plantas/crear" class="back-link">
+    <a routerLink="/inicio" class="back-link">
       <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      <span>Volver a Ficha de Planta</span>
+      <span>Volver atrás</span>
     </a>
   </div>
 
@@ -68,6 +68,9 @@
       </div>
 
       <div class="card-footer">
+        @if (analysisError()) {
+          <p role="alert">No se pudo completar el análisis. Probá nuevamente.</p>
+        }
         <div class="scope-notice">
           <span class="material-symbols-outlined" aria-hidden="true">info</span>
           <span>No consume cupo de plantas en tu cuenta</span>
@@ -76,22 +79,25 @@
         <button
           type="button"
           class="primary-action-btn"
-          [disabled]="!selectedFile()"
+          [disabled]="!selectedFile() || analyzing()"
           (click)="simulateAnalysis()"
         >
           <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-          <span>Analizar Planta</span>
+          <span>{{ analyzing() ? 'Analizando...' : 'Analizar Planta' }}</span>
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </div>
-    } @else {
+    } @else if (simulatedResult(); as result) {
       <!-- Resultado recreativo simulado -->
       <div class="result-view">
+        <p class="demo-notice" role="note">
+          Resultado de demostración: no fue analizado por un modelo de IA.
+        </p>
         <div class="result-header">
           <span class="material-symbols-outlined success-icon" aria-hidden="true">check_circle</span>
           <div>
-            <span class="confidence-tag">RESULTADO RECREATIVO · 98% COINCIDENCIA</span>
-            <h2>Jacarandá · <i>Jacaranda mimosifolia</i></h2>
+            <span class="confidence-tag">RESULTADO RECREATIVO · {{ result.confidence }}% COINCIDENCIA</span>
+            <h2>{{ result.commonName }} · <i>{{ result.scientificName }}</i></h2>
           </div>
         </div>
 
@@ -100,21 +106,21 @@
             <span class="material-symbols-outlined" aria-hidden="true">park</span>
             <div>
               <strong>Hábito y Porte</strong>
-              <p>Árbol caducifolio nativo, común en veredas y parques urbanos.</p>
+              <p>{{ result.habit }}</p>
             </div>
           </div>
           <div class="result-item">
             <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
             <div>
               <strong>Requerimiento de luz</strong>
-              <p>Sol directo pleno. Muy resistente una vez establecido.</p>
+              <p>{{ result.light }}</p>
             </div>
           </div>
           <div class="result-item">
             <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
             <div>
               <strong>Diagnóstico visual</strong>
-              <p>Follaje saludable sin signos aparentes de hongos o plagas.</p>
+              <p>{{ result.visualDiagnosis }}</p>
             </div>
           </div>
         </div>

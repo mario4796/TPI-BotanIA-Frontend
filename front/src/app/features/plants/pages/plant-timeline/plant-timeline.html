@@ -1,4 +1,13 @@
-<app-plant-file-header [plant]="plant" />
+@if (loading()) {
+  <p role="status">Cargando el historial...</p>
+} @else if (loadError()) {
+  <div role="alert">
+    <p>No se pudo cargar el historial de la planta.</p>
+    <button type="button" (click)="loadTimeline()">Reintentar</button>
+  </div>
+} @else if (plant(); as plantData) {
+<app-plant-file-header [plant]="plantData" />
+<p class="demo-notice" role="note">Historial de demostración; las observaciones se guardan solo en memoria.</p>
 
 <section class="timeline-panel" aria-labelledby="timeline-title">
   <header class="timeline-toolbar">
@@ -50,3 +59,4 @@
     <p class="empty">No hay hitos para este filtro en el historial del jazmín.</p>
   }
 </section>
+}

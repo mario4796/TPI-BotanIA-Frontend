@@ -1,0 +1,76 @@
+@if (isOpen()) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow">MARCO LEGAL Y PRIVACIDAD</p>
+          <h2>Política de Privacidad</h2>
+          @if (!readOnlyMode()) {
+            <small class="scroll-hint">Leé el documento completo hasta el final para poder aceptar.</small>
+          }
+        </div>
+        <button type="button" class="close-btn" (click)="onClose()">✕</button>
+      </header>
+
+      <!-- Contenedor con evento de scroll -->
+      <div class="modal-body" (scroll)="onScroll($event)">
+        @for (section of sections; track section.title; let idx = $index) {
+          <section class="terms-section">
+            <h3>{{ section.title }}</h3>
+
+            @if (idx === 10) {
+              <p>De acuerdo con la normativa aplicable, las personas titulares de datos personales pueden ejercer los derechos que les correspondan, entre ellos solicitar acceso a sus datos y, cuando proceda, su rectificación, actualización o supresión.</p>
+              <p>Para realizar una consulta o solicitud, se podrá utilizar el siguiente canal: <strong>[Correo de contacto pendiente de definir]</strong>.</p>
+              <p>También puede consultarse información sobre los derechos de las personas titulares en la Agencia de Acceso a la Información Pública:</p>
+              <p><a class="inline-link" href="https://www.argentina.gob.ar/aaip/datospersonales/derechos" target="_blank" rel="noopener noreferrer">Derechos sobre datos personales</a></p>
+              <p>Si se considera que los derechos no fueron atendidos adecuadamente, podrán consultarse los canales y procedimientos disponibles ante la autoridad de control competente.</p>
+            } @else {
+              @for (p of section.paragraphs; track p) {
+                <p>{{ p }}</p>
+              }
+            }
+
+            @if (section.listItems) {
+              <ul>
+                @for (item of section.listItems; track item.normalText) {
+                  <li>
+                    @if (item.strongText) {
+                      <strong>{{ item.strongText }}</strong> 
+                    }
+                    {{ item.normalText }}
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (section.footerNote) {
+              <p class="footer-note-text">{{ section.footerNote }}</p>
+            }
+          </section>
+        }
+
+        @if (!readOnlyMode()) {
+          <div class="end-marker">
+            <p>Fin del documento. Ya podés aceptar la política de privacidad.</p>
+          </div>
+        }
+      </div>
+
+      <!-- El botón de aceptación solo aparece si NO está en modo solo lectura -->
+      @if (!readOnlyMode()) {
+        <div class="modal-actions">
+          <button 
+            type="button" 
+            class="submit-btn" 
+            [disabled]="!hasScrolledToBottom()" 
+            [class.disabled-btn]="!hasScrolledToBottom()"
+            (click)="onAccept()">
+            {{ hasScrolledToBottom() ? 'Aceptar Política de Privacidad' : 'Leé hasta el final para aceptar' }}
+          </button>
+        </div>
+      }
+
+    </div>
+  </div>
+}
