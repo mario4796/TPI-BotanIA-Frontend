@@ -242,6 +242,39 @@ h2 {
   color: #eaf1e6;
   font-size: 11px;
 }
+/* Estilos para los checkbox legales */
+.legal-acceptance-group {
+  margin: 16px 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  color: #b0c0b1;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--lime);
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  cursor: pointer;
+}
+
+.validation-error {
+  color: #ff5c5c;
+  font-size: 12px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
 
 @media (max-width: 900px) {
   :host,

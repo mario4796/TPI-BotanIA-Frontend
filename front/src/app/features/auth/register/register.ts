@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
 import { RegisterRequest } from '../auth.model';
 import { AuthService } from '../auth.service';
@@ -17,8 +17,8 @@ export class Register {
   private readonly router = inject(Router);
   private readonly authStore = inject(AuthStore);
 
-  // Estado local para enlazar con ngModel[cite: 2]
-  formData = {
+  // Estado reactivo moderno con Signals
+  readonly formData = signal({
     firstName: '',
     lastName: '',
     email: '',
@@ -27,41 +27,58 @@ export class Register {
     province: '',
     city: '',
     password: '',
-    confirmPassword: ''
-  };
+    confirmPassword: '',
+    termsAccepted: false,
+    privacyAccepted: false
+  });
 
-  isLoading = false;
-  errorMessage = '';
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal('');
+  readonly hasAttemptedSubmit = signal(false);
 
-  onSubmit(): void {
-    // Validación básica de presentación
-    if (this.formData.password !== this.formData.confirmPassword) {
-      this.errorMessage = 'Las contraseñas no coinciden.';
+  // Método para actualizar los campos individualmente desde la plantilla si es necesario
+  updateField(field: string, value: any) {
+    this.formData.update(current => ({ ...current, [field]: value }));
+  }
+
+  onSubmit(form: NgForm): void {
+    this.hasAttemptedSubmit.set(true);
+    this.errorMessage.set('');
+
+    const data = this.formData();
+
+    if (!data.termsAccepted || !data.privacyAccepted) {
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = '';
+    if (form.invalid) {
+      this.errorMessage.set('Por favor, completá todos los campos obligatorios.');
+      return;
+    }
 
-    // Mapeamos los datos del formulario al contrato esperado por el backend[cite: 3]
+    if (data.password !== data.confirmPassword) {
+      this.errorMessage.set('Las contraseñas no coinciden.');
+      return;
+    }
+
+    this.isLoading.set(true);
+
     const request: RegisterRequest = {
-      email: this.formData.email,
-      password: this.formData.password,
-      displayName: `${this.formData.firstName} ${this.formData.lastName}`.trim()
+      email: data.email,
+      password: data.password,
+      displayName: `${data.firstName} ${data.lastName}`.trim()
     };
 
     this.authService.register(request).subscribe({
       next: (response) => {
-        // Guardamos la sesión (pasamos 'false' porque en el registro no hay checkbox de "recordarme")
         this.authStore.setSession(response.token, response.user, false);
-
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.router.navigate(['/inicio']);
       },
       error: (err: Error) => {
         console.error(err);
-        this.errorMessage = 'Hubo un error al crear la cuenta. Intentá de nuevo.';
-        this.isLoading = false;
+        this.errorMessage.set('Hubo un error al crear la cuenta. Intentá de nuevo.');
+        this.isLoading.set(false);
       }
     });
   }

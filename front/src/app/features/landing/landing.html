@@ -123,8 +123,18 @@
   </section>
 </main>
 <footer class="landing-container landing-footer">
-  <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio"><span
-      class="botania-logo"><img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" /></span></a>
-  <p><strong>BotanIA Eco-Tech</strong><span>· Un buen día para crecer</span></p>
+  <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
+    <span class="botania-logo">
+      <img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
+    </span>
+  </a>
+
+  <!-- Enlaces legales integrados en el medio -->
+  <div class="footer-legal-links">
+    <a routerLink="/terminos-condiciones" class="legal-link">Términos y Condiciones</a>
+    <span class="separator">·</span>
+    <a routerLink="/politica-privacidad" class="legal-link">Política de Privacidad</a>
+  </div>
+
   <span>Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
 </footer>
