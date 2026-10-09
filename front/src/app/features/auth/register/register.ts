@@ -5,9 +5,11 @@ import { Router, RouterLink, RouterModule } from '@angular/router';
 import { RegisterRequest } from '../auth.model';
 import { AuthService } from '../auth.service';
 import { AuthStore } from '../auth.store';
+import { TermsModalComponent } from '../../terms-modal/terms-modal';
+import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
 
 @Component({
-  imports: [CommonModule, FormsModule, RouterLink, RouterModule],
+  imports: [CommonModule, FormsModule, RouterLink, RouterModule, TermsModalComponent, PrivacyModalComponent],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',
@@ -16,6 +18,18 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly authStore = inject(AuthStore);
+
+  // Signals para controlar los modales legales
+  readonly isTermsModalOpen = signal(false);
+  readonly isPrivacyModalOpen = signal(false);
+
+  onTermsAcceptedFromModal(): void {
+    this.updateField('termsAccepted', true);
+  }
+
+  onPrivacyAcceptedFromModal(): void {
+    this.updateField('privacyAccepted', true);
+  }
 
   // Estado reactivo moderno con Signals
   readonly formData = signal({

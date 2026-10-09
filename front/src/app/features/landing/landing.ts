@@ -9,7 +9,8 @@ import { RouterLink } from '@angular/router';
 })
 export class Landing {
   readonly menuOpen = signal(false);
-
+  readonly isTermsModalOpen = signal(false);
+  
   scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

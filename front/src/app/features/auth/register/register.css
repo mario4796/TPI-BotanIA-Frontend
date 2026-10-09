@@ -19,7 +19,7 @@
   width: 100vw;
   height: 100vh;
   background: #111b13;
-  overflow: hidden
+  overflow: hidden;
 }
 
 .form-container {
@@ -37,7 +37,9 @@
   margin: 0 auto;
 }
 
-.mobile-brand { display: none; }
+.mobile-brand { 
+  display: none; 
+}
 
 h2 {
   margin: 0;
@@ -107,8 +109,6 @@ h2 {
   justify-content: center;
 }
 
-
-
 .hint-text {
   display: block;
   margin: -8px 0 18px;
@@ -129,7 +129,6 @@ h2 {
   transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-
 .switch-text {
   margin-top: 20px;
   color: var(--muted);
@@ -144,6 +143,24 @@ h2 {
   text-decoration: underline;
 }
 
+/* Estilo para el botón que actúa como enlace de términos */
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--lime, #c3ec88);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: inherit;
+  margin-left: 4px;
+}
+
+.link-button:hover {
+  color: #d6f7ac;
+}
+
 /* Panel Decorativo con imagen a pantalla completa */
 .overlay-panel {
   position: relative;
@@ -151,9 +168,8 @@ h2 {
   flex-direction: column;
   justify-content: center;
   padding: 0 80px 60px;
-  background: 
-    linear-gradient(140deg, rgba(20, 38, 23, 0.50) 0%, rgba(12, 22, 14, 0.60) 100%),
-    url('/login&register/imagen-recuperar.jpg') center/cover no-repeat;
+  background: linear-gradient(140deg, rgba(20, 38, 23, 0.50) 0%, rgba(12, 22, 14, 0.60) 100%),
+              url('/login&register/imagen-recuperar.jpg') center/cover no-repeat;
 }
 
 .overlay-panel * {
@@ -214,9 +230,8 @@ h2 {
   border-radius: 12px;
   border: 1px solid #273829;
   overflow: hidden;
-  background: 
-    linear-gradient(rgba(17, 27, 19, 0.7), rgba(17, 27, 19, 0.7)),
-    url('https://tile.openstreetmap.org/15/10756/20803.png') center/cover no-repeat #152217;
+  background: linear-gradient(rgba(17, 27, 19, 0.7), rgba(17, 27, 19, 0.7)),
+              url('https://tile.openstreetmap.org/15/10756/20803.png') center/cover no-repeat #152217;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -242,6 +257,7 @@ h2 {
   color: #eaf1e6;
   font-size: 11px;
 }
+
 /* Estilos para los checkbox legales */
 .legal-acceptance-group {
   margin: 16px 0 22px;
@@ -285,24 +301,31 @@ h2 {
     height: auto;
     overflow: visible;
   }
-
+  
   .auth-card {
     grid-template-columns: 1fr;
   }
+  
   .overlay-panel {
     display: none;
   }
+  
   .form-container {
     padding: 30px 24px;
   }
-
+  
   .mobile-brand {
     display: block;
     width: 135px;
     margin-bottom: 26px;
   }
-
-  .mobile-brand img { display: block; width: 100%; height: auto; }
+  
+  .mobile-brand img { 
+    display: block; 
+    width: 100%; 
+    height: auto; 
+  }
+  
   .form-row {
     grid-template-columns: 1fr;
     gap: 0;
