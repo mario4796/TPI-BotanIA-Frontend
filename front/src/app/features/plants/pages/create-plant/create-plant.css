@@ -220,6 +220,13 @@ h1 {
   width: 100%;
 }
 
+.analysis-error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* Badges */
 .card-badge-wrap {
   margin-bottom: 18px;

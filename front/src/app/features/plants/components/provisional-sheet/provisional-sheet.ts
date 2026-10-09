@@ -1,5 +1,5 @@
-import { Component, input, output } from '@angular/core';
-import { ProvisionalPlantData } from '../../plant.model';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PlantIdentificationResponse } from '../../services/plant-identification.service';
 
 @Component({
   imports: [],
@@ -8,9 +8,10 @@ import { ProvisionalPlantData } from '../../plant.model';
   templateUrl: './provisional-sheet.html',
 })
 export class ProvisionalSheet {
-  readonly plant = input.required<ProvisionalPlantData>();
-  readonly continuar = output<void>();
-  readonly nameChanged = output<string>();
+  @Input() analysisResult: PlantIdentificationResponse | null = null;
+  @Input() photoPreview: string | null = null;
+  @Input() analysisDurationSeconds: number | null = null;
+  @Output() continuar = new EventEmitter<void>();
 
   onContinuar(): void {
     this.continuar.emit();
