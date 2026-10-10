@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-landing',
   imports: [RouterLink ],
   templateUrl: './landing.html',
-  styleUrl: './landing.css',
+  styleUrls: ['./landing.css', './landing-illustrations.css'],
 })
 export class Landing {
   readonly menuOpen = signal(false);
@@ -28,25 +28,25 @@ export class Landing {
 
   readonly benefits = [
     {
-      icon: 'photo_camera',
+      illustration: '/illustrations/landing/ai-scan.svg',
       title: 'Escaneo IA',
       text: 'Detección visual',
       detail: '+1.400 especies',
     },
     {
-      icon: 'water_drop',
+      illustration: '/illustrations/landing/precise-watering.svg',
       title: 'Riego Justo',
       text: 'Humedad precisa',
       detail: 'Calibrado en ml',
     },
     {
-      icon: 'partly_cloudy_day',
+      illustration: '/illustrations/landing/light-climate.svg',
       title: 'Luz & Clima',
       text: 'Pronóstico solar',
       detail: 'Clima en vivo',
     },
     {
-      icon: 'potted_plant',
+      illustration: '/illustrations/landing/urban-pots.svg',
       title: 'Macetas & Balcón',
       text: 'Sustrato urbano',
       detail: '100% hogar urbano',
@@ -54,9 +54,9 @@ export class Landing {
   ];
 
   readonly steps = [
-    { icon: 'photo_camera', title: 'Foto o nombre', text: 'Subí una foto o elegí la especie.' },
-    { icon: 'psychology', title: 'Diagnóstico IA', text: 'Cálculo de luz y riego al instante.' },
-    { icon: 'water_drop', title: 'Riego a tiempo', text: 'Alertas exactas o sensores IoT.' },
+    { illustration: '/illustrations/landing/photo-or-name.svg', title: 'Foto o nombre', text: 'Subí una foto o elegí la especie.' },
+    { illustration: '/illustrations/landing/ai-diagnosis.svg', title: 'Diagnóstico IA', text: 'Cálculo de luz y riego al instante.' },
+    { illustration: '/illustrations/landing/timely-watering.svg', title: 'Riego a tiempo', text: 'Alertas exactas o sensores IoT.' },
   ];
 
   readonly plans = [

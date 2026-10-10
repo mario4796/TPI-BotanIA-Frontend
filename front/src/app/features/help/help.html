@@ -59,9 +59,14 @@
         </button>
 
         <div class="section-banner active-banner">
-          <div class="banner-icon-box">
-            <span class="material-symbols-outlined">{{ currentCat.icon }}</span>
-          </div>
+          <img
+            class="category-illustration detail-illustration"
+            [src]="currentCat.illustration"
+            alt=""
+            width="96"
+            height="96"
+            aria-hidden="true"
+          />
           <div>
             <h2>{{ currentCat.title }}</h2>
             <p>{{ currentCat.description }}</p>
@@ -90,9 +95,14 @@
         @for (category of categories; track category.title; let idx = $index) {
           <div class="category-card" (click)="selectCategory(idx)">
             <div class="card-top">
-              <div class="banner-icon-box">
-                <span class="material-symbols-outlined">{{ category.icon }}</span>
-              </div>
+              <img
+                class="category-illustration"
+                [src]="category.illustration"
+                alt=""
+                width="96"
+                height="96"
+                aria-hidden="true"
+              />
               <span class="material-symbols-outlined arrow-forward">chevron_right</span>
             </div>
             <h3>{{ category.title }}</h3>
@@ -104,11 +114,11 @@
     }
   </main>
   <footer class="help-footer">
-    <div class="footer-legal-links">
+    <nav class="footer-legal-links" aria-label="Enlaces legales">
       <a href="/terminos-condiciones" class="link-button">Términos y Condiciones</a>
-      <span class="separator">·</span>
+      <span class="separator" aria-hidden="true">·</span>
       <a href="/politica-privacidad" class="link-button">Política de Privacidad</a>
-    </div>
-    <span>Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
+    </nav>
+    <p class="footer-copy">Hardware abierto &amp; IA <span aria-hidden="true">·</span> © 2026 BotanIA</p>
   </footer>
 </div>

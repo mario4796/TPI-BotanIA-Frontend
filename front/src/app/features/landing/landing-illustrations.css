@@ -1,0 +1,14 @@
+.feature-illustration {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: -8px auto 16px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.step-illustration {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 18px;
+}

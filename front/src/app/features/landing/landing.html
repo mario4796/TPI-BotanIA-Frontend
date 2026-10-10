@@ -53,9 +53,7 @@
       <div class="benefit-grid">
         @for (benefit of benefits; track benefit.title) {
         <article class="benefit-card">
-          <span class="feature-icon material-symbols-outlined" aria-hidden="true">{{
-            benefit.icon
-            }}</span>
+          <img class="feature-illustration" [src]="benefit.illustration" alt="" width="96" height="96" aria-hidden="true" />
           <h3>{{ benefit.title }}</h3>
           <p class="feature-caption">{{ benefit.text }}</p>
           <span class="feature-detail">{{ benefit.detail }}</span>
@@ -80,9 +78,7 @@
             <span class="feature-detail">PASO 0{{ i + 1 }}</span><span class="step-number" aria-hidden="true">0{{ i + 1
               }}</span>
           </div>
-          <span class="feature-icon material-symbols-outlined" aria-hidden="true">{{
-            step.icon
-            }}</span>
+          <img class="feature-illustration step-illustration" [src]="step.illustration" alt="" width="96" height="96" aria-hidden="true" />
           <h3>{{ step.title }}</h3>
           <p>{{ step.text }}</p>
         </li>
