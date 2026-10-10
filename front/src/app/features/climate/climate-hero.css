@@ -115,6 +115,34 @@
   color: var(--muted);
   font-size: 13px;
 }
+.weather-source .refresh-weather {
+  grid-column: 2;
+  display: inline-flex;
+  width: fit-content;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 8px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.weather-source .refresh-weather:hover:not(:disabled) {
+  border-color: var(--accent-text);
+}
+.weather-source .refresh-weather:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.weather-source .refresh-weather .material-symbols-outlined {
+  font-size: 19px;
+}
 
 .weather-hero::after {
   position: absolute;
@@ -216,6 +244,9 @@
 
   .daily-advice {
     grid-template-columns: 1fr;
+  }
+  .weather-source .refresh-weather {
+    grid-column: auto;
   }
   .advice-icon {
     grid-row: auto;

@@ -110,55 +110,86 @@
   line-height: 1.55;
 }
 
+.seasonal-showcase {
+  margin-top: 22px;
+}
+.seasonal-heading {
+  margin-bottom: 8px;
+}
 .season-card {
+  --season-color: var(--accent-text);
+  --season-surface: var(--accent-surface);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  min-height: 178px;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 18px;
-  margin-top: 16px;
+  margin: 8px;
   padding: 19px 22px;
-  border-left: 3px solid var(--accent-text);
+  border: 1px solid color-mix(in srgb, var(--season-color) 38%, var(--line));
+  border-left: 4px solid var(--season-color);
   border-radius: 4px 14px 14px 4px;
-  background: linear-gradient(120deg, var(--surface), var(--accent-surface));
+  background: linear-gradient(120deg, var(--surface), var(--season-surface));
+}
+.season-autumn {
+  --season-color: #d68b4b;
+  --season-surface: color-mix(in srgb, #d68b4b 13%, var(--surface));
+}
+.season-winter {
+  --season-color: #72c8e8;
+  --season-surface: color-mix(in srgb, #72c8e8 13%, var(--surface));
+}
+.season-spring {
+  --season-color: #9edb70;
+  --season-surface: color-mix(in srgb, #9edb70 13%, var(--surface));
+}
+.season-summer {
+  --season-color: #efc65a;
+  --season-surface: color-mix(in srgb, #efc65a 13%, var(--surface));
 }
 .season-icon {
-  color: var(--accent-text);
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--season-color) 14%, var(--surface));
+  color: var(--season-color);
   font-size: 36px;
 }
-.season-card h2 {
+.season-card .eyebrow {
+  color: var(--season-color);
+}
+.season-card h3 {
   margin: 0 0 5px;
   font-size: 22px;
+  font-weight: 500;
 }
 .season-card div > p:last-child {
-  max-width: 760px;
+  max-width: 900px;
   margin: 0;
   color: var(--text-soft);
   font-size: 15px;
   line-height: 1.6;
 }
-.season-card button {
-  min-height: 44px;
-  padding: 11px 13px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--accent-surface);
+
+:host ::ng-deep .season-carousel .p-carousel-content {
+  gap: 8px;
+}
+:host ::ng-deep .season-carousel .p-carousel-prev-button,
+:host ::ng-deep .season-carousel .p-carousel-next-button {
   color: var(--accent-text);
-  font-size: 14px;
+}
+:host ::ng-deep .season-carousel .p-carousel-indicator-button {
+  background: var(--line-strong);
+}
+:host ::ng-deep .season-carousel .p-carousel-indicator-active .p-carousel-indicator-button {
+  background: var(--accent-text);
 }
 
 @media (max-width: 1100px) {
   .plant-impact-grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 800px) {
-  .season-card {
-    grid-template-columns: auto 1fr;
-  }
-  .season-card button {
-    grid-column: 2;
-    width: fit-content;
   }
 }
 
@@ -177,8 +208,11 @@
   }
   .season-card {
     grid-template-columns: 1fr;
+    padding: 18px;
   }
-  .season-card button {
-    grid-column: auto;
+  :host ::ng-deep .season-carousel .p-carousel-prev-button,
+  :host ::ng-deep .season-carousel .p-carousel-next-button {
+    width: 2rem;
+    min-width: 2rem;
   }
 }

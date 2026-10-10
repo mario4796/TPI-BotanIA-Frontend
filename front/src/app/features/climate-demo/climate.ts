@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { CarouselModule } from '@openng/optimus-ui/carousel';
 import { RouterLink } from '@angular/router';
 
 interface WeatherScenario {
@@ -20,9 +21,17 @@ interface WeatherScenario {
   advice: { title: string; detail: string; icon: string };
 }
 
+interface SeasonalCareCard {
+  season: 'autumn' | 'winter' | 'spring' | 'summer';
+  seasonLabel: string;
+  icon: string;
+  title: string;
+  detail: string;
+}
+
 @Component({
   selector: 'app-climate-demo',
-  imports: [RouterLink],
+  imports: [RouterLink, CarouselModule],
   templateUrl: './climate.html',
   styleUrls: [
     './climate.css',
@@ -124,6 +133,41 @@ export class ClimateDemo {
       tone: 'warning',
       icon: 'potted_plant',
       action: 'Comprobar que la maceta drene correctamente.',
+    },
+  ];
+
+  readonly seasonalCareCards: SeasonalCareCard[] = [
+    {
+      season: 'autumn',
+      seasonLabel: 'Otoño',
+      icon: 'filter_vintage',
+      title: 'Prepará tus plantas para el otoño',
+      detail:
+        'Revisá cuánta luz recibe cada planta, comprobá el drenaje y empezá a resguardar las especies sensibles al frío. Ajustá el riego según la humedad real del sustrato.',
+    },
+    {
+      season: 'winter',
+      seasonLabel: 'Invierno',
+      icon: 'ac_unit',
+      title: 'Prepará tus plantas para el invierno',
+      detail:
+        'Alejá las especies sensibles de corrientes frías y vidrios helados, aprovechá la mejor luz disponible y comprobá el sustrato antes de regar.',
+    },
+    {
+      season: 'spring',
+      seasonLabel: 'Primavera',
+      icon: 'local_florist',
+      title: 'Prepará tus plantas para la primavera',
+      detail:
+        'Revisá raíces y posibles plagas, evaluá si alguna planta necesita trasplante y adaptá gradualmente al exterior las especies sensibles cuando haya pasado el riesgo de heladas.',
+    },
+    {
+      season: 'summer',
+      seasonLabel: 'Verano',
+      icon: 'sunny',
+      title: 'Prepará tus plantas para el verano',
+      detail:
+        'Protegé las especies sensibles del sol intenso del mediodía, revisá el sustrato con mayor frecuencia y, si necesitan agua, preferí las horas más frescas.',
     },
   ];
 

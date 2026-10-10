@@ -15,10 +15,12 @@ export class WeatherWidget implements OnInit {
     const data = this.weather();
     if (!data) return 'Abrir clima y cuidados';
 
-    return `Clima en ${data.location.city ?? data.location.name}: ${data.current.description}, ${Math.round(data.current.temperatureCelsius)} grados, humedad ${data.current.humidityPercent} por ciento y viento de ${data.current.windSpeedKmh.toFixed(1)} kilómetros por hora`;
+    const staleNotice = this.weatherStore.stale() ? '. Datos desactualizados' : '';
+    return `Clima en ${data.location.city ?? data.location.name}: ${data.current.description}, ${Math.round(data.current.temperatureCelsius)} grados, humedad ${data.current.humidityPercent} por ciento y viento de ${data.current.windSpeedKmh.toFixed(1)} kilómetros por hora${staleNotice}`;
   });
 
   ngOnInit(): void {
+    this.weatherStore.startAutoRefresh();
     this.weatherStore.load();
   }
 

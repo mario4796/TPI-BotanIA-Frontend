@@ -1,20 +1,59 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, computed, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, fromEvent, interval } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { WeatherResponse } from './weather.models';
 import { WeatherService } from './weather.service';
 
 @Injectable({ providedIn: 'root' })
 export class WeatherStore {
+  private static readonly autoRefreshMilliseconds = 15 * 60 * 1000;
+  private static readonly visibilityRefreshMilliseconds = 10 * 60 * 1000;
+
   private readonly weatherService = inject(WeatherService);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly weatherState = signal<WeatherResponse | null>(null);
   private readonly loadingState = signal(false);
   private readonly errorState = signal<string | null>(null);
+  private readonly staleState = signal(false);
+  private lastSuccessfulLoadAt: number | null = null;
+  private autoRefreshStarted = false;
 
   readonly weather = this.weatherState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
+  readonly stale = this.staleState.asReadonly();
   readonly hasData = computed(() => this.weatherState() !== null);
+
+  startAutoRefresh(): void {
+    if (this.autoRefreshStarted) {
+      return;
+    }
+
+    this.autoRefreshStarted = true;
+
+    interval(WeatherStore.autoRefreshMilliseconds)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.document.visibilityState === 'visible') {
+          this.load(true);
+        }
+      });
+
+    fromEvent(this.document, 'visibilitychange')
+      .pipe(
+        filter(() => this.document.visibilityState === 'visible'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (this.shouldRefreshAfterVisibilityChange()) {
+          this.load(true);
+        }
+      });
+  }
 
   load(force = false): void {
     if (this.loadingState() || (!force && this.weatherState())) {
@@ -27,17 +66,32 @@ export class WeatherStore {
     this.weatherService.getByLocationId(environment.weatherLocationId).subscribe({
       next: (weather) => {
         this.weatherState.set(weather);
+        this.lastSuccessfulLoadAt = Date.now();
+        this.staleState.set(false);
         this.loadingState.set(false);
       },
       error: (error: HttpErrorResponse) => {
         this.errorState.set(this.errorMessage(error));
+        this.staleState.set(this.weatherState() !== null);
         this.loadingState.set(false);
       },
     });
   }
 
-  retry(): void {
+  refresh(): void {
     this.load(true);
+  }
+
+  retry(): void {
+    this.refresh();
+  }
+
+  private shouldRefreshAfterVisibilityChange(): boolean {
+    if (this.lastSuccessfulLoadAt === null) {
+      return true;
+    }
+
+    return Date.now() - this.lastSuccessfulLoadAt >= WeatherStore.visibilityRefreshMilliseconds;
   }
 
   private errorMessage(error: HttpErrorResponse): string {

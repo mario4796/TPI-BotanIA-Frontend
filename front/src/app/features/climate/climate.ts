@@ -1,6 +1,56 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map, timer } from 'rxjs';
 import { WeatherStore } from '../../core/services/weather/weather.store';
+
+interface SeasonalCareCard {
+  month: number;
+  season: 'autumn' | 'winter' | 'spring' | 'summer';
+  seasonLabel: string;
+  icon: string;
+  title: string;
+  detail: string;
+}
+
+const seasonalCareCards: readonly SeasonalCareCard[] = [
+  {
+    month: 3,
+    season: 'autumn',
+    seasonLabel: 'el otoño',
+    icon: 'filter_vintage',
+    title: 'Prepará tus plantas para el otoño',
+    detail:
+      'Revisá cuánta luz recibe cada planta, comprobá el drenaje y empezá a resguardar las especies sensibles al frío. Ajustá el riego según la humedad real del sustrato.',
+  },
+  {
+    month: 6,
+    season: 'winter',
+    seasonLabel: 'el invierno',
+    icon: 'ac_unit',
+    title: 'Prepará tus plantas para el invierno',
+    detail:
+      'Alejá las especies sensibles de corrientes frías y vidrios helados, aprovechá la mejor luz disponible y comprobá el sustrato antes de regar.',
+  },
+  {
+    month: 9,
+    season: 'spring',
+    seasonLabel: 'la primavera',
+    icon: 'local_florist',
+    title: 'Prepará tus plantas para la primavera',
+    detail:
+      'Revisá raíces y posibles plagas, evaluá si alguna planta necesita trasplante y adaptá gradualmente al exterior las especies sensibles cuando haya pasado el riesgo de heladas.',
+  },
+  {
+    month: 12,
+    season: 'summer',
+    seasonLabel: 'el verano',
+    icon: 'sunny',
+    title: 'Prepará tus plantas para el verano',
+    detail:
+      'Protegé las especies sensibles del sol intenso del mediodía, revisá el sustrato con mayor frecuencia y, si necesitan agua, preferí las horas más frescas.',
+  },
+];
 
 @Component({
   selector: 'app-climate',
@@ -16,6 +66,9 @@ import { WeatherStore } from '../../core/services/weather/weather.store';
 })
 export class Climate implements OnInit {
   readonly weatherStore = inject(WeatherStore);
+  private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
 
   readonly current = computed(() => this.weatherStore.weather()?.current ?? null);
   readonly location = computed(() => this.weatherStore.weather()?.location ?? null);
@@ -58,6 +111,16 @@ export class Climate implements OnInit {
 
     return [location.city ?? location.name, location.province].filter(Boolean).join(', ');
   });
+  readonly seasonalCare = computed(() => {
+    const timeZone = this.location()?.timeZone ?? 'America/Argentina/Buenos_Aires';
+    const date = this.datePartsInTimeZone(this.clock(), timeZone);
+
+    if (date.day < 11 || date.day >= 21) {
+      return null;
+    }
+
+    return seasonalCareCards.find((card) => card.month === date.month) ?? null;
+  });
 
   readonly plantImpacts = [
     {
@@ -87,6 +150,7 @@ export class Climate implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.weatherStore.startAutoRefresh();
     this.weatherStore.load();
   }
 
@@ -110,7 +174,7 @@ export class Climate implements OnInit {
   }
 
   windRotation(degrees: number | null): string {
-    return `rotate(${degrees ?? 0}deg)`;
+    return `rotate(${(degrees ?? 0) + 180}deg)`;
   }
 
   pressurePosition(value: number): number {
@@ -167,5 +231,25 @@ export class Climate implements OnInit {
       dateStyle: 'short',
       timeStyle: 'short',
     }).format(new Date(value));
+  }
+
+  private datePartsInTimeZone(value: Date, timeZone: string): { month: number; day: number } {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        month: 'numeric',
+        day: 'numeric',
+      }).formatToParts(value);
+      const month = Number(parts.find((part) => part.type === 'month')?.value);
+      const day = Number(parts.find((part) => part.type === 'day')?.value);
+
+      if (Number.isFinite(month) && Number.isFinite(day)) {
+        return { month, day };
+      }
+    } catch {
+      // Si la zona configurada es inválida, usamos la fecha local del navegador.
+    }
+
+    return { month: value.getMonth() + 1, day: value.getDate() };
   }
 }
