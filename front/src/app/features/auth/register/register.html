@@ -10,60 +10,133 @@
     <!-- Lado Derecho: Formulario Registro -->
     <div class="form-container">
       <form class="form-box" #registerForm="ngForm" (ngSubmit)="onSubmit(registerForm)" novalidate>
+        
         <a routerLink="/" class="mobile-brand" aria-label="BotanIA, volver al inicio">
           <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="300" height="116" />
           <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="300" height="116" />
         </a>
-        
+
         <h2>Crear cuenta</h2>
         <div class="underline-accent"></div>
 
-        <!-- Mensaje de error general del backend -->
-        @if (errorMessage()) {
-          <div class="error-alert">{{ errorMessage() }}</div>
-        }
-
         <!-- Fila: Nombre y Apellido -->
         <div class="form-row">
-          <div class="input-group">
-            <input type="text" placeholder="Nombre" name="regFirstName" required [ngModel]="formData().firstName" (ngModelChange)="updateField('firstName', $event)" #firstName="ngModel" />
+          <div class="input-group" [class.has-error]="(firstName.invalid && (firstName.touched || hasAttemptedSubmit()))">
+            <input 
+              type="text" 
+              placeholder="Nombre" 
+              name="regFirstName" 
+              required 
+              [ngModel]="formData().firstName" 
+              (ngModelChange)="updateField('firstName', $event)" 
+              #firstName="ngModel" 
+            />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
+            @if (firstName.invalid && (firstName.touched || hasAttemptedSubmit())) {
+              <div class="field-error">El nombre es obligatorio.</div>
+            }
           </div>
-          <div class="input-group">
-            <input type="text" placeholder="Apellido" name="regLastName" required [ngModel]="formData().lastName" (ngModelChange)="updateField('lastName', $event)" #lastName="ngModel" />
+
+          <div class="input-group" [class.has-error]="(lastName.invalid && (lastName.touched || hasAttemptedSubmit()))">
+            <input 
+              type="text" 
+              placeholder="Apellido" 
+              name="regLastName" 
+              required 
+              [ngModel]="formData().lastName" 
+              (ngModelChange)="updateField('lastName', $event)" 
+              #lastName="ngModel" 
+            />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
+            @if (lastName.invalid && (lastName.touched || hasAttemptedSubmit())) {
+              <div class="field-error">El apellido es obligatorio.</div>
+            }
           </div>
         </div>
 
-        <!-- Fila: Email y Teléfono (Opcional) -->
+        <!-- Fila: Email y Teléfono -->
         <div class="form-row">
-          <div class="input-group">
-            <input type="email" placeholder="Correo electrónico" name="regEmail" required email [ngModel]="formData().email" (ngModelChange)="updateField('email', $event)" #email="ngModel" />
+          <div class="input-group" [class.has-error]="(email.touched || hasAttemptedSubmit()) && !isEmailValid()">
+            <input 
+              type="email" 
+              placeholder="Correo electrónico" 
+              name="regEmail" 
+              required 
+              [ngModel]="formData().email" 
+              (ngModelChange)="updateField('email', $event)" 
+              #email="ngModel" 
+            />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">mail</span>
+            @if ((email.touched || hasAttemptedSubmit()) && !isEmailValid()) {
+              <div class="field-error">Ingresá un formato de correo válido.</div>
+            }
           </div>
-          <div class="input-group">
-            <input type="tel" placeholder="Teléfono (opcional)" name="regPhone" [ngModel]="formData().phone" (ngModelChange)="updateField('phone', $event)" />
+
+          <div class="input-group" [class.has-error]="(phone.touched || hasAttemptedSubmit()) && !isPhoneValid()">
+            <input 
+              type="tel" 
+              placeholder="Teléfono (opcional)" 
+              name="regPhone" 
+              [ngModel]="formData().phone" 
+              (ngModelChange)="updateField('phone', $event)"
+              #phone="ngModel" 
+            />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">call</span>
+            @if ((phone.touched || hasAttemptedSubmit()) && !isPhoneValid()) {
+              <div class="field-error">Ingresá un número de teléfono válido.</div>
+            }
           </div>
         </div>
 
         <!-- Fila: Fecha de nacimiento y Provincia -->
         <div class="form-row">
-          <div class="input-group">
-            <input type="date" placeholder="Fecha de nacimiento" name="regBirthDate" required title="Fecha de nacimiento" [ngModel]="formData().birthDate" (ngModelChange)="updateField('birthDate', $event)" #birthDate="ngModel" />
+          <div class="input-group" [class.has-error]="(birthDate.touched || hasAttemptedSubmit()) && !isBirthDateValid()">
+            <input 
+              type="date" 
+              placeholder="Fecha de nacimiento" 
+              name="regBirthDate" 
+              required 
+              title="Fecha de nacimiento" 
+              [ngModel]="formData().birthDate" 
+              (ngModelChange)="updateField('birthDate', $event)" 
+              #birthDate="ngModel" 
+            />
+            @if ((birthDate.touched || hasAttemptedSubmit()) && !isBirthDateValid()) {
+              <div class="field-error">Introducir fecha válida mayor a 10 años</div>
+            }
           </div>
-          <div class="input-group">
-            <input type="text" placeholder="Provincia" name="regProvince" required [ngModel]="formData().province" (ngModelChange)="updateField('province', $event)" #province="ngModel" />
+
+          <div class="input-group" [class.has-error]="(province.invalid && (province.touched || hasAttemptedSubmit()))">
+            <input 
+              type="text" 
+              placeholder="Provincia" 
+              name="regProvince" 
+              required 
+              [ngModel]="formData().province" 
+              (ngModelChange)="updateField('province', $event)" 
+              #province="ngModel" 
+            />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">map</span>
           </div>
         </div>
 
         <!-- Selector de Ubicación / Ciudad con Mapa -->
-        <div class="location-picker-group">
+        <div class="location-picker-group" [class.has-error]="hasAttemptedSubmit() && !formData().city">
           <div class="input-group location-input">
-            <input type="text" placeholder="Ciudad / Localidad" name="regCity" required [ngModel]="formData().city" (ngModelChange)="updateField('city', $event)" #city="ngModel" />
-            <button type="button" class="material-symbols-outlined input-icon" title="Usar mi ubicación actual" aria-label="Usar mi ubicación actual">my_location</button>
+            <input 
+              type="text" 
+              placeholder="Ciudad / Localidad" 
+              name="regCity" 
+              required 
+              [ngModel]="formData().city" 
+              (ngModelChange)="updateField('city', $event)" 
+              #city="ngModel" 
+            />
+            <button type="button" class="material-symbols-outlined input-icon location-btn" title="Usar mi ubicación actual" aria-label="Usar mi ubicación actual">my_location</button>
           </div>
+          @if (hasAttemptedSubmit() && !formData().city) {
+            <div class="field-error">Debe seleccionar o ubicar su ciudad/localidad.</div>
+          }
           <div class="map-preview">
             <div class="map-overlay-pin">
               <span class="material-symbols-outlined pin-icon" aria-hidden="true">location_on</span>
@@ -74,16 +147,43 @@
 
         <!-- Fila: Contraseña y Confirmar Contraseña -->
         <div class="form-row">
-          <div class="input-group">
-            <input type="password" placeholder="Contraseña" name="regPassword" required minlength="8" [ngModel]="formData().password" (ngModelChange)="updateField('password', $event)" #password="ngModel" />
-            <span class="material-symbols-outlined input-icon" aria-hidden="true">visibility</span>
+          <div class="input-group" [class.has-error]="(password.invalid && (password.touched || hasAttemptedSubmit()))">
+            <input 
+              [type]="showPassword() ? 'text' : 'password'" 
+              placeholder="Contraseña" 
+              name="regPassword" 
+              required 
+              minlength="8" 
+              [ngModel]="formData().password" 
+              (ngModelChange)="updateField('password', $event)" 
+              #password="ngModel" 
+            />
+            <button type="button" class="material-symbols-outlined input-icon password-toggle" (click)="togglePasswordVisibility()" aria-label="Mostrar u ocultar contraseña">
+              {{ showPassword() ? 'visibility_off' : 'visibility' }}
+            </button>
+            @if (password.invalid && (password.touched || hasAttemptedSubmit())) {
+              <div class="field-error">Mínimo 8 caracteres obligatorios.</div>
+            }
           </div>
-          <div class="input-group">
-            <input type="password" placeholder="Confirmar contraseña" name="regConfirmPassword" required [ngModel]="formData().confirmPassword" (ngModelChange)="updateField('confirmPassword', $event)" #confirmPassword="ngModel" />
-            <span class="material-symbols-outlined input-icon" aria-hidden="true">lock</span>
+
+          <div class="input-group" [class.has-error]="(confirmPassword.invalid && (confirmPassword.touched || hasAttemptedSubmit())) || (formData().password !== formData().confirmPassword && formData().confirmPassword !== '')">
+            <input 
+              [type]="showConfirmPassword() ? 'text' : 'password'" 
+              placeholder="Confirmar contraseña" 
+              name="regConfirmPassword" 
+              required 
+              [ngModel]="formData().confirmPassword" 
+              (ngModelChange)="updateField('confirmPassword', $event)" 
+              #confirmPassword="ngModel" 
+            />
+            <button type="button" class="material-symbols-outlined input-icon password-toggle" (click)="toggleConfirmPasswordVisibility()" aria-label="Mostrar u ocultar confirmar contraseña">
+              {{ showConfirmPassword() ? 'visibility_off' : 'visibility' }}
+            </button>
+            @if ((confirmPassword.invalid || formData().password !== formData().confirmPassword) && (confirmPassword.touched || hasAttemptedSubmit())) {
+              <div class="field-error">Las contraseñas no coinciden.</div>
+            }
           </div>
         </div>
-        <small class="hint-text">Mínimo 8 caracteres.</small>
 
         <!-- SECCIÓN DE CHECKBOXES LEGALES -->
         <div class="legal-acceptance-group">
@@ -110,6 +210,7 @@
         </button>
 
         <p class="switch-text">¿Ya tenés una cuenta?<a routerLink="/login" class="inline-link">Iniciar sesión</a></p>
+
       </form>
     </div>
   </div>
@@ -118,12 +219,12 @@
 <!-- Modales legales al final del HTML -->
 <app-terms-modal 
   [isOpen]="isTermsModalOpen()" 
-  (accepted)="onTermsAcceptedFromModal()" 
+  (accepted)="onTermsAcceptedFromModal()"
   (close)="isTermsModalOpen.set(false)" 
 />
 
 <app-privacy-modal 
   [isOpen]="isPrivacyModalOpen()" 
-  (accepted)="onPrivacyAcceptedFromModal()" 
+  (accepted)="onPrivacyAcceptedFromModal()"
   (close)="isPrivacyModalOpen.set(false)" 
 />
