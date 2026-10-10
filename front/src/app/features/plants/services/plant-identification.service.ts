@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface PlantIdentificationResponse {
   planta: string | null;
@@ -19,7 +20,7 @@ export interface PlantIdentificationResponse {
 @Injectable({ providedIn: 'root' })
 export class PlantIdentificationService {
   private readonly http = inject(HttpClient);
-  private readonly endpoint = 'https://localhost:7031/api/plants/analyze';
+  private readonly endpoint = `${environment.apiUrl}/plants/analyze`;
 
   analyze(photo: File): Observable<PlantIdentificationResponse> {
     const formData = new FormData();
