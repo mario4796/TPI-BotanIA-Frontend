@@ -50,7 +50,6 @@
         <div>
           <span>CONDICIONES ACTUALES</span>
           <h2>{{ conditionLabel(weather.description) }}</h2>
-          <p>Observado: {{ observedAt() }}</p>
         </div>
       </div>
       <div class="temperature">
@@ -71,30 +70,45 @@
         </div>
       }
     </div>
-    <article class="daily-advice weather-source">
-      <span class="advice-icon material-symbols-outlined" aria-hidden="true">cloud_sync</span>
+    <article class="daily-advice">
+      <span class="advice-icon material-symbols-outlined" aria-hidden="true">{{
+        weatherAdvice().icon
+      }}</span>
       <div>
-        <p class="eyebrow">DATOS METEOROLÓGICOS</p>
-        <h2>{{ locationLabel() }}</h2>
-        <p>Información provista por {{ weatherStore.weather()?.source }}.</p>
-        <small>Consultado por BotanIA: {{ updatedAt() }}</small>
+        <p class="eyebrow">RECOMENDACIÓN DE HOY</p>
+        <h2>{{ weatherAdvice().title }}</h2>
+        <p>{{ weatherAdvice().detail }}</p>
       </div>
-      <button
-        class="refresh-weather"
-        type="button"
-        [disabled]="weatherStore.loading()"
-        (click)="weatherStore.refresh()"
-      >
-        <span
-          class="material-symbols-outlined"
-          [class.loading-icon]="weatherStore.loading()"
-          aria-hidden="true"
-          >refresh</span
+      <div class="advice-actions">
+        <a [routerLink]="[]" fragment="plantas-afectadas">
+          Ver plantas que requieren atención
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+        </a>
+        <button
+          class="refresh-weather"
+          type="button"
+          [disabled]="weatherStore.loading()"
+          (click)="weatherStore.refresh()"
         >
-        {{ weatherStore.loading() ? 'Actualizando…' : 'Actualizar' }}
-      </button>
+          <span
+            class="material-symbols-outlined"
+            [class.loading-icon]="weatherStore.loading()"
+            aria-hidden="true"
+            >refresh</span
+          >
+          {{ weatherStore.loading() ? 'Actualizando…' : 'Actualizar' }}
+        </button>
+      </div>
     </article>
   </section>
+
+  <div class="weather-provenance">
+    <span class="material-symbols-outlined" aria-hidden="true">cloud_sync</span>
+    <span
+      >Información provista por {{ weatherStore.weather()?.source }} · Consultado por BotanIA:
+      {{ updatedAt() }}</span
+    >
+  </div>
 
   <section class="metric-grid" aria-label="Condiciones actuales">
     <article class="metric-card humidity-card">

@@ -13,6 +13,12 @@ interface SeasonalCareCard {
   detail: string;
 }
 
+interface WeatherAdvice {
+  icon: string;
+  title: string;
+  detail: string;
+}
+
 const seasonalCareCards: readonly SeasonalCareCard[] = [
   {
     month: 3,
@@ -101,15 +107,121 @@ export class Climate implements OnInit {
     const value = this.weatherStore.weather()?.updatedAt;
     return value ? this.formatDateTime(value) : '';
   });
-  readonly observedAt = computed(() => {
-    const value = this.current()?.observedAt;
-    return value ? this.formatDateTime(value) : '';
-  });
   readonly locationLabel = computed(() => {
     const location = this.location();
     if (!location) return 'Ubicación no disponible';
 
     return [location.city ?? location.name, location.province].filter(Boolean).join(', ');
+  });
+  readonly weatherAdvice = computed<WeatherAdvice>(() => {
+    const weather = this.weatherStore.weather();
+    const current = weather?.current;
+
+    if (!current) {
+      return {
+        icon: 'eco',
+        title: 'Mantené los cuidados habituales',
+        detail: 'Revisá el sustrato antes de regar y observá cómo responden tus plantas.',
+      };
+    }
+
+    const upcoming = weather.hourlyForecast.slice(0, 8);
+    const conditionCodes = [
+      current.conditionCode,
+      ...upcoming.map((period) => period.conditionCode),
+    ];
+    const maximumRainProbability = Math.max(
+      0,
+      ...upcoming.map((period) => period.rainProbabilityPercent),
+    );
+    const maximumWindSpeed = Math.max(
+      current.windSpeedKmh,
+      ...upcoming.map((period) => period.windSpeedKmh),
+    );
+    const forecastTemperatures = upcoming.map((period) => period.temperatureCelsius);
+    const maximumTemperature = Math.max(current.temperatureCelsius, ...forecastTemperatures);
+    const minimumTemperature = Math.min(current.temperatureCelsius, ...forecastTemperatures);
+    const hasThunderstorm = conditionCodes.some((code) => code >= 200 && code < 300);
+    const hasRain = conditionCodes.some((code) => code >= 300 && code < 600);
+
+    if (hasThunderstorm) {
+      return {
+        icon: 'thunderstorm',
+        title: 'Resguardá las plantas expuestas',
+        detail:
+          'Hay tormentas en las condiciones actuales o en el pronóstico próximo. Asegurá macetas y protegé las especies sensibles al viento y al exceso de agua.',
+      };
+    }
+
+    if (maximumWindSpeed >= 35) {
+      return {
+        icon: 'air',
+        title: 'Protegé las macetas del viento',
+        detail:
+          'Se esperan ráfagas o viento fuerte durante las próximas horas. Llevá a un lugar reparado las macetas livianas y las plantas de tallos frágiles.',
+      };
+    }
+
+    if ((current.rainLastHourMm ?? 0) > 0 || hasRain || maximumRainProbability >= 70) {
+      return {
+        icon: 'water_drop',
+        title: 'Posponé el riego exterior',
+        detail:
+          'La lluvia actual o prevista puede cubrir parte de las necesidades de hoy. Comprobá el sustrato después del evento antes de volver a regar.',
+      };
+    }
+
+    if (maximumTemperature >= 30) {
+      return {
+        icon: 'sunny',
+        title: 'Protegé las plantas del calor',
+        detail:
+          'Se esperan temperaturas altas. Evitá el sol intenso del mediodía y revisá el sustrato en las horas más frescas sin regar por rutina.',
+      };
+    }
+
+    if (minimumTemperature <= 5) {
+      return {
+        icon: 'ac_unit',
+        title: 'Resguardá las especies sensibles al frío',
+        detail:
+          'La temperatura puede bajar durante las próximas horas. Alejá las plantas sensibles de corrientes frías y evitá que las hojas toquen vidrios helados.',
+      };
+    }
+
+    if (current.humidityPercent <= 35) {
+      return {
+        icon: 'humidity_low',
+        title: 'Vigilá la sequedad del ambiente',
+        detail:
+          'La humedad ambiental es baja. Revisá primero el sustrato y agrupá las plantas que requieren más humedad, sin pulverizar por rutina.',
+      };
+    }
+
+    if (current.humidityPercent >= 80) {
+      return {
+        icon: 'humidity_high',
+        title: 'Evitá el exceso de humedad',
+        detail:
+          'La humedad ambiental es alta. Favorecé la ventilación y comprobá que la capa superior del sustrato se haya secado antes de regar.',
+      };
+    }
+
+    if (maximumRainProbability >= 40) {
+      return {
+        icon: 'rainy',
+        title: 'Revisá el pronóstico antes de regar',
+        detail:
+          'Hay posibilidad de lluvia durante las próximas horas. Si tus plantas están al exterior, esperá y comprobá el sustrato antes de agregar agua.',
+      };
+    }
+
+    return {
+      icon: 'eco',
+      title: 'Mantené los cuidados habituales',
+      detail:
+        'No se detectan condiciones meteorológicas que requieran un cambio general. Revisá cada planta y regá solamente si su sustrato lo necesita.',
+    };
   });
   readonly seasonalCare = computed(() => {
     const timeZone = this.location()?.timeZone ?? 'America/Argentina/Buenos_Aires';
