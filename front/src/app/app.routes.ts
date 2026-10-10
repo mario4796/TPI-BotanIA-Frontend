@@ -13,6 +13,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.authRoutes),
   },
   {
+    path: 'terminos-condiciones',
+    loadChildren: () =>
+      import('./features/terms/terms.routes').then((m) => m.termRoutes),
+  },
+  {
+    path: 'politica-privacidad',
+    loadChildren: () =>
+      import('./features/privacy/privacy.routes').then((m) => m.privacyRoutes),
+  },
+  {
     path: '',
     title: 'BotanIA · Panel general',
     loadComponent: () => import('./layouts/app-shell/app-shell').then((m) => m.AppShell),

@@ -39,7 +39,7 @@ export class CreatePlant implements OnDestroy {
   readonly provisionalLoading = signal(false);
   readonly provisionalError = signal(false);
 
-  // Estados para Drag & Drop e IA
+  // Estados para Drag & Drop e IA avanzados de dev
   readonly isDragging = signal(false);
   readonly isAnalyzing = signal(false);
   readonly analysisElapsedSeconds = signal(0);
@@ -49,6 +49,7 @@ export class CreatePlant implements OnDestroy {
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly createdId = signal<string | null>(null);
+
   private readonly plantService = inject(PlantService);
   private readonly plantIdentificationService = inject(PlantIdentificationService);
   private analysisStartedAt: number | null = null;
@@ -59,8 +60,11 @@ export class CreatePlant implements OnDestroy {
   customName = '';
   room = '';
   location = 'Living / Luz indirecta';
-  cultivation = 'Maceta';
-  light = 'Luz indirecta';
+  
+  // Signals para luz y cultivo
+  readonly light = signal('Luz indirecta');
+  readonly cultivation = signal('Maceta');
+
   date = '';
   quantity = 1;
   notes = '';
@@ -76,13 +80,72 @@ export class CreatePlant implements OnDestroy {
   ];
 
   readonly typeLabel = computed(() => (this.registerType() === 'seed' ? 'Semilla' : 'Planta'));
+  
   readonly methodLabel = computed(() =>
     this.registerType() === 'seed'
       ? 'Selección manual'
       : this.identificationMethod() === 'ai'
-        ? 'Identificación con IA'
-        : 'Carga manual',
+      ? 'Identificación con IA'
+      : 'Carga manual',
   );
+
+  // --- FILTROS DE VISIBILIDAD DE LUZ ---
+  readonly showShadowOption = computed(() => {
+    const c = this.cultivation().toLowerCase();
+    return !c.includes('almácigo') && !c.includes('tierra');
+  });
+
+  readonly showIndirectOption = computed(() => {
+    const c = this.cultivation().toLowerCase();
+    return !c.includes('tierra');
+  });
+
+  // --- SELECCIÓN DE CULTIVO CON VALIDACIÓN AUTOMÁTICA DE LUZ ---
+  selectCultivation(type: string): void {
+    this.cultivation.set(type);
+    
+    if ((type === 'Almácigo' || type === 'Tierra directa') && this.light() === 'Sombra') {
+      this.light.set('Luz indirecta');
+    }
+    if (type === 'Tierra directa' && this.light() === 'Luz indirecta') {
+      this.light.set('Sol parcial');
+    }
+  }
+
+  // --- ILUSTRACIÓN DINÁMICA POR TIPO DE CULTIVO ---
+  readonly environmentIllustration = computed(() => {
+    const c = this.cultivation().toLowerCase();
+
+    if (c.includes('almácigo')) {
+      return { 
+        img: '/plants/planta-almacigo.jpg', 
+        title: 'Bandeja de Almácigo', 
+        desc: 'Espacio protegido y cálido para la germinación inicial de semillas.' 
+      };
+    }
+
+    if (c.includes('tierra')) {
+      return { 
+        img: '/plants/planta-tierra-directa.jpg', 
+        title: 'Cultivo en Tierra Directa', 
+        desc: 'Suelo abierto a la intemperie para desarrollo libre de raíces.' 
+      };
+    }
+
+    if (c.includes('jardinera')) {
+      return { 
+        img: '/plants/planta-jardinera.jpg', 
+        title: 'Jardinera de Balcón', 
+        desc: 'Contenedor alargado ideal para galerías, ventanas y balcones.' 
+      };
+    }
+
+    return { 
+      img: '/plants/planta-maceta.jpg', 
+      title: 'Planta en Maceta', 
+      desc: 'Cultivo individual en maceta versátil para cualquier ambiente.' 
+    };
+  });
 
   loadProvisionalPlant(query = this.scientificName || this.commonName): void {
     if (!query.trim()) {
@@ -90,9 +153,11 @@ export class CreatePlant implements OnDestroy {
       this.provisionalError.set(false);
       return;
     }
+
     this.provisionalLoading.set(true);
     this.provisionalError.set(false);
     this.provisionalPlant.set(null);
+
     this.plantService.getProvisionalPlant(query).subscribe({
       next: (plant) => {
         if (!plant) {
@@ -118,16 +183,13 @@ export class CreatePlant implements OnDestroy {
     return this.environment() ? labels[this.environment()!] : 'Sin seleccionar';
   });
 
-  // --- NUEVO: CONFIGURACIÓN DINÁMICA DE PASOS ---
   readonly stepConfig = computed(() => {
     const type = this.registerType();
     const isSeed = type === 'seed';
-
     return {
       list: [
         { id: 'type', label: 'Tipo', value: 1, disabled: false },
         { id: 'ident', label: 'Identificación', value: 2, disabled: !type },
-        // Agregamos Revisión solo si no es semilla
         ...(isSeed
           ? []
           : [{ id: 'review', label: 'Revisión', value: 3, disabled: !this.revision() }]),
@@ -151,7 +213,6 @@ export class CreatePlant implements OnDestroy {
 
   chooseType(type: Exclude<RegisterType, null>): void {
     this.registerType.set(type);
-    // Reiniciamos el método si cambia el tipo
     this.identificationMethod.set(null);
     this.revision.set(false);
     this.analysisResult.set(null);
@@ -160,7 +221,7 @@ export class CreatePlant implements OnDestroy {
 
   startRegistration(type: Exclude<RegisterType, null>): void {
     this.chooseType(type);
-    this.goTo(this.stepConfig().values.ident); // Navega inteligente al paso 2
+    this.goTo(this.stepConfig().values.ident);
   }
 
   goTo(step: number): void {
@@ -168,7 +229,6 @@ export class CreatePlant implements OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // --- Lógica de Manejo de Archivos (Drag & Drop) ---
   onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
@@ -201,7 +261,6 @@ export class CreatePlant implements OnDestroy {
     if (this.isAnalyzing()) {
       return;
     }
-
     if (this.analysisResult()) {
       this.commonName = '';
       this.scientificName = '';
@@ -218,7 +277,6 @@ export class CreatePlant implements OnDestroy {
       this.analysisError.set('El formato debe ser JPG, PNG o WEBP.');
       return;
     }
-
     if (file.size > 12 * 1024 * 1024) {
       this.selectedFile.set(null);
       this.previewUrl.set(null);
@@ -252,7 +310,6 @@ export class CreatePlant implements OnDestroy {
     this.revision.set(false);
   }
 
-  // --- Transiciones ---
   onAnalyzeWithAi(): void {
     const photo = this.selectedFile();
     if (!photo || this.isAnalyzing()) {
@@ -263,6 +320,7 @@ export class CreatePlant implements OnDestroy {
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
+
     const analysisStartedAt = performance.now();
     this.analysisStartedAt = analysisStartedAt;
     this.analysisTimer = setInterval(() => {
@@ -299,14 +357,12 @@ export class CreatePlant implements OnDestroy {
     this.identificationMethod.set('manual');
     this.revision.set(true);
     this.loadProvisionalPlant();
-    // Sincronizamos la ubicación inicial con el ambiente (room) si aún no se definió
     if (this.location && !this.room) {
       this.room = this.location;
     }
     if (this.registerType() === 'plant') {
       this.revision.set(true);
     }
-    // Lógica dinámica: Semilla va a Entorno, Planta va a Revisión
     this.goTo(
       this.registerType() === 'seed'
         ? this.stepConfig().values.env
@@ -329,12 +385,13 @@ export class CreatePlant implements OnDestroy {
         scientificName: this.scientificName.trim() || 'Sin identificar',
         locationName: this.room,
         environment,
-        potType: this.cultivation,
+        potType: this.cultivation(),
         imageUrl: '/plants/seedling.png',
         acquiredAt: this.date || undefined,
         notes: this.notes.trim() || undefined,
         quantity: Math.max(1, Number(this.quantity) || 1),
       };
+
       this.plantService.createSeed(request).subscribe({
         next: (seed) => this.completeCreate(seed.id),
         error: () => this.failCreate(),
@@ -346,7 +403,7 @@ export class CreatePlant implements OnDestroy {
       name: this.customName.trim() || this.commonName.trim() || 'Planta sin nombre',
       lifecycleStage: 'juvenile',
       environment,
-      potType: this.cultivation,
+      potType: this.cultivation(),
       acquiredAt: this.date || undefined,
       notes: this.notes.trim() || undefined,
       commonName: this.commonName.trim() || this.customName.trim() || 'Planta sin identificar',
@@ -354,6 +411,7 @@ export class CreatePlant implements OnDestroy {
       locationName: this.room,
       imageUrl: this.previewUrl() ?? '/plants/potted-plant.png',
     };
+
     this.plantService.createPlant(request).subscribe({
       next: (plant) => this.completeCreate(plant.id),
       error: () => this.failCreate(),
@@ -376,8 +434,8 @@ export class CreatePlant implements OnDestroy {
     this.customName = '';
     this.room = '';
     this.location = 'Living / Luz indirecta';
-    this.cultivation = 'Maceta';
-    this.light = 'Luz indirecta';
+    this.cultivation.set('Maceta');
+    this.light.set('Luz indirecta');
     this.date = '';
     this.quantity = 1;
     this.notes = '';
@@ -430,7 +488,6 @@ export class CreatePlant implements OnDestroy {
         return 'No se pudo conectar con BotanIA. Verificá que el backend esté iniciado.';
       }
     }
-
     return 'No se pudo analizar la imagen. Volvé a intentarlo.';
   }
 }

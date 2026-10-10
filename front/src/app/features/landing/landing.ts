@@ -1,11 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TermsModalComponent } from '../terms-modal/terms-modal';
-import { PrivacyModalComponent } from '../privacy-modal/privacy-modal';
+
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, TermsModalComponent, PrivacyModalComponent],
+  imports: [RouterLink ],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })
