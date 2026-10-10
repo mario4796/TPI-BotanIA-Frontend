@@ -1,92 +1,43 @@
 <a class="skip-link" href="#main-content">Ir al contenido</a>
+
 <div class="app-layout">
   <aside class="sidebar">
     <a class="brand" routerLink="/inicio" aria-label="BotanIA, ir al inicio">
-      <img
-        class="theme-logo--dark"
-        src="/logos/Botania-logo - modo oscuro.svg"
-        alt="BotanIA"
-        width="2803"
-        height="1082"
-      />
-      <img
-        class="theme-logo--light"
-        src="/logos/Botania-logo - modo claro.svg"
-        alt="BotanIA"
-        width="2428"
-        height="937"
-      />
+      <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
+      <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2428" height="937" />
     </a>
-
-    <button
-      class="theme-toggle mobile-theme-toggle"
-      type="button"
-      (click)="themeService.toggle()"
-      [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-      [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-    >
-      <span class="material-symbols-outlined" aria-hidden="true">{{
-        themeService.isDark() ? 'light_mode' : 'dark_mode'
-      }}</span>
+    
+    <button class="theme-toggle mobile-theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+      <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
     </button>
 
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
-        <a
-          [routerLink]="item.path"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-        >
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
           <span class="material-symbols-outlined nav-icon" aria-hidden="true">{{ item.icon }}</span>
           <span class="nav-text">{{ item.label }}</span>
         </a>
       }
     </nav>
 
-    <img
-      class="sidebar-shelf"
-      src="/illustrations/plant-shelf.svg"
-      alt=""
-      width="220"
-      height="180"
-      aria-hidden="true"
-    />
+    <img class="sidebar-shelf" src="/illustrations/plant-shelf.svg" alt="" width="220" height="180" aria-hidden="true" />
 
-    <a
-      routerLink="/perfil"
-      routerLinkActive="active"
-      class="profile-link"
-      aria-label="Ir a Mi perfil de Julián Álvarez"
-    >
+    <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
       <img class="avatar" src="/profle/julian-alvarez-profile.png" alt="" width="96" height="96" />
-      <span class="profile-summary"><strong>Julián Álvarez</strong><small>Mi perfil</small></span>
-      <span class="profile-arrow material-symbols-outlined" aria-hidden="true"
-        >arrow_forward_ios</span
-      >
+      <span class="profile-summary">
+        <strong>Julián Álvarez</strong>
+        <small>Mi perfil</small>
+      </span>
+      <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
     </a>
   </aside>
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
-      <p-breadcrumb
-        styleClass="app-breadcrumb"
-        [home]="breadcrumbHome"
-        [model]="breadcrumbItems()"
-        homeAriaLabel="Ir al inicio"
-      />
+      <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
       <div class="topbar-actions">
-        <button
-          class="theme-toggle"
-          type="button"
-          (click)="themeService.toggle()"
-          [attr.aria-label]="
-            themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
-          "
-          [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">{{
-            themeService.isDark() ? 'light_mode' : 'dark_mode'
-          }}</span>
+        <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+          <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
           <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
         </button>
         <app-weather-widget />
@@ -96,36 +47,36 @@
   </main>
 
   <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
-    @for (item of mobileNavigation; track item.path) {
-      <a
-        [routerLink]="item.path"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-        (click)="closeMobileMenu()"
-      >
-        <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
-        <span>{{ item.label }}</span>
-      </a>
-    }
-    <button
-      type="button"
-      [class.active]="mobileMenuOpen() || moreMenuActive()"
-      [attr.aria-expanded]="mobileMenuOpen()"
-      aria-controls="mobile-more-menu"
-      (click)="toggleMobileMenu()"
-    >
+    <a [routerLink]="mobileNavigation[0].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[0].icon }}</span>
+      <span>{{ mobileNavigation[0].label }}</span>
+    </a>
+
+    <a [routerLink]="mobileNavigation[1].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[1].icon }}</span>
+      <span>{{ mobileNavigation[1].label }}</span>
+    </a>
+
+    <a routerLink="/diagnostico" routerLinkActive="active" class="mobile-camera-center-btn" aria-label="Identificar planta con cámara" (click)="closeMobileMenu()">
+      <div class="camera-fab">
+        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+      </div>
+      <span>Cámara</span>
+    </a>
+
+    <a [routerLink]="mobileNavigation[2].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[2].icon }}</span>
+      <span>{{ mobileNavigation[2].label }}</span>
+    </a>
+
+    <button type="button" [class.active]="mobileMenuOpen() || moreMenuActive()" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-more-menu" (click)="toggleMobileMenu()">
       <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
       <span>Más</span>
     </button>
   </nav>
 
   @if (mobileMenuOpen()) {
-    <button
-      class="mobile-menu-backdrop"
-      type="button"
-      aria-label="Cerrar menú Más"
-      (click)="closeMobileMenu()"
-    ></button>
+    <button class="mobile-menu-backdrop" type="button" aria-label="Cerrar menú Más" (click)="closeMobileMenu()"></button>
     <section id="mobile-more-menu" class="mobile-more-menu" aria-label="Más opciones">
       <header>
         <strong>Más opciones</strong>
@@ -133,6 +84,11 @@
           <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       </header>
+      
+      <a routerLink="/dispositivos" routerLinkActive="active" (click)="closeMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+        <span><strong>Dispositivos</strong><small>Sensores y automatización</small></span>
+      </a>
       <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()">
         <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
         <span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span>

@@ -414,6 +414,9 @@ h1 {
   .plants-grid {
     grid-template-columns: 1fr;
   }
+  .header-actions .recreational-button {
+    display: none;
+  }
 }
 @media (max-width: 520px) {
   .summary-grid {
