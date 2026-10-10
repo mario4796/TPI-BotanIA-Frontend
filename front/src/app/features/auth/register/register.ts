@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
@@ -7,7 +7,7 @@ import { AuthService } from '../auth.service';
 import { AuthStore } from '../auth.store';
 import { TermsModalComponent } from '../../terms-modal/terms-modal';
 import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
-
+import { CustomValidators } from '../../../utils/validators'
 @Component({
   imports: [CommonModule, FormsModule, RouterLink, RouterModule, TermsModalComponent, PrivacyModalComponent],
   selector: 'app-register',
@@ -19,9 +19,10 @@ export class Register {
   private readonly router = inject(Router);
   private readonly authStore = inject(AuthStore);
 
-  // Signals para controlar los modales legales
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
+  readonly showPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
 
   onTermsAcceptedFromModal(): void {
     this.updateField('termsAccepted', true);
@@ -31,7 +32,14 @@ export class Register {
     this.updateField('privacyAccepted', true);
   }
 
-  // Estado reactivo moderno con Signals
+  togglePasswordVisibility(): void {
+    this.showPassword.update(value => !value);
+  }
+
+  toggleConfirmPasswordVisibility(): void {
+    this.showConfirmPassword.update(value => !value);
+  }
+
   readonly formData = signal({
     firstName: '',
     lastName: '',
@@ -47,31 +55,35 @@ export class Register {
   });
 
   readonly isLoading = signal(false);
-  readonly errorMessage = signal('');
   readonly hasAttemptedSubmit = signal(false);
 
-  // Método para actualizar los campos individualmente desde la plantilla si es necesario
+  // Computed signals puros para validar cada campo en tiempo real
+  readonly isEmailValid = computed(() => CustomValidators.isValidEmail(this.formData().email));
+  readonly isPhoneValid = computed(() => CustomValidators.isValidPhone(this.formData().phone));
+  readonly isBirthDateValid = computed(() => {
+    const val = this.formData().birthDate;
+    return CustomValidators.isValidBirthDate(val) && CustomValidators.isOlderThan10Years(val);
+  });
+
   updateField(field: string, value: any) {
     this.formData.update(current => ({ ...current, [field]: value }));
   }
 
   onSubmit(form: NgForm): void {
     this.hasAttemptedSubmit.set(true);
-    this.errorMessage.set('');
 
     const data = this.formData();
 
-    if (!data.termsAccepted || !data.privacyAccepted) {
-      return;
-    }
-
-    if (form.invalid) {
-      this.errorMessage.set('Por favor, completá todos los campos obligatorios.');
-      return;
-    }
-
-    if (data.password !== data.confirmPassword) {
-      this.errorMessage.set('Las contraseñas no coinciden.');
+    // Validar formulario general, emails, teléfono y edad mayor a 10 años
+    if (
+      form.invalid || 
+      !this.isEmailValid() || 
+      !this.isPhoneValid() || 
+      !this.isBirthDateValid() ||
+      data.password !== data.confirmPassword || 
+      !data.termsAccepted || 
+      !data.privacyAccepted
+    ) {
       return;
     }
 
@@ -91,7 +103,6 @@ export class Register {
       },
       error: (err: Error) => {
         console.error(err);
-        this.errorMessage.set('Hubo un error al crear la cuenta. Intentá de nuevo.');
         this.isLoading.set(false);
       }
     });
