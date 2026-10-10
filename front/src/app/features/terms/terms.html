@@ -1,0 +1,70 @@
+<div class="terms-container">
+    <header class="modal-header">
+        <div class="header-brand-area">
+            <a routerLink="/" class="brand-link" aria-label="BotanIA, volver al inicio">
+                <img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" class="legal-brand-logo" width="120" />
+            </a>
+            <p class="eyebrow">MARCO LEGAL Y CONDICIONES DE USO</p>
+            <h2>Términos y Condiciones de BotanIA</h2>
+        </div>
+    </header>
+    <main class="terms-content">
+        @for (section of sections; track section.title; let idx = $index) {
+        <section class="terms-section">
+            <h2>{{ section.title }}</h2>
+
+            <!-- Renderizado especial para párrafos con negritas o enlaces en secciones clave -->
+            @if (idx === 0) {
+            <p>BotanIA es una plataforma web desarrollada en el marco del Trabajo Práctico Integrador (TPI) de la
+                Tecnicatura en Desarrollo de Aplicaciones Web de la <strong>Universidad Nacional de La Matanza
+                    (UNLaM)</strong>, Departamento de Ingeniería e Investigaciones Tecnológicas.</p>
+            <p>El proyecto tiene una finalidad académica y busca facilitar el cuidado de plantas domésticas mediante
+                herramientas digitales, información climática e inteligencia artificial. La participación en el proyecto
+                académico no implica, por sí sola, que la Universidad sea titular comercial de la plataforma.</p>
+            <p><strong>Contacto:</strong> [Pendiente de definir].</p>
+            } @else if (idx === 4) {
+            <p>Las identificaciones de especies, interpretaciones visuales y recomendaciones generadas mediante
+                inteligencia artificial tienen carácter <strong>orientativo</strong>.</p>
+            <p>Los resultados pueden ser incompletos, inexactos o erróneos debido a la calidad de las fotografías, la
+                información disponible y las limitaciones de los modelos utilizados.</p>
+            <p>Las recomendaciones no garantizan la recuperación, supervivencia ni desarrollo adecuado de una planta. El
+                usuario deberá evaluar las condiciones reales de cada ejemplar antes de aplicar las sugerencias.</p>
+            <p>Se recomienda considerar factores como el drenaje, el tipo de sustrato, la exposición solar, la humedad y
+                las características particulares de cada planta.</p>
+            } @else if (idx === 9) {
+            <p>BotanIA puede tratar datos relacionados con las cuentas de los usuarios, fotografías de plantas,
+                información de ubicación, historiales de cuidados e identificadores o mediciones de dispositivos IoT.
+            </p>
+            <p>El tratamiento de datos personales deberá ajustarse a la legislación aplicable y a la Política de
+                Privacidad de la plataforma, que deberá informar las finalidades del tratamiento, los proveedores
+                involucrados, las medidas de protección y los derechos de los usuarios.</p>
+            <p><strong>Política de Privacidad: </strong> <a routerLink="/politica-privacidad"
+                    class="inline-link">Consultar Política de Privacidad</a></p>
+            <p>Estos Términos y Condiciones no sustituyen la Política de Privacidad ni la información que deba
+                proporcionarse conforme a la normativa de protección de datos personales.</p>
+            } @else if (idx === 13) {
+            <p>Para consultas relacionadas con BotanIA, estos términos o el funcionamiento de la plataforma, se
+                habilitará un canal de contacto del proyecto.</p>
+            <p><strong>Correo electrónico:</strong> [Pendiente de definir].</p>
+            } @else {
+            @for (p of section.paragraphs; track p) {
+            <p>{{ p }}</p>
+            }
+            }
+
+            @if (section.listItems) {
+            <ul>
+                @for (item of section.listItems; track item) {
+                <li>{{ item }}</li>
+                }
+            </ul>
+            }
+        </section>
+        }
+
+        <footer class="terms-footer">
+            <p>Última actualización: {{ lastUpdated }}</p>
+            <a (click)="goBack()" class="back-link">← Volver atrás</a>
+        </footer>
+    </main>
+</div>
