@@ -18,7 +18,7 @@ interface FAQCategory {
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   templateUrl: './help.html',
   styleUrl: './help.css',
 })

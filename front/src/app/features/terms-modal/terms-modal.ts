@@ -11,7 +11,7 @@ interface TermsSection {
 @Component({
   selector: 'app-terms-modal',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './terms-modal.html',
   styleUrl: './terms-modal.css'
 })
