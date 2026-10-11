@@ -22,6 +22,8 @@
   flex: none;
   margin-left: auto;
   padding: 8px 12px;
+  min-width: 82px;
+  justify-content: center;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
@@ -33,7 +35,7 @@
 .analysis-duration .material-symbols-outlined {
   font-size: 16px;
 }
-.step-heading > span {
+.step-number {
   display: grid;
   place-items: center;
   width: 39px;
@@ -43,6 +45,7 @@
   background: var(--accent-surface);
   color: var(--accent-text);
   font-size: 12px;
+  font-weight: 700;
 }
 .step-heading h2 {
   margin: 0 0 6px;

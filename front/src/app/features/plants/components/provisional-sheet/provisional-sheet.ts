@@ -11,8 +11,21 @@ export class ProvisionalSheet {
   @Input() analysisResult: PlantIdentificationResponse | null = null;
   @Input() photoPreview: string | null = null;
   @Input() analysisDurationSeconds: number | null = null;
+  @Input() stepNumber = 3;
   @Output() continuar = new EventEmitter<void>();
   @Output() nameChanged = new EventEmitter<string>();
+
+  get formattedAnalysisDuration(): string {
+    if (this.analysisDurationSeconds === null || Number.isNaN(this.analysisDurationSeconds)) {
+      return '';
+    }
+
+    const rounded = this.analysisDurationSeconds % 1 === 0
+      ? this.analysisDurationSeconds.toFixed(0)
+      : this.analysisDurationSeconds.toFixed(1);
+
+    return `${rounded} s`;
+  }
 
   onContinuar(): void {
     this.continuar.emit();

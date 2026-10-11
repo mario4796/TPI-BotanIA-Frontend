@@ -26,4 +26,12 @@ describe('ProvisionalSheet', () => {
     const duration = fixture.nativeElement.querySelector('.analysis-duration');
     expect(duration.textContent).toContain('46.2 s');
   });
+
+  it('formats the step counter as a zero-padded two-digit value', () => {
+    fixture.componentRef.setInput('stepNumber', 3);
+    fixture.detectChanges();
+
+    const step = fixture.nativeElement.querySelector('.step-number');
+    expect(step.textContent.trim()).toBe('03');
+  });
 });

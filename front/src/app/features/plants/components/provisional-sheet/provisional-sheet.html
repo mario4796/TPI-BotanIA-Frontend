@@ -1,17 +1,16 @@
 <div class="ficha-container">
 
-  <!-- Encabezado del Paso 03 (Igual al Paso 02) -->
   <div class="step-heading">
-    <span>03</span>
+    <span class="step-number" aria-label="Paso {{ stepNumber }}">{{ stepNumber.toString().padStart(2, '0') }}</span>
     <div class="step-heading-copy">
       <h2>Ficha provisoria</h2>
       <p>Verificá la especie detectada y sus requerimientos antes de continuar.</p>
     </div>
-    @if (analysisDurationSeconds !== null) {
-    <span class="analysis-duration" aria-label="Tiempo de análisis">
-      <span class="material-symbols-outlined" aria-hidden="true">timer</span>
-      {{ analysisDurationSeconds }} s
-    </span>
+    @if (formattedAnalysisDuration) {
+      <span class="analysis-duration" aria-label="Tiempo de análisis: {{ formattedAnalysisDuration }}">
+        <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+        {{ formattedAnalysisDuration }}
+      </span>
     }
   </div>
 

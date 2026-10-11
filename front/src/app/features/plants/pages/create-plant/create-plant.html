@@ -223,7 +223,8 @@
                 <app-provisional-sheet 
                   [analysisResult]="analysisResult()" 
                   [photoPreview]="previewUrl()" 
-                  [analysisDurationSeconds]="analysisDurationSeconds()" 
+                  [analysisDurationSeconds]="analysisDurationSeconds()"
+                  [stepNumber]="3"
                   (continuar)="goTo(stepConfig().values.env)">
                 </app-provisional-sheet>
               </div>
