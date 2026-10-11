@@ -27,12 +27,25 @@
 
             <div class="diagnosis-action-bar">
               <!-- Botón con estilo similar al "Rehacer diagnóstico" pero enfocado en brotar -->
-              <button class="btn-redo-diagnosis text-cyan border-cyan" (click)="registrarBrote()">
-                <span class="material-symbols-outlined text-sm">psychiatry</span>
-                ¡Ya brotó! (Pasar a Planta)
+              <button
+                class="btn-redo-diagnosis text-cyan border-cyan"
+                type="button"
+                [disabled]="convirtiendo()"
+                (click)="registrarBrote()"
+              >
+                <span class="material-symbols-outlined text-sm">
+                  {{ convirtiendo() ? 'hourglass_top' : 'psychiatry' }}
+                </span>
+                {{ convirtiendo() ? 'Convirtiendo...' : '¡Ya brotó! (Pasar a Planta)' }}
               </button>
             </div>
           </div>
+
+          @if (errorConversion()) {
+            <p class="conversion-error" role="alert">
+              No se pudo pasar la semilla a planta. Revisá tu conexión e intentá de nuevo.
+            </p>
+          }
 
           <p class="plant-desc">
             <strong>Ubicación:</strong> {{ semillaInput().ubicacion }} <br />

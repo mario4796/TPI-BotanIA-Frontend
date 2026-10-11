@@ -21,6 +21,8 @@ export class PlantDetail implements OnInit {
   readonly loading = signal(true);
   readonly notFound = signal(false);
   readonly loadError = signal(false);
+  readonly convertingSeed = signal(false);
+  readonly seedConversionError = signal(false);
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -42,13 +44,21 @@ export class PlantDetail implements OnInit {
 
   convertSeedToPlant(): void {
     const seedId = this.seed()?.id;
-    if (!seedId) {
+    if (!seedId || this.convertingSeed()) {
       return;
     }
-    this.plantService.convertSeedToPlant(seedId).subscribe((plant) => {
-      if (plant) {
+
+    this.convertingSeed.set(true);
+    this.seedConversionError.set(false);
+    this.plantService.convertSeedToPlant(seedId).subscribe({
+      next: (plant) => {
+        this.convertingSeed.set(false);
         this.loadRegistration(plant.id);
-      }
+      },
+      error: () => {
+        this.convertingSeed.set(false);
+        this.seedConversionError.set(true);
+      },
     });
   }
 
