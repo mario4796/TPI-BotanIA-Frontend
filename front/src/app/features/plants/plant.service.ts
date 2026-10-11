@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
-import { Observable, delay, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, delay, of, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import {
   CreatePlantRequest,
   CreateSeedRequest,
@@ -48,6 +50,8 @@ const MOCK_OWNER_ID = 'user-demo';
   providedIn: 'root',
 })
 export class PlantService {
+  private readonly http = inject(HttpClient);
+  private readonly seedsApiUrl = `${environment.apiUrl}/plants/seeds`;
   private readonly mockedPlants: MockPlantRecord[] = this.createInitialPlants();
   private readonly mockedSeeds = new Map<string, SeedSheetData>([
     [
@@ -250,30 +254,17 @@ export class PlantService {
     return of(true).pipe(delay(RESPONSE_DELAY_MS));
   }
 
-  convertSeedToPlant(id: string): Observable<Plant | undefined> {
+  convertSeedToPlant(id: string): Observable<Plant> {
     const seed = this.findSeed(id);
-    if (!seed) {
-      return of(undefined).pipe(delay(RESPONSE_DELAY_MS));
-    }
-
-    const commonName = seed.nombre;
-    const plantRequest: CreatePlantRequest = {
-      name: commonName,
-      lifecycleStage: 'seedling',
-      environment: seed.environment ?? 'indoor',
-      potType: seed.potType,
-      acquiredAt: seed.fechaSiembra,
-      notes: seed.notas,
-      commonName,
-      scientificName: seed.nombreCientifico,
-      category: seed.nombreCientifico.toLocaleLowerCase().includes('lycopersicum')
-        ? 'Vegetales'
-        : this.categoryFor(commonName),
-      locationName: seed.ubicacion,
-      imageUrl: seed.imagenUrl,
-    };
-    this.mockedSeeds.delete(seed.id);
-    return this.createPlant(plantRequest);
+    return this.http
+      .post<Plant>(`${this.seedsApiUrl}/${encodeURIComponent(id)}/convert`, null)
+      .pipe(
+        tap((plant) => {
+          if (seed) {
+            this.cacheConvertedSeed(seed, plant);
+          }
+        }),
+      );
   }
 
   getRecreationalDiagnosis(): Observable<RecreationalDiagnosisResult> {
@@ -602,6 +593,36 @@ export class PlantService {
         esHoy: this.isToday(task.scheduledAt),
       })),
     };
+  }
+
+  private cacheConvertedSeed(seed: SeedSheetData, plant: Plant): void {
+    const category = seed.nombreCientifico.toLocaleLowerCase().includes('lycopersicum')
+      ? 'Vegetales'
+      : this.categoryFor(seed.nombre);
+
+    this.mockedPlants.unshift({
+      plant,
+      species: {
+        commonName: seed.nombre,
+        scientificName: seed.nombreCientifico,
+        category,
+        imageUrl: seed.imagenUrl,
+        description: `${seed.nombre} registrada al confirmar su brote. Los cuidados son orientativos.`,
+        light: {
+          type: seed.environment === 'outdoor' ? 'Exterior' : 'Luz indirecta',
+          detail: 'Ajustá la exposición según la respuesta de la planta.',
+          percentage: 50,
+        },
+        idealMoisture: 'Sin datos',
+        tags: `${seed.nombreCientifico} • ${category}`,
+      },
+      healthStatus: 'Sin diagnóstico',
+      moisture: null,
+      sensor: { connected: false },
+      tasks: [],
+      timeline: [],
+    });
+    this.mockedSeeds.delete(seed.id);
   }
 
   private findPlantRecord(id: string): MockPlantRecord | undefined {

@@ -20,6 +20,8 @@
       [semillaInput]="seedData"
       (wateringConfirmed)="confirmSeedWatering()"
       (sprouted)="convertSeedToPlant()"
+      [convirtiendo]="convertingSeed()"
+      [errorConversion]="seedConversionError()"
     />
   } @else if (plant(); as plantData) {
     <app-plant-sheet [plantaActual]="plantData" />
