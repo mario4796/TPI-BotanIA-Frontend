@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Location } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 interface PrivacySection {
   title: string;
@@ -13,7 +14,7 @@ interface PrivacySection {
 @Component({
   selector: 'app-privacy',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './privacy.html',
   styleUrl: './privacy.css',
 })

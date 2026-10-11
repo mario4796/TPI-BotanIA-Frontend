@@ -66,12 +66,21 @@ h2 {
   transition: border-color 0.3s ease;
 }
 
+.input-group input::placeholder {
+  color: var(--muted);
+}
+
+/* --- COMIENZO DE AJUSTE PARA FOCO Y ERROR --- */
+
+/* Estilo normal del input cuando está focuseado */
 .input-group input:focus {
   border-bottom-color: var(--cyan, #38bdf8);
 }
 
-.input-group input::placeholder {
-  color: var(--muted);
+/* Estilo visual cuando el campo es inválido y ha sido tocado o enviado */
+.input-group input.ng-invalid.ng-touched,
+.input-group input.ng-invalid.ng-submitted {
+  border-bottom-color: #ef4444; /* Color rojo */
 }
 
 .input-icon {
@@ -82,6 +91,26 @@ h2 {
   color: var(--muted, #819180);
   font-size: 18px;
   pointer-events: none;
+  transition: color 0.3s ease;
+}
+
+/* El ícono también se pone rojo si el campo es inválido */
+.input-group input.ng-invalid.ng-touched ~ .input-icon,
+.input-group input.ng-invalid.ng-submitted ~ .input-icon {
+  color: #ef4444; /* Color rojo */
+}
+
+/* --- FIN DE AJUSTE --- */
+
+.password-toggle {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.field-error {
+  margin-top: 6px;
+  color: #f87171;
+  font-size: 11px;
 }
 
 .form-options {
@@ -123,7 +152,6 @@ h2 {
   transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-
 .switch-text {
   margin-top: 24px;
   color: var(--muted);
@@ -144,9 +172,8 @@ h2 {
   flex-direction: column;
   justify-content: center;
   padding: 0 80px 60px;
-  background: 
-    linear-gradient(140deg, rgba(24, 44, 27, 0.65) 0%, rgba(13, 23, 15, 0.78) 100%),
-    url('/login&register/imagen-login.jpg') center/cover no-repeat;
+  background: linear-gradient(140deg, rgba(24, 44, 27, 0.65) 0%, rgba(13, 23, 15, 0.78) 100%),
+              url('/login&register/imagen-login.jpg') center/cover no-repeat;
 }
 
 .overlay-panel * {

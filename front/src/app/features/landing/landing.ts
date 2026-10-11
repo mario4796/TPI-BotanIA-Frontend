@@ -1,17 +1,58 @@
-import { Component, signal } from '@angular/core';
+import { Component, AfterViewInit, signal, ElementRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+gsap.registerPlugin(ScrollTrigger);
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink ],
+  imports: [RouterLink],
   templateUrl: './landing.html',
   styleUrls: ['./landing.css', './landing-illustrations.css'],
 })
-export class Landing {
+export class Landing implements AfterViewInit {
+  private readonly elementRef = inject(ElementRef);
+
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
+
+  ngAfterViewInit(): void {
+    const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
+    
+    cards.forEach((card: HTMLElement, index: number) => {
+      // Definimos la dirección de entrada según el índice para variar (izquierda, abajo, derecha)
+      let startX = 0;
+      let startY = 60; // Por defecto desde abajo
+
+      const positionMod = index % 3;
+      if (positionMod === 0) {
+        startX = -70; // Entra desde la izquierda
+        startY = 0;
+      } else if (positionMod === 2) {
+        startX = 70;  // Entra desde la derecha
+        startY = 0;
+      }
+
+      gsap.fromTo(
+        card,
+        { opacity: 0, x: startX, y: startY },
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          duration: 1.4, // Más lento y suave
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 88%',
+            toggleActions: 'play none none none',
+          },
+        }
+      );
+    });
+  }
 
   scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });

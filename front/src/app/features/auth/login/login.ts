@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { LoginRequest } from '../auth.model';
@@ -16,7 +16,7 @@ export class Login {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly authStore = inject(AuthStore);
-  // Estado local para los inputs[cite: 2]
+
   formData = {
     email: '',
     password: '',
@@ -25,11 +25,23 @@ export class Login {
 
   isLoading = false;
   errorMessage = '';
+  showPassword = false;
+  submitted = false;
 
-  onSubmit(): void {
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+  onSubmit(form: NgForm): void {
+    this.submitted = true;
+
+    if (form.invalid) {
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
-
+    
     const request: LoginRequest = {
       email: this.formData.email,
       password: this.formData.password
@@ -37,11 +49,8 @@ export class Login {
 
     this.authService.login(request).subscribe({
       next: (response) => {
-        // Delegamos el guardado de los tokens y el estado al Store global
         this.authStore.setSession(response.token, response.user, this.formData.rememberMe);
-        
         this.isLoading = false;
-        // Redirección a la vista principal tras autenticarse
         this.router.navigate(['/inicio']);
       },
       error: (err: Error) => {
