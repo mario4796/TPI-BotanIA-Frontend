@@ -315,6 +315,10 @@
   transform: none;
 }
 
+:host-context([data-theme='light']) .btn-primary-action {
+  color: #ffffff;
+}
+
 /* Animaciones y utilidades */
 .status-dot {
   width: 8px;

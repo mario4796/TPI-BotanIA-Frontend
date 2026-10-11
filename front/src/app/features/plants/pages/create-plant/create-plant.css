@@ -182,7 +182,7 @@ h1 {
 .step-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 17px;
 }
 
 /* ========================================================
@@ -910,6 +910,58 @@ h1 {
   background: transparent;
   color: #aab8a5;
   cursor: pointer;
+}
+
+
+.seed-info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 18px;
+  /* Fondo y borde con un ligero tono cian/azul para diferenciarlo de los carteles genéricos */
+  background: rgba(104, 182, 203, 0.06); 
+  border: 1px dashed rgba(104, 182, 203, 0.3);
+  border-radius: 12px;
+}
+
+.seed-info-icon {
+  /* Color cian de BotaniA */
+  color: #68b6cb; 
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.seed-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px; /* Separación controlada entre título y texto */
+}
+
+.seed-info-content strong {
+  display: block;
+  color: #68b6cb; /* Resalta en cian */
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.seed-info-content p {
+  margin: 0; /* Quita el margen que te rompía el diseño antes */
+  color: #879589; /* El mismo gris verdoso apagado que usás en tu UI */
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.seed-info-content p strong {
+  /* Para que los <strong> dentro del párrafo (Interior, Luz Indirecta) se vean en blanco/claro */
+  display: inline;
+  color: #edf2e9; 
+  font-weight: 600;
+}
+
+:host-context([data-theme='light']) .seed-info-content p strong {
+  
+   color: #68b6cb;
 }
 
 /* ========================================================

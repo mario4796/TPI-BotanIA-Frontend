@@ -202,6 +202,11 @@
   font-size: 13.5px;
   line-height: 1.6;
 }
+.success-card .seed-info-box {
+  width: 100%;
+  margin: 20px 0 0;
+  text-align: left;
+}
 .success-actions {
   display: flex;
   flex-wrap: wrap;
