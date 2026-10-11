@@ -180,6 +180,17 @@
   background-color: rgba(56, 189, 248, 0.15);
 }
 
+.btn-redo-diagnosis:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.conversion-error {
+  color: var(--b-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
 .plant-desc {
   font-size: 0.95rem;
   color: var(--b-text-muted);
@@ -315,6 +326,10 @@
   transform: none;
 }
 
+:host-context([data-theme='light']) .btn-primary-action {
+  color: #ffffff;
+}
+
 /* Animaciones y utilidades */
 .status-dot {
   width: 8px;
@@ -337,3 +352,191 @@
 .text-cyan { color: var(--b-cyan); }
 .text-amber { color: var(--b-amber); }
 .w-full { width: 100%; }
+
+
+/* ==========================================================================
+   LÍNEA DE TIEMPO DE GERMINACIÓN (TIMELINE)
+   ========================================================================== */
+
+/* --- 1. VARIABLES - MODO CLARO (POR DEFECTO) --- */
+.timeline-container {
+  /* Línea conectora base */
+  --tl-line: #cbd5e1;
+
+  /* Círculo base (Futuro) */
+  --tl-marker-bg: #f8fafc;
+  --tl-marker-border: #94a3b8;
+  --tl-icon-color: #64748b;
+
+  /* Textos (Oscuros para asegurar lectura) */
+  --tl-heading: #0f172a;
+  --tl-text: #475569;
+  --tl-date: #64748b;
+  --tl-future-text: #64748b;
+
+  /* Paso COMPLETADO (Cian estándar) */
+  --tl-cyan: #0891b2;
+  --tl-cyan-bg: #e0f2fe;
+
+  /* Paso ACTUAL - MODO CLARO (Invertido: Fondo sólido azul, ícono blanco) */
+  --tl-active: #0284c7;
+  --tl-active-bg: #0284c7;  /* Fondo sólido */
+  --tl-active-icon: #ffffff; /* Ícono blanco */
+  --tl-active-text: #0f172a; /* Título bien negro para que se lea perfecto */
+  --tl-pulse: 2, 132, 199;
+
+  padding-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- 2. VARIABLES - MODO OSCURO --- */
+:host-context([data-theme='dark']) .timeline-container,
+:host-context(.dark) .timeline-container {
+    --tl-line: #334155;
+    --tl-marker-bg: #1e293b;
+    --tl-marker-border: #334155;
+    --tl-icon-color: #64748b;
+
+    --tl-heading: #e2e8f0;
+    --tl-text: #94a3b8;
+    --tl-date: #64748b;
+    --tl-future-text: #64748b;
+
+    --tl-cyan: #06b6d4;
+    --tl-cyan-bg: rgba(6, 182, 212, 0.15);
+
+    /* Paso ACTUAL - MODO OSCURO (Se mantiene el diseño original) */
+    --tl-active: #22d3ee;
+    --tl-active-bg: rgba(34, 211, 238, 0.25); /* Fondo transparente */
+    --tl-active-icon: #22d3ee; /* Ícono cian */
+    --tl-active-text: #e2e8f0; /* Título blanco */
+    --tl-pulse: 34, 211, 238;
+}
+
+/* --- 3. MAQUETACIÓN Y DISEÑO --- */
+
+.timeline-card {
+  margin-top: 0.8rem;
+}
+
+.timeline-step {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+/* La línea conecta los bordes de los círculos sin cruzarlos */
+.timeline-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  left: 17px;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--tl-line);
+  z-index: 1;
+  transition: background-color 0.3s ease;
+}
+
+/* Línea conectada para pasos ya completados */
+.timeline-step.completed::before {
+  background-color: var(--tl-cyan);
+}
+
+/* El círculo del ícono (Estado Futuro por defecto) */
+.timeline-marker {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--tl-marker-bg);
+  color: var(--tl-icon-color);
+  border: 2px solid var(--tl-marker-border);
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+/* PASO COMPLETADO (Lo que ya pasó) */
+.timeline-step.completed .timeline-marker {
+  background-color: var(--tl-cyan-bg);
+  color: var(--tl-cyan);
+  border-color: var(--tl-cyan);
+}
+.timeline-step.completed .timeline-content h4,
+.timeline-step.completed .timeline-content p {
+  color: var(--tl-text);
+}
+
+/* PASO ACTUAL (Donde está el usuario ahora) */
+.timeline-step.active .timeline-marker {
+  background-color: var(--tl-active-bg);
+  color: var(--tl-active-icon); /* Usamos la variable nueva para el ícono */
+  border-color: var(--tl-active);
+  border-width: 2px;
+}
+.timeline-step.active .timeline-content h4 {
+  color: var(--tl-active-text); /* Variable estricta para asegurar lectura */
+  font-weight: 700;
+}
+.timeline-step.active .timeline-content p {
+  color: var(--tl-text);
+}
+
+/* ESTADO FUTURO (Aún no llega) */
+.timeline-step.future .timeline-content h4 {
+  color: var(--tl-future-text);
+  font-weight: 500;
+}
+.timeline-step.future .timeline-marker {
+  opacity: 0.6;
+}
+
+/* Contenido de texto */
+.timeline-content {
+  flex: 1;
+  padding-top: 4px;
+}
+
+.timeline-content h4 {
+  margin: 0 0 0.25rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--tl-heading);
+  transition: color 0.3s ease;
+}
+
+.timeline-content p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tl-text);
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+.timeline-date {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--tl-date);
+  margin-top: 0.25rem;
+  transition: color 0.3s ease;
+}
+
+.timeline-step.active .timeline-date {
+  color: var(--tl-active);
+  font-weight: 500;
+}
+
+/* Animación de latido (Modo Claro - Ajustado al color azul sólido) */
+.pulse-marker {
+  animation: pulse-border 2s infinite;
+}
+
+@keyframes pulse-border {
+  0% { box-shadow: 0 0 0 0 rgba(var(--tl-pulse), 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(var(--tl-pulse), 0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--tl-pulse), 0); }
+}

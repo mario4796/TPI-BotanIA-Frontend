@@ -1,5 +1,4 @@
 <div class="ficha-botanica-container">
-  
   <div class="page-header">
     <h1 class="page-title text-cyan">Modo Germinación Activo</h1>
     <p class="page-subtitle">
@@ -8,10 +7,8 @@
   </div>
 
   <div class="ficha-grid">
-    
     <!-- COLUMNA IZQUIERDA -->
     <div class="left-col">
-      
       <div class="card plant-hero-card">
         <div class="image-wrapper">
           <img [src]="semillaInput().imagenUrl" [alt]="semillaInput().nombre" />
@@ -20,27 +17,40 @@
             {{ estadoGerminacion() }}
           </div>
         </div>
-        
+
         <div class="plant-info">
           <div class="info-header">
             <h2>
-              {{ semillaInput().nombre }} 
+              {{ semillaInput().nombre }}
               <span>{{ semillaInput().nombreCientifico }}</span>
             </h2>
-            
+
             <div class="diagnosis-action-bar">
               <!-- Botón con estilo similar al "Rehacer diagnóstico" pero enfocado en brotar -->
-              <button class="btn-redo-diagnosis text-cyan border-cyan" (click)="registrarBrote()">
-                <span class="material-symbols-outlined text-sm">psychiatry</span>
-                ¡Ya brotó! (Pasar a Planta)
+              <button
+                class="btn-redo-diagnosis text-cyan border-cyan"
+                type="button"
+                [disabled]="convirtiendo()"
+                (click)="registrarBrote()"
+              >
+                <span class="material-symbols-outlined text-sm">
+                  {{ convirtiendo() ? 'hourglass_top' : 'psychiatry' }}
+                </span>
+                {{ convirtiendo() ? 'Convirtiendo...' : '¡Ya brotó! (Pasar a Planta)' }}
               </button>
             </div>
           </div>
-          
+
+          @if (errorConversion()) {
+            <p class="conversion-error" role="alert">
+              No se pudo pasar la semilla a planta. Revisá tu conexión e intentá de nuevo.
+            </p>
+          }
+
           <p class="plant-desc">
             <strong>Ubicación:</strong> {{ semillaInput().ubicacion }} <br />
-            <strong>Fecha de siembra:</strong> {{ semillaInput().fechaSiembra }} 
-            (Hace {{ diasDesdeSiembra() }} días) <br />
+            <strong>Fecha de siembra:</strong> {{ semillaInput().fechaSiembra }} (Hace
+            {{ diasDesdeSiembra() }} días) <br />
             @if (semillaInput().notas) {
               <em>Nota: {{ semillaInput().notas }}</em>
             }
@@ -49,7 +59,6 @@
       </div>
 
       <div class="metrics-grid">
-        
         <div class="card metric-card">
           <div class="metric-header">
             <span class="metric-label">TIEMPO ESTIMADO</span>
@@ -79,28 +88,27 @@
             <div class="progress-bar-fill bg-cyan" [style.width.%]="regadaHoy() ? 100 : 20"></div>
           </div>
         </div>
-
       </div>
     </div>
 
     <!-- COLUMNA DERECHA -->
+    <!-- COLUMNA DERECHA -->
     <div class="right-col">
-      
+      <!-- 1. Tarjeta de Control Diario (La que ya tenías) -->
       <div class="card section-card">
         <div class="card-header">
           <h3>Control de Humedad</h3>
           <span class="material-symbols-outlined text-cyan">check_circle</span>
         </div>
-        
         <div class="reco-list">
-          <p class="text-muted" style="font-size: 0.95rem; margin-bottom: 0.5rem; line-height: 1.5;">
-            Durante la germinación, el sustrato debe mantenerse constantemente húmedo pero no encharcado. Verificá la humedad a diario.
+          <p class="text-muted" style="font-size: 0.95rem; margin-bottom: 0.5rem; line-height: 1.5">
+            Durante la germinación, el sustrato debe mantenerse constantemente húmedo pero no
+            encharcado. Verificá la humedad a diario.
           </p>
-          
-          <button 
-            class="btn-primary-action w-full" 
+          <button
+            class="btn-primary-action w-full"
             [class.btn-disabled]="regadaHoy()"
-            [disabled]="regadaHoy()" 
+            [disabled]="regadaHoy()"
             (click)="confirmarRiego()"
           >
             <span class="material-symbols-outlined">
@@ -111,6 +119,61 @@
         </div>
       </div>
 
+      <!-- 2. NUEVA TARJETA: Línea de tiempo de germinación -->
+      <div class="card section-card timeline-card">
+        <div class="card-header">
+          <h3>Evolución del Almácigo</h3>
+          <span class="material-symbols-outlined text-muted">monitoring</span>
+        </div>
+
+        <div class="timeline-container">
+          <!-- Paso 1: Siembra (Completado) -->
+          <div class="timeline-step completed">
+            <div class="timeline-marker">
+              <span class="material-symbols-outlined">grain</span>
+            </div>
+            <div class="timeline-content">
+              <h4>Siembra inicial</h4>
+              <p>Semillas enterradas en sustrato húmedo.</p>
+              <span class="timeline-date">{{ semillaInput().fechaSiembra }}</span>
+            </div>
+          </div>
+
+          <!-- Paso 2: Latencia (Fase actual simulada) -->
+          <div class="timeline-step active">
+            <div class="timeline-marker pulse-marker">
+              <span class="material-symbols-outlined">vital_signs</span>
+            </div>
+            <div class="timeline-content">
+              <h4>Fase de latencia</h4>
+              <p>Absorbiendo humedad. Mantené el riego.</p>
+              <span class="timeline-date">Etapa actual</span>
+            </div>
+          </div>
+
+          <!-- Paso 3: Brote (Futuro) -->
+          <div class="timeline-step future">
+            <div class="timeline-marker">
+              <span class="material-symbols-outlined">psychiatry</span>
+            </div>
+            <div class="timeline-content">
+              <h4>Primeros brotes</h4>
+              <p>Aparición de los cotiledones (hojas falsas).</p>
+            </div>
+          </div>
+
+          <!-- Paso 4: Trasplante (Futuro) -->
+          <div class="timeline-step future">
+            <div class="timeline-marker">
+              <span class="material-symbols-outlined">potted_plant</span>
+            </div>
+            <div class="timeline-content">
+              <h4>Listo para trasplante</h4>
+              <p>4 hojas verdaderas. Pasar a maceta definitiva.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

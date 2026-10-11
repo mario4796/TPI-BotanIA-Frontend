@@ -15,6 +15,8 @@ export class SeedSheet {
   readonly wateringConfirmed = output<void>();
   readonly sprouted = output<void>();
   readonly regadaHoy = computed(() => this.semillaInput().regadaHoy);
+  readonly convirtiendo = input(false);
+  readonly errorConversion = input(false);
 
   readonly diasDesdeSiembra = computed(() => {
     const siembra = new Date(this.semillaInput().fechaSiembra);
