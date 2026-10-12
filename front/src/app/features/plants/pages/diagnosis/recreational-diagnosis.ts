@@ -1,23 +1,37 @@
-import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { RecreationalDiagnosisResult } from '../../plant.model';
-import { PlantService } from '../../plant.service';
+import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
+import {
+  PlantIdentificationResponse,
+  PlantIdentificationService,
+} from '../../services/plant-identification.service';
 
 @Component({
   selector: 'app-recreational-diagnosis',
-  imports: [RouterLink],
+  imports: [RouterLink, AnalysisLoadingModal],
   templateUrl: './recreational-diagnosis.html',
   styleUrl: './recreational-diagnosis.css',
 })
-export class RecreationalDiagnosis {
-  private readonly plantService = inject(PlantService);
+export class RecreationalDiagnosis implements OnDestroy {
+  private static readonly maxPhotoSizeBytes = 12 * 1024 * 1024;
+  private readonly plantIdentificationService = inject(PlantIdentificationService);
 
   readonly isDragging = signal(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
-  readonly simulatedResult = signal<RecreationalDiagnosisResult | null>(null);
+  readonly analysisResult = signal<PlantIdentificationResponse | null>(null);
   readonly analyzing = signal(false);
-  readonly analysisError = signal(false);
+  readonly analysisError = signal<string | null>(null);
+  readonly analysisElapsedSeconds = signal(0);
+  readonly analysisDurationSeconds = signal<number | null>(null);
+
+  private analysisStartedAt: number | null = null;
+  private analysisTimer: ReturnType<typeof setInterval> | null = null;
+
+  ngOnDestroy(): void {
+    this.stopAnalysisTimer();
+  }
 
   onDragOver(event: DragEvent): void {
     event.preventDefault();
@@ -45,33 +59,87 @@ export class RecreationalDiagnosis {
   }
 
   loadFile(file: File): void {
-    if (!file.type.startsWith('image/')) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.analysisError.set('El formato debe ser JPG, PNG o WEBP.');
+      return;
+    }
+    if (file.size > RecreationalDiagnosis.maxPhotoSizeBytes) {
+      this.analysisError.set('La imagen no puede superar los 12 MB.');
+      return;
+    }
     this.selectedFile.set(file);
+    this.analysisResult.set(null);
+    this.analysisError.set(null);
     const reader = new FileReader();
     reader.onload = () => this.previewUrl.set(reader.result as string);
     reader.readAsDataURL(file);
   }
 
-  simulateAnalysis(): void {
+  analyze(): void {
+    const photo = this.selectedFile();
+    if (!photo) return;
+
     this.analyzing.set(true);
-    this.analysisError.set(false);
-    this.plantService.getRecreationalDiagnosis().subscribe({
+    this.analysisError.set(null);
+    this.analysisDurationSeconds.set(null);
+    this.analysisElapsedSeconds.set(0);
+    const startedAt = performance.now();
+    this.analysisStartedAt = startedAt;
+    this.analysisTimer = setInterval(() => {
+      if (this.analysisStartedAt !== null) {
+        this.analysisElapsedSeconds.set(
+          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
+        );
+      }
+    }, 1000);
+
+    this.plantIdentificationService.analyze(photo).subscribe({
       next: (result) => {
-        this.simulatedResult.set(result);
+        this.analysisDurationSeconds.set(
+          Number(((performance.now() - startedAt) / 1000).toFixed(1)),
+        );
+        this.stopAnalysisTimer();
+        this.analysisResult.set(result);
         this.analyzing.set(false);
       },
-      error: () => {
+      error: (error: unknown) => {
+        this.stopAnalysisTimer();
         this.analyzing.set(false);
-        this.analysisError.set(true);
+        this.analysisError.set(
+          error instanceof HttpErrorResponse
+            ? error.error?.detail ?? error.error?.title ?? 'No se pudo completar el análisis. Probá nuevamente.'
+            : 'No se pudo completar el análisis. Probá nuevamente.',
+        );
       },
     });
   }
 
   reset(): void {
+    this.stopAnalysisTimer();
     this.selectedFile.set(null);
     this.previewUrl.set(null);
-    this.simulatedResult.set(null);
+    this.analysisResult.set(null);
     this.analyzing.set(false);
-    this.analysisError.set(false);
+    this.analysisError.set(null);
+    this.analysisElapsedSeconds.set(0);
+    this.analysisDurationSeconds.set(null);
+  }
+
+  get formattedAnalysisDuration(): string {
+    const duration = this.analysisDurationSeconds();
+    if (duration === null || Number.isNaN(duration)) {
+      return '';
+    }
+
+    const formatted = duration % 1 === 0 ? duration.toFixed(0) : duration.toFixed(1);
+    return `${formatted} s`;
+  }
+
+  private stopAnalysisTimer(): void {
+    if (this.analysisTimer !== null) {
+      clearInterval(this.analysisTimer);
+      this.analysisTimer = null;
+    }
+    this.analysisStartedAt = null;
   }
 }

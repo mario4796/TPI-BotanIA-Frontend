@@ -3,6 +3,7 @@ import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StepperModule } from '@openng/optimus-ui/stepper';
+import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
 import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../plant.model';
 import { PlantService } from '../../plant.service';
@@ -17,7 +18,7 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
 
 @Component({
   selector: 'app-create-plant',
-  imports: [FormsModule, RouterLink, StepperModule, ProvisionalSheet],
+  imports: [FormsModule, RouterLink, StepperModule, AnalysisLoadingModal, ProvisionalSheet],
   templateUrl: './create-plant.html',
   styleUrls: [
     './create-plant.css',
@@ -46,6 +47,7 @@ export class CreatePlant implements OnDestroy {
   readonly analysisDurationSeconds = signal<number | null>(null);
   readonly analysisError = signal<string | null>(null);
   readonly analysisResult = signal<PlantIdentificationResponse | null>(null);
+  readonly identificationHint = signal('');
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly createdId = signal<string | null>(null);
@@ -216,6 +218,7 @@ export class CreatePlant implements OnDestroy {
     this.identificationMethod.set(null);
     this.revision.set(false);
     this.analysisResult.set(null);
+    this.identificationHint.set('');
     this.analysisError.set(null);
   }
 
@@ -267,6 +270,7 @@ export class CreatePlant implements OnDestroy {
     }
     this.analysisError.set(null);
     this.analysisResult.set(null);
+    this.identificationHint.set('');
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
     this.revision.set(false);
@@ -304,13 +308,22 @@ export class CreatePlant implements OnDestroy {
     this.previewUrl.set(null);
     this.aiPhotoName = '';
     this.analysisResult.set(null);
+    this.identificationHint.set('');
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
     this.revision.set(false);
   }
 
-  onAnalyzeWithAi(): void {
+  onAnalyzeWithAi(suggestedName = ''): void {
+    this.runPlantAnalysis(suggestedName, false);
+  }
+
+  onRegenerateWithAi(suggestedName = ''): void {
+    this.runPlantAnalysis(suggestedName, true);
+  }
+
+  private runPlantAnalysis(suggestedName: string, detailed: boolean): void {
     const photo = this.selectedFile();
     if (!photo || this.isAnalyzing()) {
       return;
@@ -331,7 +344,10 @@ export class CreatePlant implements OnDestroy {
       }
     }, 1000);
 
-    this.plantIdentificationService.analyze(photo).subscribe({
+    const analysis = detailed
+      ? this.plantIdentificationService.reidentify(photo, suggestedName)
+      : this.plantIdentificationService.analyze(photo, suggestedName);
+    analysis.subscribe({
       next: (result) => {
         this.analysisDurationSeconds.set(
           Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1)),
@@ -342,6 +358,7 @@ export class CreatePlant implements OnDestroy {
         this.identificationMethod.set('ai');
         this.commonName = result.planta ?? '';
         this.scientificName = result.fichaPlanta.nombreCientifico ?? '';
+        this.identificationHint.set(result.planta ?? '');
         this.isAnalyzing.set(false);
         this.goTo(this.stepConfig().values.review);
       },
@@ -370,7 +387,7 @@ export class CreatePlant implements OnDestroy {
     );
   }
 
-  createMockRecord(): void {
+  savePlant(): void {
     const environment = this.environment();
     if (!environment || this.saving()) {
       return;
@@ -407,9 +424,9 @@ export class CreatePlant implements OnDestroy {
       acquiredAt: this.date || undefined,
       notes: this.notes.trim() || undefined,
       commonName: this.commonName.trim() || this.customName.trim() || 'Planta sin identificar',
-      scientificName: this.scientificName.trim() || 'Sin identificar',
+      scientificName: this.scientificName.trim(),
       locationName: this.room,
-      imageUrl: this.previewUrl() ?? '/plants/potted-plant.png',
+      imageFile: this.selectedFile() ?? undefined,
     };
 
     this.plantService.createPlant(request).subscribe({
@@ -444,6 +461,7 @@ export class CreatePlant implements OnDestroy {
     this.previewUrl.set(null);
     this.createdId.set(null);
     this.analysisResult.set(null);
+    this.identificationHint.set('');
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);

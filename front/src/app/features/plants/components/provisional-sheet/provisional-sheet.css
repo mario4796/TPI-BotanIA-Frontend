@@ -294,9 +294,19 @@
   transform: translateY(-1px);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--lime) 32%, transparent);
 }
+.btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
 .btn-full {
   width: 100%;
   flex: 1;
+}
+
+.analysis-error {
+  margin: 0;
+  color: var(--danger, #b42318);
+  font-size: 12px;
 }
 
 .text-button {

@@ -13,7 +13,9 @@
     <div class="success-content">
       <p class="eyebrow">FICHA CREADA</p>
       <h2>{{ customName || commonName || typeLabel() }} ya forma parte de tu jardín</h2>
-      <p class="success-desc">La ficha se guardó en el mock del frontend. Todavía no hay persistencia en el servidor ni recordatorios reales; los datos se pierden al recargar.</p>
+      <p class="success-desc">
+        {{ registerType() === 'seed' ? 'El registro de semilla se mantiene en memoria por ahora.' : 'La ficha se guardó en tu jardín y ya está disponible en Mis plantas.' }}
+      </p>
     </div>
     <div class="success-actions">
       <button class="primary-button" type="button" (click)="reset()">
@@ -29,15 +31,11 @@
   </section>
 } @else {
   @if (isAnalyzing()) {
-    <div class="analysis-loading-overlay" role="dialog" aria-modal="true" aria-labelledby="analysis-loading-title">
-      <div class="analysis-loading-card" role="status" aria-live="polite">
-        <span class="analysis-loading-spinner" aria-hidden="true"></span>
-        <h2 id="analysis-loading-title">Analizando tu planta</h2>
-        <p>Gemma está revisando la imagen y preparando una ficha inicial.</p>
-        <span class="analysis-loading-elapsed">{{ analysisElapsedSeconds() }} s</span>
-        <small>Este proceso puede tardar unos segundos.</small>
-      </div>
-    </div>
+    <app-analysis-loading-modal
+      [title]="analysisResult() ? 'Regenerando ficha' : 'Analizando tu planta'"
+      description="Gemma está revisando la imagen y preparando una ficha inicial."
+      [elapsedSeconds]="analysisElapsedSeconds()"
+    />
   }
 
   <section class="stepper-shell">
@@ -224,7 +222,12 @@
                   [analysisResult]="analysisResult()" 
                   [photoPreview]="previewUrl()" 
                   [analysisDurationSeconds]="analysisDurationSeconds()"
+                  [plantName]="identificationHint()"
+                  [isAnalyzing]="isAnalyzing()"
+                  [analysisError]="analysisError()"
                   [stepNumber]="3"
+                  (nameChanged)="identificationHint.set($event)"
+                  (regenerate)="onRegenerateWithAi($event)"
                   (continuar)="goTo(stepConfig().values.env)">
                 </app-provisional-sheet>
               </div>
@@ -413,7 +416,7 @@
                 @if (saveError()) {
                   <p role="alert">No se pudo guardar la ficha. Probá de nuevo.</p>
                 }
-                <button class="primary-button" type="button" [disabled]="saving()" (click)="createMockRecord()">
+                <button class="primary-button" type="button" [disabled]="saving()" (click)="savePlant()">
                   {{ saving() ? 'Guardando...' : 'Guardar en mi jardín' }}
                   <span class="material-symbols-outlined" aria-hidden="true">check</span>
                 </button>

@@ -251,6 +251,14 @@
   animation: fadeIn 0.3s ease;
 }
 
+.analysis-duration {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -324,6 +332,14 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
+}
+
+.warnings-list {
+  margin: -8px 0 24px;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .result-actions {

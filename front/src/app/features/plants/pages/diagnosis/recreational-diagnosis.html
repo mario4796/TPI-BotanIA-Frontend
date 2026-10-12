@@ -1,4 +1,12 @@
 <div class="diagnosis-container">
+  @if (analyzing()) {
+    <app-analysis-loading-modal
+      title="Analizando planta"
+      description="Gemma está revisando la imagen para identificarla."
+      [elapsedSeconds]="analysisElapsedSeconds()"
+    />
+  }
+
   <!-- Botón de regreso -->
   <div class="back-nav">
     <a routerLink="/inicio" class="back-link">
@@ -22,7 +30,7 @@
 
   <!-- Tarjeta interactiva de diagnóstico libre -->
   <div class="diagnosis-card">
-    @if (!simulatedResult()) {
+    @if (!analysisResult()) {
       <div
         class="dropzone-area"
         [class.dragging]="isDragging()"
@@ -69,7 +77,7 @@
 
       <div class="card-footer">
         @if (analysisError()) {
-          <p role="alert">No se pudo completar el análisis. Probá nuevamente.</p>
+          <p role="alert">{{ analysisError() }}</p>
         }
         <div class="scope-notice">
           <span class="material-symbols-outlined" aria-hidden="true">info</span>
@@ -80,24 +88,30 @@
           type="button"
           class="primary-action-btn"
           [disabled]="!selectedFile() || analyzing()"
-          (click)="simulateAnalysis()"
+          (click)="analyze()"
         >
           <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
           <span>{{ analyzing() ? 'Analizando...' : 'Analizar Planta' }}</span>
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </div>
-    } @else if (simulatedResult(); as result) {
-      <!-- Resultado recreativo simulado -->
+    } @else if (analysisResult(); as result) {
       <div class="result-view">
-        <p class="demo-notice" role="note">
-          Resultado de demostración: no fue analizado por un modelo de IA.
-        </p>
+        @if (formattedAnalysisDuration) {
+          <p class="analysis-duration" aria-label="Tiempo de análisis: {{ formattedAnalysisDuration }}">
+            Consulta completada en {{ formattedAnalysisDuration }}
+          </p>
+        }
         <div class="result-header">
           <span class="material-symbols-outlined success-icon" aria-hidden="true">check_circle</span>
           <div>
-            <span class="confidence-tag">RESULTADO RECREATIVO · {{ result.confidence }}% COINCIDENCIA</span>
-            <h2>{{ result.commonName }} · <i>{{ result.scientificName }}</i></h2>
+            <span class="confidence-tag">IDENTIFICACIÓN · CONFIANZA {{ result.confianza }}</span>
+            <h2>
+              {{ result.planta ?? 'Planta no identificada' }}
+              @if (result.fichaPlanta.nombreCientifico) {
+                · <i>{{ result.fichaPlanta.nombreCientifico }}</i>
+              }
+            </h2>
           </div>
         </div>
 
@@ -106,32 +120,59 @@
             <span class="material-symbols-outlined" aria-hidden="true">park</span>
             <div>
               <strong>Hábito y Porte</strong>
-              <p>{{ result.habit }}</p>
+              <p>{{ result.habito ?? result.fichaPlanta.tipoPlanta ?? 'No disponible' }}</p>
             </div>
           </div>
           <div class="result-item">
             <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
             <div>
               <strong>Requerimiento de luz</strong>
-              <p>{{ result.light }}</p>
+              <p>{{ result.fichaPlanta.luzRecomendada ?? 'No disponible' }}</p>
             </div>
           </div>
           <div class="result-item">
             <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
             <div>
               <strong>Diagnóstico visual</strong>
-              <p>{{ result.visualDiagnosis }}</p>
+              <p>{{ result.diagnosticoVisual ?? 'No se pudo determinar solo con esta imagen.' }}</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+            <div>
+              <strong>Demanda de agua</strong>
+              <p>{{ result.fichaPlanta.demandaAgua }}</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">yard</span>
+            <div>
+              <strong>Sustrato</strong>
+              <p>{{ result.fichaPlanta.sustratoRecomendado ?? 'No disponible' }}</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">opacity</span>
+            <div>
+              <strong>Criterio de riego</strong>
+              <p>{{ result.fichaPlanta.criterioRiego ?? 'Comprobá la humedad antes de regar.' }}</p>
             </div>
           </div>
         </div>
+        @if (result.advertencias.length) {
+          <ul class="warnings-list">
+            @for (warning of result.advertencias; track $index) {
+              <li>{{ warning }}</li>
+            }
+          </ul>
+        }
 
         <div class="result-actions">
           <button type="button" class="secondary-btn" (click)="reset()">
             Consultar otra planta
           </button>
-          <a routerLink="/plantas/crear" class="primary-action-btn">
-            <span>Volver a Ficha de Planta</span>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          <a routerLink="/plantas" class="primary-action-btn">
+            <span>Volver a Mis plantas</span>
           </a>
         </div>
       </div>
