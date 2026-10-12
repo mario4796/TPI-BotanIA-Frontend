@@ -130,7 +130,7 @@
 
 .forecast-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 .forecast-grid article {
   padding: 11px 7px;

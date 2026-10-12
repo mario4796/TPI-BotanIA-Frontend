@@ -3,6 +3,9 @@ import { CarouselModule } from '@openng/optimus-ui/carousel';
 import { RouterLink } from '@angular/router';
 
 interface WeatherScenario {
+  id: string;
+  label: string;
+  summary: string;
   icon: string;
   condition: string;
   description: string;
@@ -14,11 +17,17 @@ interface WeatherScenario {
   pressure: number;
   wind: number;
   windDirection: string;
-  uvi: number;
-  dewPoint: number;
   rainProbability: number;
-  alert: { level: string; title: string; detail: string } | null;
   advice: { title: string; detail: string; icon: string };
+  plants: DemoPlantImpact[];
+}
+
+interface DemoPlantImpact {
+  name: string;
+  environment: 'Interior' | 'Semicubierto' | 'Exterior';
+  status: 'Crítico' | 'Atención' | 'Sin cambios';
+  tone: 'danger' | 'warning' | 'ok';
+  action: string;
 }
 
 interface SeasonalCareCard {
@@ -42,51 +51,297 @@ interface SeasonalCareCard {
   ],
 })
 export class ClimateDemo {
-  readonly uvLevels = [2, 4, 6, 8, 10];
-  readonly current = signal<WeatherScenario>({
-    icon: 'rainy',
-    condition: 'Lluvias intermitentes',
-    description: 'Precipitaciones durante la tarde',
-    temp: 19,
-    feelsLike: 18,
-    min: 16,
-    max: 21,
-    humidity: 86,
-    pressure: 1007,
-    wind: 21,
-    windDirection: 'SE',
-    uvi: 2,
-    dewPoint: 17,
-    rainProbability: 85,
-    alert: {
-      level: 'Precaución',
-      title: 'Alerta amarilla por tormentas',
-      detail:
-        'Se esperan lluvias intensas, ráfagas y posible actividad eléctrica durante la tarde.',
-    },
-    advice: {
-      title: 'Posponé el riego exterior',
-      detail:
-        'La lluvia prevista puede cubrir las necesidades de hoy. Protegé las plantas sensibles al exceso de agua.',
-      icon: 'water_drop',
-    },
-  });
+  readonly scenarios: WeatherScenario[] = [
+    this.createScenario({
+      id: 'stable',
+      label: 'Tiempo estable',
+      summary: 'Sin cambios generales',
+      icon: 'sunny',
+      condition: 'Cielo claro',
+      description: 'Condiciones estables durante el día',
+      temp: 23,
+      feelsLike: 23,
+      min: 17,
+      max: 26,
+      humidity: 55,
+      pressure: 1018,
+      wind: 8,
+      windDirection: 'E',
+      rainProbability: 5,
+      advice: {
+        title: 'Mantené los cuidados habituales',
+        detail:
+          'No se detectan condiciones meteorológicas que requieran un cambio general. Revisá cada planta antes de regar.',
+        icon: 'eco',
+      },
+      plants: this.plants('Sin cambios', 'El clima no requiere ajustes en sus cuidados.'),
+    }),
+    this.createScenario({
+      id: 'rain',
+      label: 'Lluvia probable',
+      summary: 'Riego exterior en pausa',
+      icon: 'rainy',
+      condition: 'Lluvias intermitentes',
+      description: 'Precipitaciones durante la tarde',
+      temp: 19,
+      feelsLike: 18,
+      min: 16,
+      max: 21,
+      humidity: 86,
+      pressure: 1007,
+      wind: 21,
+      windDirection: 'SE',
+      rainProbability: 85,
+      advice: {
+        title: 'Posponé el riego exterior',
+        detail:
+          'La lluvia prevista puede cubrir parte de las necesidades de hoy. Comprobá el sustrato después del evento.',
+        icon: 'water_drop',
+      },
+      plants: [
+        this.plant(
+          'Albahaca',
+          'Exterior',
+          'Atención',
+          'Mover bajo techo para evitar exceso de agua.',
+        ),
+        this.plant('Monstera', 'Interior', 'Sin cambios', 'El clima exterior no requiere ajustes.'),
+        this.plant(
+          'Suculenta',
+          'Semicubierto',
+          'Atención',
+          'Comprobar que la maceta drene correctamente.',
+        ),
+      ],
+    }),
+    this.createScenario({
+      id: 'storm',
+      label: 'Tormenta y viento',
+      summary: 'Macetas expuestas en riesgo',
+      icon: 'thunderstorm',
+      condition: 'Tormenta eléctrica',
+      description: 'Lluvia intensa y ráfagas próximas',
+      temp: 18,
+      feelsLike: 16,
+      min: 14,
+      max: 20,
+      humidity: 92,
+      pressure: 992,
+      wind: 46,
+      windDirection: 'SO',
+      rainProbability: 95,
+      advice: {
+        title: 'Resguardá las plantas expuestas',
+        detail:
+          'Asegurá las macetas livianas y protegé las especies sensibles al viento, el granizo y el exceso de agua.',
+        icon: 'thunderstorm',
+      },
+      plants: [
+        this.plant(
+          'Albahaca',
+          'Exterior',
+          'Crítico',
+          'Llevar a un sector protegido antes de la tormenta.',
+        ),
+        this.plant('Monstera', 'Interior', 'Sin cambios', 'Mantener alejada de ventanas abiertas.'),
+        this.plant(
+          'Suculenta',
+          'Semicubierto',
+          'Atención',
+          'Asegurar la maceta y revisar el drenaje.',
+        ),
+      ],
+    }),
+    this.createScenario({
+      id: 'heat',
+      label: 'Calor intenso',
+      summary: 'Protección del sol fuerte',
+      icon: 'sunny',
+      condition: 'Calor y cielo despejado',
+      description: 'Temperaturas altas durante la tarde',
+      temp: 33,
+      feelsLike: 36,
+      min: 24,
+      max: 36,
+      humidity: 42,
+      pressure: 1012,
+      wind: 10,
+      windDirection: 'N',
+      rainProbability: 5,
+      advice: {
+        title: 'Protegé las plantas del calor',
+        detail:
+          'Evitá el sol intenso del mediodía y revisá el sustrato en las horas más frescas sin regar por rutina.',
+        icon: 'sunny',
+      },
+      plants: [
+        this.plant(
+          'Albahaca',
+          'Exterior',
+          'Atención',
+          'Dar sombra durante las horas de mayor radiación.',
+        ),
+        this.plant(
+          'Monstera',
+          'Interior',
+          'Atención',
+          'Alejar del vidrio caliente y revisar humedad.',
+        ),
+        this.plant(
+          'Suculenta',
+          'Semicubierto',
+          'Sin cambios',
+          'Mantener el control habitual del sustrato.',
+        ),
+      ],
+    }),
+    this.createScenario({
+      id: 'cold',
+      label: 'Frío intenso',
+      summary: 'Especies sensibles a resguardo',
+      icon: 'ac_unit',
+      condition: 'Descenso de temperatura',
+      description: 'Mínimas cercanas al punto de helada',
+      temp: 5,
+      feelsLike: 2,
+      min: 1,
+      max: 10,
+      humidity: 68,
+      pressure: 1028,
+      wind: 17,
+      windDirection: 'S',
+      rainProbability: 15,
+      advice: {
+        title: 'Resguardá las especies sensibles',
+        detail:
+          'Alejá las plantas delicadas de corrientes frías y evitá que sus hojas toquen vidrios helados.',
+        icon: 'ac_unit',
+      },
+      plants: [
+        this.plant(
+          'Albahaca',
+          'Exterior',
+          'Crítico',
+          'Llevar a resguardo antes del descenso nocturno.',
+        ),
+        this.plant('Monstera', 'Interior', 'Atención', 'Separar de ventanas y corrientes frías.'),
+        this.plant(
+          'Suculenta',
+          'Semicubierto',
+          'Atención',
+          'Proteger de heladas y reducir el riego.',
+        ),
+      ],
+    }),
+    this.createScenario({
+      id: 'humid',
+      label: 'Humedad alta',
+      summary: 'Mayor ventilación',
+      icon: 'foggy',
+      condition: 'Niebla y humedad',
+      description: 'Ambiente muy húmedo y poca ventilación',
+      temp: 17,
+      feelsLike: 17,
+      min: 14,
+      max: 20,
+      humidity: 94,
+      pressure: 1015,
+      wind: 4,
+      windDirection: 'E',
+      rainProbability: 25,
+      advice: {
+        title: 'Evitá el exceso de humedad',
+        detail:
+          'Favorecé la ventilación y comprobá que la capa superior del sustrato se haya secado antes de regar.',
+        icon: 'humidity_high',
+      },
+      plants: [
+        this.plant(
+          'Albahaca',
+          'Exterior',
+          'Atención',
+          'Separar las hojas y favorecer la circulación de aire.',
+        ),
+        this.plant(
+          'Monstera',
+          'Interior',
+          'Atención',
+          'Ventilar el ambiente sin exponerla a frío.',
+        ),
+        this.plant(
+          'Suculenta',
+          'Semicubierto',
+          'Crítico',
+          'Suspender el riego y comprobar el drenaje.',
+        ),
+      ],
+    }),
+    this.createScenario({
+      id: 'dry',
+      label: 'Ambiente seco',
+      summary: 'Control de hidratación',
+      icon: 'humidity_low',
+      condition: 'Aire seco',
+      description: 'Humedad ambiental baja durante el día',
+      temp: 27,
+      feelsLike: 26,
+      min: 19,
+      max: 29,
+      humidity: 28,
+      pressure: 1021,
+      wind: 14,
+      windDirection: 'NO',
+      rainProbability: 0,
+      advice: {
+        title: 'Vigilá la sequedad del ambiente',
+        detail:
+          'Revisá primero el sustrato y agrupá las plantas que requieren más humedad, sin pulverizar por rutina.',
+        icon: 'humidity_low',
+      },
+      plants: [
+        this.plant(
+          'Albahaca',
+          'Exterior',
+          'Atención',
+          'Comprobar el sustrato al final de la tarde.',
+        ),
+        this.plant(
+          'Monstera',
+          'Interior',
+          'Atención',
+          'Alejar de calefacción y agrupar con otras plantas.',
+        ),
+        this.plant(
+          'Suculenta',
+          'Semicubierto',
+          'Sin cambios',
+          'No aumentar el riego solo por el aire seco.',
+        ),
+      ],
+    }),
+  ];
+
+  readonly current = signal<WeatherScenario>(this.scenarios[1]);
 
   readonly hourly = computed(() => {
     const current = this.current();
+    const hasPrecipitation = current.rainProbability >= 40;
+    const laterIcon = hasPrecipitation ? 'cloud' : current.id === 'stable' ? 'sunny' : current.icon;
     return [
       { time: 'Ahora', temp: current.temp, icon: current.icon, pop: current.rainProbability },
       { time: '15:00', temp: current.temp + 1, icon: current.icon, pop: current.rainProbability },
       {
         time: '18:00',
         temp: current.temp - 2,
-        icon: 'rainy',
-        pop: Math.min(100, current.rainProbability + 5),
+        icon: current.icon,
+        pop: hasPrecipitation
+          ? Math.min(100, current.rainProbability + 5)
+          : current.rainProbability,
       },
       {
         time: '21:00',
         temp: current.temp - 4,
-        icon: 'cloud',
+        icon: laterIcon,
         pop: Math.max(5, current.rainProbability - 10),
       },
       {
@@ -99,42 +354,20 @@ export class ClimateDemo {
     ];
   });
 
-  readonly daily = [
-    { day: 'Hoy', icon: 'partly_cloudy_day', min: 17, max: 26, pop: 10 },
-    { day: 'Domingo', icon: 'sunny', min: 18, max: 28, pop: 5 },
-    { day: 'Lunes', icon: 'rainy', min: 16, max: 22, pop: 70 },
-    { day: 'Martes', icon: 'cloud', min: 15, max: 21, pop: 35 },
-    { day: 'Miércoles', icon: 'sunny', min: 16, max: 25, pop: 10 },
-    { day: 'Jueves', icon: 'partly_cloudy_day', min: 18, max: 27, pop: 20 },
-    { day: 'Viernes', icon: 'air', min: 17, max: 24, pop: 15 },
-  ];
+  readonly daily = computed(() => {
+    const current = this.current();
+    const days = ['Hoy', 'Mañana', 'En 2 días', 'En 3 días', 'En 4 días'];
 
-  readonly plantImpacts = [
-    {
-      name: 'Albahaca',
-      place: 'Balcón',
-      status: 'Atención',
-      tone: 'warning',
-      icon: 'eco',
-      action: 'Mover bajo techo para evitar exceso de agua.',
-    },
-    {
-      name: 'Monstera',
-      place: 'Living',
-      status: 'Sin cambios',
-      tone: 'ok',
-      icon: 'psychiatry',
-      action: 'El clima exterior no requiere ajustes.',
-    },
-    {
-      name: 'Suculenta',
-      place: 'Galería',
-      status: 'Atención',
-      tone: 'warning',
-      icon: 'potted_plant',
-      action: 'Comprobar que la maceta drene correctamente.',
-    },
-  ];
+    return days.map((day, index) => ({
+      day,
+      icon: index < 2 ? current.icon : index === 2 ? 'partly_cloudy_day' : 'sunny',
+      min: current.min + Math.min(index, 2),
+      max: current.max + (index === 1 ? 1 : 0),
+      pop: Math.max(5, current.rainProbability - index * 18),
+    }));
+  });
+
+  readonly plantImpacts = computed(() => this.current().plants);
 
   readonly seasonalCareCards: SeasonalCareCard[] = [
     {
@@ -194,14 +427,7 @@ export class ClimateDemo {
       O: 270,
       NO: 315,
     };
-    return `rotate(${rotations[direction] ?? 0}deg)`;
-  }
-
-  uvLabel(value: number): string {
-    if (value >= 8) return 'Muy alto';
-    if (value >= 6) return 'Alto';
-    if (value >= 3) return 'Moderado';
-    return 'Bajo';
+    return `rotate(${(rotations[direction] ?? 0) + 180}deg)`;
   }
 
   pressurePosition(value: number): number {
@@ -221,5 +447,31 @@ export class ClimateDemo {
       Suculenta: '/plants/plant-suculenta.jpg',
     };
     return images[name] ?? '/plants/plant-suculenta.jpg';
+  }
+
+  selectScenario(scenario: WeatherScenario): void {
+    this.current.set(scenario);
+  }
+
+  private createScenario(scenario: WeatherScenario): WeatherScenario {
+    return scenario;
+  }
+
+  private plants(status: DemoPlantImpact['status'], action: string): DemoPlantImpact[] {
+    return [
+      this.plant('Albahaca', 'Exterior', status, action),
+      this.plant('Monstera', 'Interior', status, action),
+      this.plant('Suculenta', 'Semicubierto', status, action),
+    ];
+  }
+
+  private plant(
+    name: string,
+    environment: DemoPlantImpact['environment'],
+    status: DemoPlantImpact['status'],
+    action: string,
+  ): DemoPlantImpact {
+    const tone = status === 'Crítico' ? 'danger' : status === 'Atención' ? 'warning' : 'ok';
+    return { name, environment, status, tone, action };
   }
 }

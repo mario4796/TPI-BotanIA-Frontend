@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map, timer } from 'rxjs';
+import { WeatherStore } from '../../core/services/weather/weather.store';
 
 interface PlantCard {
   name: string;
@@ -19,13 +22,88 @@ interface AlertItem {
   icon: string;
 }
 
+interface RainSummary {
+  value: string;
+  detail: string;
+}
+
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard {
+export class Dashboard implements OnInit {
+  readonly weatherStore = inject(WeatherStore);
+  private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
+
+  readonly greeting = computed(() => {
+    const hour = this.clock().getHours();
+
+    if (hour < 12) return 'Buen día';
+    if (hour < 20) return 'Buenas tardes';
+    return 'Buenas noches';
+  });
+
+  readonly rainSummary = computed<RainSummary>(() => {
+    const weather = this.weatherStore.weather();
+
+    if (!weather) {
+      if (this.weatherStore.loading()) {
+        return { value: 'Consultando…', detail: 'Actualizando el pronóstico' };
+      }
+
+      if (this.weatherStore.error()) {
+        return { value: 'No disponible', detail: 'Revisá el clima para reintentar' };
+      }
+
+      return { value: 'Sin datos', detail: 'Pronóstico todavía no consultado' };
+    }
+
+    const currentHasRain =
+      (weather.current.rainLastHourMm ?? 0) > 0 ||
+      this.isPrecipitation(weather.current.conditionCode);
+
+    if (currentHasRain) {
+      return {
+        value: 'Ahora',
+        detail: this.capitalize(weather.current.description || 'Hay precipitaciones'),
+      };
+    }
+
+    const nextRainPeriod = weather.hourlyForecast.find(
+      (period) =>
+        (period.rainVolumeMm ?? 0) > 0 ||
+        this.isPrecipitation(period.conditionCode) ||
+        period.rainProbabilityPercent >= 40,
+    );
+
+    if (nextRainPeriod) {
+      return {
+        value: this.formatForecastTime(nextRainPeriod.forecastAt),
+        detail: `${nextRainPeriod.rainProbabilityPercent}% de probabilidad`,
+      };
+    }
+
+    const nextRainDay = weather.dailyForecast.find(
+      (day) => this.isPrecipitation(day.conditionCode) || day.rainProbabilityPercent >= 40,
+    );
+
+    if (nextRainDay) {
+      return {
+        value: this.formatForecastDay(nextRainDay.date),
+        detail: `${nextRainDay.rainProbabilityPercent}% de probabilidad`,
+      };
+    }
+
+    return {
+      value: 'Sin lluvias',
+      detail: 'No se prevén precipitaciones en los próximos días',
+    };
+  });
+
   readonly plants: PlantCard[] = [
     {
       name: 'Philodendron',
@@ -72,4 +150,40 @@ export class Dashboard {
       icon: 'device_thermostat',
     },
   ];
+
+  ngOnInit(): void {
+    this.weatherStore.startAutoRefresh();
+    this.weatherStore.load();
+  }
+
+  private isPrecipitation(conditionCode: number): boolean {
+    return conditionCode >= 200 && conditionCode < 700;
+  }
+
+  private formatForecastTime(value: string): string {
+    const forecast = new Date(value);
+    const today = new Date();
+    const isToday = forecast.toDateString() === today.toDateString();
+    const time = new Intl.DateTimeFormat('es-AR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(forecast);
+
+    return isToday ? `Hoy ${time}` : this.formatDate(forecast);
+  }
+
+  private formatForecastDay(value: string): string {
+    const [year, month, day] = value.split('-').map(Number);
+    return this.formatDate(new Date(year, month - 1, day));
+  }
+
+  private formatDate(value: Date): string {
+    const label = new Intl.DateTimeFormat('es-AR', { weekday: 'long' }).format(value);
+    return this.capitalize(label);
+  }
+
+  private capitalize(value: string): string {
+    return value.charAt(0).toLocaleUpperCase('es-AR') + value.slice(1);
+  }
 }

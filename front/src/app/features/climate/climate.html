@@ -4,10 +4,15 @@
     <h1>El clima también cuida tu jardín</h1>
     <p>Condiciones actuales y pronóstico para la ubicación de tus plantas.</p>
   </div>
-  <div class="location-button" aria-label="Ubicación usada para consultar el clima">
+  <a
+    class="location-button"
+    routerLink="/perfil"
+    aria-label="Ir al perfil para modificar la ubicación usada para consultar el clima"
+  >
     <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
     <span><small>UBICACIÓN ACTUAL</small>{{ locationLabel() }}</span>
-  </div>
+    <span class="material-symbols-outlined location-edit" aria-hidden="true">edit</span>
+  </a>
 </header>
 
 @if (weatherStore.loading() && !current()) {
@@ -249,39 +254,47 @@
 <section class="plants-section" id="plantas-afectadas">
   <div class="section-heading">
     <div>
-      <p class="eyebrow">TU JARDÍN HOY · DATOS DE DEMOSTRACIÓN</p>
-      <h2>Cómo impacta en tus plantas</h2>
-      <p>Esta sección se conectará con las plantas y reglas de cuidado en una próxima etapa.</p>
+      <p class="eyebrow">PRIORIDAD SEGÚN EL CLIMA</p>
+      <h2>Plantas que pueden requerir atención</h2>
+      <p>Mostramos primero las plantas más expuestas a las condiciones actuales y próximas.</p>
     </div>
     <a routerLink="/plantas">Ver mis plantas →</a>
   </div>
-  <div class="plant-impact-grid">
-    @for (plant of plantImpacts; track plant.name) {
-      <article>
-        <div class="plant-card-content">
-          <span class="status" [class]="plant.tone"
-            ><span class="material-symbols-outlined" aria-hidden="true">{{
-              plant.tone === 'ok' ? 'check_circle' : plant.tone === 'danger' ? 'error' : 'warning'
-            }}</span
-            >{{ plant.status }}</span
-          >
-          <h3>{{ plant.name }}</h3>
-          <p class="place">
-            <span class="material-symbols-outlined" aria-hidden="true">location_on</span
-            >{{ plant.place }}
-          </p>
-          <p>{{ plant.action }}</p>
-        </div>
-        <img
-          class="plant-photo"
-          [src]="plantImage(plant.name)"
-          [alt]="plant.name"
-          width="256"
-          height="256"
-        />
-      </article>
-    }
-  </div>
+  @if (plantImpactsLoading()) {
+    <p class="plant-impact-state" role="status">Evaluando el impacto del clima...</p>
+  } @else if (plantImpactsError()) {
+    <p class="plant-impact-state" role="alert">
+      No pudimos calcular el impacto del clima sobre tus plantas.
+    </p>
+  } @else if (topPlantImpacts().length) {
+    <div class="plant-impact-grid">
+      @for (impact of topPlantImpacts(); track impact.plantId) {
+        <article>
+          <div class="plant-card-content">
+            <span class="status" [class]="impactTone(impact.priority)"
+              ><span class="material-symbols-outlined" aria-hidden="true">{{
+                impactIcon(impact.priority)
+              }}</span
+              >{{ impactStatus(impact.priority) }}</span
+            >
+            <h3>{{ impact.plantName }}</h3>
+            <p class="place">{{ environmentLabel(impact.environment) }}</p>
+            <strong class="impact-title">{{ impact.title }}</strong>
+            <p>{{ impact.action }}</p>
+          </div>
+          <img
+            class="plant-photo"
+            [src]="plantImage(impact.speciesCommonName ?? impact.plantName)"
+            [alt]="impact.plantName"
+            width="256"
+            height="256"
+          />
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="plant-impact-state">No hay plantas asociadas a esta ubicación.</p>
+  }
 </section>
 
 @if (seasonalCare(); as care) {

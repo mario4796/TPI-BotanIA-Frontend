@@ -1,8 +1,10 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map, timer } from 'rxjs';
 import { WeatherStore } from '../../core/services/weather/weather.store';
+import { PlantClimateImpact } from '../../core/services/weather/weather.models';
+import { WeatherService } from '../../core/services/weather/weather.service';
 
 interface SeasonalCareCard {
   month: number;
@@ -72,6 +74,8 @@ const seasonalCareCards: readonly SeasonalCareCard[] = [
 })
 export class Climate implements OnInit {
   readonly weatherStore = inject(WeatherStore);
+  private readonly weatherService = inject(WeatherService);
+  private lastPlantImpactVersion = '';
   private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
     initialValue: new Date(),
   });
@@ -113,6 +117,10 @@ export class Climate implements OnInit {
 
     return [location.city ?? location.name, location.province].filter(Boolean).join(', ');
   });
+  readonly plantImpacts = signal<PlantClimateImpact[]>([]);
+  readonly plantImpactsLoading = signal(false);
+  readonly plantImpactsError = signal(false);
+  readonly topPlantImpacts = computed(() => this.plantImpacts().slice(0, 3));
   readonly weatherAdvice = computed<WeatherAdvice>(() => {
     const weather = this.weatherStore.weather();
     const current = weather?.current;
@@ -234,32 +242,15 @@ export class Climate implements OnInit {
     return seasonalCareCards.find((card) => card.month === date.month) ?? null;
   });
 
-  readonly plantImpacts = [
-    {
-      name: 'Albahaca',
-      place: 'Balcón',
-      status: 'Atención',
-      tone: 'warning',
-      icon: 'eco',
-      action: 'Mover bajo techo para evitar exceso de agua.',
-    },
-    {
-      name: 'Monstera',
-      place: 'Living',
-      status: 'Sin cambios',
-      tone: 'ok',
-      icon: 'psychiatry',
-      action: 'El clima exterior no requiere ajustes.',
-    },
-    {
-      name: 'Suculenta',
-      place: 'Galería',
-      status: 'Atención',
-      tone: 'warning',
-      icon: 'potted_plant',
-      action: 'Comprobar que la maceta drene correctamente.',
-    },
-  ];
+  constructor() {
+    effect(() => {
+      const weather = this.weatherStore.weather();
+      if (!weather || weather.updatedAt === this.lastPlantImpactVersion) return;
+
+      this.lastPlantImpactVersion = weather.updatedAt;
+      this.loadPlantImpacts(weather.location.id);
+    });
+  }
 
   ngOnInit(): void {
     this.weatherStore.startAutoRefresh();
@@ -299,6 +290,31 @@ export class Climate implements OnInit {
     return 'Rango habitual';
   }
 
+  impactStatus(priority: PlantClimateImpact['priority']): string {
+    if (priority === 'urgent') return 'Crítico';
+    if (priority === 'attention') return 'Atención';
+    return 'Sin cambios';
+  }
+
+  impactTone(priority: PlantClimateImpact['priority']): string {
+    if (priority === 'urgent') return 'danger';
+    if (priority === 'attention') return 'warning';
+    return 'ok';
+  }
+
+  impactIcon(priority: PlantClimateImpact['priority']): string {
+    if (priority === 'urgent') return 'error';
+    if (priority === 'attention') return 'warning';
+    return 'check_circle';
+  }
+
+  environmentLabel(environment: string | null): string {
+    if (environment === 'outdoor') return 'Exterior';
+    if (environment === 'covered') return 'Semicubierto';
+    if (environment === 'indoor') return 'Interior';
+    return 'Ambiente sin definir';
+  }
+
   conditionLabel(description: string): string {
     if (!description) return 'Estado no disponible';
     return description.charAt(0).toLocaleUpperCase('es-AR') + description.slice(1);
@@ -316,11 +332,26 @@ export class Climate implements OnInit {
 
   plantImage(name: string): string {
     const images: Record<string, string> = {
-      Albahaca: '/plants/plant-albahaca.jpg',
-      Monstera: '/plants/plant-monstera.jpg',
-      Suculenta: '/plants/plant-suculenta.jpg',
+      albahaca: '/plants/Albahaca%20Dulce.jpg',
+      monstera: '/plants/plant-monstera.jpg',
+      'lengua de suegra': '/plants/Lengua%20de%20suegra.jpg',
     };
-    return images[name] ?? '/plants/plant-suculenta.jpg';
+    return images[name.toLocaleLowerCase()] ?? '/plants/potted-plant.png';
+  }
+
+  private loadPlantImpacts(locationId: string): void {
+    this.plantImpactsLoading.set(true);
+    this.plantImpactsError.set(false);
+    this.weatherService.getPlantImpactsByLocationId(locationId).subscribe({
+      next: (impacts) => {
+        this.plantImpacts.set(impacts);
+        this.plantImpactsLoading.set(false);
+      },
+      error: () => {
+        this.plantImpactsError.set(true);
+        this.plantImpactsLoading.set(false);
+      },
+    });
   }
 
   private formatTime(value: string): string {

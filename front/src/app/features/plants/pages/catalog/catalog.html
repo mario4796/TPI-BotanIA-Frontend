@@ -28,7 +28,10 @@
         [attr.aria-pressed]="selectedCategory() === category"
         (click)="selectedCategory.set(category)"
       >
-        {{ category }}@if (category === 'Todos') { ({{ plants().length }}) }
+        {{ category }}
+        @if (category === 'Todos') {
+          ({{ plants().length }})
+        }
       </button>
     }
   </div>
@@ -63,15 +66,29 @@
             >
           </div>
           <p class="plant-location">{{ plant.location }}</p>
+          @if (climateImpactFor(plant); as climateImpact) {
+            <p
+              class="climate-impact"
+              [class.attention]="climateImpact.priority === 'attention'"
+              [class.critical]="climateImpact.priority === 'urgent'"
+              [attr.title]="climateImpact.reason"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">partly_cloudy_day</span>
+              {{ climatePriorityLabel(climateImpact.priority) }} · {{ climateImpact.title }}
+            </p>
+          }
           <div class="plant-readings">
             <div>
               <span>HUMEDAD SUELO</span>
               <strong>{{ plant.moisture === null ? 'Sin medición' : plant.moisture + '%' }}</strong>
             </div>
-            <div><span>PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong></div>
+            <div>
+              <span>PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+            </div>
           </div>
           <a class="details-action" [routerLink]="['/ficha', plant.id]"
-            >Ver detalles <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
+            >Ver detalles
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
           >
         </div>
       </article>

@@ -1,7 +1,7 @@
 <header class="page-header">
   <div>
     <p class="eyebrow">TU ESPACIO VERDE, MÁS CONECTADO</p>
-    <h1>Buen día, Julián.</h1>
+    <h1>{{ greeting() }}, Julián.</h1>
     <p>Hay dos alertas que necesitan tu atención. Empecemos por lo importante.</p>
   </div>
 
@@ -54,7 +54,8 @@
       aria-hidden="true"
     />
     <p>Próximas lluvias</p>
-    <strong>En 3 días</strong><small>Sin precipitaciones hoy</small>
+    <strong>{{ rainSummary().value }}</strong
+    ><small>{{ rainSummary().detail }}</small>
   </article>
   <article class="summary-card">
     <img

@@ -61,3 +61,18 @@ export interface DailyWeather {
   description: string;
   icon: string;
 }
+
+export type ClimateImpactPriority = 'informational' | 'attention' | 'urgent';
+
+export interface PlantClimateImpact {
+  plantId: string;
+  plantName: string;
+  speciesCommonName: string | null;
+  speciesScientificName: string | null;
+  locationName: string | null;
+  environment: string | null;
+  priority: ClimateImpactPriority;
+  title: string;
+  reason: string;
+  action: string;
+}

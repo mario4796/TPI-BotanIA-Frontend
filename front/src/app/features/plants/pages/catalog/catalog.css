@@ -42,6 +42,10 @@
 .plant-status.attention { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); background: color-mix(in srgb, var(--amber) 16%, var(--surface)); color: var(--amber); }
 .plant-status.critical { border-color: color-mix(in srgb, var(--danger) 60%, var(--line)); background: var(--danger-surface); color: var(--danger); }
 .plant-location { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.climate-impact { display: flex; align-items: center; gap: 5px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.climate-impact .material-symbols-outlined { flex: 0 0 auto; font-size: 17px; }
+.climate-impact.attention { color: var(--amber); }
+.climate-impact.critical { color: var(--danger); }
 .plant-readings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding: 16px 0 0; border-top: 1px solid var(--line); }
 .plant-readings > div:last-child { text-align: right; }
 .plant-readings span { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; letter-spacing: 0.5px; }
