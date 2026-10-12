@@ -608,33 +608,8 @@
   font-size: 15px;
 }
 
-.quick-facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  margin: 18px 0 26px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--line);
-}
-.quick-facts div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-.quick-facts .material-symbols-outlined {
-  color: var(--accent-text);
-  font-size: 18px;
-}
 .inspiration-section {
-  padding-top: 2px;
+  padding-top: 28px;
 }
 .section-heading {
   display: flex;
@@ -895,16 +870,8 @@
     margin-bottom: 13px;
   }
   .mode-benefits,
-  .quick-facts,
   .inspiration-grid {
     grid-template-columns: 1fr;
-  }
-  .quick-facts {
-    gap: 1px;
-  }
-  .quick-facts div {
-    justify-content: flex-start;
-    padding-left: 18px;
   }
   .section-heading {
     align-items: flex-start;

@@ -130,6 +130,22 @@
   filter: none;
 }
 
+:host-context([data-theme='light']) .modern-form-grid input[type='date'] {
+  color-scheme: light;
+}
+
+:host-context([data-theme='light']) ::ng-deep .env-input-group .p-inputgroupaddon {
+  border-color: var(--line) !important;
+  background: var(--accent-surface) !important;
+  color: var(--accent-text) !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .env-input-group .p-inputtext {
+  border-color: var(--line);
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
 :host-context([data-theme='light']) .secondary-button {
   border-color: var(--line-strong);
   background: var(--surface-soft);
@@ -172,10 +188,10 @@
 :host-context([data-theme='light']) .review-hero-overlay {
   background: linear-gradient(
     180deg,
-    rgba(11, 18, 14, 0.02) 0%,
-    rgba(11, 18, 14, 0.08) 36%,
-    rgba(11, 18, 14, 0.48) 68%,
-    rgba(11, 18, 14, 0.94) 100%
+    rgba(11, 18, 14, 0) 0%,
+    rgba(11, 18, 14, 0) 52%,
+    rgba(11, 18, 14, 0.16) 65%,
+    rgba(11, 18, 14, 0.88) 100%
   );
 }
 :host-context([data-theme='light']) .review-badge {
@@ -194,6 +210,32 @@
 }
 :host-context([data-theme='light']) .review-list-item {
   border-color: var(--line);
+  background: color-mix(in srgb, var(--accent-surface) 58%, var(--surface));
+}
+:host-context([data-theme='light']) .review-list-item:hover {
+  border-color: var(--line-strong);
+  background: var(--accent-surface);
+}
+:host-context([data-theme='light'])
+  .review-list-item:nth-child(2)
+  .review-dt-wrap
+  .material-symbols-outlined {
+  background: rgba(21, 125, 147, 0.1);
+  color: #157d93;
+}
+:host-context([data-theme='light'])
+  .review-list-item:nth-child(4)
+  .review-dt-wrap
+  .material-symbols-outlined {
+  background: rgba(164, 111, 10, 0.1);
+  color: #956309;
+}
+:host-context([data-theme='light'])
+  .review-list-item:nth-child(5)
+  .review-dt-wrap
+  .material-symbols-outlined {
+  background: rgba(105, 79, 176, 0.1);
+  color: #694fb0;
 }
 :host-context([data-theme='light']) .review-dt-wrap {
   color: var(--text-soft);

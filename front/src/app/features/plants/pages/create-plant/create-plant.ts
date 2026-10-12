@@ -2,6 +2,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { InputGroup } from '@openng/optimus-ui/inputgroup';
+import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { StepperModule } from '@openng/optimus-ui/stepper';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
 import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../plant.model';
@@ -17,7 +20,15 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
 
 @Component({
   selector: 'app-create-plant',
-  imports: [FormsModule, RouterLink, StepperModule, ProvisionalSheet],
+  imports: [
+    FormsModule,
+    RouterLink,
+    StepperModule,
+    InputGroup,
+    InputGroupAddon,
+    InputText,
+    ProvisionalSheet,
+  ],
   templateUrl: './create-plant.html',
   styleUrls: [
     './create-plant.css',
@@ -60,7 +71,7 @@ export class CreatePlant implements OnDestroy {
   customName = '';
   room = '';
   location = 'Living / Luz indirecta';
-  
+
   // Signals para luz y cultivo
   readonly light = signal('Luz indirecta');
   readonly cultivation = signal('Maceta');
@@ -80,13 +91,13 @@ export class CreatePlant implements OnDestroy {
   ];
 
   readonly typeLabel = computed(() => (this.registerType() === 'seed' ? 'Semilla' : 'Planta'));
-  
+
   readonly methodLabel = computed(() =>
     this.registerType() === 'seed'
       ? 'Selección manual'
       : this.identificationMethod() === 'ai'
-      ? 'Identificación con IA'
-      : 'Carga manual',
+        ? 'Identificación con IA'
+        : 'Carga manual',
   );
 
   // --- FILTROS DE VISIBILIDAD DE LUZ ---
@@ -103,7 +114,7 @@ export class CreatePlant implements OnDestroy {
   // --- SELECCIÓN DE CULTIVO CON VALIDACIÓN AUTOMÁTICA DE LUZ ---
   selectCultivation(type: string): void {
     this.cultivation.set(type);
-    
+
     if ((type === 'Almácigo' || type === 'Tierra directa') && this.light() === 'Sombra') {
       this.light.set('Luz indirecta');
     }
@@ -117,33 +128,33 @@ export class CreatePlant implements OnDestroy {
     const c = this.cultivation().toLowerCase();
 
     if (c.includes('almácigo')) {
-      return { 
-        img: '/plants/planta-almacigo.jpg', 
-        title: 'Bandeja de Almácigo', 
-        desc: 'Espacio protegido y cálido para la germinación inicial de semillas.' 
+      return {
+        img: '/plants/planta-almacigo.jpg',
+        title: 'Bandeja de Almácigo',
+        desc: 'Espacio protegido y cálido para la germinación inicial de semillas.',
       };
     }
 
     if (c.includes('tierra')) {
-      return { 
-        img: '/plants/planta-tierra-directa.jpg', 
-        title: 'Cultivo en Tierra Directa', 
-        desc: 'Suelo abierto a la intemperie para desarrollo libre de raíces.' 
+      return {
+        img: '/plants/planta-tierra-directa.jpg',
+        title: 'Cultivo en Tierra Directa',
+        desc: 'Suelo abierto a la intemperie para desarrollo libre de raíces.',
       };
     }
 
     if (c.includes('jardinera')) {
-      return { 
-        img: '/plants/planta-jardinera.jpg', 
-        title: 'Jardinera de Balcón', 
-        desc: 'Contenedor alargado ideal para galerías, ventanas y balcones.' 
+      return {
+        img: '/plants/planta-jardinera.jpg',
+        title: 'Jardinera de Balcón',
+        desc: 'Contenedor alargado ideal para galerías, ventanas y balcones.',
       };
     }
 
-    return { 
-      img: '/plants/planta-maceta.jpg', 
-      title: 'Planta en Maceta', 
-      desc: 'Cultivo individual en maceta versátil para cualquier ambiente.' 
+    return {
+      img: '/plants/planta-maceta.jpg',
+      title: 'Planta en Maceta',
+      desc: 'Cultivo individual en maceta versátil para cualquier ambiente.',
     };
   });
 

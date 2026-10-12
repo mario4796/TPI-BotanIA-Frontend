@@ -10,12 +10,53 @@
 
 @if (created()) {
   <section class="success-card">
-    <div class="success-icon-wrapper">
-      <span class="success-icon material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <span class="success-decoration success-decoration-one" aria-hidden="true"></span>
+    <span class="success-decoration success-decoration-two" aria-hidden="true"></span>
+
+    <div class="success-preview">
+      <img
+        [src]="
+          registerType() === 'seed' ? '/plants/seedling.png' : previewUrl() || '/plants/jazmin.png'
+        "
+        alt=""
+      />
+      <div class="success-preview-overlay"></div>
+      <span class="success-preview-badge">
+        <span class="material-symbols-outlined" aria-hidden="true">eco</span>
+        {{ typeLabel() }}
+      </span>
+      <div class="success-preview-copy">
+        <span>{{ environmentLabel() }}</span>
+        <strong>{{ customName || commonName || typeLabel() }}</strong>
+      </div>
     </div>
-    <div class="success-content">
-      <p class="eyebrow">FICHA CREADA</p>
-      <h2>{{ customName || commonName || typeLabel() }} ya forma parte de tu jardín</h2>
+
+    <div class="success-main">
+      <div class="success-icon-wrapper">
+        <span class="success-icon material-symbols-outlined" aria-hidden="true">check</span>
+      </div>
+      <div class="success-content">
+        <p class="eyebrow">FICHA CREADA</p>
+        <h2>{{ customName || commonName || typeLabel() }} ya forma parte de tu jardín</h2>
+        <p class="success-desc">
+          Todo quedó listo para acompañar su crecimiento y consultar sus cuidados cuando lo
+          necesites.
+        </p>
+      </div>
+
+      <div class="success-summary" aria-label="Resumen de la ficha creada">
+        <span>
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+          <small>Ubicación</small>
+          <strong>{{ room }}</strong>
+        </span>
+        <span>
+          <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+          <small>Luz</small>
+          <strong>{{ light() }}</strong>
+        </span>
+      </div>
+
       @if (registerType() === 'seed') {
         <div class="seed-info-box">
           <span class="material-symbols-outlined seed-info-icon" aria-hidden="true">lightbulb</span>
@@ -29,24 +70,33 @@
           </div>
         </div>
       }
-    </div>
-    <div class="success-actions">
-      <button class="primary-button" type="button" (click)="reset()">
-        <span class="material-symbols-outlined" aria-hidden="true">add_circle</span> Crear otra
-        ficha
-      </button>
-      <a class="secondary-button" routerLink="/plantas">
-        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Volver a Mis
-        plantas
-      </a>
-      @if (createdId()) {
-        <a class="secondary-button" [routerLink]="['/ficha', createdId()]">Ver ficha</a>
-      }
+
+      <div class="success-actions">
+        @if (createdId()) {
+          <a class="primary-button" [routerLink]="['/ficha', createdId()]">
+            Ver ficha
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        }
+        <a class="secondary-button" routerLink="/plantas">
+          <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+          Mis plantas
+        </a>
+        <button class="text-button" type="button" (click)="reset()">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          Crear otra ficha
+        </button>
+      </div>
     </div>
   </section>
 } @else {
   @if (isAnalyzing()) {
-    <div class="analysis-loading-overlay" role="dialog" aria-modal="true" aria-labelledby="analysis-loading-title">
+    <div
+      class="analysis-loading-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="analysis-loading-title"
+    >
       <div class="analysis-loading-card" role="status" aria-live="polite">
         <span class="analysis-loading-spinner" aria-hidden="true"></span>
         <h2 id="analysis-loading-title">Analizando tu planta</h2>
@@ -211,15 +261,21 @@
                     }
 
                     <footer class="ai-card-footer">
-                      <button 
-                        type="button" 
-                        class="primary-action-btn ai-submit-btn" 
+                      <button
+                        type="button"
+                        class="primary-action-btn ai-submit-btn"
                         [disabled]="!selectedFile() || isAnalyzing()"
                         (click)="onAnalyzeWithAi()"
                       >
-                        <span class="material-symbols-outlined sparkle-icon" aria-hidden="true">auto_awesome</span>
-                        <span>{{ isAnalyzing() ? 'Analizando imagen...' : 'Analizar con BotanIA' }}</span>
-                        <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
+                        <span class="material-symbols-outlined sparkle-icon" aria-hidden="true"
+                          >auto_awesome</span
+                        >
+                        <span>{{
+                          isAnalyzing() ? 'Analizando imagen...' : 'Analizar con BotanIA'
+                        }}</span>
+                        <span class="material-symbols-outlined arrow-icon" aria-hidden="true"
+                          >arrow_forward</span
+                        >
                       </button>
                     </footer>
                   </article>
@@ -311,12 +367,13 @@
           <p-step-panel [value]="stepConfig().values.review">
             <ng-template #content>
               <div class="step-content">
-                <app-provisional-sheet 
-                  [analysisResult]="analysisResult()" 
-                  [photoPreview]="previewUrl()" 
+                <app-provisional-sheet
+                  [analysisResult]="analysisResult()"
+                  [photoPreview]="previewUrl()"
                   [analysisDurationSeconds]="analysisDurationSeconds()"
                   [stepNumber]="3"
-                  (continuar)="goTo(stepConfig().values.env)">
+                  (continuar)="goTo(stepConfig().values.env)"
+                >
                 </app-provisional-sheet>
               </div>
               <div class="step-actions">
@@ -426,8 +483,20 @@
                           Luz indirecta
                         </button>
                       }
-                      <button type="button" [class.active]="light() === 'Sol parcial'" (click)="light.set('Sol parcial')">Sol parcial</button>
-                      <button type="button" [class.active]="light() === 'Sol directo'" (click)="light.set('Sol directo')">Sol directo</button>
+                      <button
+                        type="button"
+                        [class.active]="light() === 'Sol parcial'"
+                        (click)="light.set('Sol parcial')"
+                      >
+                        Sol parcial
+                      </button>
+                      <button
+                        type="button"
+                        [class.active]="light() === 'Sol directo'"
+                        (click)="light.set('Sol directo')"
+                      >
+                        Sol directo
+                      </button>
                     </div>
                   </div>
 
@@ -488,31 +557,50 @@
               <div class="form-grid modern-form-grid">
                 <label class="env-form-field">
                   <span class="field-label">NOMBRE PARA TU {{ typeLabel().toUpperCase() }}</span>
-                  <input
-                    [(ngModel)]="customName"
-                    class="custom-input"
-                    [placeholder]="
-                      registerType() === 'seed'
-                        ? 'Ej. Albahaca de primavera'
-                        : 'Ej. Monstera del living'
-                    "
-                  />
+                  <p-inputgroup styleClass="env-input-group">
+                    <p-inputgroup-addon>
+                      <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+                    </p-inputgroup-addon>
+                    <input
+                      pInputText
+                      [(ngModel)]="customName"
+                      class="custom-input"
+                      [placeholder]="
+                        registerType() === 'seed'
+                          ? 'Ej. Albahaca de primavera'
+                          : 'Ej. Monstera del living'
+                      "
+                    />
+                  </p-inputgroup>
                 </label>
 
                 <label class="env-form-field">
                   <span class="field-label">AMBIENTE O UBICACIÓN EXACTA</span>
-                  <input
-                    [(ngModel)]="room"
-                    class="custom-input"
-                    placeholder="Ej. Cocina, balcón delantero"
-                  />
+                  <p-inputgroup styleClass="env-input-group">
+                    <p-inputgroup-addon>
+                      <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                    </p-inputgroup-addon>
+                    <input
+                      pInputText
+                      [(ngModel)]="room"
+                      class="custom-input"
+                      placeholder="Ej. Cocina, balcón delantero"
+                    />
+                  </p-inputgroup>
                 </label>
 
                 <label class="env-form-field">
                   <span class="field-label">{{
                     registerType() === 'seed' ? 'FECHA DE SIEMBRA' : 'FECHA DE INCORPORACIÓN'
                   }}</span>
-                  <input type="date" [(ngModel)]="date" class="custom-input" />
+                  <p-inputgroup styleClass="env-input-group">
+                    <p-inputgroup-addon>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >calendar_month</span
+                      >
+                    </p-inputgroup-addon>
+                    <input pInputText type="date" [(ngModel)]="date" class="custom-input" />
+                  </p-inputgroup>
                 </label>
 
                 @if (registerType() === 'seed') {

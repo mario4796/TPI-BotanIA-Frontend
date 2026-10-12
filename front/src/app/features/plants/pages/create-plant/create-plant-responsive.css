@@ -146,3 +146,75 @@
     animation-duration: 2.5s;
   }
 }
+
+/* Escala tipográfica compartida para mantener la lectura consistente entre vistas. */
+h1 {
+  font-size: var(--font-size-page-title);
+}
+
+.page-header p:last-child {
+  font-size: var(--font-size-body-lg);
+}
+
+:host ::ng-deep .p-step {
+  font-size: var(--font-size-body-sm);
+}
+
+.plant-option-copy > span:nth-child(2),
+.manual-info-box p,
+.env-preview-content p,
+.seed-info-content p,
+.review-botanical,
+.review-dt-wrap {
+  font-size: var(--font-size-body-sm);
+}
+
+.plant-option-action,
+.dropzone-formats,
+.dropzone-tip,
+.preview-info small,
+.remove-file-btn,
+.env-content small {
+  font-size: var(--font-size-caption);
+}
+
+.method-badge,
+.field-label,
+.env-form-field .field-label,
+.env-preview-tag,
+.review-badge,
+.success-card .eyebrow {
+  font-size: var(--font-size-overline);
+}
+
+.method-description,
+.custom-input,
+.custom-select,
+.primary-action-btn,
+.primary-button,
+.secondary-button,
+.text-button,
+.success-desc {
+  font-size: var(--font-size-body);
+}
+
+.preview-info strong,
+.manual-info-box strong,
+.pill-group button,
+.seed-info-content strong {
+  font-size: var(--font-size-body-sm);
+}
+
+.analysis-error {
+  font-size: var(--font-size-body-sm);
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 32px;
+  }
+
+  .page-header p:last-child {
+    font-size: var(--font-size-body);
+  }
+}

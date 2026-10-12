@@ -28,7 +28,7 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -44,19 +44,19 @@
   border-radius: 12px;
   background: var(--accent-surface);
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: var(--font-size-body-sm);
   font-weight: 700;
 }
 .step-heading h2 {
   margin: 0 0 6px;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 500;
   color: var(--text);
 }
 .step-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 /* Grilla principal ajustada */
@@ -102,7 +102,7 @@
   align-items: center;
 }
 .card-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 500;
   margin: 0;
   color: var(--text);
@@ -144,7 +144,7 @@
 }
 .form-label {
   font-weight: 600;
-  font-size: 11px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--muted);
@@ -155,7 +155,7 @@
   color: var(--text);
   padding: 13px 15px;
   border-radius: 10px;
-  font-size: 13.5px;
+  font-size: 16px;
   width: 100%;
   transition: border-color 0.2s;
   box-sizing: border-box;
@@ -166,7 +166,7 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-ring) 20%, transparent);
 }
 .form-hint {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.4;
 }
@@ -177,7 +177,7 @@
   flex-direction: column;
 }
 .plant-name {
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
   margin: 0;
   line-height: 1.1;
@@ -185,7 +185,7 @@
   color: var(--text);
 }
 .plant-scientific {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted);
   font-style: italic;
   margin-top: 4px;
@@ -211,14 +211,14 @@
 }
 .stat-label,
 .section-label {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 1.2px;
 }
 .stat-value {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -235,7 +235,7 @@
   gap: 2px;
 }
 .section-hint {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
   font-style: italic;
 }
@@ -250,12 +250,12 @@
   gap: 2px;
 }
 .care-item-title {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--lime);
 }
 .care-item-desc {
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--text-soft);
   line-height: 1.5;
 }
@@ -264,7 +264,7 @@
   margin: 0;
   padding-left: 18px;
   color: var(--text-soft);
-  font-size: 13.5px;
+  font-size: 15px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -279,7 +279,7 @@
   padding: 12px 20px;
   border-radius: 10px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 16px;
   border: none;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -304,6 +304,7 @@
   border: none;
   color: var(--text-soft);
   font-weight: 600;
+  font-size: 14px;
   padding: 12px 16px;
   cursor: pointer;
 }
