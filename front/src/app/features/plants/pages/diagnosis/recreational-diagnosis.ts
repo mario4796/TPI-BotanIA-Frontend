@@ -44,6 +44,12 @@ export class RecreationalDiagnosis {
     }
   }
 
+  onDropzoneKeydown(event: KeyboardEvent, input: HTMLInputElement): void {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    input.click();
+  }
+
   loadFile(file: File): void {
     if (!file.type.startsWith('image/')) return;
     this.selectedFile.set(file);
