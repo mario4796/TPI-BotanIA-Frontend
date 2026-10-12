@@ -30,8 +30,8 @@
 
 .highlight-kit-title {
   color: #c3ec88;
-  font-family: Georgia, serif;
-  font-weight: 300;
+  font-family: inherit;
+  font-weight: 500;
 }
 
 .commercial-desc {
@@ -120,13 +120,12 @@
   gap: 14px;
 }
 
-.quick-spec-item .material-symbols-outlined {
-  color: #c3ec88;
-  font-size: 24px;
-  background: #21321d;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid #456252;
+.quick-spec-illustration {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .quick-spec-item strong {
