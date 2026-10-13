@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.plant-detail-page {
+  padding: 24px 32px 40px;
+}
+
+.demo-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
+}
+
+.demo-notice .material-symbols-outlined {
+  color: var(--accent-text);
+  font-size: 19px;
+}
+
+@media (max-width: 700px) {
+  .plant-detail-page {
+    padding: 18px 16px 30px;
+  }
+
+  .demo-notice {
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+}

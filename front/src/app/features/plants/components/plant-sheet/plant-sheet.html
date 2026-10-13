@@ -27,7 +27,8 @@
         <div class="plant-info">
           <div class="info-header">
             <h2>
-              {{ this.plantaActual().nombre }} <span>{{ this.plantaActual().nombreCientifico }}</span>
+              {{ this.plantaActual().nombre }}
+              <span>{{ this.plantaActual().nombreCientifico }}</span>
             </h2>
             <div class="diagnosis-action-bar">
               <div
@@ -35,10 +36,11 @@
                 [class.attention]="plantaActual().diagnostico.estado === 'Atender'"
                 [class.critical]="plantaActual().diagnostico.estado === 'Crítico'"
               >
-                <span class="status-dot bg-{{this.getColorStatusDot()}}"></span> {{ this.plantaActual().diagnostico.estado }}
+                <span class="status-dot bg-{{ this.getColorStatusDot() }}"></span>
+                {{ this.plantaActual().diagnostico.estado }}
               </div>
               <a
-                class="btn-redo-diagnosis"
+                class="btn-secondary btn-redo-diagnosis"
                 [routerLink]="['/plantas', plantaActual().id, 'plan-rescate']"
               >
                 <span class="material-symbols-outlined text-sm">refresh</span>
@@ -132,25 +134,32 @@
           <span class="material-symbols-outlined text-muted">calendar_month</span>
         </div>
         <div class="calendar-list">
-          @for (tarea of this.plantaActual().calendario; track tarea.id) {
-            <div class="cal-row">
-              <!-- Se renderiza el día y, si esHoy es true, se le pega el texto plano (Hoy) -->
-              <span class="cal-day" [class.text-white]="tarea.esHoy">
-                {{ tarea.dia }}
-                @if (tarea.esHoy) {
-                  (Hoy)
-                }
-              </span>
-
-              <!-- Mantenemos el color dinámico que viene del TypeScript -->
-              <span class="cal-task text-right {{ tarea.colorTexto }}">
-                {{ tarea.tarea }}
-              </span>
+          @if (plantaActual().calendario.length === 0) {
+            <div class="calendar-empty">
+              <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+              <div>
+                <strong>Sin tareas pendientes</strong>
+                <p>Los próximos cuidados aparecerán acá cuando los programes.</p>
+              </div>
             </div>
+          } @else {
+            @for (tarea of this.plantaActual().calendario; track tarea.id) {
+              <div class="cal-row">
+                <span class="cal-day" [class.text-white]="tarea.esHoy">
+                  {{ tarea.dia }}
+                  @if (tarea.esHoy) {
+                    (Hoy)
+                  }
+                </span>
 
-            <!-- El divisor <hr> se muestra condicionalmente si NO es el último elemento -->
-            @if (!$last) {
-              <hr class="divider" />
+                <span class="cal-task text-right {{ tarea.colorTexto }}">
+                  {{ tarea.tarea }}
+                </span>
+              </div>
+
+              @if (!$last) {
+                <hr class="divider" />
+              }
             }
           }
         </div>

@@ -15,18 +15,19 @@
 .ficha-botanica-container {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 24px;
   width: 100%;
 }
 
 .page-header {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 8px;
+  padding-bottom: 2px;
 }
 
 .page-title {
-  font-size: 2rem;
+  font-size: var(--font-size-page-title);
   font-weight: 700;
   color: var(--b-text-main);
   margin: 0;
@@ -35,7 +36,8 @@
 
 .page-subtitle {
   color: var(--b-text-muted);
-  font-size: 1rem;
+  font-size: var(--font-size-body-lg);
+  line-height: 1.55;
   margin: 0;
   max-width: 800px;
 }
@@ -43,11 +45,11 @@
 .ficha-grid {
   display: grid;
   grid-template-columns: 7fr 5fr;
-  gap: 1.5rem;
+  gap: 20px;
   align-items: stretch;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .ficha-grid {
     grid-template-columns: 1fr;
   }
@@ -57,7 +59,7 @@
 .right-col {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 20px;
 }
 
 .card {
@@ -67,13 +69,14 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--page-bg) 20%, transparent);
 }
 
 /* --- COLUMNA IZQUIERDA --- */
 .plant-hero-card .image-wrapper {
   position: relative;
   width: 100%;
-  height: 320px;
+  height: clamp(290px, 24vw, 360px);
   overflow: hidden;
 }
 
@@ -84,10 +87,15 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 48%;
+  height: 24%;
 
   /* El color inicial (0%) DEBE ser el mismo color de fondo que tiene tu tarjeta (.card) */
-  background: linear-gradient(to top, var(--surface) 0%, transparent 100%);
+  background: linear-gradient(
+    to top,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--surface) 78%, transparent) 30%,
+    transparent 100%
+  );
 
   pointer-events: none;
   /* Evita que el difuminado bloquee clics en la imagen */
@@ -100,6 +108,16 @@
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
+}
+
+:host-context([data-theme='light']) .image-wrapper::after {
+  height: 22%;
+  background: linear-gradient(
+    to top,
+    var(--surface) 0%,
+    rgba(255, 255, 255, 0.68) 28%,
+    transparent 100%
+  );
 }
 
 .plant-hero-card .image-wrapper:hover img {
@@ -116,7 +134,7 @@
   backdrop-filter: blur(8px);
   padding: 0.35rem 0.75rem;
   border-radius: 2rem;
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   color: #edf2e9;
   display: flex;
@@ -145,7 +163,7 @@
   z-index: 2;
   background-color: var(--surface);
   /* Asegurate de que tenga el mismo color que el inicio del gradiente */
-  padding: 1.5rem;
+  padding: 20px 22px 22px;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -161,7 +179,7 @@
 
 .info-header h2 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 26px;
   font-weight: 700;
   color: var(--b-text-main);
 }
@@ -169,7 +187,7 @@
 .info-header h2 span {
   font-weight: 400;
   color: var(--b-text-muted);
-  font-size: 1.125rem;
+  font-size: var(--font-size-body-lg);
 }
 
 .diagnosis-badge {
@@ -180,7 +198,7 @@
   background: var(--positive-surface);
   color: var(--positive);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 650;
   text-transform: uppercase;
   display: flex;
   align-items: center;
@@ -200,7 +218,7 @@
 }
 
 .plant-tags {
-  font-size: 0.6875rem;
+  font-size: var(--font-size-overline);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--b-text-muted);
@@ -209,7 +227,7 @@
 }
 
 .plant-desc {
-  font-size: 0.95rem;
+  font-size: var(--font-size-body);
   color: var(--text-soft);
   line-height: 1.5;
   margin: 0.5rem 0 0 0;
@@ -218,7 +236,7 @@
 .metrics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
+  gap: 16px;
 }
 
 @media (max-width: 640px) {
@@ -228,8 +246,9 @@
 }
 
 .metric-card {
-  padding: 1.25rem;
-  gap: 1rem;
+  min-height: 146px;
+  padding: 18px;
+  gap: 14px;
   justify-content: space-between;
 }
 
@@ -240,7 +259,7 @@
 }
 
 .metric-label {
-  font-size: 0.65rem;
+  font-size: var(--font-size-overline);
   font-weight: 700;
   color: var(--b-text-muted);
   text-transform: uppercase;
@@ -253,12 +272,13 @@
 }
 
 .metric-value {
-  font-size: 1.25rem;
+  font-size: 22px;
   font-weight: 700;
 }
 
 .metric-sub {
-  font-size: 0.75rem;
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
   color: var(--b-text-muted);
   margin-top: 0.25rem;
 }
@@ -278,18 +298,19 @@
 
 /* --- COLUMNA DERECHA --- */
 .section-card {
-  padding: 1.5rem;
-  gap: 1.25rem;
+  padding: 22px;
+  gap: 18px;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding-bottom: 2px;
 }
 
 .card-header h3 {
-  font-size: 1.125rem;
+  font-size: 20px;
   font-weight: 600;
   color: var(--b-text-main);
   margin: 0;
@@ -298,16 +319,16 @@
 .reco-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 12px;
 }
 
 .reco-item {
   background-color: var(--surface-soft);
   border: 1px solid var(--b-line);
-  padding: 1.25rem;
-  border-radius: 0.75rem;
+  padding: 16px;
+  border-radius: 12px;
   display: flex;
-  gap: 1.25rem;
+  gap: 14px;
   align-items: flex-start;
   transition: background-color 0.2s;
 }
@@ -319,9 +340,9 @@
 .icon-box {
   background-color: var(--accent-surface);
   color: var(--b-lime);
-  width: 40px;
-  height: 40px;
-  border-radius: 0.5rem;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -329,14 +350,14 @@
 }
 
 .reco-text h4 {
-  font-size: 1rem;
+  font-size: var(--font-size-body-lg);
   font-weight: 600;
   color: var(--b-text-main);
   margin: 0 0 0.25rem 0;
 }
 
 .reco-text p {
-  font-size: 0.875rem;
+  font-size: var(--font-size-body-sm);
   color: var(--b-text-muted);
   margin: 0;
   line-height: 1.4;
@@ -345,6 +366,40 @@
 .calendar-list {
   display: flex;
   flex-direction: column;
+}
+
+.calendar-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-surface) 38%, transparent);
+}
+
+.calendar-empty > .material-symbols-outlined {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-size: 22px;
+}
+
+.calendar-empty strong {
+  color: var(--text);
+  font-size: var(--font-size-body);
+}
+
+.calendar-empty p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.45;
 }
 
 .cal-row {
@@ -361,14 +416,15 @@
 }
 
 .cal-day {
-  font-size: 0.9rem;
+  font-size: var(--font-size-body);
   font-weight: 600;
   color: var(--b-text-muted);
   white-space: nowrap;
 }
 
 .cal-task {
-  font-size: 0.85rem;
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
   color: var(--b-text-muted);
 }
 
@@ -384,9 +440,10 @@
   background-color: var(--surface-soft);
   color: var(--b-lime);
   border: 1px solid var(--b-line);
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: var(--font-size-body-sm);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -410,38 +467,91 @@
 /* El contenedor (lo que antes era tu div rojo) */
 .diagnosis-action-bar {
   display: flex;
-  justify-content: space-between; /* Esto empuja el botón hacia la zona amarilla */
+  justify-content: space-between;
   align-items: center;
   width: 100%;
-  flex-wrap: wrap; /* Si la pantalla es muy chica, el botón baja automáticamente */
+  flex-wrap: wrap;
   gap: 1rem;
 }
 
-/* El botón secundario Cyan */
 .btn-redo-diagnosis {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background-color: rgba(56, 189, 248, 0.05); /* Un fondo cyan súper sutil, casi transparente */
-  border: 1px solid var(--cyan); /* Borde del color de la marca */
-  color: var(--cyan);
-  padding: 0.35rem 0.85rem;
-  border-radius: 2rem; /* Mismo borde redondeado que el badge de Saludable */
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  transition: all 0.2s ease;
-  text-decoration: none;
+  width: auto;
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: var(--accent-text);
+  font-size: var(--font-size-body-sm);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .btn-redo-diagnosis:hover {
-  background-color: rgba(56, 189, 248, 0.15);
+  border-color: var(--line-strong);
+  background-color: var(--accent-surface);
 }
 
 .btn-redo-diagnosis .material-symbols-outlined {
   font-size: 1rem;
+}
+
+@media (max-width: 760px) {
+  .ficha-botanica-container {
+    gap: 18px;
+  }
+
+  .page-title {
+    font-size: 32px;
+  }
+
+  .page-subtitle {
+    font-size: var(--font-size-body);
+  }
+
+  .plant-hero-card .image-wrapper {
+    height: 260px;
+  }
+
+  .plant-info,
+  .section-card {
+    padding: 18px;
+  }
+
+  .info-header h2 {
+    font-size: 23px;
+  }
+
+  .diagnosis-action-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .diagnosis-badge {
+    align-self: flex-start;
+  }
+
+  .btn-redo-diagnosis {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .metrics-grid {
+    gap: 12px;
+  }
+
+  .reco-item,
+  .calendar-empty {
+    align-items: flex-start;
+  }
+
+  .cal-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cal-task {
+    text-align: left;
+  }
 }
 .pulse {
   animation: pulse-animation 2s infinite;
