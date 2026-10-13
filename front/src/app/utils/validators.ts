@@ -14,9 +14,9 @@ export class CustomValidators {
     return PHONE_REGEX.test(phone.trim());
   }
 
-  static isValidBirthDate(dateString: string): boolean {
-    if (!dateString) return false;
-    const birthDate = new Date(dateString);
+  static isValidBirthDate(value: string | Date | null): boolean {
+    if (!value) return false;
+    const birthDate = value instanceof Date ? value : new Date(value);
     const today = new Date();
     
     // Validar que sea una fecha real
@@ -28,9 +28,9 @@ export class CustomValidators {
     return true;
   }
 
-  static isOlderThan10Years(dateString: string): boolean {
-    if (!dateString) return false;
-    const birthDate = new Date(dateString);
+  static isOlderThan10Years(value: string | Date | null): boolean {
+    if (!value) return false;
+    const birthDate = value instanceof Date ? value : new Date(value);
     const today = new Date();
 
     if (isNaN(birthDate.getTime())) return false;

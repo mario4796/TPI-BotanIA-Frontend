@@ -91,15 +91,21 @@
         <!-- Fila: Fecha de nacimiento y Provincia -->
         <div class="form-row">
           <div class="input-group" [class.has-error]="(birthDate.touched || hasAttemptedSubmit()) && !isBirthDateValid()">
-            <input 
-              type="date" 
-              placeholder="Fecha de nacimiento" 
+            <p-datepicker
+              inputId="regBirthDate"
+              placeholder="Fecha de nacimiento"
               name="regBirthDate" 
               required 
-              title="Fecha de nacimiento" 
-              [ngModel]="formData().birthDate" 
-              (ngModelChange)="updateField('birthDate', $event)" 
-              #birthDate="ngModel" 
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              [showButtonBar]="true"
+              [maxDate]="maxBirthDate"
+              [ngModel]="formData().birthDate"
+              (ngModelChange)="updateField('birthDate', $event)"
+              #birthDate="ngModel"
+              styleClass="auth-datepicker"
+              inputStyleClass="auth-control-input"
+              ariaLabel="Fecha de nacimiento"
             />
             @if ((birthDate.touched || hasAttemptedSubmit()) && !isBirthDateValid()) {
               <div class="field-error">Introducir fecha válida mayor a 10 años</div>
@@ -148,19 +154,26 @@
         <!-- Fila: Contraseña y Confirmar Contraseña -->
         <div class="form-row">
           <div class="input-group" [class.has-error]="(password.invalid && (password.touched || hasAttemptedSubmit()))">
-            <input 
-              [type]="showPassword() ? 'text' : 'password'" 
-              placeholder="Contraseña" 
-              name="regPassword" 
-              required 
-              minlength="8" 
-              [ngModel]="formData().password" 
-              (ngModelChange)="updateField('password', $event)" 
-              #password="ngModel" 
+            <p-password
+              inputId="regPassword"
+              placeholder="Contraseña"
+              name="regPassword"
+              required
+              [minlength]="8"
+              [feedback]="true"
+              [toggleMask]="true"
+              [appendTo]="'body'"
+              promptLabel="Ingresá al menos 8 caracteres"
+              weakLabel="Seguridad baja"
+              mediumLabel="Seguridad media"
+              strongLabel="Seguridad alta"
+              [ngModel]="formData().password"
+              (ngModelChange)="updateField('password', $event)"
+              #password="ngModel"
+              styleClass="auth-password"
+              inputStyleClass="auth-control-input"
+              ariaLabel="Contraseña"
             />
-            <button type="button" class="material-symbols-outlined input-icon password-toggle" (click)="togglePasswordVisibility()" aria-label="Mostrar u ocultar contraseña">
-              {{ showPassword() ? 'visibility_off' : 'visibility' }}
-            </button>
             @if (password.invalid && (password.touched || hasAttemptedSubmit())) {
               <div class="field-error">Mínimo 8 caracteres obligatorios.</div>
             }

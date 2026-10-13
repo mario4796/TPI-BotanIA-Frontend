@@ -2,14 +2,15 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
+import { DatePickerModule } from '@openng/optimus-ui/datepicker';
+import { PasswordModule } from '@openng/optimus-ui/password';
 import { RegisterRequest } from '../auth.model';
 import { AuthService } from '../auth.service';
-import { AuthStore } from '../auth.store';
 import { TermsModalComponent } from '../../terms-modal/terms-modal';
 import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
 import { CustomValidators } from '../../../utils/validators'
 @Component({
-  imports: [CommonModule, FormsModule, RouterLink, RouterModule, TermsModalComponent, PrivacyModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, RouterModule, DatePickerModule, PasswordModule, TermsModalComponent, PrivacyModalComponent],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',
@@ -17,12 +18,11 @@ import { CustomValidators } from '../../../utils/validators'
 export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly authStore = inject(AuthStore);
 
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
-  readonly showPassword = signal(false);
   readonly showConfirmPassword = signal(false);
+  readonly maxBirthDate = this.createMaxBirthDate();
 
   onTermsAcceptedFromModal(): void {
     this.updateField('termsAccepted', true);
@@ -30,10 +30,6 @@ export class Register {
 
   onPrivacyAcceptedFromModal(): void {
     this.updateField('privacyAccepted', true);
-  }
-
-  togglePasswordVisibility(): void {
-    this.showPassword.update(value => !value);
   }
 
   toggleConfirmPasswordVisibility(): void {
@@ -45,7 +41,7 @@ export class Register {
     lastName: '',
     email: '',
     phone: '',
-    birthDate: '',
+    birthDate: null as Date | null,
     province: '',
     city: '',
     password: '',
@@ -96,15 +92,20 @@ export class Register {
     };
 
     this.authService.register(request).subscribe({
-      next: (response) => {
-        this.authStore.setSession(response.token, response.user, false);
+      next: () => {
         this.isLoading.set(false);
-        this.router.navigate(['/inicio']);
+        this.router.navigate(['/login']);
       },
       error: (err: Error) => {
         console.error(err);
         this.isLoading.set(false);
       }
     });
+  }
+
+  private createMaxBirthDate(): Date {
+    const date = new Date();
+    date.setFullYear(date.getFullYear() - 10);
+    return date;
   }
 }
