@@ -6,6 +6,7 @@ import { InputGroup } from '@openng/optimus-ui/inputgroup';
 import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { StepperModule } from '@openng/optimus-ui/stepper';
+import { Subscription } from 'rxjs';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
 import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../plant.model';
@@ -68,6 +69,7 @@ export class CreatePlant implements OnDestroy {
   private readonly plantIdentificationService = inject(PlantIdentificationService);
   private analysisStartedAt: number | null = null;
   private analysisTimer: ReturnType<typeof setInterval> | null = null;
+  private analysisSubscription?: Subscription;
 
   commonName = '';
   scientificName = '';
@@ -359,8 +361,9 @@ export class CreatePlant implements OnDestroy {
     const analysis = detailed
       ? this.plantIdentificationService.reidentify(photo, suggestedName)
       : this.plantIdentificationService.analyze(photo, suggestedName);
-    analysis.subscribe({
+    this.analysisSubscription = analysis.subscribe({
       next: (result) => {
+        this.analysisSubscription = undefined;
         this.analysisDurationSeconds.set(
           Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1)),
         );
@@ -375,11 +378,20 @@ export class CreatePlant implements OnDestroy {
         this.goTo(this.stepConfig().values.review);
       },
       error: (error: unknown) => {
+        this.analysisSubscription = undefined;
         this.stopAnalysisTimer();
         this.isAnalyzing.set(false);
         this.analysisError.set(this.getAnalysisErrorMessage(error));
       },
     });
+  }
+
+  cancelAnalysis(): void {
+    this.analysisSubscription?.unsubscribe();
+    this.analysisSubscription = undefined;
+    this.stopAnalysisTimer();
+    this.isAnalyzing.set(false);
+    this.analysisElapsedSeconds.set(0);
   }
 
   onCompleteManual(): void {
@@ -448,6 +460,8 @@ export class CreatePlant implements OnDestroy {
   }
 
   reset(): void {
+    this.analysisSubscription?.unsubscribe();
+    this.analysisSubscription = undefined;
     this.stopAnalysisTimer();
     this.activeStep.set(1);
     this.registerType.set(null);
@@ -501,6 +515,7 @@ export class CreatePlant implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.analysisSubscription?.unsubscribe();
     this.stopAnalysisTimer();
   }
 

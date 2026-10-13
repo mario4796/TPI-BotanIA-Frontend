@@ -97,6 +97,8 @@
       [title]="analysisResult() ? 'Regenerando ficha' : 'Analizando tu planta'"
       description="Gemma está revisando la imagen y preparando una ficha inicial."
       [elapsedSeconds]="analysisElapsedSeconds()"
+      [cancelable]="true"
+      (cancelled)="cancelAnalysis()"
     />
   }
 
