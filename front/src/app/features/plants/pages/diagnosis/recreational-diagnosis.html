@@ -1,4 +1,20 @@
 <div class="diagnosis-container">
+  @if (analyzing()) {
+    <app-analysis-loading-modal
+      title="Analizando planta"
+      description="Gemma está revisando la imagen para identificarla."
+      [elapsedSeconds]="analysisElapsedSeconds()"
+    />
+  }
+
+  <!-- Botón de regreso -->
+  <div class="back-nav">
+    <a routerLink="/inicio" class="back-link">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      <span>Volver atrás</span>
+    </a>
+  </div>
+
   <header class="header-section">
     <div class="header-copy">
       <span class="header-eyebrow">Diagnóstico recreativo</span>
@@ -17,7 +33,7 @@
     </div>
   </header>
 
-  @if (!simulatedResult()) {
+  @if (!analysisResult()) {
     <div class="workspace-grid">
       <section class="diagnosis-card" aria-labelledby="upload-title">
         <div
@@ -35,7 +51,7 @@
           <input
             #fileInput
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             class="hidden-input"
             (change)="onFileSelected($event)"
           />
@@ -83,21 +99,19 @@
             <h2 id="upload-title" class="dropzone-title">Arrastrá una foto acá</h2>
             <p class="dropzone-help">o hacé clic para elegirla desde tu dispositivo</p>
             <span class="select-photo-btn">Seleccionar foto</span>
-            <small>JPG, PNG o WEBP · Máx. 10 MB</small>
+            <small>JPG, PNG o WEBP · Máx. 12 MB</small>
           }
         </div>
 
         @if (analysisError()) {
-          <p class="error-message" role="alert">
-            No se pudo completar el análisis. Probá nuevamente.
-          </p>
+          <p class="error-message" role="alert">{{ analysisError() }}</p>
         }
 
         <button
           type="button"
           class="primary-action-btn"
           [disabled]="!selectedFile() || analyzing()"
-          (click)="simulateAnalysis()"
+          (click)="analyze()"
         >
           <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
           <span>{{ analyzing() ? 'Analizando...' : 'Analizar planta' }}</span>
@@ -135,7 +149,7 @@
           <div class="benefit-row">
             <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
             <div>
-              <strong>Resultado inmediato</strong><small>Ideal para una duda rápida.</small>
+              <strong>Orientación visual</strong><small>Una primera lectura para tu duda.</small>
             </div>
           </div>
           <div class="benefit-row">
@@ -173,7 +187,6 @@
         </div>
         <p>Desde una planta que viste paseando hasta una hoja que te genera dudas.</p>
       </div>
-
       <div class="inspiration-grid">
         <article class="inspiration-card">
           <img src="/plants/planta-interior.jpeg" alt="Planta de interior de ejemplo" />
@@ -189,22 +202,25 @@
         </article>
       </div>
     </section>
-  } @else if (simulatedResult(); as result) {
+  } @else if (analysisResult(); as result) {
     <section class="diagnosis-card result-card">
       <div class="result-view">
-        <p class="demo-notice" role="note">
-          Resultado de demostración: no fue analizado por un modelo de IA.
-        </p>
+        @if (formattedAnalysisDuration) {
+          <p class="analysis-duration" aria-label="Tiempo de análisis: {{ formattedAnalysisDuration }}">
+            Consulta completada en {{ formattedAnalysisDuration }}
+          </p>
+        }
         <div class="result-header">
           <span class="material-symbols-outlined success-icon" aria-hidden="true"
             >check_circle</span
           >
           <div>
-            <span class="confidence-tag"
-              >Resultado recreativo · {{ result.confidence }}% coincidencia</span
-            >
+            <span class="confidence-tag">IDENTIFICACIÓN · CONFIANZA {{ result.confianza }}</span>
             <h2>
-              {{ result.commonName }} · <i>{{ result.scientificName }}</i>
+              {{ result.planta ?? 'Planta no identificada' }}
+              @if (result.fichaPlanta.nombreCientifico) {
+                · <i>{{ result.fichaPlanta.nombreCientifico }}</i>
+              }
             </h2>
           </div>
         </div>
@@ -213,25 +229,53 @@
           <div class="result-item">
             <span class="material-symbols-outlined" aria-hidden="true">park</span>
             <div>
-              <strong>Hábito y porte</strong>
-              <p>{{ result.habit }}</p>
+              <strong>Hábito y Porte</strong>
+              <p>{{ result.habito ?? result.fichaPlanta.tipoPlanta ?? 'No disponible' }}</p>
             </div>
           </div>
           <div class="result-item">
             <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
             <div>
               <strong>Requerimiento de luz</strong>
-              <p>{{ result.light }}</p>
+              <p>{{ result.fichaPlanta.luzRecomendada ?? 'No disponible' }}</p>
             </div>
           </div>
           <div class="result-item">
             <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
             <div>
               <strong>Diagnóstico visual</strong>
-              <p>{{ result.visualDiagnosis }}</p>
+              <p>{{ result.diagnosticoVisual ?? 'No se pudo determinar solo con esta imagen.' }}</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+            <div>
+              <strong>Demanda de agua</strong>
+              <p>{{ result.fichaPlanta.demandaAgua }}</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">yard</span>
+            <div>
+              <strong>Sustrato</strong>
+              <p>{{ result.fichaPlanta.sustratoRecomendado ?? 'No disponible' }}</p>
+            </div>
+          </div>
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">opacity</span>
+            <div>
+              <strong>Criterio de riego</strong>
+              <p>{{ result.fichaPlanta.criterioRiego ?? 'Comprobá la humedad antes de regar.' }}</p>
             </div>
           </div>
         </div>
+        @if (result.advertencias.length) {
+          <ul class="warnings-list">
+            @for (warning of result.advertencias; track $index) {
+              <li>{{ warning }}</li>
+            }
+          </ul>
+        }
 
         <div class="result-actions">
           <button type="button" class="secondary-btn" (click)="reset()">
@@ -240,6 +284,9 @@
           <a routerLink="/plantas/crear" class="primary-action-btn">
             <span>Crear ficha de planta</span>
             <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a routerLink="/plantas" class="secondary-btn">
+            <span>Volver a Mis plantas</span>
           </a>
         </div>
       </div>

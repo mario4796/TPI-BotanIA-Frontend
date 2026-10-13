@@ -30,7 +30,6 @@
         <strong>{{ customName || commonName || typeLabel() }}</strong>
       </div>
     </div>
-
     <div class="success-main">
       <div class="success-icon-wrapper">
         <span class="success-icon material-symbols-outlined" aria-hidden="true">check</span>
@@ -39,8 +38,11 @@
         <p class="eyebrow">FICHA CREADA</p>
         <h2>{{ customName || commonName || typeLabel() }} ya forma parte de tu jardín</h2>
         <p class="success-desc">
-          Todo quedó listo para acompañar su crecimiento y consultar sus cuidados cuando lo
-          necesites.
+          {{
+            registerType() === 'seed'
+              ? 'El registro de semilla es demostrativo por ahora.'
+              : 'La ficha se guardó en tu jardín y ya está disponible en Mis plantas.'
+          }}
         </p>
       </div>
 
@@ -91,20 +93,11 @@
   </section>
 } @else {
   @if (isAnalyzing()) {
-    <div
-      class="analysis-loading-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="analysis-loading-title"
-    >
-      <div class="analysis-loading-card" role="status" aria-live="polite">
-        <span class="analysis-loading-spinner" aria-hidden="true"></span>
-        <h2 id="analysis-loading-title">Analizando tu planta</h2>
-        <p>Gemma está revisando la imagen y preparando una ficha inicial.</p>
-        <span class="analysis-loading-elapsed">{{ analysisElapsedSeconds() }} s</span>
-        <small>Este proceso puede tardar unos segundos.</small>
-      </div>
-    </div>
+    <app-analysis-loading-modal
+      [title]="analysisResult() ? 'Regenerando ficha' : 'Analizando tu planta'"
+      description="Gemma está revisando la imagen y preparando una ficha inicial."
+      [elapsedSeconds]="analysisElapsedSeconds()"
+    />
   }
 
   <section class="stepper-shell">
@@ -371,8 +364,13 @@
                   [analysisResult]="analysisResult()"
                   [photoPreview]="previewUrl()"
                   [analysisDurationSeconds]="analysisDurationSeconds()"
+                  [plantName]="identificationHint()"
+                  [isAnalyzing]="isAnalyzing()"
+                  [analysisError]="analysisError()"
                   [stepNumber]="3"
                   (continuar)="goTo(stepConfig().values.env)"
+                  (nameChanged)="identificationHint.set($event)"
+                  (regenerate)="onRegenerateWithAi($event)"
                 >
                 </app-provisional-sheet>
               </div>
@@ -747,7 +745,7 @@
                   class="primary-button"
                   type="button"
                   [disabled]="saving()"
-                  (click)="createMockRecord()"
+                  (click)="savePlant()"
                 >
                   {{ saving() ? 'Guardando...' : 'Guardar en mi jardín' }}
                   <span class="material-symbols-outlined" aria-hidden="true">check</span>

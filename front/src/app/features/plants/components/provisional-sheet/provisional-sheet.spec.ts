@@ -34,4 +34,30 @@ describe('ProvisionalSheet', () => {
     const step = fixture.nativeElement.querySelector('.step-number');
     expect(step.textContent.trim()).toBe('03');
   });
+
+  it('emits the edited plant name when regenerating the sheet', () => {
+    fixture.componentRef.setInput('plantName', 'Albahaca');
+    fixture.detectChanges();
+    const regenerate = vi.spyOn(component.regenerate, 'emit');
+    const nameChanged = vi.spyOn(component.nameChanged, 'emit');
+    const nameInput = fixture.nativeElement.querySelector('.input-control') as HTMLInputElement;
+    nameInput.value = 'Menta';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(nameChanged).toHaveBeenCalledWith('Menta');
+
+    fixture.componentRef.setInput('plantName', 'Menta');
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.btn-primary').click();
+
+    expect(regenerate).toHaveBeenCalledWith('Menta');
+  });
+
+  it('disables the name field and regeneration button while analyzing', () => {
+    fixture.componentRef.setInput('isAnalyzing', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.input-control').disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('.btn-primary').disabled).toBe(true);
+  });
 });

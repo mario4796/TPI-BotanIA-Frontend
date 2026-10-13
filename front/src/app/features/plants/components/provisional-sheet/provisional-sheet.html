@@ -29,16 +29,24 @@
       <div class="form-group">
         <label class="form-label">Nombre de la planta <span class="text-muted text-s">(opcional)</span></label>
         <input type="text" class="input-control"
-          [value]="analysisResult?.planta ?? analysisResult?.fichaPlanta?.nombreCientifico ?? 'Jazmín (Jasminum officinale)'"
-          placeholder="Ej.: albahaca, menta, monstera">
+          [value]="plantName"
+          maxlength="200"
+          placeholder="Ej.: albahaca, menta, monstera"
+          [disabled]="isAnalyzing"
+          (input)="onNameInput($event)">
         <span class="form-hint">Si sabés el nombre, ayuda a orientar la identificación. Podés corregirlo y generar la
           ficha nuevamente.</span>
       </div>
       <div class="action-container mt-auto">
-        <button type="button" class="btn btn-primary btn-full">
-          <span>Regenerar ficha</span>
-          <span class="material-symbols-outlined">arrow_forward</span>
+        <button type="button" class="btn btn-primary btn-full"
+          [disabled]="isAnalyzing"
+          (click)="onRegenerate()">
+          <span>{{ isAnalyzing ? 'Regenerando ficha...' : 'Regenerar ficha' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ isAnalyzing ? 'progress_activity' : 'arrow_forward' }}</span>
         </button>
+        @if (analysisError) {
+          <p class="analysis-error" role="alert">{{ analysisError }}</p>
+        }
         <p class="form-hint text-center">Podés editar el nombre y volver a generar la ficha si es necesario.</p>
       </div>
     </div>

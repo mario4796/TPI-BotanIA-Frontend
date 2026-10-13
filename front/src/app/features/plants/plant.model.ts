@@ -30,6 +30,7 @@ export type CreatePlantRequest = Omit<
   category?: PlantCategory;
   locationName: string;
   imageUrl?: string;
+  imageFile?: File;
 };
 
 export type UpdatePlantRequest = Partial<CreatePlantRequest>;
@@ -213,13 +214,4 @@ export interface EmergencyPlanData {
   plantId: string;
   plant: EmergencyPlantData;
   steps: RescueStep[];
-}
-
-export interface RecreationalDiagnosisResult {
-  confidence: number;
-  commonName: string;
-  scientificName: string;
-  habit: string;
-  light: string;
-  visualDiagnosis: string;
 }

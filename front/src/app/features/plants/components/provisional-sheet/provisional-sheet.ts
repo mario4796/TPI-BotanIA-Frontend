@@ -11,9 +11,13 @@ export class ProvisionalSheet {
   @Input() analysisResult: PlantIdentificationResponse | null = null;
   @Input() photoPreview: string | null = null;
   @Input() analysisDurationSeconds: number | null = null;
+  @Input() plantName = '';
+  @Input() isAnalyzing = false;
+  @Input() analysisError: string | null = null;
   @Input() stepNumber = 3;
   @Output() continuar = new EventEmitter<void>();
   @Output() nameChanged = new EventEmitter<string>();
+  @Output() regenerate = new EventEmitter<string>();
 
   get formattedAnalysisDuration(): string {
     if (this.analysisDurationSeconds === null || Number.isNaN(this.analysisDurationSeconds)) {
@@ -33,6 +37,10 @@ export class ProvisionalSheet {
 
   onNameInput(event: Event): void {
     this.nameChanged.emit((event.target as HTMLInputElement).value);
+  }
+
+  onRegenerate(): void {
+    this.regenerate.emit(this.plantName);
   }
 }
 

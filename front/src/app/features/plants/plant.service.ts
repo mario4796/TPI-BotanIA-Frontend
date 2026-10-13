@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, of, tap } from 'rxjs';
+import { Observable, catchError, delay, map, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { AuthStore } from '../auth/auth.store';
 import {
   CreatePlantRequest,
   CreateSeedRequest,
@@ -14,7 +15,6 @@ import {
   PlantSheetData,
   PlantTimelineData,
   ProvisionalPlantData,
-  RecreationalDiagnosisResult,
   RescueStep,
   SeedSheetData,
   TimelineMilestoneData,
@@ -43,6 +43,39 @@ interface MockPlantRecord {
   legacyIds?: string[];
 }
 
+interface PlantSummaryResponse {
+  id: string;
+  name: string;
+  speciesCommonName: string | null;
+  speciesScientificName: string | null;
+  speciesCategory: string | null;
+  locationName: string | null;
+  potType: string | null;
+  photoStorageKey: string | null;
+}
+
+interface PlantDetailResponse {
+  id: string;
+  ownerUserId: string;
+  name: string;
+  lifecycleStage: string;
+  environment: string | null;
+  potType: string | null;
+  potVolumeLiters: number | null;
+  acquiredAt: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  speciesId: string | null;
+  locationId: string | null;
+  locationName: string | null;
+  speciesCommonName: string | null;
+  speciesScientificName: string | null;
+  speciesCategory: string | null;
+  speciesDescription: string | null;
+  photos: { storageKey: string; kind: string; altText: string | null }[];
+}
+
 const RESPONSE_DELAY_MS = 350;
 const MOCK_OWNER_ID = 'user-demo';
 
@@ -51,6 +84,8 @@ const MOCK_OWNER_ID = 'user-demo';
 })
 export class PlantService {
   private readonly http = inject(HttpClient);
+  private readonly authStore = inject(AuthStore);
+  private readonly plantsEndpoint = `${environment.apiUrl}/plants`;
   private readonly seedsApiUrl = `${environment.apiUrl}/plants/seeds`;
   private readonly mockedPlants: MockPlantRecord[] = this.createInitialPlants();
   private readonly mockedSeeds = new Map<string, SeedSheetData>([
@@ -74,8 +109,9 @@ export class PlantService {
   ]);
 
   getPlants(): Observable<PlantCatalogItem[]> {
-    const plants = this.mockedPlants.map((record) => this.toCatalogItem(record));
-    return of(plants).pipe(delay(RESPONSE_DELAY_MS));
+    return this.http.get<PlantSummaryResponse[]>(this.plantsEndpoint, { params: this.ownerParams() }).pipe(
+      map((plants) => plants.map((plant) => this.toPersistedCatalogItem(plant))),
+    );
   }
 
   getPlantById(id: string): Observable<Plant | undefined> {
@@ -89,6 +125,20 @@ export class PlantService {
   }
 
   getPlantRegistration(id: string): Observable<PlantRegistrationView | undefined> {
+    if (this.isGuid(id)) {
+      return this.http.get<PlantDetailResponse>(`${this.plantsEndpoint}/${id}`, {
+        params: this.ownerParams(),
+      }).pipe(
+        map((plant) => ({ kind: 'plant' as const, data: this.toPersistedPlantSheet(plant) })),
+        catchError((error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 404) {
+            return of(undefined);
+          }
+          return throwError(() => error);
+        }),
+      );
+    }
+
     const plant = this.findPlantRecord(id);
     if (plant) {
       const registration: PlantRegistrationView = {
@@ -184,45 +234,48 @@ export class PlantService {
   }
 
   createPlant(request: CreatePlantRequest): Observable<Plant> {
-    const now = new Date().toISOString();
-    const id = crypto.randomUUID();
-    const plant: Plant = {
-      id,
-      ownerUserId: MOCK_OWNER_ID,
-      speciesId: request.speciesId,
-      locationId: request.locationId,
-      locationName: request.locationName,
+    const formData = new FormData();
+    const fields: Record<string, string | number | undefined> = {
+      ownerUserId: this.authStore.currentUser()?.id,
       name: request.name,
+      commonName: request.commonName,
+      scientificName: request.scientificName,
+      category: request.category ?? this.catalogCategory(null, request.commonName),
       lifecycleStage: request.lifecycleStage,
       environment: request.environment,
       potType: request.potType,
       potVolumeLiters: request.potVolumeLiters,
       acquiredAt: request.acquiredAt,
       notes: request.notes,
-      createdAt: now,
-      updatedAt: now,
+      locationName: request.locationName,
     };
-    const category = request.category ?? this.categoryFor(request.commonName);
-    const species: MockPlantSpecies = {
-      commonName: request.commonName,
-      scientificName: request.scientificName,
-      category,
-      imageUrl: request.imageUrl ?? '/plants/potted-plant.png',
-      description: 'Ficha creada desde el flujo de alta. Los datos de cuidado son orientativos.',
-      light: { type: 'Sin especificar', detail: 'Completá la ficha de cuidados.', percentage: 50 },
-      idealMoisture: 'Sin datos',
-      tags: `${request.scientificName} • ${category}`,
-    };
-    this.mockedPlants.unshift({
-      plant,
-      species,
-      healthStatus: 'Sin diagnóstico',
-      moisture: null,
-      sensor: { connected: false },
-      tasks: [],
-      timeline: [],
-    });
-    return of(plant).pipe(delay(RESPONSE_DELAY_MS));
+    for (const [key, value] of Object.entries(fields)) {
+      if (value !== undefined) {
+        formData.append(key, String(value));
+      }
+    }
+    if (request.imageFile) {
+      formData.append('photo', request.imageFile);
+    }
+
+    return this.http.post<PlantDetailResponse>(this.plantsEndpoint, formData).pipe(
+      map((response) => ({
+        id: response.id,
+        ownerUserId: response.ownerUserId,
+        speciesId: response.speciesId ?? undefined,
+        locationId: response.locationId ?? undefined,
+        locationName: response.locationName ?? undefined,
+        name: response.name,
+        lifecycleStage: response.lifecycleStage as Plant['lifecycleStage'],
+        environment: response.environment as Plant['environment'],
+        potType: response.potType ?? undefined,
+        potVolumeLiters: response.potVolumeLiters ?? undefined,
+        acquiredAt: response.acquiredAt ?? undefined,
+        notes: response.notes ?? undefined,
+        createdAt: response.createdAt,
+        updatedAt: response.updatedAt,
+      })),
+    );
   }
 
   createSeed(request: CreateSeedRequest): Observable<SeedSheetData> {
@@ -265,17 +318,6 @@ export class PlantService {
           }
         }),
       );
-  }
-
-  getRecreationalDiagnosis(): Observable<RecreationalDiagnosisResult> {
-    return of({
-      confidence: 98,
-      commonName: 'Jacarandá',
-      scientificName: 'Jacaranda mimosifolia',
-      habit: 'Árbol caducifolio nativo, común en veredas y parques urbanos.',
-      light: 'Sol directo pleno. Muy resistente una vez establecido.',
-      visualDiagnosis: 'Follaje saludable sin signos aparentes de hongos o plagas.',
-    }).pipe(delay(RESPONSE_DELAY_MS));
   }
 
   private createInitialPlants(): MockPlantRecord[] {
@@ -845,6 +887,80 @@ export class PlantService {
       (plant) => plant.species.commonName.toLocaleLowerCase() === name.toLocaleLowerCase(),
     );
     return record?.species.category ?? 'Otras';
+  }
+
+  private toPersistedCatalogItem(plant: PlantSummaryResponse): PlantCatalogItem {
+    const commonName = plant.speciesCommonName ?? plant.name;
+    return {
+      id: plant.id,
+      name: plant.name,
+      scientificName: plant.speciesScientificName ?? 'Sin identificar',
+      location: [plant.locationName, plant.potType].filter(Boolean).join(' / ') || 'Ubicación sin definir',
+      status: 'Sin diagnóstico',
+      moisture: null,
+      nextWatering: 'Sin planificar',
+      category: this.catalogCategory(plant.speciesCategory, commonName),
+      image: plant.photoStorageKey
+        ? `${this.plantsEndpoint}/photos/${encodeURIComponent(plant.photoStorageKey)}`
+        : '/plants/potted-plant.png',
+      alt: `Foto de ${plant.name}`,
+    };
+  }
+
+  private ownerParams(): HttpParams {
+    const userId = this.authStore.currentUser()?.id;
+    return userId ? new HttpParams().set('userId', userId) : new HttpParams();
+  }
+
+  private toPersistedPlantSheet(plant: PlantDetailResponse): PlantSheetData {
+    const profilePhoto = plant.photos.find((photo) => photo.kind === 'profile') ?? plant.photos[0];
+
+    return {
+      id: plant.id,
+      nombre: plant.name,
+      nombreCientifico: plant.speciesScientificName ?? 'Nombre científico no disponible',
+      imagenUrl: profilePhoto
+        ? `${this.plantsEndpoint}/photos/${encodeURIComponent(profilePhoto.storageKey)}`
+        : '/plants/potted-plant.png',
+      etiquetas: [
+        plant.speciesCommonName,
+        plant.environment,
+        plant.potType,
+      ].filter(Boolean).join(' · '),
+      descripcion: plant.speciesDescription ?? 'Ficha guardada en tu jardín.',
+      sensor: { conectado: false },
+      diagnostico: { estado: 'Sin diagnóstico', colorTema: 'white' },
+      luz: {
+        tipo: 'No especificada',
+        detalle: 'Sin recomendación de luz.',
+        porcentaje: 0,
+      },
+      humedad: { actual: null, rangoOptimo: 'Sin datos' },
+      proximaFertilizacion: 'Sin planificar',
+      recomendaciones: [],
+      calendario: [],
+    };
+  }
+
+  private isGuid(value: string): boolean {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  }
+
+  private catalogCategory(category: string | null, name: string): PlantCatalogItem['category'] {
+    const normalized = `${category ?? ''} ${name}`.toLocaleLowerCase();
+    if (/arom[aá]tic|menta|albahaca|romero|tomillo|or[eé]gano|salvia/.test(normalized)) {
+      return 'Aromáticas';
+    }
+    if (/suculent|cactus|aloe|echeveria/.test(normalized)) {
+      return 'Suculentas';
+    }
+    if (/flor|pansy|viola|jazm[ií]n|margarita|rosa/.test(normalized)) {
+      return 'Flores';
+    }
+    if (/vegetal|hortaliza|tomate|lechuga|pimiento/.test(normalized)) {
+      return 'Vegetales';
+    }
+    return 'Otras';
   }
 
   private taskColor(task: PlantCareTask): string {
