@@ -30,16 +30,18 @@ describe('PlantService persistence', () => {
     let plants: PlantCatalogItem[] = [];
     service.getPlants().subscribe((result) => (plants = result));
 
-    httpTesting.expectOne(`${environment.apiUrl}/plants/summaries`).flush([
+    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
       {
         id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
         name: 'Mi violeta',
-        speciesCommonName: 'Pansy o Viola',
-        speciesScientificName: 'Viola spp.',
-        speciesCategory: null,
-        locationName: 'Balcón',
-        potType: 'Maceta',
-        photoStorageKey: 'a1b2c3.jpg',
+        scientificName: 'Viola spp.',
+        location: 'Balcón / Maceta',
+        status: 'Sin diagnóstico',
+        moisture: null,
+        nextWatering: 'Sin planificar',
+        category: 'Flores',
+        image: `${environment.apiUrl}/plants/photos/a1b2c3.jpg`,
+        alt: 'Foto de Mi violeta',
       },
     ]);
 
@@ -125,25 +127,18 @@ describe('PlantService persistence', () => {
 
     httpTesting.expectOne(`${environment.apiUrl}/plants/${id}`).flush({
       id,
-      ownerUserId: '00000000-0000-0000-0000-000000000001',
-      name: 'Violeta del balcón',
-      lifecycleStage: 'juvenile',
-      environment: 'covered',
-      potType: 'Maceta',
-      potVolumeLiters: null,
-      acquiredAt: null,
-      notes: null,
-      createdAt: '2026-10-11T00:00:00Z',
-      updatedAt: '2026-10-11T00:00:00Z',
-      speciesId: '01b03dae-7750-4f10-8e30-4c521ebf16a0',
-      speciesCommonName: 'Pansy o Viola',
-      speciesScientificName: 'Viola spp.',
-      speciesCategory: null,
-      speciesDescription: null,
-      locationId: null,
-      locationName: 'Balcón',
-      locationCity: null,
-      photos: [{ storageKey: 'a1b2c3.jpg', kind: 'profile', altText: 'Violeta' }],
+      nombre: 'Violeta del balcón',
+      nombreCientifico: 'Viola spp.',
+      imageUrl: `${environment.apiUrl}/plants/photos/a1b2c3.jpg`,
+      etiquetas: 'Viola spp. • Flores',
+      descripcion: 'Planta del balcón',
+      sensor: { conectado: false, idUnidad: null },
+      estado: 'healthy',
+      luz: { tipo: 'No especificada', detalle: 'Sin datos', porcentaje: 0 },
+      humedad: { actual: null, rangoOptimo: 'Sin datos' },
+      proximaFertilizacion: 'Sin planificar',
+      recomendaciones: [],
+      calendario: [],
     });
 
     expect(registration?.kind).toBe('plant');
@@ -152,6 +147,34 @@ describe('PlantService persistence', () => {
       expect(registration.data.luz.tipo).toBe('No especificada');
       expect(registration.data.recomendaciones).toEqual([]);
       expect(registration.data.imagenUrl).toBe(`${environment.apiUrl}/plants/photos/a1b2c3.jpg`);
+    }
+  });
+
+  it('loads a saved seed sheet from the shared detail endpoint', () => {
+    const id = '32b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let registration: PlantRegistrationView | undefined;
+    service.getPlantRegistration(id).subscribe((result) => (registration = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants/${id}`).flush({
+      id,
+      nombre: 'Tomate platense',
+      nombreCientifico: 'Solanum lycopersicum',
+      imageUrl: '/plants/seedling.png',
+      fechaSiembra: '2026-10-01',
+      ubicacion: 'Almácigo',
+      diasEstimadosGerminacion: 14,
+      regadaHoy: false,
+      notas: '',
+      cantidad: 3,
+      environment: 'indoor',
+      potType: null,
+    });
+
+    expect(registration?.kind).toBe('seed');
+    if (registration?.kind === 'seed') {
+      expect(registration.data.imagenUrl).toBe('/plants/seedling.png');
+      expect(registration.data.environment).toBe('indoor');
+      expect(registration.data.potType).toBeUndefined();
     }
   });
 });
