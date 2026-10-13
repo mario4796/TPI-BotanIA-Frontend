@@ -25,10 +25,12 @@ export class PlantIdentificationService {
   private readonly endpoint = `${environment.apiUrl}/plants`;
 
   analyze(photo: File, suggestedName?: string): Observable<PlantIdentificationResponse> {
+    // El prompt y el conteo de tokens se manejan en el backend; esta llamada solo envía la foto y la sugerencia opcional.
     return this.sendAnalysis(`${this.endpoint}/analyze`, photo, suggestedName);
   }
 
   reidentify(photo: File, suggestedName?: string): Observable<PlantIdentificationResponse> {
+    // El consumo de tokens de la reidentificación depende del prompt y modelo usados por el backend.
     return this.sendAnalysis(`${this.endpoint}/analyze/reidentify`, photo, suggestedName);
   }
 
