@@ -30,7 +30,7 @@ describe('PlantService persistence', () => {
     let plants: PlantCatalogItem[] = [];
     service.getPlants().subscribe((result) => (plants = result));
 
-    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+    httpTesting.expectOne(`${environment.apiUrl}/plants/summaries`).flush([
       {
         id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
         name: 'Mi violeta',
@@ -59,13 +59,17 @@ describe('PlantService persistence', () => {
 
   it('sends saved plant details and the chosen image as multipart form data', () => {
     const ownerUserId = 'ec4ef4be-459d-4c44-b506-9e6037c32e6b';
-    authStore.setSession('test-token', {
-      id: ownerUserId,
-      email: 'test@example.com',
-      displayName: 'Test user',
-      planTier: 'freemium',
-      timeZone: 'America/Argentina/Buenos_Aires',
-    }, true);
+    authStore.setSession(
+      'test-token',
+      {
+        id: ownerUserId,
+        email: 'test@example.com',
+        displayName: 'Test user',
+        planTier: 'freemium',
+        timeZone: 'America/Argentina/Buenos_Aires',
+      },
+      true,
+    );
     const request: CreatePlantRequest = {
       name: 'Violeta del balcón',
       commonName: 'Pansy o Viola',

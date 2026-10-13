@@ -86,6 +86,7 @@ export class PlantService {
   private readonly http = inject(HttpClient);
   private readonly authStore = inject(AuthStore);
   private readonly plantsEndpoint = `${environment.apiUrl}/plants`;
+  private readonly plantSummariesEndpoint = `${this.plantsEndpoint}/summaries`;
   private readonly seedsApiUrl = `${environment.apiUrl}/plants/seeds`;
   private readonly mockedPlants: MockPlantRecord[] = this.createInitialPlants();
   private readonly mockedSeeds = new Map<string, SeedSheetData>([
@@ -109,9 +110,9 @@ export class PlantService {
   ]);
 
   getPlants(): Observable<PlantCatalogItem[]> {
-    return this.http.get<PlantSummaryResponse[]>(this.plantsEndpoint, { params: this.ownerParams() }).pipe(
-      map((plants) => plants.map((plant) => this.toPersistedCatalogItem(plant))),
-    );
+    return this.http
+      .get<PlantSummaryResponse[]>(this.plantSummariesEndpoint, { params: this.ownerParams() })
+      .pipe(map((plants) => plants.map((plant) => this.toPersistedCatalogItem(plant))));
   }
 
   getPlantById(id: string): Observable<Plant | undefined> {
@@ -126,17 +127,19 @@ export class PlantService {
 
   getPlantRegistration(id: string): Observable<PlantRegistrationView | undefined> {
     if (this.isGuid(id)) {
-      return this.http.get<PlantDetailResponse>(`${this.plantsEndpoint}/${id}`, {
-        params: this.ownerParams(),
-      }).pipe(
-        map((plant) => ({ kind: 'plant' as const, data: this.toPersistedPlantSheet(plant) })),
-        catchError((error: unknown) => {
-          if (error instanceof HttpErrorResponse && error.status === 404) {
-            return of(undefined);
-          }
-          return throwError(() => error);
-        }),
-      );
+      return this.http
+        .get<PlantDetailResponse>(`${this.plantsEndpoint}/${id}`, {
+          params: this.ownerParams(),
+        })
+        .pipe(
+          map((plant) => ({ kind: 'plant' as const, data: this.toPersistedPlantSheet(plant) })),
+          catchError((error: unknown) => {
+            if (error instanceof HttpErrorResponse && error.status === 404) {
+              return of(undefined);
+            }
+            return throwError(() => error);
+          }),
+        );
     }
 
     const plant = this.findPlantRecord(id);
@@ -337,8 +340,18 @@ export class PlantService {
       light: { type: 'Filtrada / Directa', detail: 'Mínimo 4-6h de luz brillante', percentage: 80 },
       sensor: { connected: true, unitId: '#04' },
       tasks: [
-        { id: 'jazmin-task-water', title: 'Riego de recuperación moderado', type: 'watering', daysFromNow: 0 },
-        { id: 'jazmin-task-inspection', title: 'Revisar evolución de hojas y flores', type: 'inspection', daysFromNow: 2 },
+        {
+          id: 'jazmin-task-water',
+          title: 'Riego de recuperación moderado',
+          type: 'watering',
+          daysFromNow: 0,
+        },
+        {
+          id: 'jazmin-task-inspection',
+          title: 'Revisar evolución de hojas y flores',
+          type: 'inspection',
+          daysFromNow: 2,
+        },
         { id: 'jazmin-task-prune', title: 'Retirar flores secas', type: 'pruning', daysFromNow: 4 },
       ],
     });
@@ -362,7 +375,12 @@ export class PlantService {
         idealMoisture: '45% - 65%',
         light: { type: 'Luz indirecta', detail: 'Luz brillante sin sol directo', percentage: 70 },
         tasks: [
-          { id: 'monstera-task-water', title: 'Revisar humedad del sustrato', type: 'watering', daysFromNow: 3 },
+          {
+            id: 'monstera-task-water',
+            title: 'Revisar humedad del sustrato',
+            type: 'watering',
+            daysFromNow: 3,
+          },
         ],
       }),
       this.createRecord({
@@ -380,8 +398,18 @@ export class PlantService {
         idealMoisture: '50% - 65%',
         light: { type: 'Sol directo', detail: '6-8h de sol pleno', percentage: 90 },
         tasks: [
-          { id: 'albahaca-task-water', title: 'Revisar riego; sustrato seco', type: 'watering', daysFromNow: 0 },
-          { id: 'albahaca-task-prune', title: 'Poda de hojas superiores', type: 'pruning', daysFromNow: 2 },
+          {
+            id: 'albahaca-task-water',
+            title: 'Revisar riego; sustrato seco',
+            type: 'watering',
+            daysFromNow: 0,
+          },
+          {
+            id: 'albahaca-task-prune',
+            title: 'Poda de hojas superiores',
+            type: 'pruning',
+            daysFromNow: 2,
+          },
         ],
       }),
       this.createRecord({
@@ -399,8 +427,18 @@ export class PlantService {
         light: { type: 'Sol parcial', detail: 'Evitar el sol fuerte del mediodía', percentage: 60 },
         sensor: { connected: true, unitId: '#12' },
         tasks: [
-          { id: 'suculenta-task-drainage', title: 'Control de drenaje de maceta', type: 'inspection', daysFromNow: 1 },
-          { id: 'suculenta-task-water', title: 'Evitar riego hasta revisar sustrato', type: 'watering', daysFromNow: 5 },
+          {
+            id: 'suculenta-task-drainage',
+            title: 'Control de drenaje de maceta',
+            type: 'inspection',
+            daysFromNow: 1,
+          },
+          {
+            id: 'suculenta-task-water',
+            title: 'Evitar riego hasta revisar sustrato',
+            type: 'watering',
+            daysFromNow: 5,
+          },
         ],
       }),
       this.createRecord({
@@ -416,7 +454,14 @@ export class PlantService {
         moisture: 81,
         idealMoisture: '60% - 80%',
         light: { type: 'Luz brillante', detail: 'Sol suave de mañana', percentage: 65 },
-        tasks: [{ id: 'menta-task-water', title: 'Comprobar humedad antes de regar', type: 'watering', daysFromNow: 1 }],
+        tasks: [
+          {
+            id: 'menta-task-water',
+            title: 'Comprobar humedad antes de regar',
+            type: 'watering',
+            daysFromNow: 1,
+          },
+        ],
       }),
       this.createRecord({
         id: 'margaritas',
@@ -431,7 +476,14 @@ export class PlantService {
         moisture: 38,
         idealMoisture: '35% - 55%',
         light: { type: 'Sol directo', detail: 'Varias horas de sol al día', percentage: 85 },
-        tasks: [{ id: 'margaritas-task-water', title: 'Riego de mantenimiento', type: 'watering', daysFromNow: 1 }],
+        tasks: [
+          {
+            id: 'margaritas-task-water',
+            title: 'Riego de mantenimiento',
+            type: 'watering',
+            daysFromNow: 1,
+          },
+        ],
       }),
       this.createRecord({
         id: 'orquidea',
@@ -446,7 +498,14 @@ export class PlantService {
         moisture: 55,
         idealMoisture: '40% - 60%',
         light: { type: 'Luz indirecta', detail: 'Evitar el sol directo intenso', percentage: 55 },
-        tasks: [{ id: 'orquidea-task-water', title: 'Revisar raíces y humedad', type: 'watering', daysFromNow: 2 }],
+        tasks: [
+          {
+            id: 'orquidea-task-water',
+            title: 'Revisar raíces y humedad',
+            type: 'watering',
+            daysFromNow: 2,
+          },
+        ],
       }),
       this.createRecord({
         id: 'lengua-de-suegra',
@@ -460,8 +519,19 @@ export class PlantService {
         status: 'Saludable',
         moisture: 62,
         idealMoisture: '25% - 45%',
-        light: { type: 'Luz indirecta', detail: 'Tolera distintas intensidades de luz', percentage: 55 },
-        tasks: [{ id: 'lengua-task-water', title: 'Revisar sustrato antes de regar', type: 'watering', daysFromNow: 6 }],
+        light: {
+          type: 'Luz indirecta',
+          detail: 'Tolera distintas intensidades de luz',
+          percentage: 55,
+        },
+        tasks: [
+          {
+            id: 'lengua-task-water',
+            title: 'Revisar sustrato antes de regar',
+            type: 'watering',
+            daysFromNow: 6,
+          },
+        ],
       }),
       this.createRecord({
         id: 'rosas',
@@ -476,7 +546,14 @@ export class PlantService {
         moisture: 22,
         idealMoisture: '25% - 45%',
         light: { type: 'Sol directo', detail: 'Al menos 6h de luz solar', percentage: 95 },
-        tasks: [{ id: 'rosas-task-water', title: 'Próximo riego según humedad del suelo', type: 'watering', daysFromNow: 6 }],
+        tasks: [
+          {
+            id: 'rosas-task-water',
+            title: 'Próximo riego según humedad del suelo',
+            type: 'watering',
+            daysFromNow: 6,
+          },
+        ],
       }),
       this.createRecord({
         id: 'aloe-vera',
@@ -490,8 +567,19 @@ export class PlantService {
         status: 'Atender',
         moisture: 40,
         idealMoisture: '20% - 35%',
-        light: { type: 'Luz brillante', detail: 'Sol suave o luz indirecta intensa', percentage: 70 },
-        tasks: [{ id: 'aloe-task-water', title: 'Revisar que el sustrato esté seco', type: 'watering', daysFromNow: 4 }],
+        light: {
+          type: 'Luz brillante',
+          detail: 'Sol suave o luz indirecta intensa',
+          percentage: 70,
+        },
+        tasks: [
+          {
+            id: 'aloe-task-water',
+            title: 'Revisar que el sustrato esté seco',
+            type: 'watering',
+            daysFromNow: 4,
+          },
+        ],
       }),
     ];
   }
@@ -879,7 +967,10 @@ export class PlantService {
       'Monstera deliciosa':
         'La monstera prefiere luz indirecta y riegos cuando la superficie del sustrato comienza a secarse.',
     };
-    return descriptions[name] ?? `${name} registrada en tu colección. Revisá sus condiciones de luz y humedad.`;
+    return (
+      descriptions[name] ??
+      `${name} registrada en tu colección. Revisá sus condiciones de luz y humedad.`
+    );
   }
 
   private categoryFor(name: string): PlantCatalogItem['category'] {
@@ -895,7 +986,8 @@ export class PlantService {
       id: plant.id,
       name: plant.name,
       scientificName: plant.speciesScientificName ?? 'Sin identificar',
-      location: [plant.locationName, plant.potType].filter(Boolean).join(' / ') || 'Ubicación sin definir',
+      location:
+        [plant.locationName, plant.potType].filter(Boolean).join(' / ') || 'Ubicación sin definir',
       status: 'Sin diagnóstico',
       moisture: null,
       nextWatering: 'Sin planificar',
@@ -922,11 +1014,9 @@ export class PlantService {
       imagenUrl: profilePhoto
         ? `${this.plantsEndpoint}/photos/${encodeURIComponent(profilePhoto.storageKey)}`
         : '/plants/potted-plant.png',
-      etiquetas: [
-        plant.speciesCommonName,
-        plant.environment,
-        plant.potType,
-      ].filter(Boolean).join(' · '),
+      etiquetas: [plant.speciesCommonName, plant.environment, plant.potType]
+        .filter(Boolean)
+        .join(' · '),
       descripcion: plant.speciesDescription ?? 'Ficha guardada en tu jardín.',
       sensor: { conectado: false },
       diagnostico: { estado: 'Sin diagnóstico', colorTema: 'white' },
