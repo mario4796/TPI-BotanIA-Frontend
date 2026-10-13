@@ -29,7 +29,7 @@ h1 {
   line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.8px;
-  color: #edf2e9;
+  color: var(--text);
 }
 
 .page-header p {
@@ -57,7 +57,7 @@ h1 {
   margin: 0 0 12px;
   font-size: 17px;
   font-weight: 600;
-  color: #edf2e9;
+  color: var(--text);
   letter-spacing: -0.2px;
   border-left: 3px solid var(--lime);
   padding-left: 10px;
@@ -65,7 +65,7 @@ h1 {
 
 .terms-section p {
   margin: 0 0 12px;
-  color: #b0c0b1;
+  color: var(--text-soft);
   font-size: 14.5px;
   line-height: 1.7;
   text-align: justify; /* Justificar el texto otorga un aspecto formal de documento legal */
@@ -76,7 +76,7 @@ h1 {
 }
 
 .terms-section strong {
-  color: #edf2e9;
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -84,7 +84,7 @@ h1 {
 .terms-section ul {
   margin: 8px 0 14px 20px;
   padding: 0;
-  color: #b0c0b1;
+  color: var(--text-soft);
 }
 
 .terms-section li {
@@ -101,7 +101,7 @@ h1 {
 }
 
 .inline-link:hover {
-  color: #d6f7ac;
+  color: color-mix(in srgb, var(--accent-text) 78%, var(--text));
 }
 
 /* Pie de página legal */
@@ -128,8 +128,8 @@ h1 {
 }
 .brand-link {
   display: block;
-  width: fit-content; 
-  margin-inline: auto; 
+  width: fit-content;
+  margin-inline: auto;
   text-decoration: none;
   cursor: pointer;
 }
@@ -139,8 +139,8 @@ h1 {
 }
 
 .legal-brand-logo {
-  height: 60px;       
-  width: auto;       
+  height: 60px;
+  width: auto;
   object-fit: contain;
   display: block;
   margin-bottom: 16px;

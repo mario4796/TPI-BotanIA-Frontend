@@ -1,64 +1,89 @@
 <div class="privacy-container">
-    <header class="page-header">
-        <a routerLink="/" class="brand-link" aria-label="BotanIA, volver al inicio">
-            <img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" class="legal-brand-logo" width="120" />
-        </a>
-        <p class="eyebrow">MARCO LEGAL Y PRIVACIDAD</p>
-        <h1>Política de Privacidad</h1>
-        <p class="page-description">En BotanIA nos importa la privacidad de las personas que utilizan nuestra
-            plataforma. En este documento explicamos qué información podría recopilarse, con qué finalidad y cómo se
-            trata.</p>
-        <p class="last-updated">Última actualización: {{ lastUpdated }}</p>
-    </header>
-    <main class="terms-content">
-        @for (section of sections; track section.title; let idx = $index) {
-        <section class="terms-section">
-            <h2>{{ section.title }}</h2>
+  <header class="page-header">
+    <a routerLink="/" class="brand-link" aria-label="BotanIA, volver al inicio">
+      <img
+        src="/logos/Botania-logo - modo oscuro.svg"
+        alt="BotanIA"
+        class="legal-brand-logo theme-logo--dark"
+        width="120"
+      />
+      <img
+        src="/logos/Botania-logo - modo claro.svg"
+        alt="BotanIA"
+        class="legal-brand-logo theme-logo--light"
+        width="120"
+      />
+    </a>
+    <p class="eyebrow">MARCO LEGAL Y PRIVACIDAD</p>
+    <h1>Política de Privacidad</h1>
+    <p class="page-description">
+      En BotanIA nos importa la privacidad de las personas que utilizan nuestra plataforma. En este
+      documento explicamos qué información podría recopilarse, con qué finalidad y cómo se trata.
+    </p>
+    <p class="last-updated">Última actualización: {{ lastUpdated }}</p>
+  </header>
+  <main class="terms-content">
+    @for (section of sections; track section.title; let idx = $index) {
+      <section class="terms-section">
+        <h2>{{ section.title }}</h2>
 
-            <!-- Renderizado condicional de párrafos -->
-            @if (idx === 10) {
-            <!-- Caso especial sección 11 (Derechos con enlace externo) -->
-            <p>De acuerdo con la normativa aplicable, las personas titulares de datos personales pueden ejercer los
-                derechos
-                que les correspondan, entre ellos solicitar acceso a sus datos y, cuando proceda, su rectificación,
-                actualización o supresión.</p>
-            <p>Para realizar una consulta o solicitud, se podrá utilizar el siguiente canal: <strong>[Correo de contacto
-                    pendiente de definir]</strong>.</p>
-            <p>También puede consultarse información sobre los derechos de las personas titulares en la Agencia de
-                Acceso a
-                la Información Pública:</p>
-            <p><a class="inline-link" href="https://www.argentina.gob.ar/aaip/datospersonales/derechos" target="_blank"
-                    rel="noopener noreferrer">Derechos sobre datos personales</a></p>
-            <p>Si se considera que los derechos no fueron atendidos adecuadamente, podrán consultarse los canales y
-                procedimientos disponibles ante la autoridad de control competente.</p>
-            } @else {
-            @for (p of section.paragraphs; track p) {
+        <!-- Renderizado condicional de párrafos -->
+        @if (idx === 10) {
+          <!-- Caso especial sección 11 (Derechos con enlace externo) -->
+          <p>
+            De acuerdo con la normativa aplicable, las personas titulares de datos personales pueden
+            ejercer los derechos que les correspondan, entre ellos solicitar acceso a sus datos y,
+            cuando proceda, su rectificación, actualización o supresión.
+          </p>
+          <p>
+            Para realizar una consulta o solicitud, se podrá utilizar el siguiente canal:
+            <strong>[Correo de contacto pendiente de definir]</strong>.
+          </p>
+          <p>
+            También puede consultarse información sobre los derechos de las personas titulares en la
+            Agencia de Acceso a la Información Pública:
+          </p>
+          <p>
+            <a
+              class="inline-link"
+              href="https://www.argentina.gob.ar/aaip/datospersonales/derechos"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Derechos sobre datos personales</a
+            >
+          </p>
+          <p>
+            Si se considera que los derechos no fueron atendidos adecuadamente, podrán consultarse
+            los canales y procedimientos disponibles ante la autoridad de control competente.
+          </p>
+        } @else {
+          @for (p of section.paragraphs; track p) {
             <p>{{ p }}</p>
-            }
-            }
-
-            @if (section.listItems) {
-            <ul>
-                @for (item of section.listItems; track item.normalText) {
-                <li>
-                    @if (item.strongText) {
-                    <strong>{{ item.strongText }}</strong>
-                    }
-                    {{ item.normalText }}
-                </li>
-                }
-            </ul>
-            }
-
-            @if (section.footerNote) {
-            <p>{{ section.footerNote }}</p>
-            }
-        </section>
+          }
         }
 
-        <footer class="terms-footer">
-            <p>Última actualización: {{ lastUpdated }}</p>
-            <a (click)="goBack()" class="back-link">← Volver atrás</a>
-        </footer>
-    </main>
+        @if (section.listItems) {
+          <ul>
+            @for (item of section.listItems; track item.normalText) {
+              <li>
+                @if (item.strongText) {
+                  <strong>{{ item.strongText }}</strong>
+                }
+                {{ item.normalText }}
+              </li>
+            }
+          </ul>
+        }
+
+        @if (section.footerNote) {
+          <p>{{ section.footerNote }}</p>
+        }
+      </section>
+    }
+
+    <footer class="terms-footer">
+      <p>Última actualización: {{ lastUpdated }}</p>
+      <a (click)="goBack()" class="back-link">← Volver atrás</a>
+    </footer>
+  </main>
 </div>

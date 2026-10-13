@@ -12,7 +12,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   
   // Apuntamos al esquema "accounts" que definiste en la base de datos[cite: 3]
-  private readonly apiUrl = `${environment.apiUrl}/api/accounts`;
+  private readonly apiUrl = `${environment.apiUrl}/accounts`;
 
   /**
    * Inicia sesión con credenciales existentes.
