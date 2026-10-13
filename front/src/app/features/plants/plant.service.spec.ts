@@ -40,7 +40,7 @@ describe('PlantService persistence', () => {
         moisture: null,
         nextWatering: 'Sin planificar',
         category: 'Flores',
-        image: `${environment.apiUrl}/plants/photos/a1b2c3.jpg`,
+        image: 'a1b2c3.jpg',
         alt: 'Foto de Mi violeta',
       },
     ]);
@@ -129,7 +129,7 @@ describe('PlantService persistence', () => {
       id,
       nombre: 'Violeta del balcón',
       nombreCientifico: 'Viola spp.',
-      imageUrl: `${environment.apiUrl}/plants/photos/a1b2c3.jpg`,
+      imageUrl: 'a1b2c3.jpg',
       etiquetas: 'Viola spp. • Flores',
       descripcion: 'Planta del balcón',
       sensor: { conectado: false, idUnidad: null },
@@ -159,7 +159,7 @@ describe('PlantService persistence', () => {
       id,
       nombre: 'Tomate platense',
       nombreCientifico: 'Solanum lycopersicum',
-      imageUrl: '/plants/seedling.png',
+      imageUrl: 'b1b2c3.jpg',
       fechaSiembra: '2026-10-01',
       ubicacion: 'Almácigo',
       diasEstimadosGerminacion: 14,
@@ -172,7 +172,7 @@ describe('PlantService persistence', () => {
 
     expect(registration?.kind).toBe('seed');
     if (registration?.kind === 'seed') {
-      expect(registration.data.imagenUrl).toBe('/plants/seedling.png');
+      expect(registration.data.imagenUrl).toBe(`${environment.apiUrl}/plants/photos/b1b2c3.jpg`);
       expect(registration.data.environment).toBe('indoor');
       expect(registration.data.potType).toBeUndefined();
     }
