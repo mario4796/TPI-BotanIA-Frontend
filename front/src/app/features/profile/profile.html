@@ -1,94 +1,236 @@
 <header class="profile-header">
   <div class="identity">
     <div class="photo-wrap">
-      <img src="/profle/julian-alvarez-profile.png" alt="Foto de perfil de Julián Álvarez" width="160" height="160" />
-      <button type="button" title="Cambiar foto (demostración)"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span></button>
+      <img
+        src="/profle/julian-alvarez-profile.png"
+        alt="Foto de perfil de Julián Álvarez"
+        width="160"
+        height="160"
+      />
+      <button type="button" title="Cambiar foto (demostración)">
+        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+      </button>
     </div>
-    <div><p class="eyebrow">MI CUENTA</p><h1>Julián Álvarez</h1><p>Administrá tus datos, tu ubicación y cómo querés recibir novedades de tu jardín.</p></div>
+    <div>
+      <p class="eyebrow">MI CUENTA</p>
+      <h1>Julián Álvarez</h1>
+      <p>Administrá tus datos, tu ubicación y cómo querés recibir novedades de tu jardín.</p>
+    </div>
   </div>
 </header>
 
 <nav class="profile-tabs" aria-label="Secciones del perfil">
-  <button type="button" [class.active]="activeSection() === 'personal'" (click)="selectSection('personal')"><span class="material-symbols-outlined" aria-hidden="true">person</span>Datos personales</button>
-  <button type="button" [class.active]="activeSection() === 'notifications'" (click)="selectSection('notifications')"><span class="material-symbols-outlined" aria-hidden="true">notifications</span>Notificaciones</button>
-  <button type="button" [class.active]="activeSection() === 'account'" (click)="selectSection('account')"><span class="material-symbols-outlined" aria-hidden="true">shield_person</span>Cuenta y seguridad</button>
+  <button
+    type="button"
+    [class.active]="activeSection() === 'personal'"
+    (click)="selectSection('personal')"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">person</span>Datos personales
+  </button>
+  <button
+    type="button"
+    [class.active]="activeSection() === 'notifications'"
+    (click)="selectSection('notifications')"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">notifications</span>Notificaciones
+  </button>
+  <button
+    type="button"
+    [class.active]="activeSection() === 'account'"
+    (click)="selectSection('account')"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>Cuenta y
+    seguridad
+  </button>
 </nav>
 
 @if (activeSection() === 'personal') {
-  <section class="section-intro"><div><h2>Datos personales</h2><p>Esta información nos ayuda a personalizar tu experiencia.</p></div></section>
+  <section class="section-intro">
+    <div>
+      <h2>Datos personales</h2>
+      <p>Esta información nos ayuda a personalizar tu experiencia.</p>
+    </div>
+  </section>
   <div class="profile-grid">
     <section class="card form-card">
-      <div class="card-heading"><span class="material-symbols-outlined" aria-hidden="true">badge</span><div><h3>Información personal</h3><p>Podés modificar estos datos cuando quieras.</p></div></div>
+      <div class="card-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+        <div>
+          <h3>Información personal</h3>
+          <p>Podés modificar estos datos cuando quieras.</p>
+        </div>
+      </div>
       <div class="form-grid">
         <label><span>Nombre</span><input type="text" [(ngModel)]="firstName" /></label>
         <label><span>Apellido</span><input type="text" [(ngModel)]="lastName" /></label>
-        <label class="full"><span>Correo electrónico</span><input type="email" [(ngModel)]="email" /></label>
+        <label class="full"
+          ><span>Correo electrónico</span><input type="email" [(ngModel)]="email"
+        /></label>
         <label><span>Fecha de nacimiento</span><input type="date" [(ngModel)]="birthDate" /></label>
-        <label><span>Teléfono <small>Opcional</small></span><input type="tel" [(ngModel)]="phone" /></label>
+        <label
+          ><span>Teléfono <small>Opcional</small></span
+          ><input type="tel" [(ngModel)]="phone"
+        /></label>
         <label><span>Ciudad</span><input type="text" [(ngModel)]="city" /></label>
         <label><span>Provincia</span><input type="text" [(ngModel)]="province" /></label>
       </div>
     </section>
 
     <section class="card form-card">
-      <div class="card-heading"><span class="material-symbols-outlined" aria-hidden="true">home_pin</span><div><h3>Clima y ubicación</h3><p>Configurá la ubicación y las unidades usadas para el pronóstico y las recomendaciones.</p></div></div>
+      <div class="card-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">home_pin</span>
+        <div>
+          <h3>Clima y ubicación</h3>
+          <p>
+            Configurá la ubicación y las unidades usadas para el pronóstico y las recomendaciones.
+          </p>
+        </div>
+      </div>
       <div class="form-grid">
         <label><span>Nombre del lugar</span><input type="text" [(ngModel)]="locationName" /></label>
-        <label><span>Dirección</span><input type="text" [(ngModel)]="address" autocomplete="street-address" placeholder="Calle y número" /></label>
-        <label class="full"><span>Unidad de temperatura</span><select [(ngModel)]="temperatureUnit"><option>Celsius (°C)</option><option>Fahrenheit (°F)</option></select></label>
+        <label
+          ><span>Dirección</span
+          ><input
+            type="text"
+            [(ngModel)]="address"
+            autocomplete="street-address"
+            placeholder="Calle y número"
+        /></label>
+        <label class="full"
+          ><span>Unidad de temperatura</span
+          ><select [(ngModel)]="temperatureUnit">
+            <option>Celsius (°C)</option>
+            <option>Fahrenheit (°F)</option>
+          </select></label
+        >
       </div>
-      <p class="location-note"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>Ubicación climática actual: Buenos Aires, CABA</p>
+      <p class="location-note">
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>Ubicación
+        climática actual: Buenos Aires, CABA
+      </p>
       <div class="climate-actions">
-        <button type="button"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar cambios</button>
+        <button type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar cambios
+        </button>
       </div>
     </section>
   </div>
 }
 
 @if (activeSection() === 'notifications') {
-  <section class="section-intro"><div><h2>Notificaciones</h2><p>Elegí qué querés recibir y por qué canal. Podés cambiarlo en cualquier momento.</p></div></section>
+  <section class="section-intro">
+    <div>
+      <h2>Notificaciones</h2>
+      <p>Elegí qué querés recibir y por qué canal. Podés cambiarlo en cualquier momento.</p>
+    </div>
+  </section>
 
   <section class="channels" aria-label="Canales de notificación">
     @for (channel of channels; track channel.id) {
       <article class="channel-card" [class.disabled]="!channel.enabled">
-        <span class="channel-icon material-symbols-outlined" aria-hidden="true">{{ channel.icon }}</span>
-        <div><h3>{{ channel.name }}</h3><p>{{ channel.description }}</p><span class="channel-status" [class.connected]="channel.enabled"><i></i>{{ channel.status }}</span></div>
+        <span class="channel-icon material-symbols-outlined" aria-hidden="true">{{
+          channel.icon
+        }}</span>
+        <div>
+          <h3>{{ channel.name }}</h3>
+          <p>{{ channel.description }}</p>
+          <span class="channel-status" [class.connected]="channel.enabled"
+            ><i></i>{{ channel.status }}</span
+          >
+        </div>
         @if (channel.id === 'telegram' && !channel.enabled) {
           <button class="connect-button" type="button" (click)="connectTelegram()">Vincular</button>
         } @else {
-          <label class="switch"><input type="checkbox" [(ngModel)]="channel.enabled" /><span></span><em>{{ channel.enabled ? 'Activado' : 'Desactivado' }}</em></label>
+          <label class="switch"
+            ><input type="checkbox" [(ngModel)]="channel.enabled" /><span></span
+            ><em>{{ channel.enabled ? 'Activado' : 'Desactivado' }}</em></label
+          >
         }
       </article>
     }
   </section>
 
   <section class="card preference-card">
-    <div class="card-heading"><span class="material-symbols-outlined" aria-hidden="true">tune</span><div><h3>Qué querés recibir</h3><p>Marcá los canales para cada tipo de aviso.</p></div></div>
+    <div class="card-heading">
+      <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+      <div>
+        <h3>Qué querés recibir</h3>
+        <p>Marcá los canales para cada tipo de aviso.</p>
+      </div>
+    </div>
     <div class="notification-table">
-      <div class="notification-row table-head"><span>Tipo de notificación</span><b>Push</b><b>Email</b><b>Telegram</b></div>
+      <div class="notification-row table-head">
+        <span>Tipo de notificación</span><b>Push</b><b>Email</b><b>Telegram</b>
+      </div>
       @for (item of notificationItems; track item.name) {
         <div class="notification-row">
-          <div class="notification-name"><span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span><span><strong>{{ item.name }}</strong><small>{{ item.description }}</small></span></div>
-          <label><span class="mobile-channel">Push</span><input type="checkbox" [(ngModel)]="item.push" [disabled]="!channels[0].enabled" /></label>
-          <label><span class="mobile-channel">Email</span><input type="checkbox" [(ngModel)]="item.email" [disabled]="!channels[1].enabled" /></label>
-          <label><span class="mobile-channel">Telegram</span><input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!channels[2].enabled" /></label>
+          <div class="notification-name">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span
+            ><span
+              ><strong>{{ item.name }}</strong
+              ><small>{{ item.description }}</small></span
+            >
+          </div>
+          <label
+            ><span class="mobile-channel">Push</span
+            ><input type="checkbox" [(ngModel)]="item.push" [disabled]="!channels[0].enabled"
+          /></label>
+          <label
+            ><span class="mobile-channel">Email</span
+            ><input type="checkbox" [(ngModel)]="item.email" [disabled]="!channels[1].enabled"
+          /></label>
+          <label
+            ><span class="mobile-channel">Telegram</span
+            ><input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!channels[2].enabled"
+          /></label>
         </div>
       }
     </div>
   </section>
 
   <section class="card quiet-card">
-    <div class="card-heading"><span class="material-symbols-outlined" aria-hidden="true">bedtime</span><div><h3>Horario tranquilo</h3><p>Pausamos los avisos no urgentes durante este período.</p></div></div>
-    <div class="quiet-controls"><label><span>Desde</span><input type="time" [(ngModel)]="quietFrom" /></label><span>hasta</span><label><span>Hasta</span><input type="time" [(ngModel)]="quietTo" /></label><label class="check-option"><input type="checkbox" [(ngModel)]="urgentOverride" /><span>Permitir alertas urgentes</span></label></div>
+    <div class="card-heading">
+      <span class="material-symbols-outlined" aria-hidden="true">bedtime</span>
+      <div>
+        <h3>Horario tranquilo</h3>
+        <p>Pausamos los avisos no urgentes durante este período.</p>
+      </div>
+    </div>
+    <div class="quiet-controls">
+      <label><span>Desde</span><input type="time" [(ngModel)]="quietFrom" /></label
+      ><span>hasta</span><label><span>Hasta</span><input type="time" [(ngModel)]="quietTo" /></label
+      ><label class="check-option"
+        ><input type="checkbox" [(ngModel)]="urgentOverride" /><span
+          >Permitir alertas urgentes</span
+        ></label
+      >
+    </div>
   </section>
 }
 
 @if (activeSection() === 'account') {
-  <section class="section-intro"><div><h2>Cuenta y seguridad</h2><p>Opciones preparadas para cuando se conecte la autenticación.</p></div></section>
+  <section class="section-intro">
+    <div>
+      <h2>Cuenta y seguridad</h2>
+      <p>Opciones preparadas para cuando se conecte la autenticación.</p>
+    </div>
+  </section>
   <section class="card account-list">
-    <article><span class="material-symbols-outlined" aria-hidden="true">lock_reset</span><div><h3>Cambiar contraseña</h3><p>Actualizá la contraseña de acceso a BotanIA.</p></div><button type="button" disabled>Próximamente</button></article>
-    <article><span class="material-symbols-outlined" aria-hidden="true">devices</span><div><h3>Sesiones activas</h3><p>Revisá los dispositivos donde iniciaste sesión.</p></div><button type="button" disabled>Próximamente</button></article>
-    <article><span class="material-symbols-outlined" aria-hidden="true">download</span><div><h3>Exportar mis datos</h3><p>Descargá una copia de la información de tu cuenta.</p></div><button type="button" disabled>Próximamente</button></article>
+    <article>
+      <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+      <div>
+        <h3>Cambiar contraseña</h3>
+        <p>Actualizá la contraseña de acceso a BotanIA.</p>
+      </div>
+      <button type="button" disabled>Próximamente</button>
+    </article>
+    <article>
+      <span class="material-symbols-outlined" aria-hidden="true">devices</span>
+      <div>
+        <h3>Sesiones activas</h3>
+        <p>Revisá los dispositivos donde iniciaste sesión.</p>
+      </div>
+      <button type="button" disabled>Próximamente</button>
+    </article>
   </section>
 }
-

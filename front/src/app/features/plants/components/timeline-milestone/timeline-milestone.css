@@ -5,6 +5,7 @@
 .milestone {
   overflow: hidden;
   border: 1px solid var(--card-border);
+  border-left: 3px solid var(--tone);
   border-radius: 16px;
   background: var(--card-bg);
   --tone: var(--accent-text);
@@ -13,11 +14,18 @@
   --card-border: var(--line);
   --inner-bg: var(--surface-soft);
   --inner-border: var(--line);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--page-bg) 15%, transparent);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.milestone:hover {
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--page-bg) 24%, transparent);
 }
 .milestone[data-status='critical'] {
   --tone: var(--danger);
   --tone-soft: var(--danger);
-  --card-bg: var(--danger-surface);
+  --card-bg: var(--surface);
   --card-border: color-mix(in srgb, var(--danger) 45%, var(--line));
   --inner-bg: color-mix(in srgb, var(--danger) 8%, var(--surface));
   --inner-border: color-mix(in srgb, var(--danger) 35%, var(--line));
@@ -25,7 +33,7 @@
 .milestone[data-status='attention'] {
   --tone: var(--amber);
   --tone-soft: var(--amber);
-  --card-bg: color-mix(in srgb, var(--amber) 9%, var(--surface));
+  --card-bg: var(--surface);
   --card-border: color-mix(in srgb, var(--amber) 42%, var(--line));
   --inner-bg: color-mix(in srgb, var(--amber) 7%, var(--surface));
   --inner-border: color-mix(in srgb, var(--amber) 32%, var(--line));
@@ -33,7 +41,7 @@
 .milestone[data-status='healthy'] {
   --tone: var(--positive);
   --tone-soft: var(--positive);
-  --card-bg: var(--positive-surface);
+  --card-bg: var(--surface);
   --card-border: color-mix(in srgb, var(--positive) 42%, var(--line));
   --inner-bg: color-mix(in srgb, var(--positive) 7%, var(--surface));
   --inner-border: color-mix(in srgb, var(--positive) 32%, var(--line));
@@ -44,11 +52,13 @@
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  padding: 14px 16px;
+  min-height: 62px;
+  padding: 14px 18px;
   border: 0;
-  background: transparent;
+  background: color-mix(in srgb, var(--tone) 7%, var(--card-bg));
   color: inherit;
   text-align: left;
+  cursor: pointer;
 }
 .head-copy,
 .head-meta {
@@ -64,7 +74,7 @@
 .head-meta {
   flex: none;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
 }
 .chevron {
   font-size: 20px;
@@ -75,12 +85,12 @@
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  padding: 6px 10px;
+  padding: 7px 11px;
   border-radius: 20px;
   background: color-mix(in srgb, var(--tone) 16%, transparent);
   color: var(--tone);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -92,8 +102,8 @@
 }
 .date-label {
   color: var(--text);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
 }
 .ghost-badge,
 .extra-badge,
@@ -103,7 +113,7 @@
   align-items: center;
   padding: 4px 8px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: var(--font-size-overline);
 }
 .ghost-badge {
   border: 1px solid var(--line);
@@ -114,24 +124,25 @@
   color: var(--positive);
 }
 .milestone-body {
-  padding: 0 16px 16px;
+  padding: 18px;
+  border-top: 1px solid var(--inner-border);
 }
 .action-chip {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   width: fit-content;
   border: 1px solid var(--inner-border);
   background: var(--inner-bg);
   color: var(--tone-soft);
 }
 .description {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: var(--text-soft);
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 1.65;
 }
 .protocol {
-  margin-bottom: 14px;
-  padding: 12px 14px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
   border: 1px solid var(--inner-border);
   border-left: 3px solid var(--tone);
   border-radius: 10px;
@@ -142,7 +153,7 @@
   align-items: center;
   gap: 7px;
   color: var(--tone);
-  font-size: 13px;
+  font-size: var(--font-size-body);
   font-weight: 600;
 }
 .protocol .material-symbols-outlined {
@@ -151,11 +162,12 @@
 .protocol p {
   margin: 6px 0 0;
   color: var(--tone-soft);
-  font-size: 12px;
+  font-size: var(--font-size-body-sm);
   line-height: 1.6;
 }
 .evidence {
-  margin: 0 0 14px;
+  width: min(100%, 920px);
+  margin: 0 auto 16px;
   padding: 10px;
   border: 1px solid var(--inner-border);
   border-radius: 12px;
@@ -164,17 +176,18 @@
 .evidence img {
   display: block;
   width: 100%;
-  max-height: 220px;
-  object-fit: cover;
+  height: clamp(280px, 25vw, 380px);
+  object-fit: contain;
   border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-strong) 86%, black);
 }
 .evidence figcaption {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
 }
 .notes {
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -193,8 +206,8 @@
   gap: 7px;
   margin: 0;
   color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-body);
+  font-weight: 600;
 }
 .notes h3 .material-symbols-outlined {
   font-size: 18px;
@@ -224,17 +237,17 @@
 }
 .notes strong {
   color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
 }
 .notes time {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
 }
 .notes li p {
   margin: 6px 0 0;
   color: var(--text-soft);
-  font-size: 12px;
+  font-size: var(--font-size-body-sm);
   line-height: 1.6;
 }
 .note-form {
@@ -250,6 +263,7 @@
   border-radius: 9px;
   background: var(--surface-strong);
   color: var(--text);
+  font-size: var(--font-size-body);
 }
 .note-form button {
   display: inline-flex;
@@ -260,7 +274,7 @@
   border-radius: 9px;
   background: var(--accent-surface);
   color: var(--accent-text);
-  font-size: 13px;
+  font-size: var(--font-size-body-sm);
   font-weight: 600;
 }
 .note-form button:disabled {
@@ -279,7 +293,7 @@
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-body-sm);
 }
 .feedback button {
   display: inline-flex;
@@ -290,7 +304,7 @@
   border-radius: 8px;
   background: var(--inner-bg);
   color: var(--text-soft);
-  font-size: 12px;
+  font-size: var(--font-size-body-sm);
 }
 .feedback button .material-symbols-outlined {
   font-size: 16px;
@@ -311,8 +325,12 @@
 }
 .telemetry {
   margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--inner-border);
+  border-radius: 8px;
+  background: var(--inner-bg);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   text-align: right;
 }
 .sr-only {
@@ -340,5 +358,34 @@
   }
   .note-form button {
     justify-content: center;
+  }
+
+  .evidence {
+    width: 100%;
+  }
+
+  .evidence img {
+    height: auto;
+    max-height: 240px;
+    object-fit: cover;
+  }
+}
+
+@media (max-width: 520px) {
+  .milestone-head,
+  .milestone-body {
+    padding: 14px;
+  }
+
+  .head-copy {
+    align-items: flex-start;
+  }
+
+  .status-pill {
+    width: 100%;
+  }
+
+  .notes {
+    padding: 13px;
   }
 }
