@@ -212,7 +212,7 @@
   <section class="section-intro">
     <div>
       <h2>Cuenta y seguridad</h2>
-      <p>Opciones preparadas para cuando se conecte la autenticación.</p>
+      <p>Administrá el acceso y la seguridad de tu cuenta.</p>
     </div>
   </section>
   <section class="card account-list">
@@ -231,6 +231,14 @@
         <p>Revisá los dispositivos donde iniciaste sesión.</p>
       </div>
       <button type="button" disabled>Próximamente</button>
+    </article>
+    <article class="logout-option">
+      <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+      <div>
+        <h3>Cerrar sesión</h3>
+        <p>Salí de BotanIA en este dispositivo.</p>
+      </div>
+      <button type="button" (click)="logout()">Cerrar sesión</button>
     </article>
   </section>
 }

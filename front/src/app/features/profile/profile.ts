@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthStore } from '../auth/auth.store';
 
 type ProfileSection = 'personal' | 'notifications' | 'account';
 
@@ -10,6 +12,9 @@ type ProfileSection = 'personal' | 'notifications' | 'account';
   styleUrl: './profile.css',
 })
 export class Profile {
+  private readonly authStore = inject(AuthStore);
+  private readonly router = inject(Router);
+
   readonly activeSection = signal<ProfileSection>('personal');
 
   firstName = 'Julián';
@@ -52,5 +57,10 @@ export class Profile {
     telegram.enabled = true;
     telegram.status = 'Vinculado (demo)';
     this.notificationItems.forEach((item) => item.telegram = item.name === 'Alertas meteorológicas' || item.name === 'Sensores fuera de rango');
+  }
+
+  logout(): void {
+    this.authStore.clearSession();
+    void this.router.navigate(['/login']);
   }
 }
