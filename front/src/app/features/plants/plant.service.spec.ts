@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthStore } from '../auth/auth.store';
 import {
@@ -200,7 +201,16 @@ describe('PlantService persistence', () => {
     if (registration?.kind === 'plant') {
       expect(registration.data.nombre).toBe('Violeta del balcón');
       expect(registration.data.luz.tipo).toBe('No especificada');
-      expect(registration.data.recomendaciones).toEqual([]);
+      expect(registration.data.recomendaciones).toEqual([
+        {
+          title: 'Revisá el sustrato antes de regar',
+          description: 'Todavía no hay una medición de humedad para esta planta.',
+        },
+        {
+          title: 'Próximo cuidado registrado',
+          description: 'No hay una fertilización programada para esta planta.',
+        },
+      ]);
       expect(registration.data.imagenUrl).toBe(`${environment.apiUrl}/plants/photos/a1b2c3.jpg`);
     }
   });
@@ -231,5 +241,17 @@ describe('PlantService persistence', () => {
       expect(registration.data.environment).toBe('indoor');
       expect(registration.data.potType).toBeUndefined();
     }
+  });
+
+  it('serves the mocked Jazmín views for a persisted plant id', async () => {
+    const persistedPlantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const [timeline, plan] = await Promise.all([
+      firstValueFrom(service.getPlantTimeline(persistedPlantId)),
+      firstValueFrom(service.getEmergencyPlan(persistedPlantId)),
+    ]);
+
+    expect(timeline?.plant.name).toBe('Jazmín Chino');
+    expect(timeline?.plant.backLink).toBe(`/ficha/${persistedPlantId}`);
+    expect(plan?.plant.name).toBe('Jazmín Chino');
   });
 });

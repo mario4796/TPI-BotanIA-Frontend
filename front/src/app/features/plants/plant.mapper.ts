@@ -34,6 +34,22 @@ const ESTADO_COLOR: Record<string, string> = {
   sick: 'red',
 };
 
+function mockedRecommendations(dto: PlantSheetDto): PlantSheetData['recomendaciones'] {
+  return [
+    {
+      title: 'Revisá el sustrato antes de regar',
+      description:
+        dto.humedad.actual === null
+          ? 'Todavía no hay una medición de humedad para esta planta.'
+          : `La medición simulada es ${dto.humedad.actual}%. Contrastala con el estado real del sustrato antes de actuar.`,
+    },
+    {
+      title: 'Próximo cuidado registrado',
+      description: 'No hay una fertilización programada para esta planta.',
+    },
+  ];
+}
+
 function pickOneOf<T extends string>(
   value: string | null | undefined,
   allowed: readonly T[],
@@ -68,6 +84,9 @@ export function toPlantSheet(dto: PlantSheetDto): PlantSheetData {
   const { imageUrl, estado, sensor, ...rest } = dto;
   return {
     ...rest,
+    recomendaciones: dto.recomendaciones.length
+      ? dto.recomendaciones
+      : mockedRecommendations(dto),
     imagenUrl: toPlantImageUrl(imageUrl),
     sensor: {
       conectado: sensor.conectado,
