@@ -119,6 +119,27 @@
   border: 1px solid var(--b-line);
 }
 
+:host-context([data-theme='light']) .image-wrapper::after {
+  height: 32%;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.58) 34%,
+    transparent 100%
+  );
+}
+
+:host-context([data-theme='light']) .badge-overlay {
+  border-color: rgba(22, 116, 135, 0.34);
+  background: rgba(249, 253, 251, 0.9);
+  color: #174b55;
+  box-shadow: 0 4px 14px rgba(19, 55, 43, 0.16);
+}
+
+:host-context([data-theme='light']) .badge-overlay .status-dot.bg-cyan {
+  background: #167487;
+}
+
 .plant-info {
   position: relative;
   z-index: 2;

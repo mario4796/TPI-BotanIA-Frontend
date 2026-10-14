@@ -8,11 +8,16 @@
 }
 :host-context([data-theme='light']) .step-heading > span,
 :host-context([data-theme='light']) .camera-icon-box,
+:host-context([data-theme='light']) .manual-photo-picker > .material-symbols-outlined,
 :host-context([data-theme='light']) .dropzone-tip,
 :host-context([data-theme='light']) .preview-box,
 :host-context([data-theme='light']) .pills-section {
   background: var(--accent-surface);
   border-color: var(--line);
+}
+
+:host-context([data-theme='light']) .manual-photo-picker > .material-symbols-outlined {
+  color: var(--accent-text);
 }
 
 :host-context([data-theme='light']) .method-title,
@@ -40,6 +45,44 @@
 :host-context([data-theme='light']) .manual-photo-picker strong,
 :host-context([data-theme='light']) .manual-photo-details strong {
   color: var(--text);
+}
+
+:host-context([data-theme='light']) .manual-photo-picker:hover,
+:host-context([data-theme='light']) .manual-photo-picker:focus-visible {
+  border-color: var(--accent-text);
+  background: var(--accent-surface);
+  box-shadow: 0 0 0 3px rgba(54, 93, 37, 0.12);
+}
+
+:host-context([data-theme='light']) .manual-photo-actions button.remove {
+  border-color: rgba(167, 38, 38, 0.38);
+  background: rgba(190, 45, 45, 0.1);
+  color: #9f2424;
+  font-weight: 650;
+}
+
+:host-context([data-theme='light']) .manual-photo-actions button.remove:hover,
+:host-context([data-theme='light']) .manual-photo-actions button.remove:focus-visible {
+  border-color: #9f2424;
+  background: rgba(190, 45, 45, 0.18);
+  outline: none;
+}
+
+:host-context([data-theme='light']) .primary-action-btn:hover:not(:disabled),
+:host-context([data-theme='light']) .primary-action-btn:focus-visible:not(:disabled) {
+  background: #355c25;
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(53, 92, 37, 0.28);
+  outline: none;
+}
+
+:host-context([data-theme='light'])
+  .primary-action-btn:hover:not(:disabled)
+  .material-symbols-outlined,
+:host-context([data-theme='light'])
+  .primary-action-btn:focus-visible:not(:disabled)
+  .material-symbols-outlined {
+  color: #ffffff;
 }
 
 :host-context([data-theme='light']) .dropzone-area {
@@ -127,6 +170,11 @@
   color: #ffffff;
 }
 
+:host-context([data-theme='light']) .env-preview-tag {
+  color: #c3ec88;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
 :host-context([data-theme='light']) .pill-group button {
   background: var(--surface);
   border-color: var(--line);
@@ -188,6 +236,47 @@
 }
 :host-context([data-theme='light']) ::ng-deep .p-stepper-separator {
   background: var(--line);
+}
+
+:host-context([data-theme='light']) .success-summary > span {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 3px 10px rgba(23, 35, 27, 0.06);
+}
+
+:host-context([data-theme='light']) .success-summary .material-symbols-outlined {
+  border: 1px solid rgba(54, 93, 37, 0.16);
+  background: #d5e8ca;
+  color: #315a24;
+}
+
+:host-context([data-theme='light']) .success-summary small {
+  color: #4c6252;
+  font-weight: 500;
+}
+
+:host-context([data-theme='light']) .success-summary strong {
+  color: #17231b;
+  font-weight: 650;
+}
+
+:host-context([data-theme='light']) .success-card .seed-info-box {
+  border-color: #79aebb;
+  background: #e5f3f5;
+}
+
+:host-context([data-theme='light']) .success-card .seed-info-icon,
+:host-context([data-theme='light']) .success-card .seed-info-content > strong,
+:host-context([data-theme='light']) .success-card .seed-info-content p strong {
+  color: #0f687a;
+}
+
+:host-context([data-theme='light']) .success-card .seed-info-content > strong {
+  font-weight: 650;
+}
+
+:host-context([data-theme='light']) .success-card .seed-info-content p {
+  color: #3d5042;
 }
 
 /* Confirmación: el resumen usa superficies claras; la foto conserva su contraste propio. */

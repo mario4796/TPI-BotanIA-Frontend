@@ -725,6 +725,18 @@
   backdrop-filter: blur(8px);
 }
 .result-photo-badge .material-symbols-outlined { font-size: 17px; }
+
+:host-context([data-theme='light']) .result-photo::after {
+  background: linear-gradient(to top, rgb(21 62 37 / 28%), transparent);
+}
+
+:host-context([data-theme='light']) .result-photo-badge {
+  border-color: rgb(54 93 37 / 28%);
+  background: rgb(250 253 248 / 90%);
+  color: #315a24;
+  box-shadow: 0 4px 14px rgb(23 52 31 / 16%);
+}
+
 .result-identity {
   display: flex;
   min-width: 0;
