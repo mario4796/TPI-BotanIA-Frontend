@@ -3,7 +3,13 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { AuthStore } from '../auth/auth.store';
-import { CreatePlantRequest, PlantCatalogItem, PlantRegistrationView } from './plant.model';
+import {
+  CreatePlantRequest,
+  CreateSeedRequest,
+  PlantCatalogItem,
+  PlantRegistrationView,
+  SeedSheetData,
+} from './plant.model';
 import { PlantService } from './plant.service';
 
 describe('PlantService persistence', () => {
@@ -117,6 +123,55 @@ describe('PlantService persistence', () => {
       speciesCategory: null,
       speciesDescription: null,
       photos: [],
+    });
+  });
+
+  it('persists a seed through the backend and maps the returned sheet', () => {
+    const request: CreateSeedRequest = {
+      commonName: 'Tomate platense',
+      scientificName: 'Solanum lycopersicum',
+      locationName: 'Almácigo cocina',
+      environment: 'indoor',
+      potType: 'Almácigo',
+      acquiredAt: '2026-10-13',
+      notes: 'Semillas de la temporada anterior',
+      quantity: 4,
+    };
+    let created: SeedSheetData | undefined;
+
+    service.createSeed(request).subscribe((seed) => (created = seed));
+
+    const httpRequest = httpTesting.expectOne(`${environment.apiUrl}/plants/seeds`);
+    expect(httpRequest.request.method).toBe('POST');
+    expect(httpRequest.request.body).toEqual(request);
+    httpRequest.flush({
+      id: '32b03dae-7750-4f10-8e30-4c521ebf16a0',
+      nombre: request.commonName,
+      nombreCientifico: request.scientificName,
+      imageUrl: '/plants/seedling.png',
+      fechaSiembra: request.acquiredAt,
+      ubicacion: request.locationName,
+      diasEstimadosGerminacion: 14,
+      regadaHoy: false,
+      notas: request.notes,
+      cantidad: request.quantity,
+      environment: request.environment,
+      potType: request.potType,
+    });
+
+    expect(created).toEqual({
+      id: '32b03dae-7750-4f10-8e30-4c521ebf16a0',
+      nombre: request.commonName,
+      nombreCientifico: request.scientificName,
+      imagenUrl: '/plants/seedling.png',
+      fechaSiembra: request.acquiredAt,
+      ubicacion: request.locationName,
+      diasEstimadosGerminacion: 14,
+      regadaHoy: false,
+      notas: request.notes,
+      cantidad: request.quantity,
+      environment: request.environment,
+      potType: request.potType,
     });
   });
 

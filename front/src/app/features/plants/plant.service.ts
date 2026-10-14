@@ -247,23 +247,9 @@ export class PlantService {
   }
 
   createSeed(request: CreateSeedRequest): Observable<SeedSheetData> {
-    const id = crypto.randomUUID();
-    const seed: SeedSheetData = {
-      id,
-      nombre: request.commonName,
-      nombreCientifico: request.scientificName,
-      imagenUrl: request.imageUrl ?? '/plants/seedling.png',
-      fechaSiembra: request.acquiredAt ?? new Date().toISOString().slice(0, 10),
-      ubicacion: request.locationName,
-      diasEstimadosGerminacion: 14,
-      regadaHoy: false,
-      notas: request.notes ?? '',
-      cantidad: request.quantity,
-      environment: request.environment,
-      potType: request.potType,
-    };
-    this.mockedSeeds.set(id, seed);
-    return of({ ...seed }).pipe(delay(RESPONSE_DELAY_MS));
+    return this.http
+      .post<SeedSheetDto>(`${this.baseUrl}/seeds`, request)
+      .pipe(map(toSeedSheet));
   }
 
   confirmSeedWatering(id: string): Observable<boolean> {

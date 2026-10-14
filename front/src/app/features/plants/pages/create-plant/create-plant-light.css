@@ -24,8 +24,21 @@
 
 :host-context([data-theme='light']) .dropzone-area,
 :host-context([data-theme='light']) .custom-input,
-:host-context([data-theme='light']) .custom-select {
+:host-context([data-theme='light']) .custom-select,
+:host-context([data-theme='light']) .manual-photo-picker,
+:host-context([data-theme='light']) .manual-photo-preview {
   background: var(--surface-strong);
+  color: var(--text);
+}
+
+:host-context([data-theme='light']) .manual-photo-picker,
+:host-context([data-theme='light']) .manual-photo-preview,
+:host-context([data-theme='light']) .manual-photo-actions button {
+  border-color: var(--line-strong);
+}
+
+:host-context([data-theme='light']) .manual-photo-picker strong,
+:host-context([data-theme='light']) .manual-photo-details strong {
   color: var(--text);
 }
 

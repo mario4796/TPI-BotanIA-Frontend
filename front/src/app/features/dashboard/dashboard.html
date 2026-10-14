@@ -110,7 +110,7 @@
   <a routerLink="/plantas">Ver todas en Mis plantas →</a>
 </div>
 <section class="plants-grid">
-  @for (plant of plants; track plant.name) {
+  @for (plant of plantsByPriority(); track plant.name) {
     <article class="plant-card">
       <div class="plant-top">
         <img

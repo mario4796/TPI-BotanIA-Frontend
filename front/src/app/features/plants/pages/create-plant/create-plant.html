@@ -307,6 +307,57 @@
                         name="commonName"
                       />
                     </div>
+                    @if (registerType() === 'plant') {
+                      <div class="form-field manual-photo-field">
+                        <span class="field-label">FOTO DE LA PLANTA (OPCIONAL)</span>
+                        <input
+                          #manualPhotoInput
+                          type="file"
+                          accept="image/png, image/jpeg, image/webp"
+                          class="hidden-file-input"
+                          (change)="onFileSelected($event)"
+                        />
+                        @if (previewUrl()) {
+                          <div class="manual-photo-preview">
+                            <img [src]="previewUrl()" alt="Vista previa de la planta" />
+                            <div class="manual-photo-details">
+                              <strong>{{ selectedFile()?.name }}</strong>
+                              <small
+                                >{{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB ·
+                                JPG, PNG o WEBP</small
+                              >
+                              <div class="manual-photo-actions">
+                                <button type="button" (click)="manualPhotoInput.click()">
+                                  Reemplazar
+                                </button>
+                                <button type="button" class="remove" (click)="clearFile($event)">
+                                  Quitar
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        } @else {
+                          <button
+                            type="button"
+                            class="manual-photo-picker"
+                            (click)="manualPhotoInput.click()"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true"
+                              >add_a_photo</span
+                            >
+                            <span>
+                              <strong>Agregar una foto</strong>
+                              <small>JPG, PNG o WEBP · máximo 12 MB</small>
+                            </span>
+                          </button>
+                        }
+                        @if (analysisError()) {
+                          <p class="analysis-error manual-photo-error" role="alert">
+                            {{ analysisError() }}
+                          </p>
+                        }
+                      </div>
+                    }
                     <div class="manual-info-box">
                       <span class="material-symbols-outlined info-icon" aria-hidden="true"
                         >psychiatry</span

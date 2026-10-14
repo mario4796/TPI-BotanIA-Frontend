@@ -134,6 +134,18 @@ export class Dashboard implements OnInit {
     },
   ];
 
+  readonly plantsByPriority = computed(() => {
+    const priority: Record<PlantCard['statusClass'], number> = {
+      critical: 0,
+      attention: 1,
+      healthy: 2,
+    };
+
+    return [...this.plants].sort(
+      (first, second) => priority[first.statusClass] - priority[second.statusClass],
+    );
+  });
+
   readonly alerts: AlertItem[] = [
     {
       title: 'Sansevieria · Humedad crítica (12%)',

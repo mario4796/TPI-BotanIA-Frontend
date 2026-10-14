@@ -528,6 +528,118 @@ h1 {
   box-shadow: 0 0 0 2px rgba(195, 236, 136, 0.2);
 }
 
+.manual-photo-field {
+  gap: 0;
+}
+
+.manual-photo-picker,
+.manual-photo-preview {
+  width: 100%;
+  min-height: 92px;
+  border: 1px dashed #38513d;
+  border-radius: 12px;
+  background: #0b1510;
+}
+
+.manual-photo-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  color: #edf2e9;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.manual-photo-picker:hover,
+.manual-photo-picker:focus-visible {
+  border-color: var(--lime);
+  background: #0e1b14;
+  outline: none;
+}
+
+.manual-photo-picker > .material-symbols-outlined {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: #203222;
+  color: var(--lime);
+}
+
+.manual-photo-picker span:last-child,
+.manual-photo-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.manual-photo-picker strong,
+.manual-photo-details strong {
+  overflow: hidden;
+  color: #edf2e9;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manual-photo-picker small,
+.manual-photo-details small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.manual-photo-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-style: solid;
+}
+
+.manual-photo-preview img {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.manual-photo-details {
+  flex: 1;
+}
+
+.manual-photo-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.manual-photo-actions button {
+  padding: 4px 9px;
+  border: 1px solid #38513d;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lime);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.manual-photo-actions button.remove {
+  border-color: rgba(235, 87, 87, 0.3);
+  color: #ff8585;
+}
+
+.manual-photo-error {
+  margin: 8px 0 0;
+}
+
 /* Caja informativa - Carga Manual */
 .manual-info-box {
   display: flex;
