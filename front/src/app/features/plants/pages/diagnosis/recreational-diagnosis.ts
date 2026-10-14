@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import {
   PlantIdentificationResponse,
@@ -28,8 +29,10 @@ export class RecreationalDiagnosis implements OnDestroy {
 
   private analysisStartedAt: number | null = null;
   private analysisTimer: ReturnType<typeof setInterval> | null = null;
+  private analysisSubscription?: Subscription;
 
   ngOnDestroy(): void {
+    this.analysisSubscription?.unsubscribe();
     this.stopAnalysisTimer();
   }
 
@@ -83,7 +86,7 @@ export class RecreationalDiagnosis implements OnDestroy {
 
   analyze(): void {
     const photo = this.selectedFile();
-    if (!photo) return;
+    if (!photo || this.analyzing()) return;
 
     this.analyzing.set(true);
     this.analysisError.set(null);
@@ -99,8 +102,9 @@ export class RecreationalDiagnosis implements OnDestroy {
       }
     }, 1000);
 
-    this.plantIdentificationService.analyze(photo).subscribe({
+    this.analysisSubscription = this.plantIdentificationService.analyze(photo).subscribe({
       next: (result) => {
+        this.analysisSubscription = undefined;
         this.analysisDurationSeconds.set(
           Number(((performance.now() - startedAt) / 1000).toFixed(1)),
         );
@@ -109,6 +113,7 @@ export class RecreationalDiagnosis implements OnDestroy {
         this.analyzing.set(false);
       },
       error: (error: unknown) => {
+        this.analysisSubscription = undefined;
         this.stopAnalysisTimer();
         this.analyzing.set(false);
         this.analysisError.set(
@@ -120,7 +125,17 @@ export class RecreationalDiagnosis implements OnDestroy {
     });
   }
 
+  cancelAnalysis(): void {
+    this.analysisSubscription?.unsubscribe();
+    this.analysisSubscription = undefined;
+    this.stopAnalysisTimer();
+    this.analyzing.set(false);
+    this.analysisElapsedSeconds.set(0);
+  }
+
   reset(): void {
+    this.analysisSubscription?.unsubscribe();
+    this.analysisSubscription = undefined;
     this.stopAnalysisTimer();
     this.selectedFile.set(null);
     this.previewUrl.set(null);

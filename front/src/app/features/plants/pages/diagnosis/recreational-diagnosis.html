@@ -4,16 +4,10 @@
       title="Analizando planta"
       description="Gemma está revisando la imagen para identificarla."
       [elapsedSeconds]="analysisElapsedSeconds()"
+      [cancelable]="true"
+      (cancelled)="cancelAnalysis()"
     />
   }
-
-  <!-- Botón de regreso -->
-  <div class="back-nav">
-    <a routerLink="/inicio" class="back-link">
-      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      <span>Volver atrás</span>
-    </a>
-  </div>
 
   <header class="header-section">
     <div class="header-copy">
@@ -205,24 +199,48 @@
   } @else if (analysisResult(); as result) {
     <section class="diagnosis-card result-card">
       <div class="result-view">
-        @if (formattedAnalysisDuration) {
-          <p class="analysis-duration" aria-label="Tiempo de análisis: {{ formattedAnalysisDuration }}">
-            Consulta completada en {{ formattedAnalysisDuration }}
-          </p>
-        }
-        <div class="result-header">
-          <span class="material-symbols-outlined success-icon" aria-hidden="true"
-            >check_circle</span
-          >
-          <div>
-            <span class="confidence-tag">IDENTIFICACIÓN · CONFIANZA {{ result.confianza }}</span>
-            <h2>
-              {{ result.planta ?? 'Planta no identificada' }}
-              @if (result.fichaPlanta.nombreCientifico) {
-                · <i>{{ result.fichaPlanta.nombreCientifico }}</i>
-              }
-            </h2>
+        <div class="result-overview">
+          <div class="result-photo">
+            <img [src]="previewUrl()" alt="Foto analizada de {{ result.planta ?? 'la planta' }}" />
+            <span class="result-photo-badge">
+              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+              Imagen analizada
+            </span>
           </div>
+          <div class="result-identity">
+            <div class="result-meta">
+              <span class="confidence-tag">
+                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                Confianza {{ result.confianza }}
+              </span>
+              @if (formattedAnalysisDuration) {
+                <span class="analysis-duration" aria-label="Tiempo de análisis: {{ formattedAnalysisDuration }}">
+                  <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                  {{ formattedAnalysisDuration }}
+                </span>
+              }
+            </div>
+            <span class="result-kicker">Identificación orientativa</span>
+            <h2>{{ result.planta ?? 'Planta no identificada' }}</h2>
+            @if (result.fichaPlanta.nombreCientifico) {
+              <p class="scientific-name">{{ result.fichaPlanta.nombreCientifico }}</p>
+            }
+            <div class="visual-diagnosis">
+              <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
+              <div>
+                <strong>Lo que vemos en la foto</strong>
+                <p>{{ result.diagnosticoVisual ?? 'No se pudo determinar solo con esta imagen.' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-section-heading">
+          <div>
+            <span>Guía inicial de cuidado</span>
+            <h3>Condiciones recomendadas</h3>
+          </div>
+          <p>Usá estas indicaciones como punto de partida y ajustalas según tu ejemplar.</p>
         </div>
 
         <div class="result-grid">
@@ -238,13 +256,6 @@
             <div>
               <strong>Requerimiento de luz</strong>
               <p>{{ result.fichaPlanta.luzRecomendada ?? 'No disponible' }}</p>
-            </div>
-          </div>
-          <div class="result-item">
-            <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
-            <div>
-              <strong>Diagnóstico visual</strong>
-              <p>{{ result.diagnosticoVisual ?? 'No se pudo determinar solo con esta imagen.' }}</p>
             </div>
           </div>
           <div class="result-item">
@@ -270,15 +281,22 @@
           </div>
         </div>
         @if (result.advertencias.length) {
-          <ul class="warnings-list">
-            @for (warning of result.advertencias; track $index) {
-              <li>{{ warning }}</li>
-            }
-          </ul>
+          <div class="warnings-panel">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <div>
+              <strong>Antes de aplicar los cuidados</strong>
+              <ul class="warnings-list">
+                @for (warning of result.advertencias; track $index) {
+                  <li>{{ warning }}</li>
+                }
+              </ul>
+            </div>
+          </div>
         }
 
         <div class="result-actions">
           <button type="button" class="secondary-btn" (click)="reset()">
+            <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
             Consultar otra planta
           </button>
           <a routerLink="/plantas/crear" class="primary-action-btn">
@@ -286,6 +304,7 @@
             <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </a>
           <a routerLink="/plantas" class="secondary-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
             <span>Volver a Mis plantas</span>
           </a>
         </div>
