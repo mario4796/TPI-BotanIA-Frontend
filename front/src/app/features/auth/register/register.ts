@@ -22,6 +22,7 @@ export class Register {
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
   readonly showConfirmPassword = signal(false);
+  readonly showRealtimeWeatherLocation = false;
   readonly maxBirthDate = this.createMaxBirthDate();
 
   onTermsAcceptedFromModal(): void {

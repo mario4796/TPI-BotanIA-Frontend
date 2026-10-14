@@ -113,14 +113,14 @@
           </div>
 
           <div class="input-group" [class.has-error]="(province.invalid && (province.touched || hasAttemptedSubmit()))">
-            <input 
-              type="text" 
-              placeholder="Provincia" 
-              name="regProvince" 
-              required 
-              [ngModel]="formData().province" 
-              (ngModelChange)="updateField('province', $event)" 
-              #province="ngModel" 
+            <input
+              type="text"
+              placeholder="Provincia"
+              name="regProvince"
+              required
+              [ngModel]="formData().province"
+              (ngModelChange)="updateField('province', $event)"
+              #province="ngModel"
             />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">map</span>
           </div>
@@ -129,26 +129,28 @@
         <!-- Selector de Ubicación / Ciudad con Mapa -->
         <div class="location-picker-group" [class.has-error]="hasAttemptedSubmit() && !formData().city">
           <div class="input-group location-input">
-            <input 
-              type="text" 
-              placeholder="Ciudad / Localidad" 
-              name="regCity" 
-              required 
-              [ngModel]="formData().city" 
-              (ngModelChange)="updateField('city', $event)" 
-              #city="ngModel" 
+            <input
+              type="text"
+              placeholder="Ciudad / Localidad"
+              name="regCity"
+              required
+              [ngModel]="formData().city"
+              (ngModelChange)="updateField('city', $event)"
+              #city="ngModel"
             />
             <button type="button" class="material-symbols-outlined input-icon location-btn" title="Usar mi ubicación actual" aria-label="Usar mi ubicación actual">my_location</button>
           </div>
           @if (hasAttemptedSubmit() && !formData().city) {
             <div class="field-error">Debe seleccionar o ubicar su ciudad/localidad.</div>
           }
-          <div class="map-preview">
-            <div class="map-overlay-pin">
-              <span class="material-symbols-outlined pin-icon" aria-hidden="true">location_on</span>
-              <small>Ubicación para clima en tiempo real</small>
+          @if (showRealtimeWeatherLocation) {
+            <div class="map-preview">
+              <div class="map-overlay-pin">
+                <span class="material-symbols-outlined pin-icon" aria-hidden="true">location_on</span>
+                <small>Ubicación para clima en tiempo real</small>
+              </div>
             </div>
-          </div>
+          }
         </div>
 
         <!-- Fila: Contraseña y Confirmar Contraseña -->
