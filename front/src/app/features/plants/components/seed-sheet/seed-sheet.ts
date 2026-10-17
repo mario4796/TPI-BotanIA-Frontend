@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { SeedSheetData } from '../../plant.model';
+import { SeedSheetData } from '../../models/plant.model';
 
 export type Semilla = SeedSheetData;
 export type { SeedSheetData };

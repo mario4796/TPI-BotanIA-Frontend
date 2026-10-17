@@ -9,10 +9,10 @@ import { StepperModule } from '@openng/optimus-ui/stepper';
 import { Subscription } from 'rxjs';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
-import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../plant.model';
-import { PlantService } from '../../plant.service';
+import { PlantIdentificationResponse } from '../../models/plant-identification.model';
+import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../models/plant.model';
+import { PlantService } from '../../services/plant.service';
 import {
-  PlantIdentificationResponse,
   PlantIdentificationService,
 } from '../../services/plant-identification.service';
 

@@ -2,8 +2,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SeedSheet } from '../../components/seed-sheet/seed-sheet';
 import { PlantSheet } from '../../components/plant-sheet/plant-sheet';
-import { PlantSheetData, SeedSheetData } from '../../plant.model';
-import { PlantService } from '../../plant.service';
+import { PlantSheetData, SeedSheetData } from '../../models/plant.model';
+import { PlantService } from '../../services/plant.service';
 
 @Component({
   selector: 'app-plant-detail',

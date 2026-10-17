@@ -3,10 +3,8 @@ import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
-import {
-  PlantIdentificationResponse,
-  PlantIdentificationService,
-} from '../../services/plant-identification.service';
+import { PlantIdentificationResponse } from '../../models/plant-identification.model';
+import { PlantIdentificationService } from '../../services/plant-identification.service';
 
 @Component({
   selector: 'app-recreational-diagnosis',

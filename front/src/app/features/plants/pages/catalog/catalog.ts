@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 import { PlantClimateImpact } from '../../../../core/services/weather/weather.models';
 import { WeatherService } from '../../../../core/services/weather/weather.service';
 import { environment } from '../../../../../environments/environment';
-import { PlantCatalogItem } from '../../plant.model';
-import { PlantService } from '../../plant.service';
+import { PlantCatalogItem } from '../../models/plant.model';
+import { PlantService } from '../../services/plant.service';
 
 @Component({
   selector: 'app-plant-catalog',

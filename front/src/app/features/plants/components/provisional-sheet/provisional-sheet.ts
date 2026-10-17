@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { PlantIdentificationResponse } from '../../services/plant-identification.service';
+import { PlantIdentificationResponse } from '../../models/plant-identification.model';
 
 @Component({
   imports: [],

@@ -10,8 +10,8 @@ import {
   PlantCatalogItem,
   PlantRegistrationView,
   SeedSheetData,
-} from './plant.model';
-import { PlantService } from './plant.service';
+} from './models/plant.model';
+import { PlantService } from './services/plant.service';
 
 describe('PlantService persistence', () => {
   let service: PlantService;

@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PlantSheetData } from '../../plant.model';
+import { PlantSheetData } from '../../models/plant.model';
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };

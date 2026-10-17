@@ -1,7 +1,7 @@
 import { Component, input, signal } from '@angular/core';
-import { RescueStep } from '../../plant.model';
+import { RescueStep } from '../../models/plant.model';
 
-export type { RescueStep, RescueStepBodyPart } from '../../plant.model';
+export type { RescueStep, RescueStepBodyPart } from '../../models/plant.model';
 
 @Component({
   selector: 'app-rescue-step-card',

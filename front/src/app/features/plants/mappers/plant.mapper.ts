@@ -1,16 +1,18 @@
 import {
   PlantCatalogItem,
-  PlantCatalogItemDto,
   PlantCategory,
   PlantEnvironment,
   PlantHealthStatus,
-  PlantOrSeedSheetDto,
   PlantSheetData,
-  PlantSheetDto,
   SeedSheetData,
+} from '../models/plant.model';
+import {
+  PlantCatalogItemDto,
+  PlantOrSeedSheetDto,
+  PlantSheetDto,
   SeedSheetDto,
-} from './plant.model';
-import { environment } from '../../../environments/environment';
+} from '../models/plant.dto';
+import { environment } from '../../../../environments/environment';
 
 const HEALTH_STATUSES: readonly PlantHealthStatus[] = [
   'Saludable',
@@ -84,9 +86,7 @@ export function toPlantSheet(dto: PlantSheetDto): PlantSheetData {
   const { imageUrl, estado, sensor, ...rest } = dto;
   return {
     ...rest,
-    recomendaciones: dto.recomendaciones.length
-      ? dto.recomendaciones
-      : mockedRecommendations(dto),
+    recomendaciones: dto.recomendaciones.length ? dto.recomendaciones : mockedRecommendations(dto),
     imagenUrl: toPlantImageUrl(imageUrl),
     sensor: {
       conectado: sensor.conectado,
