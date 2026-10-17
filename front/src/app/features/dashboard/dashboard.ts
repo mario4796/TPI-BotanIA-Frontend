@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map, timer } from 'rxjs';
-import { WeatherStore } from '../../core/services/weather/weather.store';
+import { WeatherStore } from '../climate/services/weather.store';
 
 interface PlantCard {
   name: string;

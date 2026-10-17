@@ -2,9 +2,9 @@ import { Component, computed, effect, inject, OnInit, signal } from '@angular/co
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map, timer } from 'rxjs';
-import { WeatherStore } from '../../core/services/weather/weather.store';
-import { PlantClimateImpact } from '../../core/services/weather/weather.models';
-import { WeatherService } from '../../core/services/weather/weather.service';
+import { PlantClimateImpact } from './models/weather.model';
+import { WeatherService } from './services/weather.service';
+import { WeatherStore } from './services/weather.store';
 
 interface SeasonalCareCard {
   month: number;

@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { WeatherStore } from '../../../core/services/weather/weather.store';
+import { WeatherStore } from '../../services/weather.store';
 
 @Component({
   selector: 'app-weather-widget',

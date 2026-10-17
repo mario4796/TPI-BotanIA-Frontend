@@ -4,7 +4,7 @@ import { DestroyRef, computed, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, interval } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { WeatherResponse } from './weather.models';
+import { WeatherResponse } from '../models/weather.model';
 import { WeatherService } from './weather.service';
 
 @Injectable({ providedIn: 'root' })

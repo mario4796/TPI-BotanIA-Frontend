@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PlantClimateImpact } from '../../../../core/services/weather/weather.models';
-import { WeatherService } from '../../../../core/services/weather/weather.service';
+import { PlantClimateImpact } from '../../../climate/models/weather.model';
+import { WeatherService } from '../../../climate/services/weather.service';
 import { environment } from '../../../../../environments/environment';
 import { PlantCatalogItem } from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
