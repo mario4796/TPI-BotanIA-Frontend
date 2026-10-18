@@ -9,7 +9,7 @@
     <h1>Sumá un BotanIA</h1>
     <p>Vinculalo con tu cuenta y dejá que el propio dispositivo se encargue del Wi‑Fi.</p>
   </div>
-  <button class="help-button" type="button" (click)="helpOpen.set(true)">
+  <button class="help-button" type="button" (click)="openHelp('process')">
     <span class="material-symbols-outlined">help</span>¿Cómo funciona?
   </button>
 </header>
@@ -38,7 +38,7 @@
         <h2>Vinculá el dispositivo</h2>
         <p>Escaneá el QR de la caja o ingresá el código que figura debajo del equipo.</p>
         <label>Código de vinculación<input [(ngModel)]="code" autocomplete="off" /></label>
-        <button class="text-button" type="button" (click)="helpOpen.set(true)">
+        <button class="text-button" type="button" (click)="openHelp('code')">
           ¿Dónde encuentro el código?
         </button>
       }
@@ -108,6 +108,7 @@
   <div class="modal-backdrop" (click)="helpOpen.set(false)">
     <section
       class="help-modal"
+      [class.process-help]="helpKind() === 'process'"
       role="dialog"
       aria-modal="true"
       aria-labelledby="help-title"
@@ -121,25 +122,100 @@
       >
         ×
       </button>
-      <div class="button-demo" aria-hidden="true">
-        <div class="finger"></div>
-        <div class="mini-device"><i></i></div>
-        <span>5 segundos</span>
-      </div>
-      <p class="eyebrow">Ayuda rápida</p>
-      <h2 id="help-title">El ESP32 configura su propio Wi‑Fi</h2>
-      <p>
-        BotanIA solo vincula el código con tu cuenta. La red y la contraseña se cargan en una página
-        temporal creada por el dispositivo.
-      </p>
-      <div class="help-flow">
-        <span>1. Presioná</span><i>→</i><span>2. Conectate</span><i>→</i
-        ><span>3. Elegí tu Wi‑Fi</span>
-      </div>
-      <p class="modal-tip">
-        <strong>Buscá el código</strong> en la etiqueta inferior del dispositivo o en la tarjeta
-        incluida en la caja.
-      </p>
+      @if (helpKind() === 'process') {
+        <p class="eyebrow">Ayuda rápida</p>
+        <h2 id="help-title">El ESP32 configura su propio Wi‑Fi</h2>
+        <p>
+          BotanIA solo vincula el código con tu cuenta. La red y la contraseña se cargan en una
+          página temporal creada por el dispositivo.
+        </p>
+        <div class="process-steps">
+          <article class="process-step press-step">
+            <span class="step-number">1</span>
+            <svg
+              viewBox="0 0 180 120"
+              role="img"
+              aria-label="Dedo presionando el botón del dispositivo"
+            >
+              <rect class="device-body" x="25" y="30" width="108" height="68" rx="18" />
+              <circle class="device-button" cx="108" cy="64" r="9" />
+              <circle class="press-ring" cx="108" cy="64" r="17" />
+              <path
+                class="animated-hand"
+                d="M100 101V65c0-6 3-10 8-10s8 4 8 10v18c2-5 8-7 12-3 3-4 10-3 12 2 5-3 12 1 12 7v12c0 10-7 16-17 16h-17c-10 0-18-6-18-16Z"
+              />
+            </svg>
+            <div>
+              <strong>Mantené presionado</strong><small>El botón durante 5 segundos.</small>
+            </div>
+          </article>
+          <article class="process-step connect-step">
+            <span class="step-number">2</span>
+            <svg
+              viewBox="0 0 180 120"
+              role="img"
+              aria-label="Celular conectándose a la red temporal BotanIA"
+            >
+              <rect class="phone-body" x="59" y="14" width="62" height="94" rx="13" />
+              <line x1="80" y1="96" x2="100" y2="96" />
+              <path class="wifi-wave wave-one" d="M74 54c10-10 22-10 32 0" />
+              <path class="wifi-wave wave-two" d="M80 62c6-6 14-6 20 0" />
+              <circle class="wifi-dot" cx="90" cy="70" r="3" />
+            </svg>
+            <div>
+              <strong>Conectate a BotanIA</strong
+              ><small>Elegí la red temporal desde el celular.</small>
+            </div>
+          </article>
+          <article class="process-step network-step">
+            <span class="step-number">3</span>
+            <svg viewBox="0 0 180 120" role="img" aria-label="Selección de la red Wi-Fi del hogar">
+              <rect class="portal-body" x="28" y="17" width="124" height="88" rx="12" />
+              <rect class="network-row row-one" x="43" y="37" width="94" height="18" rx="7" />
+              <rect class="network-row row-two" x="43" y="65" width="94" height="18" rx="7" />
+              <path class="row-wifi" d="M52 44c6-5 12-5 18 0m-14 4c3-3 7-3 10 0" />
+              <path class="selection-check" d="m116 73 5 5 9-11" />
+            </svg>
+            <div>
+              <strong>Elegí tu Wi‑Fi</strong
+              ><small>Ingresá la clave en el portal del equipo.</small>
+            </div>
+          </article>
+        </div>
+        <p class="modal-tip">
+          <strong>No compartimos tu contraseña:</strong> queda guardada únicamente en el ESP32.
+        </p>
+      } @else {
+        <figure class="code-demo">
+          <img
+            class="pairing-label"
+            src="/illustrations/device-pairing-label.png"
+            alt="Etiqueta BotanIA con un código QR y el código de vinculación M4PL-82QX"
+          />
+          <img
+            class="pairing-logo"
+            src="/logos/botania-horizontal-light.svg"
+            alt=""
+            aria-hidden="true"
+          />
+        </figure>
+        <p class="eyebrow">Encontrá tu código</p>
+        <h2 id="help-title">Revisá la etiqueta del equipo</h2>
+        <p>
+          Está impreso debajo del dispositivo y también en la tarjeta incluida dentro de la caja.
+          Podés escanear el QR o escribir los ocho caracteres.
+        </p>
+        <div class="code-locations">
+          <span><i class="material-symbols-outlined">memory</i><b>Debajo del ESP32</b></span
+          ><span
+            ><i class="material-symbols-outlined">inventory_2</i><b>Tarjeta de la caja</b></span
+          >
+        </div>
+        <p class="modal-tip">
+          <strong>No uses el número de serie.</strong> El código correcto tiene dos grupos separados
+          por un guion.
+        </p>
+      }
       <button class="primary" type="button" (click)="helpOpen.set(false)">Entendido</button>
     </section>
   </div>

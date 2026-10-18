@@ -15,10 +15,16 @@ export class DeviceSetup {
   readonly step = signal(1);
   readonly checking = signal(false);
   readonly helpOpen = signal(false);
+  readonly helpKind = signal<'process' | 'code'>('process');
   code = 'M4PL-82QX';
   name = 'Sensor de la cocina';
   plant = 'Albahaca dulce';
   location = 'Cocina';
+
+  openHelp(kind: 'process' | 'code'): void {
+    this.helpKind.set(kind);
+    this.helpOpen.set(true);
+  }
 
   next(): void {
     if (this.step() === 3) {

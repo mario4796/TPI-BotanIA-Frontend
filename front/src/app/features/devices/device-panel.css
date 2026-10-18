@@ -1229,7 +1229,7 @@ h1 {
   .device-card {
     position: relative;
   }
-  .device-content {
+  .device-top {
     padding-right: 68px;
   }
   .card-actions {
