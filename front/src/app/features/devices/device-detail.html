@@ -1,0 +1,237 @@
+<div class="demo-banner">
+  <span class="material-symbols-outlined">science</span><strong>Demostración:</strong> las lecturas
+  y acciones se simulan en este navegador.
+</div>
+<a class="back-link" routerLink="/dispositivos">← Volver a dispositivos</a>
+
+@if (device(); as current) {
+  <header class="device-header">
+    <div>
+      <p class="eyebrow">{{ current.id }}</p>
+      <h1>{{ current.name }}</h1>
+      <p>{{ current.plant ?? 'Sin planta asignada' }} · {{ current.location }}</p>
+    </div>
+    <span class="status" [class.offline]="current.status === 'offline'"
+      ><i></i>{{ current.status === 'online' ? 'Conectado' : 'Sin conexión' }}</span
+    >
+  </header>
+
+  @if (current.status === 'offline') {
+    <div class="alert">
+      <span class="material-symbols-outlined">wifi_off</span>
+      <div>
+        <strong>Este dispositivo está sin conexión</strong>
+        <p>
+          La última comunicación fue {{ current.lastSeen }}. Las mediciones mostradas no son
+          actuales.
+        </p>
+      </div>
+    </div>
+  }
+
+  <nav class="tabs" aria-label="Secciones del dispositivo">
+    <button [class.active]="activeTab() === 'overview'" (click)="activeTab.set('overview')">
+      Estado actual
+    </button>
+    <button [class.active]="activeTab() === 'history'" (click)="activeTab.set('history')">
+      Historial
+    </button>
+    <button [class.active]="activeTab() === 'settings'" (click)="activeTab.set('settings')">
+      Configuración
+    </button>
+  </nav>
+
+  @if (activeTab() === 'overview') {
+    <section class="metrics sensor-board">
+      <article class="featured-reading">
+        <span class="material-symbols-outlined">water_drop</span><small>Humedad del suelo</small
+        ><strong>{{ current.soilMoisture }}%</strong>
+        <div class="moisture-track"><i [style.width.%]="current.soilMoisture"></i></div>
+        <p>Adecuada para esta planta</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">thermostat</span><small>Temperatura</small
+        ><strong>{{ current.temperature }} °C</strong>
+        <p>Dentro del rango esperado</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">light_mode</span><small>Luminosidad</small
+        ><strong>{{ current.luminosity }}%</strong>
+        <p>Luz disponible estimada</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">water_full</span><small>Depósito</small
+        ><strong>{{ current.reservoir }}%</strong>
+        <p>Nivel suficiente</p>
+      </article>
+    </section>
+    <section class="panel irrigation" [class.automatic]="current.irrigationMode === 'automatic'">
+      <div>
+        <p class="eyebrow">Control de riego</p>
+        <h2>
+          {{ current.irrigationMode === 'automatic' ? 'Riego automático activo' : 'Riego manual' }}
+        </h2>
+        @if (current.irrigationMode === 'automatic') {
+          <p>
+            BotanIA regará cuando la humedad baje de {{ current.automaticThreshold }}%, siempre que
+            el depósito y los sensores estén en condiciones seguras.
+          </p>
+        } @else {
+          <p>El riego solo comienza después de que el dispositivo confirma la orden.</p>
+        }
+      </div>
+      @if (current.irrigationMode === 'manual') {
+        <button
+          class="primary"
+          type="button"
+          (click)="water()"
+          [disabled]="current.status !== 'online' || wateringState() !== 'idle'"
+        >
+          @switch (wateringState()) {
+            @case ('sending') {
+              Enviando solicitud…
+            }
+            @case ('running') {
+              Regando…
+            }
+            @case ('done') {
+              Riego finalizado ✓
+            }
+            @default {
+              Regar ahora
+            }
+          }
+        </button>
+      } @else {
+        <div class="automation-state">
+          <span class="material-symbols-outlined">verified_user</span>
+          <div>
+            <strong>Supervisión activa</strong><small>Próxima revisión automática en 12 min</small>
+          </div>
+        </div>
+      }
+    </section>
+    <section class="panel connection">
+      <h2>Conectividad</h2>
+      <div class="connection-grid">
+        <span
+          ><small>Wi‑Fi</small><strong>{{ current.wifiQuality }}</strong></span
+        ><span
+          ><small>Servicio BotanIA</small
+          ><strong>{{ current.status === 'online' ? 'Disponible' : 'Sin conexión' }}</strong></span
+        ><span
+          ><small>Última comunicación</small><strong>{{ current.lastSeen }}</strong></span
+        ><span
+          ><small>Firmware</small><strong>{{ current.firmware }}</strong></span
+        >
+      </div>
+    </section>
+  }
+
+  @if (activeTab() === 'history') {
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Últimas 24 horas</p>
+          <h2>Humedad del suelo</h2>
+        </div>
+        <select aria-label="Período">
+          <option>24 horas</option>
+          <option>7 días</option>
+          <option>30 días</option>
+        </select>
+      </div>
+      <div class="chart" aria-label="Gráfico simulado de humedad">
+        <span style="height: 48%"></span><span style="height: 55%"></span
+        ><span style="height: 46%"></span><span style="height: 42%"></span
+        ><span style="height: 62%"></span><span style="height: 58%"></span
+        ><span style="height: 66%"></span><span style="height: 58%"></span>
+      </div>
+      <ol class="timeline">
+        <li>
+          <strong>Hoy, 10:32</strong><span>Medición recibida · {{ current.soilMoisture }}%</span>
+        </li>
+        <li><strong>Ayer, 19:15</strong><span>Riego automático finalizado · 8 segundos</span></li>
+        <li><strong>Ayer, 18:58</strong><span>Humedad baja detectada · 31%</span></li>
+      </ol>
+    </section>
+  }
+
+  @if (activeTab() === 'settings') {
+    <section class="settings-grid">
+      <article class="panel">
+        <h2>Información general</h2>
+        <label
+          >Nombre<input
+            [ngModel]="current.name"
+            (ngModelChange)="updateField('name', $event)" /></label
+        ><label
+          >Planta<select [ngModel]="current.plant" (ngModelChange)="updateField('plant', $event)">
+            <option>{{ current.plant }}</option>
+            <option>Sin asignar</option>
+          </select></label
+        ><label
+          >Ubicación<input
+            [ngModel]="current.location"
+            (ngModelChange)="updateField('location', $event)"
+        /></label>
+      </article>
+      <article class="panel">
+        <h2>Automatización</h2>
+        <p class="muted">
+          Elegí quién decide cuándo regar. Las protecciones de seguridad se mantienen siempre
+          activas.
+        </p>
+        <div class="mode-options">
+          <button
+            [class.selected]="current.irrigationMode === 'manual'"
+            (click)="setMode('manual')"
+          >
+            <strong>Manual</strong><small>Vos iniciás cada riego</small></button
+          ><button
+            [class.selected]="current.irrigationMode === 'automatic'"
+            (click)="setMode('automatic')"
+          >
+            <strong>Automático</strong><small>Riega según el umbral</small>
+          </button>
+        </div>
+        <label
+          >Regar cuando baje de<input
+            type="number"
+            [ngModel]="current.automaticThreshold"
+            (ngModelChange)="updateField('automaticThreshold', $event)"
+            [disabled]="current.irrigationMode === 'manual'"
+        /></label>
+      </article>
+      <article class="panel full">
+        <h2>Red Wi‑Fi</h2>
+        <p class="muted">
+          Para cambiar la red, mantené presionado el botón físico durante 5 segundos y abrí
+          nuevamente el portal de configuración.
+        </p>
+        <button class="secondary" type="button" (click)="wifiGuideOpen.set(!wifiGuideOpen())">
+          {{ wifiGuideOpen() ? 'Ocultar guía' : 'Ver guía para cambiar Wi‑Fi' }}
+        </button>
+        @if (wifiGuideOpen()) {
+          <ol class="wifi-guide">
+            <li>Mantené presionado el botón del dispositivo durante 5 segundos.</li>
+            <li>
+              Conectate a la red temporal <code>BotanIA-{{ current.id.slice(3) }}</code
+              >.
+            </li>
+            <li>Elegí la nueva red de 2,4 GHz desde el portal local.</li>
+          </ol>
+        }
+      </article>
+    </section>
+    <div class="save-row">
+      <span aria-live="polite">{{ saved() ? 'Cambios guardados' : '' }}</span
+      ><button class="primary" type="button" (click)="save()">Guardar cambios</button>
+    </div>
+  }
+} @else {
+  <section class="panel">
+    <h1>Dispositivo no encontrado</h1>
+    <a routerLink="/dispositivos">Volver al listado</a>
+  </section>
+}

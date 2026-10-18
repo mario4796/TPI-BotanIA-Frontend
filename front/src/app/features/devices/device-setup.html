@@ -1,0 +1,146 @@
+<div class="demo-banner">
+  <span class="material-symbols-outlined">science</span>Recorrido simulado: el ESP32 todavía no está
+  conectado.
+</div>
+<a class="back-link" routerLink="/dispositivos">← Volver a dispositivos</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Nuevo dispositivo</p>
+    <h1>Sumá un BotanIA</h1>
+    <p>Vinculalo con tu cuenta y dejá que el propio dispositivo se encargue del Wi‑Fi.</p>
+  </div>
+  <button class="help-button" type="button" (click)="helpOpen.set(true)">
+    <span class="material-symbols-outlined">help</span>¿Cómo funciona?
+  </button>
+</header>
+
+<ol class="steps" aria-label="Progreso">
+  @for (label of ['Vincular', 'Preparar', 'Esperar', 'Personalizar']; track $index) {
+    <li [class.active]="$index + 1 <= step()">
+      <span>{{ $index + 1 }}</span
+      ><small>{{ label }}</small>
+    </li>
+  }
+</ol>
+
+<section class="setup-stage">
+  <div class="device-scene" [class.searching]="step() === 3 && checking()" aria-hidden="true">
+    <div class="signal signal-one"></div>
+    <div class="signal signal-two"></div>
+    <div class="device"><span class="device-leaf">⌁</span><i></i><b></b></div>
+    <div class="pot"><span></span></div>
+  </div>
+
+  <div class="setup-content">
+    @switch (step()) {
+      @case (1) {
+        <p class="step-label">Paso 1 de 4</p>
+        <h2>Vinculá el dispositivo</h2>
+        <p>Escaneá el QR de la caja o ingresá el código que figura debajo del equipo.</p>
+        <label>Código de vinculación<input [(ngModel)]="code" autocomplete="off" /></label>
+        <button class="text-button" type="button" (click)="helpOpen.set(true)">
+          ¿Dónde encuentro el código?
+        </button>
+      }
+      @case (2) {
+        <p class="step-label">Paso 2 de 4</p>
+        <h2>Configurá el Wi‑Fi desde el equipo</h2>
+        <p>
+          La página no necesita tu contraseña. El ESP32 abre su propio portal para que elijas la red
+          directamente desde tu teléfono.
+        </p>
+        <ol class="instruction-list">
+          <li><b>1</b><span>Mantené presionado el botón durante 5 segundos.</span></li>
+          <li>
+            <b>2</b><span>Conectate a la red temporal <code>BotanIA-M4PL</code>.</span>
+          </li>
+          <li><b>3</b><span>En el portal del dispositivo, elegí tu red Wi‑Fi de 2,4 GHz.</span></li>
+        </ol>
+      }
+      @case (3) {
+        <p class="step-label">Paso 3 de 4</p>
+        <h2>{{ checking() ? 'Buscando tu dispositivo…' : 'Esperamos la conexión' }}</h2>
+        <p>
+          {{
+            checking()
+              ? 'El ESP32 está intentando conectarse a Internet y a BotanIA.'
+              : 'Cuando termines en el portal del ESP32, comprobá la conexión.'
+          }}
+        </p>
+        <div class="privacy-note">
+          <span class="material-symbols-outlined">lock</span
+          ><span>Tu nombre de red y contraseña quedan guardados únicamente en el dispositivo.</span>
+        </div>
+      }
+      @case (4) {
+        <p class="step-label success-text">Conexión confirmada</p>
+        <h2>¡Ya podemos reconocerlo!</h2>
+        <p>Elegí un nombre fácil de recordar y asignale la planta que va a monitorear.</p>
+        <div class="form-grid">
+          <label>Nombre<input [(ngModel)]="name" /></label
+          ><label
+            >Planta<select [(ngModel)]="plant">
+              <option>Albahaca dulce</option>
+              <option>Tomates cherry</option>
+              <option>Sin asignar</option>
+            </select></label
+          ><label>Ubicación<input [(ngModel)]="location" /></label>
+        </div>
+      }
+    }
+
+    <div class="actions">
+      @if (step() > 1 && !checking()) {
+        <button class="secondary" type="button" (click)="back()">Atrás</button>
+      }
+      @if (step() < 4) {
+        <button class="primary" type="button" (click)="next()" [disabled]="checking()">
+          {{ step() === 3 ? (checking() ? 'Comprobando…' : 'Comprobar conexión') : 'Continuar' }}
+        </button>
+      } @else {
+        <button class="primary" type="button" (click)="finish()">Finalizar</button>
+      }
+    </div>
+  </div>
+</section>
+
+@if (helpOpen()) {
+  <div class="modal-backdrop" (click)="helpOpen.set(false)">
+    <section
+      class="help-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="help-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        class="close-button"
+        type="button"
+        aria-label="Cerrar ayuda"
+        (click)="helpOpen.set(false)"
+      >
+        ×
+      </button>
+      <div class="button-demo" aria-hidden="true">
+        <div class="finger"></div>
+        <div class="mini-device"><i></i></div>
+        <span>5 segundos</span>
+      </div>
+      <p class="eyebrow">Ayuda rápida</p>
+      <h2 id="help-title">El ESP32 configura su propio Wi‑Fi</h2>
+      <p>
+        BotanIA solo vincula el código con tu cuenta. La red y la contraseña se cargan en una página
+        temporal creada por el dispositivo.
+      </p>
+      <div class="help-flow">
+        <span>1. Presioná</span><i>→</i><span>2. Conectate</span><i>→</i
+        ><span>3. Elegí tu Wi‑Fi</span>
+      </div>
+      <p class="modal-tip">
+        <strong>Buscá el código</strong> en la etiqueta inferior del dispositivo o en la tarjeta
+        incluida en la caja.
+      </p>
+      <button class="primary" type="button" (click)="helpOpen.set(false)">Entendido</button>
+    </section>
+  </div>
+}
