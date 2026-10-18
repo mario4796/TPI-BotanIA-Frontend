@@ -33,7 +33,7 @@ La diferencia buscada frente a una busqueda en Google, un video o un chat generi
 
 ## 3. Estado real del repositorio
 
-Al inicio del MVP2, este repositorio contiene solamente el frontend del MVP1:
+Este repositorio contiene el frontend Angular de BotanIA. El backend ASP.NET Core se mantiene en el repositorio hermano `TPI-BotanIA-Backend`; ambos forman parte del MVP2 y sus contratos deben revisarse en conjunto cuando cambia una integracion.
 
 ```text
 TPI-BotanIA/
@@ -56,15 +56,20 @@ Estado tecnico actual:
 - CSS global mas CSS por componente.
 - Vitest mediante Angular CLI.
 - npm 11.19.
-- No hay backend, base de datos, autenticacion real, clima real ni MQTT/SignalR integrados en este repositorio todavia.
-- La mayoria de los datos visibles son fijos o simulados y se pierden al recargar.
+- La URL del backend se centraliza en `src/environments/` y Angular consume la API por HTTP.
+- Login y registro estan conectados al backend. La autenticacion usa un JWT dentro de la cookie `botania.auth`, marcada `HttpOnly` y `Secure`; Angular no puede leer el token y envia credenciales mediante el interceptor HTTP.
+- El perfil minimo del usuario se conserva en `localStorage` al elegir “Recordarme” o en `sessionStorage` para una sesion temporal. Nunca guardar el JWT en Web Storage.
+- Plantas integra catalogo, alta, fichas, semillas e identificacion por foto con endpoints del backend. Historial, plan de rescate, observaciones y algunos flujos siguen siendo demostrativos.
+- Clima y su impacto sobre plantas consumen datos reales del backend/OpenWeather. El backend aplica la cache del proveedor; Angular mantiene un store de presentacion con refresco controlado.
+- Dispositivos, viveros, tienda, gran parte del dashboard, perfil y otras pantallas todavia contienen datos fijos o simulados.
+- MQTT y SignalR aun no estan integrados en el frontend de producto.
 
-No describir el frontend actual como si ya persistiera usuarios, plantas o telemetria.
+No describir datos simulados como persistidos ni afirmar que existe telemetria en tiempo real. Distinguir cada flujo real, parcial y demo.
 
 Deuda tecnica conocida al crear este archivo:
 
-- `npm run build` compila, pero avisa que varios CSS de componentes superan el presupuesto de 8 kB;
-- la suite completa no compila porque `landing.spec.ts` importa un servicio `services/garden` que no existe en este repositorio;
+- `npm run build` genera los bundles pero falla por los presupuestos maximos de CSS de `create-plant.css` y `recreational-diagnosis.css`; otros estilos tambien superan el umbral de advertencia;
+- ESLint todavia no esta instalado ni configurado, aunque es una correccion docente pendiente;
 - gran parte del frontend no coincide todavia con el formato de Prettier.
 
 No ocultar estas condiciones ni atribuirlas automaticamente a un cambio nuevo. Corregirlas en tareas enfocadas y evitar un formateo masivo mezclado con cambios funcionales.
@@ -74,14 +79,16 @@ No ocultar estas condiciones ni atribuirlas automaticamente a un cambio nuevo. C
 La configuracion vigente esta en `front/src/app/app.routes.ts`. Las rutas principales son:
 
 - `/`: landing publica.
-- `/login`, `/register`, `/recuperar-contraseña`: pantallas de autenticacion visual, aun sin autenticacion real.
+- `/login` y `/register`: autenticacion y registro conectados al backend.
+- `/recuperar-contraseña`: interfaz presente, pero el endpoint correspondiente sigue pendiente en el backend.
 - `/inicio`: dashboard.
 - `/plantas`: catalogo.
 - `/plantas/nueva`, `/plantas/metodo`, `/plantas/crear`: flujo de alta.
 - `/ficha-provisoria` y `/ficha/:id`: fichas de planta.
 - `/diagnostico`: diagnostico recreativo simulado.
 - `/plantas/jazmin-chino/plan-rescate` y `/plantas/jazmin-chino/historial`: flujos demostrativos de seguimiento.
-- `/dispositivos`, `/viveros`, `/clima`, `/perfil`, `/tienda`, `/producto`: vistas del producto.
+- `/clima`: clima real consultado a traves del backend.
+- `/dispositivos`, `/viveros`, `/perfil`, `/tienda`, `/producto`: vistas del producto con integracion parcial o datos demo segun el caso.
 
 Varias rutas contienen ejemplares o IDs fijos para la demostracion. Al integrar datos reales, parametrizarlas sin romper el recorrido visual del MVP1.
 
@@ -376,7 +383,12 @@ Reservar lima para acciones/estado positivo, cian para agua/humedad/tecnologia y
 - Mantener componentes standalone y rutas lazy-loaded.
 - Usar Signals para estado local y `computed` para valores derivados; no duplicar estado derivable.
 - Mantener I/O en servicios inyectables y logica de presentacion en componentes.
+- Organizar cada dominio dentro de `features/<feature>/`, usando `services/`, `models/`, `mappers/`, `components/` y `pages/` solamente cuando aporten una separacion real. No usar una carpeta generica `data-access`.
+- Reservar `core/` para infraestructura transversal como guards, interceptores y tema. Un servicio de negocio pertenece a su feature aunque lo consuman varias pantallas.
+- Usar servicios API para HTTP, mappers para adaptar DTOs y stores solo cuando exista estado compartido, cache o coordinacion entre pantallas. No crear stores o interfaces vacias por ceremonia.
 - Al integrar backend, tipar request/response y centralizar la URL/API por ambiente.
+- La autenticacion web usa la cookie `botania.auth` emitida por el backend. Todas las llamadas a la API deben conservar `withCredentials`; no agregar manualmente `Authorization`, no leer cookies desde Angular y no volver a guardar JWT en `localStorage` o `sessionStorage`.
+- Ante `401`, limpiar el perfil local y volver al login. El backend sigue siendo la autoridad sobre la validez de la sesion.
 - Cancelar suscripciones o conexiones al destruir componentes; no dejar listeners SignalR duplicados.
 - Conservar HTML semantico, labels, foco visible, navegacion por teclado y ARIA solo cuando agregue semantica real.
 - Reutilizar tokens CSS globales y componentes existentes antes de crear variaciones casi iguales.
@@ -387,9 +399,9 @@ Reservar lima para acciones/estado positivo, cian para agua/humedad/tecnologia y
 
 Estilo actual: comillas simples en TypeScript, componentes con archivos `.ts`, `.html` y `.css`, y Prettier como formateador. Respetar `front/.editorconfig` y `front/.prettierrc`.
 
-## 14. Convenciones del futuro backend
+## 14. Convenciones de integracion con el backend
 
-Cuando el backend ingrese a este repositorio:
+El backend vigente esta en `TPI-BotanIA-Backend` y sigue Clean Architecture. Al modificar contratos compartidos:
 
 - usar nullable reference types y async de extremo a extremo;
 - separar contratos HTTP, entidades de persistencia y mensajes MQTT;
