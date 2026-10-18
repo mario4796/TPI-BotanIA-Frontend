@@ -38,6 +38,10 @@
         <h2>Vinculá el dispositivo</h2>
         <p>Escaneá el QR de la caja o ingresá el código que figura debajo del equipo.</p>
         <label>Código de vinculación<input [(ngModel)]="code" autocomplete="off" /></label>
+        <button class="scan-button" type="button" (click)="openScanner()">
+          <span class="material-symbols-outlined">qr_code_scanner</span>
+          Escanear QR con la cámara
+        </button>
         <button class="text-button" type="button" (click)="openHelp('code')">
           ¿Dónde encuentro el código?
         </button>
@@ -103,6 +107,54 @@
     </div>
   </div>
 </section>
+
+@if (scannerOpen()) {
+  <div class="modal-backdrop" (click)="closeScanner()">
+    <section
+      class="scanner-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="scanner-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        class="close-button"
+        type="button"
+        aria-label="Cerrar cámara"
+        (click)="closeScanner()"
+      >
+        ×
+      </button>
+      <p class="eyebrow">Escáner QR</p>
+      <h2 id="scanner-title">Enfocá la etiqueta del dispositivo</h2>
+      <div class="camera-view" [class.detected]="scannerState() === 'success'">
+        <video #scannerVideo muted playsinline></video>
+        @if (scannerState() !== 'error') {
+          <div class="scan-frame" aria-hidden="true"><i></i></div>
+        } @else {
+          <span class="camera-error material-symbols-outlined">no_photography</span>
+        }
+      </div>
+      <p class="scanner-status" [class.success-text]="scannerState() === 'success'">
+        <span class="material-symbols-outlined">
+          {{
+            scannerState() === 'success'
+              ? 'check_circle'
+              : scannerState() === 'error'
+                ? 'info'
+                : 'center_focus_strong'
+          }}
+        </span>
+        {{ scannerMessage() }}
+      </p>
+      @if (scannerState() === 'error') {
+        <button class="secondary scanner-close" type="button" (click)="closeScanner()">
+          Ingresar código manualmente
+        </button>
+      }
+    </section>
+  </div>
+}
 
 @if (helpOpen()) {
   <div class="modal-backdrop" (click)="helpOpen.set(false)">
@@ -191,6 +243,12 @@
             class="pairing-label"
             src="/illustrations/device-pairing-label.png"
             alt="Etiqueta BotanIA con un código QR y el código de vinculación M4PL-82QX"
+          />
+          <img
+            class="pairing-qr"
+            src="/illustrations/device-pairing-qr.svg"
+            alt=""
+            aria-hidden="true"
           />
           <img
             class="pairing-logo"
