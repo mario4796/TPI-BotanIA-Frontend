@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthStore } from '../../features/auth/auth.store';
+import { AuthStore } from '../../features/auth/services/auth.store';
 
 export const authGuard: CanActivateFn = (route, state) => {
   const authStore = inject(AuthStore);
@@ -12,5 +12,5 @@ export const authGuard: CanActivateFn = (route, state) => {
   }
 
   // Si no está logueado, cancelamos la navegación y lo mandamos al login
-  return router.createUrlTree(['/login']); 
+  return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };

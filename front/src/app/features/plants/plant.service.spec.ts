@@ -3,7 +3,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthStore } from '../auth/auth.store';
+import { AuthStore } from '../auth/services/auth.store';
 import {
   CreatePlantRequest,
   CreateSeedRequest,
@@ -69,7 +69,6 @@ describe('PlantService persistence', () => {
   it('sends saved plant details and the chosen image as multipart form data', () => {
     const ownerUserId = 'ec4ef4be-459d-4c44-b506-9e6037c32e6b';
     authStore.setSession(
-      'test-token',
       {
         id: ownerUserId,
         email: 'test@example.com',

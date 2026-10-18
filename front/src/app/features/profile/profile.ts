@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthStore } from '../auth/auth.store';
+import { AuthStore } from '../auth/services/auth.store';
+import { AuthService } from '../auth/services/auth.service';
 
 type ProfileSection = 'personal' | 'notifications' | 'account';
 
@@ -13,6 +14,7 @@ type ProfileSection = 'personal' | 'notifications' | 'account';
 })
 export class Profile {
   private readonly authStore = inject(AuthStore);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
   readonly activeSection = signal<ProfileSection>('personal');
@@ -60,6 +62,13 @@ export class Profile {
   }
 
   logout(): void {
+    this.authService.logout().subscribe({
+      next: () => this.finishLogout(),
+      error: () => this.finishLogout(),
+    });
+  }
+
+  private finishLogout(): void {
     this.authStore.clearSession();
     void this.router.navigate(['/login']);
   }

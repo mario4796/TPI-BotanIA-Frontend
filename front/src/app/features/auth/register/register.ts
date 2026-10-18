@@ -4,8 +4,8 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
 import { PasswordModule } from '@openng/optimus-ui/password';
-import { RegisterRequest } from '../auth.model';
-import { AuthService } from '../auth.service';
+import { RegisterRequest } from '../models/auth.model';
+import { AuthService } from '../services/auth.service';
 import { TermsModalComponent } from '../../terms-modal/terms-modal';
 import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
 import { CustomValidators } from '../../../utils/validators'

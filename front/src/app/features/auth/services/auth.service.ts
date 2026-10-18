@@ -2,15 +2,15 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { AuthResponse, LoginRequest, RegisterRequest } from './auth.model';
-import { environment } from '../../../environments/environment';
+import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  
+
   // Apuntamos al esquema "accounts" que definiste en la base de datos[cite: 3]
   private readonly apiUrl = `${environment.apiUrl}/accounts`;
 
@@ -37,5 +37,9 @@ export class AuthService {
   recoverPassword(email: string): Observable<void> {
     // El backend enviaría un mail con un token/link. Retorna void (200 OK o 202 Accepted)[cite: 2]
     return this.http.post<void>(`${this.apiUrl}/recover-password`, { email });
+  }
+
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/logout`, null);
   }
 }

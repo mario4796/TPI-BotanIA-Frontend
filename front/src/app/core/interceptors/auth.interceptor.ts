@@ -1,22 +1,24 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthStore } from '../../features/auth/auth.store';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AuthStore } from '../../features/auth/services/auth.store';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  // Inyectamos nuestro store global para leer el token actual
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authStore = inject(AuthStore);
-  const token = authStore.token();
+  const router = inject(Router);
+  const isApiRequest = request.url.startsWith(environment.apiUrl);
+  const isAuthRequest = /\/accounts\/(login|register|recover-password)$/.test(request.url);
+  const authenticatedRequest = isApiRequest ? request.clone({ withCredentials: true }) : request;
 
-  if (token) {
-    // Si hay token, clonamos la petición original y le agregamos el header
-    const clonedReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
+  return next(authenticatedRequest).pipe(
+    catchError((error: unknown) => {
+      if (error instanceof HttpErrorResponse && error.status === 401 && !isAuthRequest) {
+        authStore.clearSession();
+        void router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
       }
-    });
-    return next(clonedReq);
-  }
-
-  // Si no hay token (ej. peticiones de login/registro), la petición sigue su curso normal
-  return next(req);
+      return throwError(() => error);
+    }),
+  );
 };

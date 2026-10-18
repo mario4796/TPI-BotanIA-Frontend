@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { AuthStore } from '../../auth/auth.store';
+import { AuthStore } from '../../auth/services/auth.store';
 import { isSeedSheetDto, toCatalogItem, toPlantSheet, toSeedSheet } from '../mappers/plant.mapper';
 import {
   CreatedPlantDto,
