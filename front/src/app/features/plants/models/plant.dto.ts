@@ -57,6 +57,7 @@ export interface SeedlingSheetDto {
   imageUrl: string | null;
   moisture: number | null;
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
+  completedMilestones?: ('cotyledons' | 'true_leaves' | 'hardened_stem')[];
 }
 
 export type PlantOrSeedSheetDto = PlantSheetDto | SeedSheetDto | SeedlingSheetDto;

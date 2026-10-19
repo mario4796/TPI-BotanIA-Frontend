@@ -114,7 +114,10 @@ export interface SeedlingSheetData {
   image: string | null;
   moisture: number | null;
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
+  completedMilestones: SeedlingMilestone[];
 }
+
+export type SeedlingMilestone = 'cotyledons' | 'true_leaves' | 'hardened_stem';
 
 export type PlantRegistrationView =
   | { kind: 'plant'; data: PlantSheetData }

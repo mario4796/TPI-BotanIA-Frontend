@@ -19,6 +19,7 @@ describe('PlantDetail', () => {
         image: null,
         moisture: 58,
         acclimationStage: 'true_leaves',
+        completedMilestones: [],
       },
     };
 

@@ -103,19 +103,28 @@ export function toPlantSheet(dto: PlantSheetDto): PlantSheetData {
 
 export function toSeedSheet(dto: SeedSheetDto): SeedSheetData {
   const { imageUrl, environment, potType, ...rest } = dto;
+  const image = imageUrl?.trim();
   return {
     ...rest,
-    imagenUrl: toPlantImageUrl(imageUrl),
+    imagenUrl:
+      image && image !== 'demo/plants/default.jpg'
+        ? toPlantImageUrl(image)
+        : '/plants/seedling.png',
     environment: pickOneOf(environment, ENVIRONMENTS),
     potType: potType ?? undefined,
   };
 }
 
 export function toSeedlingSheet(dto: SeedlingSheetDto): SeedlingSheetData {
-  const { imageUrl, ...rest } = dto;
+  const { imageUrl, completedMilestones, ...rest } = dto;
+  const image = imageUrl?.trim();
   return {
     ...rest,
-    image: imageUrl ? toPlantImageUrl(imageUrl) : null,
+    image:
+      image && image !== 'demo/plants/default.jpg'
+        ? toPlantImageUrl(image)
+        : '/plants/seedling.png',
+    completedMilestones: completedMilestones ?? [],
   };
 }
 

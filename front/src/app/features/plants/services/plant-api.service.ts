@@ -16,6 +16,7 @@ import {
   PlantCatalogItemDto,
   PlantOrSeedSheetDto,
   SeedSheetDto,
+  SeedlingSheetDto,
 } from '../models/plant.dto';
 import {
   CreatePlantRequest,
@@ -23,6 +24,7 @@ import {
   Plant,
   PlantCatalogItem,
   PlantRegistrationView,
+  SeedlingMilestone,
   PlantSheetData,
   SeedSheetData,
   SeedlingSheetData,
@@ -40,9 +42,7 @@ export class PlantApiService {
       .pipe(map((items) => items.map(toCatalogItem)));
   }
 
-  getSheetById(
-    id: string,
-  ): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
+  getSheetById(id: string): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
     return this.http
       .get<PlantOrSeedSheetDto>(`${this.baseUrl}/${encodeURIComponent(id)}`)
       .pipe(
@@ -130,7 +130,32 @@ export class PlantApiService {
     return this.http.post<SeedSheetDto>(`${this.baseUrl}/seeds`, request).pipe(map(toSeedSheet));
   }
 
-  convertSeedToPlant(id: string): Observable<Plant> {
-    return this.http.post<Plant>(`${this.baseUrl}/seeds/${encodeURIComponent(id)}/convert`, null);
+  convertSeedToPlant(id: string): Observable<PlantCatalogItem> {
+    return this.http
+      .post<PlantCatalogItemDto>(`${this.baseUrl}/seeds/${encodeURIComponent(id)}/convert`, null)
+      .pipe(map(toCatalogItem));
+  }
+
+  uploadSeedlingPhoto(id: string, photo: File): Observable<SeedlingSheetData> {
+    const formData = new FormData();
+    formData.append('photo', photo);
+    return this.http
+      .post<SeedlingSheetDto>(`${this.baseUrl}/seeds/${encodeURIComponent(id)}/photos`, formData)
+      .pipe(map(toSeedlingSheet));
+  }
+
+  updateSeedlingProgress(
+    id: string,
+    completedMilestones: SeedlingMilestone[],
+  ): Observable<SeedlingSheetData> {
+    return this.http
+      .patch<SeedlingSheetDto>(`${this.baseUrl}/${encodeURIComponent(id)}/seedling-progress`, {
+        completedMilestones,
+      })
+      .pipe(map(toSeedlingSheet));
+  }
+
+  transplantSeedling(id: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/transplant`, null);
   }
 }
