@@ -242,6 +242,37 @@ describe('PlantService persistence', () => {
     }
   });
 
+  it('loads and maps a saved seedling sheet from the shared detail endpoint', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let registration: PlantRegistrationView | undefined;
+    service.getPlantRegistration(id).subscribe((result) => (registration = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants/${id}`).flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      sproutDate: '2026-10-01',
+      imageUrl: 'c1b2c3.jpg',
+      moisture: 58,
+      acclimationStage: 'true_leaves',
+    });
+
+    expect(registration?.kind).toBe('seedling');
+    if (registration?.kind === 'seedling') {
+      expect(registration.data).toEqual({
+        id,
+        name: 'Tomate brotado',
+        scientificName: 'Solanum lycopersicum',
+        location: 'Almácigo',
+        sproutDate: '2026-10-01',
+        image: `${environment.apiUrl}/plants/photos/c1b2c3.jpg`,
+        moisture: 58,
+        acclimationStage: 'true_leaves',
+      });
+    }
+  });
+
   it('serves the mocked Jazmín views for a persisted plant id', async () => {
     const persistedPlantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
     const [timeline, plan] = await Promise.all([

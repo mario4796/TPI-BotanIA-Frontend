@@ -20,6 +20,8 @@
       [convirtiendo]="convertingSeed()"
       [errorConversion]="seedConversionError()"
     />
+  } @else if (seedling(); as seedlingData) {
+    <app-seedling-sheet [seedlingInput]="seedlingData" />
   } @else if (plant(); as plantData) {
     <app-plant-sheet [plantaActual]="plantData" />
   }

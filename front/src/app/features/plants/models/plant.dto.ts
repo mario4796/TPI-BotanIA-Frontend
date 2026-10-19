@@ -48,7 +48,18 @@ export interface SeedSheetDto {
   potType: string | null;
 }
 
-export type PlantOrSeedSheetDto = PlantSheetDto | SeedSheetDto;
+export interface SeedlingSheetDto {
+  id: string;
+  name: string;
+  scientificName: string | null;
+  location: string;
+  sproutDate: string;
+  imageUrl: string | null;
+  moisture: number | null;
+  acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
+}
+
+export type PlantOrSeedSheetDto = PlantSheetDto | SeedSheetDto | SeedlingSheetDto;
 
 export interface CreatedPlantDto {
   id: string;

@@ -68,7 +68,6 @@ export interface PlantCatalogItem {
   image: string;
   alt: string;
 }
-// lo que trae el dto del backend para el catalogo de plantas
 export interface PlantSheetData {
   id: string;
   nombre: string;
@@ -106,10 +105,21 @@ export interface SeedSheetData {
   potType?: string;
 }
 
-// lo que trae el back para ficha semilla
+export interface SeedlingSheetData {
+  id: string;
+  name: string;
+  scientificName: string | null;
+  location: string;
+  sproutDate: string; // Formato 'YYYY-MM-DD' o Date
+  image: string | null;
+  moisture: number | null;
+  acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
+}
 
 export type PlantRegistrationView =
-  { kind: 'plant'; data: PlantSheetData } | { kind: 'seed'; data: SeedSheetData };
+  | { kind: 'plant'; data: PlantSheetData }
+  | { kind: 'seed'; data: SeedSheetData }
+  | { kind: 'seedling'; data: SeedlingSheetData };
 
 export interface ProvisionalPlantData {
   commonName: string;

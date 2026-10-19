@@ -3,7 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthStore } from '../../auth/services/auth.store';
-import { isSeedSheetDto, toCatalogItem, toPlantSheet, toSeedSheet } from '../mappers/plant.mapper';
+import {
+  isSeedSheetDto,
+  isSeedlingSheetDto,
+  toCatalogItem,
+  toPlantSheet,
+  toSeedlingSheet,
+  toSeedSheet,
+} from '../mappers/plant.mapper';
 import {
   CreatedPlantDto,
   PlantCatalogItemDto,
@@ -18,6 +25,7 @@ import {
   PlantRegistrationView,
   PlantSheetData,
   SeedSheetData,
+  SeedlingSheetData,
 } from '../models/plant.model';
 
 @Injectable({ providedIn: 'root' })
@@ -32,10 +40,20 @@ export class PlantApiService {
       .pipe(map((items) => items.map(toCatalogItem)));
   }
 
-  getSheetById(id: string): Observable<PlantSheetData | SeedSheetData> {
+  getSheetById(
+    id: string,
+  ): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
     return this.http
       .get<PlantOrSeedSheetDto>(`${this.baseUrl}/${encodeURIComponent(id)}`)
-      .pipe(map((dto) => (isSeedSheetDto(dto) ? toSeedSheet(dto) : toPlantSheet(dto))));
+      .pipe(
+        map((dto) =>
+          isSeedSheetDto(dto)
+            ? toSeedSheet(dto)
+            : isSeedlingSheetDto(dto)
+              ? toSeedlingSheet(dto)
+              : toPlantSheet(dto),
+        ),
+      );
   }
 
   getSeedSheetById(id: string): Observable<SeedSheetData> {
@@ -47,7 +65,11 @@ export class PlantApiService {
   getPlantRegistration(id: string): Observable<PlantRegistrationView | undefined> {
     return this.getSheetById(id).pipe(
       map((sheet): PlantRegistrationView =>
-        'fechaSiembra' in sheet ? { kind: 'seed', data: sheet } : { kind: 'plant', data: sheet },
+        'acclimationStage' in sheet
+          ? { kind: 'seedling', data: sheet }
+          : 'fechaSiembra' in sheet
+            ? { kind: 'seed', data: sheet }
+            : { kind: 'plant', data: sheet },
       ),
       catchError((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 404) {

@@ -11,6 +11,7 @@ import {
   PlantTimelineData,
   ProvisionalPlantData,
   SeedSheetData,
+  SeedlingSheetData,
 } from '../models/plant.model';
 import { PlantApiService } from './plant-api.service';
 import { PlantDemoService } from './plant-demo.service';
@@ -24,7 +25,9 @@ export class PlantService {
     return this.api.getPlants();
   }
 
-  getSheetById(id: string): Observable<PlantSheetData | SeedSheetData> {
+  getSheetById(
+    id: string,
+  ): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
     return this.api.getSheetById(id);
   }
 

@@ -1,0 +1,171 @@
+<div class="seedling-container">
+  <!-- Header -->
+  <header class="seedling-header">
+    <h1>Ficha de plantín</h1>
+    <p>Seguimiento de su etapa de desarrollo y aclimatación.</p>
+  </header>
+
+  <div class="seedling-layout">
+    <!-- MAIN COLUMN: Main Information -->
+    <div class="main-column">
+      <!-- Main Seedling Card -->
+      <section class="card plant-card">
+        <div class="image-container">
+          @if (plant().image) {
+            <img [src]="plant().image" alt="Foto del plantín" class="plant-image" />
+          } @else {
+            <div class="upload-placeholder" (click)="onUploadPhotoClick()">
+              <span class="material-symbols-outlined add-icon">add_a_photo</span>
+              <span class="upload-text">Subir primera foto del brote</span>
+            </div>
+          }
+          <div class="acclimation-badge">
+            <span class="blue-dot"></span> {{ acclimationStageLabel() }}
+          </div>
+        </div>
+
+        <div class="plant-info">
+          <div class="plant-titles">
+            <h2>
+              {{ plant().name }}
+              <span class="scientific-name">{{ plant().scientificName || 'Sin identificar' }}</span>
+            </h2>
+          </div>
+
+          <button
+            class="transplant-btn"
+            (click)="registrarTrasplante()"
+            [disabled]="isTransplanting()"
+          >
+            <span class="material-symbols-outlined">psychiatry</span>
+            REGISTRAR TRASPLANTE
+          </button>
+
+          <div class="plant-details">
+            <p><strong>Ubicación:</strong> {{ plant().location }}</p>
+            <p><strong>Fecha de brote:</strong> {{ plant().sproutDate }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metrics Grid (Light & Moisture) -->
+      <div class="metrics-grid">
+        <!-- Light Metric Card -->
+        <section class="card metric-card">
+          <header class="metric-header">
+            <span class="metric-label">GUÍA DE LUZ</span>
+            <span class="material-symbols-outlined icon-amber">light_mode</span>
+          </header>
+          <div class="metric-body">
+            <h3 class="text-amber">Luz natural indirecta</h3>
+            <p>
+              Como orientación general, evitá el sol directo fuerte mientras el plantín se aclimata.
+            </p>
+          </div>
+        </section>
+
+        <!-- Moisture Metric Card -->
+        <section class="card metric-card">
+          <header class="metric-header">
+            <span class="metric-label">HUMEDAD DEL SUSTRATO</span>
+            <span class="material-symbols-outlined icon-blue">water_drop</span>
+          </header>
+          <div class="metric-body">
+            <h3 class="text-blue">
+              @if (plant().moisture === null) {
+                Sin medición
+              } @else {
+                {{ plant().moisture }}%
+              }
+            </h3>
+            <p>
+              @if (plant().moisture === null) {
+                Todavía no hay una lectura de humedad disponible para este plantín.
+              } @else if (isMoistureOptimal()) {
+                La lectura está dentro del rango orientativo de 50% a 65%.
+              } @else {
+                El rango orientativo para plantines es de 50% a 65%; revisá también el sustrato.
+              }
+            </p>
+          </div>
+          @if (plant().moisture !== null) {
+            <div class="progress-background">
+              <div class="progress-bar bg-blue-main" [style.width.%]="moistureProgress()"></div>
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+
+    <!-- SIDE COLUMN: Action Panels -->
+    <aside class="side-column">
+      <!-- Acclimation Guide Panel -->
+      <section class="card">
+        <header class="panel-header">
+          <h3>Guía de Aclimatación</h3>
+          <span class="material-symbols-outlined icon-emerald">energy_savings_leaf</span>
+        </header>
+        <p class="panel-desc">
+          El brote es frágil. Sigue estos pasos para prepararlo para su maceta definitiva y evitar
+          el shock por trasplante.
+        </p>
+
+        <div class="green-alert">
+          <span class="material-symbols-outlined">air</span>
+          <div class="alert-text">
+            <h4>Ventilación progresiva</h4>
+            <p>Si usaste un domo, destápalo 1 hora al día y ve aumentando el tiempo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evolution Timeline Panel -->
+      <section class="card">
+        <header class="panel-header">
+          <h3>Hitos de Desarrollo</h3>
+          <span class="material-symbols-outlined icon-gray">trending_up</span>
+        </header>
+
+        <div class="timeline">
+          <!-- Completed Milestone -->
+          <div
+            class="timeline-item"
+            [class.completed]="stageStatus(0) === 'completed'"
+            [class.active]="stageStatus(0) === 'active'"
+            [class.future]="stageStatus(0) === 'future'"
+          >
+            <div class="timeline-dot"></div>
+            <h4>Cotiledones desplegados</h4>
+            <p>Las primeras dos hojitas embrionarias están recibiendo luz.</p>
+          </div>
+
+          <!-- Active Milestone -->
+          <div
+            class="timeline-item"
+            [class.completed]="stageStatus(1) === 'completed'"
+            [class.active]="stageStatus(1) === 'active'"
+            [class.future]="stageStatus(1) === 'future'"
+          >
+            <div class="timeline-dot" [class.pulse-animation]="stageStatus(1) === 'active'"></div>
+            <h4>Aparición de hojas verdaderas</h4>
+            <p>Esperando el desarrollo del primer par de hojas con la forma real de la especie.</p>
+          </div>
+
+          <!-- Future Milestone -->
+          <div
+            class="timeline-item"
+            [class.completed]="stageStatus(2) === 'completed'"
+            [class.active]="stageStatus(2) === 'active'"
+            [class.future]="stageStatus(2) === 'future'"
+          >
+            <div class="timeline-dot"></div>
+            <h4>Tallo endurecido</h4>
+            <p>
+              El tallo pierde su transparencia y gana firmeza. Listo para soportar viento suave.
+            </p>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

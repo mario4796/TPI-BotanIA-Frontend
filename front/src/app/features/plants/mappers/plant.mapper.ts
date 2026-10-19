@@ -5,12 +5,14 @@ import {
   PlantHealthStatus,
   PlantSheetData,
   SeedSheetData,
+  SeedlingSheetData,
 } from '../models/plant.model';
 import {
   PlantCatalogItemDto,
   PlantOrSeedSheetDto,
   PlantSheetDto,
   SeedSheetDto,
+  SeedlingSheetDto,
 } from '../models/plant.dto';
 import { environment } from '../../../../environments/environment';
 
@@ -109,6 +111,18 @@ export function toSeedSheet(dto: SeedSheetDto): SeedSheetData {
   };
 }
 
+export function toSeedlingSheet(dto: SeedlingSheetDto): SeedlingSheetData {
+  const { imageUrl, ...rest } = dto;
+  return {
+    ...rest,
+    image: imageUrl ? toPlantImageUrl(imageUrl) : null,
+  };
+}
+
 export function isSeedSheetDto(dto: PlantOrSeedSheetDto): dto is SeedSheetDto {
   return 'fechaSiembra' in dto;
+}
+
+export function isSeedlingSheetDto(dto: PlantOrSeedSheetDto): dto is SeedlingSheetDto {
+  return 'acclimationStage' in dto;
 }
