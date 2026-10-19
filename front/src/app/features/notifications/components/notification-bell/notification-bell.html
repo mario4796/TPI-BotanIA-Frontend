@@ -1,0 +1,78 @@
+<button
+  #bellButton
+  class="bell"
+  type="button"
+  [attr.aria-expanded]="store.panelOpen()"
+  aria-controls="notification-panel"
+  [attr.aria-label]="bellLabel()"
+  (click)="toggle($event)"
+>
+  <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+  @if (store.unreadCount() > 0) {
+    <span class="badge">{{ store.unreadCount() }}</span>
+  }
+</button>
+
+@if (store.panelOpen()) {
+  <section
+    #panel
+    id="notification-panel"
+    class="panel"
+    role="dialog"
+    aria-label="Notificaciones"
+    tabindex="-1"
+  >
+    <header class="panel-header">
+      <h2>Notificaciones</h2>
+      @if (store.unreadCount() > 0) {
+        <span class="count">{{ unreadLabel() }}</span>
+        <button class="text-button" type="button" (click)="markAllRead()">Marcar leídas</button>
+      }
+      <a
+        class="icon-button"
+        routerLink="/perfil"
+        [queryParams]="{ seccion: 'notificaciones' }"
+        aria-label="Ajustes de notificaciones"
+        (click)="store.close()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+      </a>
+    </header>
+
+    <div class="panel-body">
+      @for (item of store.notifications(); track item.id) {
+        <article class="item" [class.unread]="!item.read">
+          <a
+            class="notification-link"
+            [routerLink]="item.route"
+            (click)="readAndClose(item.id)"
+          >
+            <span class="item-icon material-symbols-outlined" aria-hidden="true">{{
+              item.icon
+            }}</span>
+            <span class="item-copy">
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.body }}</small>
+            </span>
+            <time [attr.datetime]="item.createdAt">{{ whenLabel(item.createdAt) }}</time>
+          </a>
+          @if (item.actionLabel) {
+            <a
+              class="action"
+              [routerLink]="item.route"
+              (click)="readAndClose(item.id)"
+            >
+              {{ item.actionLabel }}
+            </a>
+          }
+        </article>
+      } @empty {
+        <div class="empty">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications_none</span>
+          <strong>Todavía no hay notificaciones</strong>
+          <p>Cuando haya un aviso de tus plantas, dispositivos o cuidados, va a aparecer acá.</p>
+        </div>
+      }
+    </div>
+  </section>
+}

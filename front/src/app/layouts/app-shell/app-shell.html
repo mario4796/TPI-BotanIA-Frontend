@@ -36,12 +36,13 @@
     <div class="topbar">
       <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
       <div class="topbar-actions">
-        <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-          <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
-          <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
-        </button>
-        <app-weather-widget />
-      </div>
+  <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+    <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
+    <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
+  </button>
+  <app-weather-widget />
+  <app-notification-bell />
+</div>
     </div>
     <router-outlet />
   </main>
