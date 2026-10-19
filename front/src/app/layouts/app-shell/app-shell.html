@@ -1,16 +1,13 @@
 <a class="skip-link" href="#main-content">Ir al contenido</a>
-
 <div class="app-layout">
   <aside class="sidebar">
     <a class="brand" routerLink="/inicio" aria-label="BotanIA, ir al inicio">
       <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
       <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2428" height="937" />
     </a>
-    
     <button class="theme-toggle mobile-theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
       <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
     </button>
-
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
@@ -19,15 +16,10 @@
         </a>
       }
     </nav>
-
     <img class="sidebar-shelf" src="/illustrations/plant-shelf.svg" alt="" width="220" height="180" aria-hidden="true" />
-
     <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
       <img class="avatar" src="/profle/julian-alvarez-profile.png" alt="" width="96" height="96" />
-      <span class="profile-summary">
-        <strong>Julián Álvarez</strong>
-        <small>Mi perfil</small>
-      </span>
+      <span class="profile-summary"><strong>Julián Álvarez</strong><small>Mi perfil</small></span>
       <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
     </a>
   </aside>
@@ -46,12 +38,12 @@
     <router-outlet />
   </main>
 
+  <!-- Navbar Móvil -->
   <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
     <a [routerLink]="mobileNavigation[0].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
       <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[0].icon }}</span>
       <span>{{ mobileNavigation[0].label }}</span>
     </a>
-
     <a [routerLink]="mobileNavigation[1].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
       <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[1].icon }}</span>
       <span>{{ mobileNavigation[1].label }}</span>
@@ -68,7 +60,6 @@
       <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[2].icon }}</span>
       <span>{{ mobileNavigation[2].label }}</span>
     </a>
-
     <button type="button" [class.active]="mobileMenuOpen() || moreMenuActive()" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-more-menu" (click)="toggleMobileMenu()">
       <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
       <span>Más</span>
@@ -80,31 +71,13 @@
     <section id="mobile-more-menu" class="mobile-more-menu" aria-label="Más opciones">
       <header>
         <strong>Más opciones</strong>
-        <button type="button" aria-label="Cerrar menú" (click)="closeMobileMenu()">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
+        <button type="button" aria-label="Cerrar menú" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
       </header>
-      
-      <a routerLink="/dispositivos" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
-        <span><strong>Dispositivos</strong><small>Sensores y automatización</small></span>
-      </a>
-      <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-        <span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span>
-      </a>
-      <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">store</span>
-        <span><strong>Tienda</strong><small>Productos para el cuidado</small></span>
-      </a>
-      <a routerLink="/ayuda" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">help</span>
-        <span><strong>Ayuda</strong><small>Preguntas frecuentes</small></span>
-      </a>
-      <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">person</span>
-        <span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span>
-      </a>
+      <a routerLink="/dispositivos" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">sensors</span><span><strong>Dispositivos</strong><small>Sensores y automatización</small></span></a>
+      <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span></a>
+      <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">store</span><span><strong>Tienda</strong><small>Productos para el cuidado</small></span></a>
+      <a routerLink="/ayuda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">help</span><span><strong>Ayuda</strong><small>Preguntas frecuentes</small></span></a>
+      <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span></a>
     </section>
   }
 </div>
