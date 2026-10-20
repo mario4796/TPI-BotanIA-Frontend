@@ -652,3 +652,68 @@
 .text-right {
   text-align: right;
 }
+/* Estilos para las tareas urgentes en Cuidados Diarios */
+.urgent-task {
+  border-left: 4px solid var(--danger) !important;
+  background-color: color-mix(in srgb, var(--danger) 5%, var(--surface)) !important;
+}
+
+.icon-box.bg-alert {
+  background-color: var(--danger-surface);
+}
+
+.text-alert {
+  color: var(--danger);
+}
+
+/* El botón circular de CHECK que agregamos */
+.btn-check {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 8px;
+  margin-left: auto; /* Lo empuja a la derecha */
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.btn-check .material-symbols-outlined {
+  font-size: 28px;
+}
+
+.btn-check:hover {
+  color: var(--positive);
+  background-color: var(--positive-surface);
+}
+
+/* Estado vacío de Cuidados Diarios */
+.empty-cuidados {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 16px;
+  border-radius: 12px;
+  background-color: var(--surface-soft);
+  border: 1px dashed var(--line-strong);
+}
+
+.empty-cuidados .material-symbols-outlined {
+  font-size: 32px;
+  color: var(--positive);
+}
+
+.empty-cuidados strong {
+  display: block;
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.empty-cuidados p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}

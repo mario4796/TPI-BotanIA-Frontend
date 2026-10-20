@@ -15,16 +15,12 @@ export class NotificationBell {
   private readonly router = inject(Router);
   private readonly bellButton = viewChild<ElementRef<HTMLButtonElement>>('bellButton');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-
   readonly store = inject(NotificationStore);
+
   readonly bellLabel = computed(() => {
     const count = this.store.unreadCount();
     if (count === 0) return 'Notificaciones';
     return count === 1 ? 'Notificaciones, 1 nueva' : `Notificaciones, ${count} nuevas`;
-  });
-  readonly unreadLabel = computed(() => {
-    const count = this.store.unreadCount();
-    return count === 1 ? '1 nueva' : `${count} nuevas`;
   });
 
   constructor() {
@@ -44,43 +40,22 @@ export class NotificationBell {
     }
   }
 
-  markAllRead(): void {
-    this.store.markAllRead();
-  }
-
-  readAndClose(id: string): void {
-    this.store.markAsRead(id);
-    this.store.close();
-  }
-
   whenLabel(isoDate: string): string {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) return '';
-
     const diffMinutes = Math.round((Date.now() - date.getTime()) / 60000);
     if (diffMinutes < 1) return 'Ahora';
     if (diffMinutes < 60) return `Hace ${diffMinutes} min`;
-
     const diffHours = Math.round(diffMinutes / 60);
     if (diffHours < 24 && this.isSameDay(date, new Date())) {
       return diffHours === 1 ? 'Hace 1 hora' : `Hace ${diffHours} horas`;
     }
-
-    const time = new Intl.DateTimeFormat('es-AR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-
+    const time = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit' }).format(date);
     if (this.isSameDay(date, new Date())) return `Hoy ${time}`;
-
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     if (this.isSameDay(date, yesterday)) return `Ayer ${time}`;
-
-    return new Intl.DateTimeFormat('es-AR', {
-      day: 'numeric',
-      month: 'short',
-    }).format(date);
+    return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' }).format(date);
   }
 
   @HostListener('document:keydown.escape')

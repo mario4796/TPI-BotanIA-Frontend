@@ -2,9 +2,11 @@ export interface AppNotification {
   id: string;
   title: string;
   body: string;
-  createdAt: string;
-  read: boolean;
-  route: string;
+  priority: 'normal' | 'urgent';
   icon: string;
-  actionLabel?: string;
+  targetId: string | null;
+  sourceType: string;
+  createdAt: string;
+  plantName?: string; // Viene del backend
+  imageUrl?: string;  // Viene del backend
 }

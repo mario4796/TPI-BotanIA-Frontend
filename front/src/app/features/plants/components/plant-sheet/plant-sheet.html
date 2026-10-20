@@ -106,21 +106,46 @@
 
     <!-- COLUMNA DERECHA: Recomendaciones y Calendario -->
     <div class="right-col">
-      <!-- Recomendaciones Automatizadas -->
+      <!-- Cuidados Diarios (Antes Recomendaciones Automatizadas) -->
       <div class="card section-card">
         <div class="card-header">
-          <h3>Recomendaciones Automatizadas</h3>
-          <span class="material-symbols-outlined text-lime">smart_toy</span>
+          <h3>Cuidados diarios</h3>
+          <span class="material-symbols-outlined text-lime">spa</span>
         </div>
+
         <div class="reco-list">
-          @for (recommendation of plantaActual().recomendaciones; track recommendation.title) {
-            <div class="reco-item">
-              <div class="icon-box">
-                <span class="material-symbols-outlined text-lime">eco</span>
+          <!-- Iteramos sobre las notificaciones/tareas activas reales -->
+          @for (cuidado of cuidadosDiarios(); track cuidado.id) {
+            <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
+              <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
+                <span
+                  class="material-symbols-outlined"
+                  [class.text-alert]="cuidado.priority === 'urgent'"
+                >
+                  {{ cuidado.icon }}
+                </span>
               </div>
               <div class="reco-text">
-                <h4>{{ recommendation.title }}</h4>
-                <p>{{ recommendation.description }}</p>
+                <h4>{{ cuidado.title }}</h4>
+                <!-- Acá SI mostramos el texto específico detallado que manda el backend -->
+                <p>{{ cuidado.body }}</p>
+              </div>
+              <!-- Botón para completar la acción -->
+              <button
+                class="btn-check"
+                (click)="completarCuidado(cuidado.id)"
+                aria-label="Marcar como completado"
+              >
+                <span class="material-symbols-outlined">check_circle</span>
+              </button>
+            </div>
+          } @empty {
+            <!-- Estado vacío cuando la planta está al día -->
+            <div class="empty-cuidados">
+              <span class="material-symbols-outlined text-muted">check_circle</span>
+              <div>
+                <strong>¡Todo al día!</strong>
+                <p>Tu planta no requiere cuidados de atención en este momento.</p>
               </div>
             </div>
           }
