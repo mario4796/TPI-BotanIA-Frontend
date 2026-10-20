@@ -10,13 +10,17 @@ export const devicesRoutes: Routes = [
   {
     path: 'agregar',
     title: 'BotanIA · Agregar dispositivo',
-    data: { breadcrumb: [{ label: 'Dispositivos', url: '/dispositivos' }, { label: 'Agregar' }] },
+    data: {
+      breadcrumb: [{ label: 'Dispositivos', routerLink: '/dispositivos' }, { label: 'Agregar' }],
+    },
     loadComponent: () => import('./device-setup').then((m) => m.DeviceSetup),
   },
   {
     path: ':id',
     title: 'BotanIA · Detalle del dispositivo',
-    data: { breadcrumb: [{ label: 'Dispositivos', url: '/dispositivos' }, { label: 'Detalle' }] },
+    data: {
+      breadcrumb: [{ label: 'Dispositivos', routerLink: '/dispositivos' }, { label: 'Detalle' }],
+    },
     loadComponent: () => import('./device-detail').then((m) => m.DeviceDetail),
   },
 ];
