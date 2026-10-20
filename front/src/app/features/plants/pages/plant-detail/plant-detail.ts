@@ -1,14 +1,20 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SeedSheet } from '../../components/seed-sheet/seed-sheet';
+import { SeedlingSheet } from '../../components/seedling-sheet/seedling-sheet';
 import { PlantSheet } from '../../components/plant-sheet/plant-sheet';
-import { PlantSheetData, SeedSheetData } from '../../models/plant.model';
+import {
+  PlantSheetData,
+  SeedSheetData,
+  SeedlingMilestone,
+  SeedlingSheetData,
+} from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
 
 @Component({
   selector: 'app-plant-detail',
   standalone: true,
-  imports: [SeedSheet, PlantSheet, RouterLink],
+  imports: [SeedSheet, SeedlingSheet, PlantSheet, RouterLink],
   templateUrl: './plant-detail.html',
   styleUrl: './plant-detail.css',
 })
@@ -18,11 +24,18 @@ export class PlantDetail implements OnInit {
 
   readonly plant = signal<PlantSheetData | null>(null);
   readonly seed = signal<SeedSheetData | null>(null);
+  readonly seedling = signal<SeedlingSheetData | null>(null);
   readonly loading = signal(true);
   readonly notFound = signal(false);
   readonly loadError = signal(false);
   readonly convertingSeed = signal(false);
   readonly seedConversionError = signal(false);
+  readonly uploadingSeedlingPhoto = signal(false);
+  readonly seedlingPhotoUploadError = signal(false);
+  readonly savingSeedlingProgress = signal(false);
+  readonly seedlingProgressSaveError = signal(false);
+  readonly transplantingSeedling = signal(false);
+  readonly seedlingTransplantError = signal(false);
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -62,6 +75,60 @@ export class PlantDetail implements OnInit {
     });
   }
 
+  uploadSeedlingPhoto(photo: File): void {
+    const seedlingId = this.seedling()?.id;
+    if (!seedlingId || this.uploadingSeedlingPhoto()) return;
+
+    this.uploadingSeedlingPhoto.set(true);
+    this.seedlingPhotoUploadError.set(false);
+    this.plantService.uploadSeedlingPhoto(seedlingId, photo).subscribe({
+      next: (seedling) => {
+        this.seedling.set(seedling);
+        this.uploadingSeedlingPhoto.set(false);
+      },
+      error: () => {
+        this.uploadingSeedlingPhoto.set(false);
+        this.seedlingPhotoUploadError.set(true);
+      },
+    });
+  }
+
+  updateSeedlingProgress(completedMilestones: SeedlingMilestone[]): void {
+    const seedlingId = this.seedling()?.id;
+    if (!seedlingId || this.savingSeedlingProgress()) return;
+
+    this.savingSeedlingProgress.set(true);
+    this.seedlingProgressSaveError.set(false);
+    this.plantService.updateSeedlingProgress(seedlingId, completedMilestones).subscribe({
+      next: (seedling) => {
+        this.seedling.set(seedling);
+        this.savingSeedlingProgress.set(false);
+      },
+      error: () => {
+        this.savingSeedlingProgress.set(false);
+        this.seedlingProgressSaveError.set(true);
+      },
+    });
+  }
+
+  transplantSeedling(): void {
+    const seedlingId = this.seedling()?.id;
+    if (!seedlingId || this.transplantingSeedling()) return;
+
+    this.transplantingSeedling.set(true);
+    this.seedlingTransplantError.set(false);
+    this.plantService.transplantSeedling(seedlingId).subscribe({
+      next: () => {
+        this.transplantingSeedling.set(false);
+        this.loadRegistration(seedlingId);
+      },
+      error: () => {
+        this.transplantingSeedling.set(false);
+        this.seedlingTransplantError.set(true);
+      },
+    });
+  }
+
   loadRegistration(id: string | null = this.route.snapshot.paramMap.get('id')): void {
     if (!id) {
       this.loading.set(false);
@@ -74,14 +141,21 @@ export class PlantDetail implements OnInit {
     this.loadError.set(false);
     this.plant.set(null);
     this.seed.set(null);
+    this.seedling.set(null);
+    this.seedConversionError.set(false);
+    this.seedlingPhotoUploadError.set(false);
+    this.seedlingProgressSaveError.set(false);
+    this.seedlingTransplantError.set(false);
     this.plantService.getPlantRegistration(id).subscribe({
       next: (registration) => {
         if (!registration) {
           this.notFound.set(true);
         } else if (registration.kind === 'plant') {
           this.plant.set(registration.data);
-        } else {
+        } else if (registration.kind === 'seed') {
           this.seed.set(registration.data);
+        } else {
+          this.seedling.set(registration.data);
         }
         this.loading.set(false);
       },

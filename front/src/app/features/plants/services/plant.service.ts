@@ -11,6 +11,8 @@ import {
   PlantTimelineData,
   ProvisionalPlantData,
   SeedSheetData,
+  SeedlingMilestone,
+  SeedlingSheetData,
 } from '../models/plant.model';
 import { PlantApiService } from './plant-api.service';
 import { PlantDemoService } from './plant-demo.service';
@@ -24,7 +26,7 @@ export class PlantService {
     return this.api.getPlants();
   }
 
-  getSheetById(id: string): Observable<PlantSheetData | SeedSheetData> {
+  getSheetById(id: string): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
     return this.api.getSheetById(id);
   }
 
@@ -44,8 +46,23 @@ export class PlantService {
     return this.api.createSeed(request);
   }
 
-  convertSeedToPlant(id: string): Observable<Plant> {
+  convertSeedToPlant(id: string): Observable<PlantCatalogItem> {
     return this.api.convertSeedToPlant(id).pipe(tap(() => this.demo.markSeedConverted(id)));
+  }
+
+  uploadSeedlingPhoto(id: string, photo: File): Observable<SeedlingSheetData> {
+    return this.api.uploadSeedlingPhoto(id, photo);
+  }
+
+  updateSeedlingProgress(
+    id: string,
+    completedMilestones: SeedlingMilestone[],
+  ): Observable<SeedlingSheetData> {
+    return this.api.updateSeedlingProgress(id, completedMilestones);
+  }
+
+  transplantSeedling(id: string): Observable<void> {
+    return this.api.transplantSeedling(id);
   }
 
   getProvisionalPlant(query: string): Observable<ProvisionalPlantData | undefined> {
