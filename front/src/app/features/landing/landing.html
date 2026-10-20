@@ -1,5 +1,4 @@
 <a class="landing-skip" href="/#contenido">Ir al contenido</a>
-
 <header class="landing-header">
   <div class="nav-container">
     <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
@@ -62,17 +61,16 @@
     </div>
   </section>
 
-<!-- SECCIÓN COMERCIAL INMERSIVA: KIT BOTANIA -->
+  <!-- SECCIÓN COMERCIAL INMERSIVA: KIT BOTANIA -->
   <section class="kit-commercial-section" id="kit-botania">
     <div class="landing-container landing-section">
-      
       <!-- Cabecera llamativa -->
       <div class="section-intro centered-intro animate-on-scroll">
         <span class="kit-badge-pill"><span class="badge-dot">●</span> HARDWARE IoT &amp; AUTOMATIZACIÓN</span>
         <h2>Llevá tu jardín al siguiente nivel con el <span class="highlight-kit-title">Kit BotanIA</span></h2>
         <p class="commercial-desc">No es solo una maceta. Es un ecosistema autónomo de código abierto diseñado para cuidar tus plantas con precisión milimétrica.</p>
       </div>
-      
+
       <!-- Contenedor del video con marco tecnológico -->
       <div class="commercial-video-wrapper animate-on-scroll">
         <div class="video-glow"></div>
@@ -123,7 +121,6 @@
           <span class="cta-subtext">Stock disponible · Envíos a todo el país</span>
         </div>
       </div>
-
     </div>
   </section>
 
@@ -177,20 +174,53 @@
       </div>
     </div>
   </section>
+
+  <section class="landing-newsletter-section">
+    <div class="landing-container landing-section">
+      <div class="newsletter-card animate-on-scroll">
+        <div class="newsletter-copy">
+          <h2>¿Querés recibir novedades sobre BotanIA?</h2>
+          <p>Suscribite dejando tu correo y recibí novedades de hardware abierto, tips de cultivo y acceso prioritario.</p>
+        </div>
+        <form class="newsletter-form" (submit)="$event.preventDefault()">
+          <div class="input-group">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+            <input type="email" placeholder="tucorreo@email.com" required aria-label="Correo electrónico" />
+          </div>
+          <button type="submit" class="landing-button">
+            <span>Suscribirme</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="landing-container landing-footer">
-  <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
-    <span class="botania-logo">
-      <img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
-    </span>
-  </a>
-  <div class="footer-legal-links">
-    <a routerLink="/terminos-condiciones" class="legal-link">Términos y Condiciones</a>
-    <span class="separator">·</span>
-    <a routerLink="/politica-privacidad" class="legal-link">Política de Privacidad</a>
-    <span class="separator">·</span>
-    <a routerLink="/ayuda" class="legal-link">Preguntas Frecuentes</a>
+  <div class="footer-top-row">
+    <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
+      <span class="botania-logo">
+        <img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
+      </span>
+    </a>
+    
+    <!-- Red social Instagram con imagen personalizada -->
+    <div class="social-links" aria-label="Redes sociales">
+      <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <img class="social-icon-img" src="/logo/logo-instagram.png" alt="Instagram" />
+      </a>
+    </div>
   </div>
-  <span>Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
+
+  <div class="footer-bottom-row">
+    <div class="footer-legal-links">
+      <a routerLink="/terminos-condiciones" class="legal-link">Términos y Condiciones</a>
+      <span class="separator">·</span>
+      <a routerLink="/politica-privacidad" class="legal-link">Política de Privacidad</a>
+      <span class="separator">·</span>
+      <a routerLink="/ayuda" class="legal-link">Preguntas Frecuentes</a>
+    </div>
+    <span>Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
+  </div>
 </footer>

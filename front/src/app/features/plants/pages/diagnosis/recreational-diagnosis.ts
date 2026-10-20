@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import { PlantIdentificationResponse } from '../../models/plant-identification.model';
@@ -12,10 +12,9 @@ import { PlantIdentificationService } from '../../services/plant-identification.
   templateUrl: './recreational-diagnosis.html',
   styleUrl: './recreational-diagnosis.css',
 })
-export class RecreationalDiagnosis implements OnInit, OnDestroy {
+export class RecreationalDiagnosis implements OnDestroy {
   private static readonly maxPhotoSizeBytes = 12 * 1024 * 1024;
   private readonly plantIdentificationService = inject(PlantIdentificationService);
-  private readonly router = inject(Router);
 
   @ViewChild('videoElement') videoElement?: ElementRef<HTMLVideoElement>;
 
@@ -36,13 +35,6 @@ export class RecreationalDiagnosis implements OnInit, OnDestroy {
   private analysisTimer: ReturnType<typeof setInterval> | null = null;
   private analysisSubscription?: Subscription;
 
-  ngOnInit(): void {
-    const navigation = this.router.getCurrentNavigation();
-    const stateFile = navigation?.extras?.state?.['imageFile'] ?? history.state?.['imageFile'];
-    if (stateFile instanceof File) {
-      this.loadFile(stateFile);
-    }
-  }
 
   ngOnDestroy(): void {
     this.analysisSubscription?.unsubscribe();

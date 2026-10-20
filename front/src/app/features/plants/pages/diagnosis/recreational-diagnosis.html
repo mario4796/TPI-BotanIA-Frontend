@@ -3,7 +3,6 @@
   <app-analysis-loading-modal title="Analizando planta" description="Gemma está revisando la imagen para identificarla."
     [elapsedSeconds]="analysisElapsedSeconds()" [cancelable]="true" (cancelled)="cancelAnalysis()" />
   }
-
   <header class="header-section">
     <div class="header-copy">
       <span class="header-eyebrow">Diagnóstico recreativo</span>
@@ -83,7 +82,7 @@
           <button type="button" class="primary-action-btn mobile-only-cam-btn"
             (click)="$event.stopPropagation(); startCamera()">
             <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
-            <span>Abrir cámara</span>
+            <span>Abrir cámara</span>      
           </button>
           <span class="select-photo-btn" (click)="$event.stopPropagation(); fileInput.click()">Seleccionar
             archivo</span>
@@ -248,12 +247,18 @@
       }
 
       <div class="result-actions">
-        <button type="button" class="secondary-btn" (click)="reset()"><span class="material-symbols-outlined"
-            aria-hidden="true">add_a_photo</span>Consultar otra planta</button>
-        <a routerLink="/plantas/crear" class="primary-action-btn"><span>Crear ficha de planta</span><span
-            class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
-        <a routerLink="/plantas" class="secondary-btn"><span class="material-symbols-outlined"
-            aria-hidden="true">grid_view</span><span>Volver a Mis plantas</span></a>
+        <button type="button" class="secondary-btn" (click)="reset()">
+          <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+          Consultar otra planta
+        </button>
+        <a routerLink="/plantas/crear" class="primary-action-btn">
+          <span>Lista de interés</span>
+          <span class="material-symbols-outlined" aria-hidden="true">bookmark</span>
+        </a>
+        <a routerLink="/plantas" class="secondary-btn">
+          <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+          <span>Volver a Mis plantas</span>
+        </a>
       </div>
     </div>
   </section>
