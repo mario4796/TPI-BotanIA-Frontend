@@ -6,5 +6,5 @@
   <path d="M48 40c1-11 7-17 18-18 0 11-7 18-18 18Z" fill="#c3ec88"/>
   <circle cx="48" cy="72" r="2.5" fill="#c3ec88"/>
   <circle cx="70" cy="29" r="2.5" fill="#02eef9"/>
-  <path d="M69 21a10 10 0 0 1 9 9m-9-17a18 18 0 0 1 17 17" stroke="#c3ec88" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M69 21a10 10 0 0 1 9 9m-9-17a18 18 0 0 1 17 17" stroke="#75B63E" stroke-width="3.5" stroke-linecap="round"/>
 </svg>

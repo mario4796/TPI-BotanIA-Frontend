@@ -139,12 +139,12 @@
   grid-column: 1/-1;
   margin-top: 6px;
 }
-:host ::ng-deep .sensor-progress .p-progressbar {
+:host ::ng-deep .sensor-progress.p-progressbar {
   height: 6px;
   border-radius: 9px;
   background: var(--surface-soft);
 }
-:host ::ng-deep .sensor-progress .p-progressbar-value {
+:host ::ng-deep .sensor-progress.p-progressbar > .p-progressbar-value {
   background: linear-gradient(90deg, var(--cyan), var(--lime));
 }
 .irrigation {
@@ -448,6 +448,32 @@ select {
 :host ::ng-deep .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
   background: var(--lime);
 }
+:host-context([data-theme='light']) ::ng-deep input.p-inputtext.p-variant-filled {
+  border-color: var(--line-strong);
+  background: var(--surface-strong);
+  color: var(--text);
+}
+:host-context([data-theme='light']) ::ng-deep .p-toggleswitch .p-toggleswitch-slider {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-strong) !important;
+}
+:host-context([data-theme='light']) ::ng-deep .p-toggleswitch .p-toggleswitch-handle {
+  background: var(--surface) !important;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
+}
+:host-context([data-theme='light'])
+  ::ng-deep
+  .p-toggleswitch.p-toggleswitch-checked
+  .p-toggleswitch-slider {
+  border-color: color-mix(in srgb, var(--positive) 65%, var(--line-strong));
+  background: var(--lime) !important;
+}
+:host-context([data-theme='light'])
+  ::ng-deep
+  .p-toggleswitch.p-toggleswitch-checked
+  .p-toggleswitch-handle {
+  background: var(--surface);
+}
 .mode-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -594,19 +620,21 @@ select {
   stroke: var(--cyan);
   stroke-width: 4;
 }
-.device-leaf,
-.device-stem {
-  fill: color-mix(in srgb, var(--lime) 18%, transparent);
-  stroke: var(--lime);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.locator-logo-light {
+  display: none;
+}
+:host-context([data-theme='light']) .locator-logo-dark {
+  display: none;
+}
+:host-context([data-theme='light']) .locator-logo-light {
+  display: block;
 }
 .locator-led {
   fill: var(--text-soft);
+  stroke: color-mix(in srgb, var(--cyan) 72%, var(--text));
+  stroke-width: 2;
   transition: fill 180ms ease;
 }
-.signal-ring,
 .sound-arc {
   fill: none;
   stroke: var(--cyan);
@@ -628,13 +656,6 @@ select {
 .locator-stage.active .locator-led {
   fill: white;
   animation: locator-blink 800ms ease-in-out infinite;
-}
-.locator-stage.active .signal-ring {
-  transform-origin: center;
-  animation: locator-pulse 1.6s ease-out infinite;
-}
-.locator-stage.active .ring-two {
-  animation-delay: 800ms;
 }
 .locator-stage.active .sound-arc {
   animation: sound-pulse 800ms ease-in-out infinite alternate;
@@ -673,22 +694,12 @@ select {
 }
 @keyframes locator-blink {
   50% {
-    opacity: 0.35;
-    filter: drop-shadow(0 0 2px white);
+    opacity: 0.48;
+    filter: drop-shadow(0 0 2px var(--cyan));
   }
   0%,
   100% {
-    filter: drop-shadow(0 0 12px white);
-  }
-}
-@keyframes locator-pulse {
-  from {
-    opacity: 0.55;
-    transform: scale(0.78);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.18);
+    filter: drop-shadow(0 0 4px white) drop-shadow(0 0 9px var(--cyan));
   }
 }
 @keyframes sound-pulse {
@@ -708,7 +719,6 @@ select {
 }
 @media (prefers-reduced-motion: reduce) {
   .locator-stage.active .locator-led,
-  .locator-stage.active .signal-ring,
   .locator-stage.active .sound-arc,
   .active-dot {
     animation: none;
