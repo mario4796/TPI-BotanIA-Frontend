@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { DeviceMockStore } from './device-mock.store';
 
 @Component({
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, InputText, SelectButton],
   selector: 'app-device-panel',
   styleUrl: './device-panel.css',
   templateUrl: './device-panel.html',
@@ -14,6 +16,12 @@ export class DevicePanel {
   readonly devices = this.store.devices;
   readonly search = signal('');
   readonly filter = signal<'all' | 'attention' | 'online' | 'offline'>('all');
+  readonly filterOptions = [
+    { value: 'all', label: 'Todos' },
+    { value: 'attention', label: 'Por revisar' },
+    { value: 'online', label: 'En línea' },
+    { value: 'offline', label: 'Sin conexión' },
+  ];
   readonly onlineCount = computed(
     () => this.devices().filter((device) => device.status === 'online').length,
   );

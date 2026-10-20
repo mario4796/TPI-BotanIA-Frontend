@@ -1,6 +1,7 @@
-<div class="demo-banner">
-  <span class="material-symbols-outlined">science</span><strong>Demostración:</strong> las lecturas
-  y acciones se simulan en este navegador.
+<div class="demo-banner" role="note">
+  <span class="material-symbols-outlined" aria-hidden="true">science</span
+  ><strong>Demostración:</strong>
+  las lecturas y acciones se simulan en este navegador.
 </div>
 <a class="back-link" routerLink="/dispositivos">← Volver a dispositivos</a>
 
@@ -18,7 +19,7 @@
 
   @if (current.status === 'offline') {
     <div class="alert">
-      <span class="material-symbols-outlined">wifi_off</span>
+      <span class="material-symbols-outlined" aria-hidden="true">wifi_off</span>
       <div>
         <strong>Este dispositivo está sin conexión</strong>
         <p>
@@ -42,43 +43,65 @@
   </nav>
 
   @if (activeTab() === 'overview') {
-    <section class="metrics sensor-board">
-      <article class="featured-reading">
-        <span class="material-symbols-outlined">water_drop</span><small>Humedad del suelo</small
-        ><strong>{{ current.soilMoisture }}%</strong>
-        <div class="moisture-track"><i [style.width.%]="current.soilMoisture"></i></div>
-        <p>Adecuada para esta planta</p>
+    <section class="sensor-board" aria-label="Lecturas actuales">
+      <article class="sensor-reading featured-reading">
+        <img src="/illustrations/devices/soil-moisture.svg" alt="" aria-hidden="true" />
+        <div>
+          <small>Humedad del suelo</small><strong>{{ current.soilMoisture }}%</strong>
+          <p>Actualizado {{ current.lastSeen.toLowerCase() }}</p>
+        </div>
+        <p-progressBar
+          class="sensor-progress"
+          [value]="current.soilMoisture ?? 0"
+          [showValue]="false"
+        />
       </article>
-      <article>
-        <span class="material-symbols-outlined">thermostat</span><small>Temperatura</small
-        ><strong>{{ current.temperature }} °C</strong>
-        <p>Dentro del rango esperado</p>
+      <article class="sensor-reading">
+        <img src="/illustrations/devices/temperature.svg" alt="" aria-hidden="true" />
+        <div>
+          <small>Temperatura</small><strong>{{ current.temperature }} °C</strong>
+          <p>Ambiente</p>
+        </div>
       </article>
-      <article>
-        <span class="material-symbols-outlined">light_mode</span><small>Luminosidad</small
-        ><strong>{{ current.luminosity }}%</strong>
-        <p>Luz disponible estimada</p>
+      <article class="sensor-reading">
+        <img src="/illustrations/devices/light-level.svg" alt="" aria-hidden="true" />
+        <div>
+          <small>Luminosidad</small><strong>{{ current.luminosity }}%</strong>
+          <p>Luz estimada</p>
+        </div>
       </article>
-      <article>
-        <span class="material-symbols-outlined">water_full</span><small>Depósito</small
-        ><strong>{{ current.reservoir }}%</strong>
-        <p>Nivel suficiente</p>
+      <article class="sensor-reading">
+        <img src="/illustrations/devices/reservoir.svg" alt="" aria-hidden="true" />
+        <div>
+          <small>Depósito</small><strong>{{ current.reservoir }}%</strong>
+          <p>Nivel disponible</p>
+        </div>
+        <p-progressBar
+          class="sensor-progress"
+          [value]="current.reservoir ?? 0"
+          [showValue]="false"
+        />
       </article>
     </section>
+
     <section class="panel irrigation" [class.automatic]="current.irrigationMode === 'automatic'">
-      <div>
+      <div class="section-icon">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ current.irrigationMode === 'automatic' ? 'auto_mode' : 'touch_app' }}
+        </span>
+      </div>
+      <div class="irrigation-copy">
         <p class="eyebrow">Control de riego</p>
         <h2>
           {{ current.irrigationMode === 'automatic' ? 'Riego automático activo' : 'Riego manual' }}
         </h2>
-        @if (current.irrigationMode === 'automatic') {
-          <p>
-            BotanIA regará cuando la humedad baje de {{ current.automaticThreshold }}%, siempre que
-            el depósito y los sensores estén en condiciones seguras.
-          </p>
-        } @else {
-          <p>El riego solo comienza después de que el dispositivo confirma la orden.</p>
-        }
+        <p>
+          {{
+            current.irrigationMode === 'automatic'
+              ? 'BotanIA revisa la humedad y sólo riega si el depósito y los sensores están en condiciones seguras.'
+              : 'El riego comienza únicamente después de la confirmación del dispositivo.'
+          }}
+        </p>
       </div>
       @if (current.irrigationMode === 'manual') {
         <button
@@ -89,13 +112,13 @@
         >
           @switch (wateringState()) {
             @case ('sending') {
-              Enviando solicitud…
+              Enviando…
             }
             @case ('running') {
               Regando…
             }
             @case ('done') {
-              Riego finalizado ✓
+              Finalizado ✓
             }
             @default {
               Regar ahora
@@ -104,65 +127,154 @@
         </button>
       } @else {
         <div class="automation-state">
-          <span class="material-symbols-outlined">verified_user</span>
+          <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
           <div>
-            <strong>Supervisión activa</strong><small>Próxima revisión automática en 12 min</small>
+            <strong>Supervisión activa</strong
+            ><small>Umbral configurado: {{ current.automaticThreshold }}%</small>
           </div>
         </div>
       }
     </section>
-    <section class="panel connection">
-      <h2>Conectividad</h2>
-      <div class="connection-grid">
-        <span
-          ><small>Wi‑Fi</small><strong>{{ current.wifiQuality }}</strong></span
-        ><span
-          ><small>Servicio BotanIA</small
-          ><strong>{{ current.status === 'online' ? 'Disponible' : 'Sin conexión' }}</strong></span
-        ><span
-          ><small>Última comunicación</small><strong>{{ current.lastSeen }}</strong></span
-        ><span
-          ><small>Firmware</small><strong>{{ current.firmware }}</strong></span
-        >
+
+    <section class="connection-strip" aria-label="Conectividad">
+      <div class="connection-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+        <div>
+          <small>Conectividad</small
+          ><strong>{{
+            current.status === 'online' ? 'Todo funciona correctamente' : 'Requiere atención'
+          }}</strong>
+        </div>
       </div>
+      <span
+        ><small>Wi‑Fi</small><strong>{{ current.wifiQuality }}</strong></span
+      >
+      <span
+        ><small>Servicio BotanIA</small
+        ><strong>{{ current.status === 'online' ? 'Disponible' : 'Sin conexión' }}</strong></span
+      >
+      <span
+        ><small>Última comunicación</small><strong>{{ current.lastSeen }}</strong></span
+      >
+      <span
+        ><small>Firmware</small><strong>{{ current.firmware }}</strong></span
+      >
     </section>
   }
 
   @if (activeTab() === 'history') {
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Últimas 24 horas</p>
-          <h2>Humedad del suelo</h2>
+    <section class="history-layout">
+      <article class="panel chart-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Últimas 24 horas</p>
+            <h2>Humedad del suelo</h2>
+          </div>
+          <select aria-label="Período">
+            <option>24 horas</option>
+            <option>7 días</option>
+            <option>30 días</option>
+          </select>
         </div>
-        <select aria-label="Período">
-          <option>24 horas</option>
-          <option>7 días</option>
-          <option>30 días</option>
-        </select>
-      </div>
-      <div class="chart" aria-label="Gráfico simulado de humedad">
-        <span style="height: 48%"></span><span style="height: 55%"></span
-        ><span style="height: 46%"></span><span style="height: 42%"></span
-        ><span style="height: 62%"></span><span style="height: 58%"></span
-        ><span style="height: 66%"></span><span style="height: 58%"></span>
-      </div>
-      <ol class="timeline">
-        <li>
-          <strong>Hoy, 10:32</strong><span>Medición recibida · {{ current.soilMoisture }}%</span>
-        </li>
-        <li><strong>Ayer, 19:15</strong><span>Riego automático finalizado · 8 segundos</span></li>
-        <li><strong>Ayer, 18:58</strong><span>Humedad baja detectada · 31%</span></li>
-      </ol>
+        <div class="history-summary">
+          <span
+            ><small>Actual</small><strong>{{ current.soilMoisture }}%</strong></span
+          ><span><small>Mínima</small><strong>28%</strong></span
+          ><span><small>Máxima</small><strong>58%</strong></span
+          ><span><small>Riegos</small><strong>1</strong></span>
+        </div>
+        <figure class="line-chart">
+          <svg viewBox="0 0 760 230" role="img" aria-labelledby="chart-title chart-description">
+            <title id="chart-title">Humedad del suelo durante las últimas 24 horas</title>
+            <desc id="chart-description">
+              La humedad descendió hasta 28 por ciento y aumentó luego del riego.
+            </desc>
+            <g class="grid-lines">
+              <path d="M45 30H735M45 85H735M45 140H735M45 195H735" />
+              <path d="M45 20V195" />
+            </g>
+            <path
+              class="chart-area"
+              d="M45 92 L140 108 L235 125 L330 148 L425 169 L520 72 L615 88 L735 103 L735 195 L45 195 Z"
+            />
+            <polyline
+              class="chart-line"
+              points="45,92 140,108 235,125 330,148 425,169 520,72 615,88 735,103"
+            />
+            <g class="chart-points">
+              <circle cx="45" cy="92" r="5" />
+              <circle cx="140" cy="108" r="5" />
+              <circle cx="235" cy="125" r="5" />
+              <circle cx="330" cy="148" r="5" />
+              <circle cx="425" cy="169" r="6" class="warning-point" />
+              <circle cx="520" cy="72" r="6" />
+              <circle cx="615" cy="88" r="5" />
+              <circle cx="735" cy="103" r="5" />
+            </g>
+            <g class="axis-labels">
+              <text x="45" y="220">00 h</text>
+              <text x="255" y="220">06 h</text>
+              <text x="475" y="220">12 h</text>
+              <text x="690" y="220">Ahora</text>
+            </g>
+          </svg>
+          <figcaption>
+            <span><i class="legend-line"></i> Humedad</span
+            ><span><i class="legend-event"></i> Riego automático</span>
+          </figcaption>
+        </figure>
+      </article>
+      <article class="panel events-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Actividad</p>
+            <h2>Eventos recientes</h2>
+          </div>
+        </div>
+        <ol class="timeline">
+          <li>
+            <span class="event-icon reading"
+              ><span class="material-symbols-outlined">sensors</span></span
+            >
+            <div>
+              <strong>Medición recibida</strong
+              ><span>Hoy, 10:32 · {{ current.soilMoisture }}%</span>
+            </div>
+          </li>
+          <li>
+            <span class="event-icon watering"
+              ><span class="material-symbols-outlined">water_drop</span></span
+            >
+            <div>
+              <strong>Riego automático finalizado</strong><span>Ayer, 19:15 · 8 segundos</span>
+            </div>
+          </li>
+          <li>
+            <span class="event-icon warning"
+              ><span class="material-symbols-outlined">warning</span></span
+            >
+            <div><strong>Humedad baja detectada</strong><span>Ayer, 18:58 · 31%</span></div>
+          </li>
+        </ol>
+      </article>
     </section>
   }
 
   @if (activeTab() === 'settings') {
-    <section class="settings-grid">
-      <article class="panel">
-        <h2>Información general</h2>
+    <section class="settings-layout">
+      <article class="panel general-settings">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Identificación</p>
+            <h2>Información general</h2>
+          </div>
+          <span class="material-symbols-outlined">edit_note</span>
+        </div>
         <label
           >Nombre<input
+            pInputText
+            variant="filled"
+            [fluid]="true"
             [ngModel]="current.name"
             (ngModelChange)="updateField('name', $event)" /></label
         ><label
@@ -172,56 +284,124 @@
           </select></label
         ><label
           >Ubicación<input
+            pInputText
+            variant="filled"
+            [fluid]="true"
             [ngModel]="current.location"
             (ngModelChange)="updateField('location', $event)"
         /></label>
       </article>
-      <article class="panel">
-        <h2>Automatización</h2>
+
+      <article class="panel behavior-settings">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Equipo físico</p>
+            <h2>Indicadores del dispositivo</h2>
+          </div>
+          <span class="material-symbols-outlined">memory</span>
+        </div>
+        <button
+          class="locate-device"
+          type="button"
+          (click)="locateDialogOpen.set(true)"
+          [disabled]="current.status !== 'online'"
+        >
+          <span
+            ><strong>Ubicar dispositivo</strong
+            ><small>Hacer parpadear la luz y emitir un sonido</small></span
+          ><span class="material-symbols-outlined">chevron_right</span>
+        </button>
+        <div class="toggle-setting">
+          <div>
+            <strong>Luz de estados</strong
+            ><small>Muestra conexión, alertas y riego mediante colores.</small>
+          </div>
+          <p-toggleswitch
+            inputId="status-light"
+            ariaLabel="Activar luz de estados"
+            [ngModel]="statusLightEnabled()"
+            (ngModelChange)="requestStatusLight($event)"
+          />
+        </div>
+        <div class="toggle-setting">
+          <div>
+            <strong>Parlante</strong
+            ><small>Emite avisos durante la configuración y las alertas.</small>
+          </div>
+          <p-toggleswitch
+            inputId="speaker"
+            ariaLabel="Activar parlante"
+            [ngModel]="speakerEnabled()"
+            (ngModelChange)="speakerEnabled.set($event)"
+          />
+        </div>
+      </article>
+
+      <article class="panel automation-settings">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Riego seguro</p>
+            <h2>Automatización</h2>
+          </div>
+          <span class="material-symbols-outlined">autorenew</span>
+        </div>
         <p class="muted">
-          Elegí quién decide cuándo regar. Las protecciones de seguridad se mantienen siempre
-          activas.
+          Elegí quién decide cuándo regar. Las protecciones de depósito, sensor y tiempo máximo
+          permanecen siempre activas.
         </p>
         <div class="mode-options">
           <button
             [class.selected]="current.irrigationMode === 'manual'"
             (click)="setMode('manual')"
           >
-            <strong>Manual</strong><small>Vos iniciás cada riego</small></button
+            <span class="material-symbols-outlined">touch_app</span><strong>Manual</strong
+            ><small>Vos iniciás cada riego</small></button
           ><button
             [class.selected]="current.irrigationMode === 'automatic'"
             (click)="setMode('automatic')"
           >
-            <strong>Automático</strong><small>Riega según el umbral</small>
+            <span class="material-symbols-outlined">auto_mode</span><strong>Automático</strong
+            ><small>Riega según el umbral</small>
           </button>
         </div>
-        <label
-          >Regar cuando baje de<input
-            type="number"
-            [ngModel]="current.automaticThreshold"
-            (ngModelChange)="updateField('automaticThreshold', $event)"
-            [disabled]="current.irrigationMode === 'manual'"
-        /></label>
+        <div class="threshold-control" [class.disabled]="current.irrigationMode === 'manual'">
+          <div>
+            <label for="threshold">Regar cuando la humedad baje de</label
+            ><small>Valor recomendado para {{ current.plant }}: 30–40%</small>
+          </div>
+          <div class="threshold-value">
+            <input
+              id="threshold"
+              type="number"
+              min="10"
+              max="80"
+              [ngModel]="current.automaticThreshold"
+              (ngModelChange)="updateField('automaticThreshold', $event)"
+              [disabled]="current.irrigationMode === 'manual'"
+            /><span>%</span>
+          </div>
+        </div>
+        <ul class="safety-list">
+          <li><span class="material-symbols-outlined">check_circle</span>Depósito con agua</li>
+          <li><span class="material-symbols-outlined">check_circle</span>Sensor válido</li>
+          <li>
+            <span class="material-symbols-outlined">check_circle</span>Tiempo máximo protegido
+          </li>
+        </ul>
       </article>
-      <article class="panel full">
-        <h2>Red Wi‑Fi</h2>
-        <p class="muted">
-          Para cambiar la red, mantené presionado el botón físico durante 5 segundos y abrí
-          nuevamente el portal de configuración.
-        </p>
-        <button class="secondary" type="button" (click)="wifiGuideOpen.set(!wifiGuideOpen())">
-          {{ wifiGuideOpen() ? 'Ocultar guía' : 'Ver guía para cambiar Wi‑Fi' }}
+
+      <article class="panel wifi-settings">
+        <div class="wifi-copy">
+          <div class="section-icon"><span class="material-symbols-outlined">wifi</span></div>
+          <div>
+            <p class="eyebrow">Conectividad</p>
+            <h2>Red Wi‑Fi</h2>
+            <p>Conectado a la red configurada · Señal {{ current.wifiQuality.toLowerCase() }}</p>
+          </div>
+        </div>
+        <button class="secondary" type="button" (click)="wifiGuideOpen.set(true)">
+          Ver guía para cambiar la red
         </button>
-        @if (wifiGuideOpen()) {
-          <ol class="wifi-guide">
-            <li>Mantené presionado el botón del dispositivo durante 5 segundos.</li>
-            <li>
-              Conectate a la red temporal <code>BotanIA-{{ current.id.slice(3) }}</code
-              >.
-            </li>
-            <li>Elegí la nueva red de 2,4 GHz desde el portal local.</li>
-          </ol>
-        }
       </article>
     </section>
     <div class="save-row">
@@ -229,6 +409,241 @@
       ><button class="primary" type="button" (click)="save()">Guardar cambios</button>
     </div>
   }
+
+  <p-dialog
+    header="Ubicar dispositivo"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    [visible]="locateDialogOpen()"
+    (visibleChange)="$event ? locateDialogOpen.set(true) : closeLocateDialog()"
+    styleClass="device-dialog"
+    [style]="{ width: 'min(520px, calc(100vw - 32px))' }"
+  >
+    <div class="dialog-guide">
+      <div
+        class="locator-stage active"
+        [class.signal-running]="locateActive()"
+        [class.done]="locateDone()"
+      >
+        <svg viewBox="0 0 320 176" role="img" aria-label="Dispositivo emitiendo luz y sonido">
+          <circle class="signal-ring ring-one" cx="160" cy="88" r="52" />
+          <circle class="signal-ring ring-two" cx="160" cy="88" r="70" />
+          <path class="sound-arc sound-one" d="M221 66c12 12 12 32 0 44" />
+          <path class="sound-arc sound-two" d="M235 52c20 20 20 52 0 72" />
+          <rect class="device-body" x="112" y="43" width="96" height="91" rx="23" />
+          <path class="device-leaf" d="M160 79c-20-2-29-16-28-31 17-1 30 8 32 25" />
+          <path class="device-leaf" d="M161 75c4-18 16-28 31-27 1 17-8 29-27 32" />
+          <path class="device-stem" d="M162 72v28" />
+          <rect class="locator-led" x="146" y="107" width="28" height="7" rx="3.5" />
+        </svg>
+        <span class="duration-badge">
+          @if (locateActive()) {
+            {{ locateSeconds() }} s restantes
+          } @else {
+            15 segundos
+          }
+        </span>
+      </div>
+      <p>
+        El dispositivo <strong>parpadeará con luz blanca</strong> y
+        <strong>emitirá un sonido durante 15 segundos</strong>. Después se detendrá automáticamente,
+        sin modificar su configuración.
+      </p>
+      <div class="dialog-note">
+        <span class="material-symbols-outlined">info</span
+        ><span
+          >Usalo cuando estés cerca del dispositivo. La acción es sólo demostrativa en esta
+          versión.</span
+        >
+      </div>
+      @if (locateActive()) {
+        <div class="locate-active" role="status" aria-live="polite">
+          <span class="active-dot"></span>
+          <span><strong>Señal activa</strong> · {{ locateSeconds() }} segundos restantes</span>
+        </div>
+      } @else if (locateDone()) {
+        <div class="locate-success">
+          <span class="material-symbols-outlined">check_circle</span>La señal finalizó
+          automáticamente
+        </div>
+      }
+    </div>
+    <ng-template #footer
+      ><div class="dialog-actions">
+        <button class="secondary" type="button" (click)="closeLocateDialog()">Cancelar</button
+        ><button
+          class="primary"
+          type="button"
+          (click)="locateDevice()"
+          [disabled]="locating() || locateActive()"
+        >
+          {{
+            locating()
+              ? 'Iniciando señal…'
+              : locateActive()
+                ? 'Señal activa'
+                : locateDone()
+                  ? 'Repetir señal'
+                  : 'Ubicar ahora'
+          }}
+        </button>
+      </div></ng-template
+    >
+  </p-dialog>
+
+  <p-dialog
+    header="¿Desactivar la luz de estados?"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    [visible]="statusLightConfirmOpen()"
+    (visibleChange)="onStatusLightDialogVisible($event)"
+    styleClass="device-dialog confirmation-dialog"
+    [style]="{ width: 'min(470px, calc(100vw - 32px))' }"
+  >
+    <div class="confirmation-content">
+      <div class="confirmation-mark warning" aria-hidden="true">
+        <span class="material-symbols-outlined">lightbulb</span>
+      </div>
+      <div>
+        <strong>Vas a dejar de ver las señales visuales</strong>
+        <p>
+          El dispositivo seguirá funcionando, pero no mostrará mediante colores si está conectado,
+          regando o necesita atención.
+        </p>
+      </div>
+    </div>
+    <ng-template #footer>
+      <div class="dialog-actions">
+        <button class="secondary" type="button" (click)="cancelStatusLightDisable()">
+          Mantener encendida
+        </button>
+        <button class="danger-action" type="button" (click)="confirmDisableStatusLight()">
+          Desactivar luz
+        </button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    header="¿Cambiar el riego a manual?"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    [visible]="manualModeConfirmOpen()"
+    (visibleChange)="manualModeConfirmOpen.set($event)"
+    styleClass="device-dialog confirmation-dialog"
+    [style]="{ width: 'min(470px, calc(100vw - 32px))' }"
+  >
+    <div class="confirmation-content">
+      <div class="confirmation-mark manual" aria-hidden="true">
+        <span class="material-symbols-outlined">touch_app</span>
+      </div>
+      <div>
+        <strong>El riego automático se pausará</strong>
+        <p>
+          Tendrás que iniciar cada riego desde BotanIA. Las protecciones del depósito, del sensor y
+          del tiempo máximo seguirán activas.
+        </p>
+      </div>
+    </div>
+    <ng-template #footer>
+      <div class="dialog-actions">
+        <button class="secondary" type="button" (click)="manualModeConfirmOpen.set(false)">
+          Seguir en automático
+        </button>
+        <button class="primary" type="button" (click)="confirmManualMode()">
+          Cambiar a manual
+        </button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    header="Cambiar la red Wi‑Fi"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    [visible]="wifiGuideOpen()"
+    (visibleChange)="wifiGuideOpen.set($event)"
+    styleClass="device-dialog wifi-dialog"
+    [style]="{ width: 'min(780px, calc(100vw - 32px))' }"
+  >
+    <p class="dialog-intro">
+      El cambio se realiza mediante el portal local del dispositivo. Tené cerca el equipo y la
+      contraseña de la nueva red.
+    </p>
+    <div class="wifi-process">
+      <article class="wifi-process-step press-step">
+        <span class="wifi-step-number">1</span>
+        <svg
+          viewBox="0 0 180 120"
+          role="img"
+          aria-label="Dedo presionando el botón del dispositivo"
+        >
+          <rect class="wifi-device-body" x="25" y="30" width="108" height="68" rx="18" />
+          <circle class="wifi-device-button" cx="108" cy="64" r="9" />
+          <circle class="wifi-press-ring" cx="108" cy="64" r="17" />
+          <path
+            class="wifi-animated-hand"
+            d="M100 101V65c0-6 3-10 8-10s8 4 8 10v18c2-5 8-7 12-3 3-4 10-3 12 2 5-3 12 1 12 7v12c0 10-7 16-17 16h-17c-10 0-18-6-18-16Z"
+          />
+        </svg>
+        <div>
+          <strong>Activá el modo configuración</strong
+          ><small
+            >Mantené presionado el botón físico durante 5 segundos, hasta que la luz parpadee en
+            cian.</small
+          >
+        </div>
+      </article>
+      <article class="wifi-process-step connect-step">
+        <span class="wifi-step-number">2</span>
+        <svg
+          viewBox="0 0 180 120"
+          role="img"
+          aria-label="Celular conectándose a la red temporal BotanIA"
+        >
+          <rect class="wifi-phone-body" x="59" y="14" width="62" height="94" rx="13" />
+          <line x1="80" y1="96" x2="100" y2="96" />
+          <path class="wifi-wave wifi-wave-one" d="M74 54c10-10 22-10 32 0" />
+          <path class="wifi-wave wifi-wave-two" d="M80 62c6-6 14-6 20 0" />
+          <circle class="wifi-dot" cx="90" cy="70" r="3" />
+        </svg>
+        <div>
+          <strong>Conectate al dispositivo</strong
+          ><small
+            >Desde el teléfono, elegí la red <code>BotanIA-{{ current.id.slice(3) }}</code
+            >.</small
+          >
+        </div>
+      </article>
+      <article class="wifi-process-step network-step">
+        <span class="wifi-step-number">3</span>
+        <svg viewBox="0 0 180 120" role="img" aria-label="Selección de la red Wi-Fi del hogar">
+          <rect class="wifi-portal-body" x="28" y="17" width="124" height="88" rx="12" />
+          <rect class="wifi-network-row wifi-row-one" x="43" y="37" width="94" height="18" rx="7" />
+          <rect class="wifi-network-row wifi-row-two" x="43" y="65" width="94" height="18" rx="7" />
+          <path class="wifi-row-signal" d="M52 44c6-5 12-5 18 0m-14 4c3-3 7-3 10 0" />
+          <path class="wifi-selection-check" d="m116 73 5 5 9-11" />
+        </svg>
+        <div>
+          <strong>Elegí la nueva red</strong
+          ><small>En el portal local, seleccioná una red de 2,4 GHz e ingresá su contraseña.</small>
+        </div>
+      </article>
+    </div>
+    <ng-template #footer
+      ><div class="dialog-actions">
+        <button class="primary" type="button" (click)="wifiGuideOpen.set(false)">Entendido</button>
+      </div></ng-template
+    >
+  </p-dialog>
 } @else {
   <section class="panel">
     <h1>Dispositivo no encontrado</h1>
