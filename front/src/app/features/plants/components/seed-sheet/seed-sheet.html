@@ -11,7 +11,10 @@
     <div class="left-col">
       <div class="card plant-hero-card">
         <div class="image-wrapper">
-          <img [src]="semillaInput().imagenUrl" [alt]="semillaInput().nombre" />
+          <img
+            [src]="semillaInput().imagenUrl || '/plants/seedling.png'"
+            [alt]="'Foto de ' + semillaInput().nombre"
+          />
           <div class="badge-overlay">
             <span class="status-dot pulse bg-cyan"></span>
             {{ estadoGerminacion() }}
@@ -36,14 +39,14 @@
                 <span class="material-symbols-outlined text-sm">
                   {{ convirtiendo() ? 'hourglass_top' : 'psychiatry' }}
                 </span>
-                {{ convirtiendo() ? 'Convirtiendo...' : '¡Ya brotó! (Pasar a Planta)' }}
+                {{ convirtiendo() ? 'Actualizando ficha...' : '¡Ya brotó!' }}
               </button>
             </div>
           </div>
 
           @if (errorConversion()) {
             <p class="conversion-error" role="alert">
-              No se pudo pasar la semilla a planta. Revisá tu conexión e intentá de nuevo.
+              No se pudo registrar el brote como plantín. Revisá tu conexión e intentá de nuevo.
             </p>
           }
 

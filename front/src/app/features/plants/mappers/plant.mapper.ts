@@ -5,12 +5,14 @@ import {
   PlantHealthStatus,
   PlantSheetData,
   SeedSheetData,
+  SeedlingSheetData,
 } from '../models/plant.model';
 import {
   PlantCatalogItemDto,
   PlantOrSeedSheetDto,
   PlantSheetDto,
   SeedSheetDto,
+  SeedlingSheetDto,
 } from '../models/plant.dto';
 import { environment } from '../../../../environments/environment';
 
@@ -101,14 +103,35 @@ export function toPlantSheet(dto: PlantSheetDto): PlantSheetData {
 
 export function toSeedSheet(dto: SeedSheetDto): SeedSheetData {
   const { imageUrl, environment, potType, ...rest } = dto;
+  const image = imageUrl?.trim();
   return {
     ...rest,
-    imagenUrl: toPlantImageUrl(imageUrl),
+    imagenUrl:
+      image && image !== 'demo/plants/default.jpg'
+        ? toPlantImageUrl(image)
+        : '/plants/seedling.png',
     environment: pickOneOf(environment, ENVIRONMENTS),
     potType: potType ?? undefined,
   };
 }
 
+export function toSeedlingSheet(dto: SeedlingSheetDto): SeedlingSheetData {
+  const { imageUrl, completedMilestones, ...rest } = dto;
+  const image = imageUrl?.trim();
+  return {
+    ...rest,
+    image:
+      image && image !== 'demo/plants/default.jpg'
+        ? toPlantImageUrl(image)
+        : '/plants/seedling.png',
+    completedMilestones: completedMilestones ?? [],
+  };
+}
+
 export function isSeedSheetDto(dto: PlantOrSeedSheetDto): dto is SeedSheetDto {
   return 'fechaSiembra' in dto;
+}
+
+export function isSeedlingSheetDto(dto: PlantOrSeedSheetDto): dto is SeedlingSheetDto {
+  return 'acclimationStage' in dto;
 }

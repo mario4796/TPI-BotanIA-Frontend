@@ -35,6 +35,7 @@ export class AppShell {
   );
 
   readonly breadcrumbHome: MenuItem = { label: 'Mi jardín', routerLink: '/inicio' };
+
   readonly breadcrumbItems = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -44,7 +45,6 @@ export class AppShell {
         while (route.firstChild) {
           route = route.firstChild;
         }
-
         return (route.data['breadcrumb'] as MenuItem[] | undefined) ?? [];
       }),
     ),
@@ -69,6 +69,7 @@ export class AppShell {
   ];
 
   readonly mobileMenuOpen = signal(false);
+
   readonly moreMenuActive = computed(() =>
     ['/viveros', '/tienda', '/producto', '/perfil'].some((path) =>
       this.currentUrl().startsWith(path),

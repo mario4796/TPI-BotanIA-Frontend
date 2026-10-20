@@ -10,6 +10,7 @@ import {
   PlantCatalogItem,
   PlantRegistrationView,
   SeedSheetData,
+  SeedlingSheetData,
 } from './models/plant.model';
 import { PlantService } from './services/plant.service';
 
@@ -240,6 +241,121 @@ describe('PlantService persistence', () => {
       expect(registration.data.environment).toBe('indoor');
       expect(registration.data.potType).toBeUndefined();
     }
+  });
+
+  it('loads and maps a saved seedling sheet from the shared detail endpoint', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let registration: PlantRegistrationView | undefined;
+    service.getPlantRegistration(id).subscribe((result) => (registration = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants/${id}`).flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      sproutDate: '2026-10-01',
+      imageUrl: 'c1b2c3.jpg',
+      moisture: 58,
+      acclimationStage: 'true_leaves',
+    });
+
+    expect(registration?.kind).toBe('seedling');
+    if (registration?.kind === 'seedling') {
+      expect(registration.data).toEqual({
+        id,
+        name: 'Tomate brotado',
+        scientificName: 'Solanum lycopersicum',
+        location: 'Almácigo',
+        sproutDate: '2026-10-01',
+        image: `${environment.apiUrl}/plants/photos/c1b2c3.jpg`,
+        moisture: 58,
+        acclimationStage: 'true_leaves',
+        completedMilestones: [],
+      });
+    }
+  });
+
+  it('uploads a seedling photo as multipart form data and maps the updated sheet', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const photo = new File(['photo bytes'], 'tomate.jpg', { type: 'image/jpeg' });
+    let updated: SeedlingSheetData | undefined;
+
+    service.uploadSeedlingPhoto(id, photo).subscribe((result) => (updated = result));
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/seeds/${id}/photos`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect((request.request.body as FormData).get('photo')).toBe(photo);
+    request.flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      sproutDate: '2026-10-01',
+      imageUrl: 'seedling-photo.jpg',
+      moisture: null,
+      acclimationStage: 'cotyledons',
+      completedMilestones: [],
+    });
+
+    expect(updated?.image).toBe(`${environment.apiUrl}/plants/photos/seedling-photo.jpg`);
+  });
+
+  it('persists completed seedling milestones', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const completedMilestones = ['cotyledons', 'true_leaves'] as const;
+
+    service.updateSeedlingProgress(id, [...completedMilestones]).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/seedling-progress`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ completedMilestones });
+    request.flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      sproutDate: '2026-10-01',
+      imageUrl: null,
+      moisture: null,
+      acclimationStage: 'true_leaves',
+      completedMilestones,
+    });
+  });
+
+  it('requests a seedling transplant', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+
+    service.transplantSeedling(id).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/transplant`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush(null);
+  });
+
+  it('converts a seed into a seedling through the existing backend endpoint', () => {
+    const id = '32b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let converted: PlantCatalogItem | undefined;
+
+    service.convertSeedToPlant(id).subscribe((result) => (converted = result));
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/seeds/${id}/convert`);
+    expect(request.request.method).toBe('POST');
+    request.flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      status: 'Sin diagnóstico',
+      moisture: null,
+      nextWatering: 'Sin planificar',
+      category: 'Vegetales',
+      image: '/plants/seedling.png',
+      alt: 'Tomate brotado',
+    });
+
+    expect(converted?.id).toBe(id);
   });
 
   it('serves the mocked Jazmín views for a persisted plant id', async () => {

@@ -1,0 +1,208 @@
+<div class="seedling-container">
+  <header class="seedling-header">
+    <h1>Ficha de plantín</h1>
+    <p>Seguí su crecimiento y preparalo para el trasplante a su lugar definitivo.</p>
+  </header>
+
+  <div class="seedling-layout">
+    <div class="main-column">
+      <section class="card plant-card">
+        <div class="image-container">
+          <img
+            [src]="plant().image || '/plants/seedling.png'"
+            [alt]="'Foto de ' + plant().name"
+            class="plant-image"
+          />
+          <div class="acclimation-badge">
+            <span class="blue-dot"></span> {{ acclimationStageLabel() }}
+          </div>
+          <label class="photo-upload">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              [disabled]="isUploadingPhoto()"
+              (change)="onPhotoSelected($event)"
+            />
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ isUploadingPhoto() ? 'hourglass_top' : 'add_a_photo' }}
+            </span>
+            {{ isUploadingPhoto() ? 'Subiendo foto...' : 'Actualizar foto' }}
+          </label>
+        </div>
+
+        <div class="plant-info">
+          <div class="plant-titles">
+            <h2>
+              {{ plant().name }}
+              <span class="scientific-name">{{ plant().scientificName || 'Sin identificar' }}</span>
+            </h2>
+          </div>
+
+          <div class="plant-details">
+            <p><strong>Ubicación:</strong> {{ plant().location }}</p>
+            <p><strong>Fecha de brote:</strong> {{ formattedSproutDate() }}</p>
+            <p><strong>Tiempo de desarrollo:</strong> {{ daysSinceSprout() }} días</p>
+          </div>
+
+          @if (photoSelectionError()) {
+            <p class="inline-error" role="alert">{{ photoSelectionError() }}</p>
+          } @else if (photoUploadError()) {
+            <p class="inline-error" role="alert">
+              No se pudo subir la foto. Revisá tu conexión e intentá de nuevo.
+            </p>
+          }
+        </div>
+      </section>
+
+      <div class="metrics-grid">
+        <section class="card metric-card">
+          <header class="metric-header">
+            <span class="metric-label">GUÍA DE LUZ</span>
+            <span class="material-symbols-outlined icon-amber">light_mode</span>
+          </header>
+          <div class="metric-body">
+            <h3 class="text-amber">Luz natural indirecta</h3>
+            <p>
+              Como orientación general, evitá el sol directo fuerte mientras el plantín se aclimata.
+            </p>
+          </div>
+        </section>
+
+        <section class="card metric-card">
+          <header class="metric-header">
+            <span class="metric-label">HUMEDAD DEL SUSTRATO</span>
+            <span class="material-symbols-outlined icon-blue">water_drop</span>
+          </header>
+          <div class="metric-body">
+            <h3 class="text-blue">
+              @if (plant().moisture === null) {
+                Sin medición
+              } @else {
+                {{ plant().moisture }}%
+              }
+            </h3>
+            <p>
+              @if (plant().moisture === null) {
+                Todavía no hay una lectura de humedad disponible para este plantín.
+              } @else if (isMoistureOptimal()) {
+                La lectura está dentro del rango orientativo de 50% a 65%.
+              } @else {
+                El rango orientativo para plantines es de 50% a 65%; revisá también el sustrato.
+              }
+            </p>
+          </div>
+          @if (plant().moisture !== null) {
+            <div class="progress-background">
+              <div class="progress-bar bg-blue-main" [style.width.%]="moistureProgress()"></div>
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+
+    <aside class="side-column">
+      <section class="card">
+        <header class="panel-header">
+          <h3>Guía de Aclimatación</h3>
+          <span class="material-symbols-outlined icon-emerald">energy_savings_leaf</span>
+        </header>
+        <p class="panel-desc">
+          Acostumbralo de a poco a las condiciones del exterior y evitá cambios bruscos de luz o
+          temperatura.
+        </p>
+
+        <div class="green-alert">
+          <span class="material-symbols-outlined">air</span>
+          <div class="alert-text">
+            <h4>Ventilación progresiva</h4>
+            <p>
+              Si usaste una cubierta, retirala un rato cada día y aumentá el tiempo gradualmente.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <header class="panel-header">
+          <h3>Hitos de Desarrollo</h3>
+          <span class="material-symbols-outlined icon-gray">trending_up</span>
+        </header>
+
+        <div class="timeline">
+          @for (stage of acclimationStages; track stage.id; let index = $index) {
+            <label
+              class="timeline-item"
+              [class.completed]="stageStatus(stage.id) === 'completed'"
+              [class.active]="stageStatus(stage.id) === 'active'"
+              [class.future]="stageStatus(stage.id) === 'future'"
+            >
+              <input
+                type="checkbox"
+                [checked]="isMilestoneCompleted(stage.id)"
+                [disabled]="
+                  isSavingProgress() ||
+                  (!isMilestoneCompleted(stage.id) && !canCompleteMilestone(stage.id))
+                "
+                (change)="onMilestoneChange(stage.id, $event)"
+              />
+              <span class="timeline-check" aria-hidden="true"></span>
+              <span class="timeline-copy">
+                <span class="timeline-title">{{ stage.label }}</span>
+                <span class="timeline-description">{{ stage.description }}</span>
+              </span>
+              <span class="milestone-status">
+                {{
+                  isMilestoneCompleted(stage.id)
+                    ? 'Listo'
+                    : index === 0 || canCompleteMilestone(stage.id)
+                      ? 'Marcar'
+                      : 'Pendiente'
+                }}
+              </span>
+            </label>
+          }
+        </div>
+        @if (isSavingProgress()) {
+          <p class="form-feedback" role="status">Guardando tus avances...</p>
+        } @else if (progressSaveError()) {
+          <p class="inline-error" role="alert">
+            No se pudieron guardar los hitos. Revisá tu conexión e intentá de nuevo.
+          </p>
+        }
+
+        <div class="transplant-action">
+          @if (daysSinceSprout() >= 15) {
+            @if (allMilestonesComplete()) {
+              <p class="ready-message">¡Tu plantín ya puede trasplantarse!</p>
+            } @else {
+              <p class="ready-message">
+                Ya tiene edad suficiente. Completá los hitos para habilitar el trasplante.
+              </p>
+            }
+          } @else {
+            <p class="waiting-message">
+              Faltan aprox. {{ daysUntilTransplantAge() }} días para cumplir 15 días de
+              aclimatación.
+            </p>
+          }
+         <button
+            class="transplant-btn"
+            type="button"
+            (click)="registrarTrasplante()"
+            [disabled]="!canTransplant() || isTransplanting() || isSavingProgress()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ isTransplanting() ? 'hourglass_top' : 'psychiatry' }}
+            </span>
+            {{ isTransplanting() ? 'Registrando trasplante...' : 'Registrar trasplante' }}
+          </button>
+          @if (transplantError()) {
+            <p class="inline-error" role="alert">
+              No se pudo registrar el trasplante. Revisá tu conexión e intentá de nuevo.
+            </p>
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

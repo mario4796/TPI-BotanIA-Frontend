@@ -1,0 +1,484 @@
+:host {
+  display: block;
+  --seedling-line: var(--line);
+  --seedling-text: var(--text);
+  --seedling-muted: var(--muted);
+  --seedling-cyan: var(--cyan);
+  --seedling-lime: var(--accent-text);
+}
+
+.seedling-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.seedling-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seedling-header h1 {
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: var(--font-size-page-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.seedling-header p {
+  max-width: 800px;
+  margin: 0;
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-lg);
+  line-height: 1.55;
+}
+
+.seedling-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.main-column,
+.side-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--seedling-line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--page-bg) 20%, transparent);
+}
+
+.image-container {
+  position: relative;
+  height: clamp(250px, 24vw, 360px);
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.plant-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-container::after {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 30%;
+  background: linear-gradient(to top, var(--surface), transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.acclimation-badge,
+.photo-upload {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--seedling-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--seedling-text);
+  font-size: var(--font-size-caption);
+  font-weight: 650;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--page-bg) 24%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.acclimation-badge {
+  top: 16px;
+  left: 16px;
+  padding: 6px 12px;
+}
+
+.blue-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--seedling-cyan);
+}
+
+.photo-upload {
+  right: 16px;
+  bottom: 16px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.photo-upload:hover {
+  border-color: var(--seedling-cyan);
+  background: var(--surface);
+}
+
+.photo-upload:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.photo-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.photo-upload .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.plant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px 22px;
+}
+
+.plant-titles h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.scientific-name {
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-lg);
+  font-weight: 400;
+}
+
+.plant-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+}
+
+.plant-details p {
+  margin: 0;
+}
+
+.plant-details strong {
+  color: var(--seedling-text);
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.metric-card {
+  min-height: 150px;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px;
+}
+
+.metric-header,
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metric-label {
+  color: var(--seedling-muted);
+  font-size: var(--font-size-overline);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.metric-body h3 {
+  margin: 0;
+  color: var(--seedling-cyan);
+  font-size: 22px;
+}
+
+.metric-body p,
+.panel-desc {
+  margin: 6px 0 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.5;
+}
+
+.metric-body .text-amber {
+  color: var(--amber);
+}
+
+.progress-background {
+  height: 6px;
+  overflow: hidden;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--seedling-cyan);
+}
+
+.side-column > .card {
+  gap: 16px;
+  padding: 20px;
+}
+
+.panel-header h3 {
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.icon-emerald {
+  color: var(--seedling-lime);
+}
+
+.green-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--seedling-lime) 34%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--seedling-lime) 10%, var(--surface));
+}
+
+.green-alert > span {
+  color: var(--seedling-lime);
+}
+
+.alert-text h4 {
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: var(--font-size-body);
+}
+
+.alert-text p {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.45;
+}
+
+.icon-gray {
+  color: var(--seedling-muted);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--seedling-line);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.timeline-item:hover,
+.timeline-item.active {
+  border-color: color-mix(in srgb, var(--seedling-cyan) 58%, var(--line));
+  background: color-mix(in srgb, var(--seedling-cyan) 7%, var(--surface));
+}
+
+.timeline-item.completed {
+  border-color: color-mix(in srgb, var(--seedling-lime) 48%, var(--line));
+  background: color-mix(in srgb, var(--seedling-lime) 7%, var(--surface));
+}
+
+.timeline-item input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--seedling-lime);
+  cursor: pointer;
+}
+
+.timeline-item input:disabled {
+  cursor: not-allowed;
+}
+
+.timeline-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeline-title {
+  color: var(--seedling-text);
+  font-size: var(--font-size-body);
+  font-weight: 650;
+}
+
+.timeline-description {
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
+}
+
+.milestone-status {
+  padding-top: 2px;
+  color: var(--seedling-muted);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+.completed .milestone-status {
+  color: var(--seedling-lime);
+}
+
+.transplant-action {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.ready-message,
+.waiting-message,
+.form-feedback,
+.inline-error {
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  line-height: 1.5;
+}
+
+.ready-message {
+  color: var(--positive);
+  font-weight: 650;
+}
+
+.waiting-message {
+  color: var(--amber);
+}
+
+.form-feedback {
+  color: var(--seedling-muted);
+}
+
+.inline-error {
+  color: var(--danger);
+}
+
+.transplant-btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border: 1px solid var(--accent-text);
+  border-radius: 10px;
+  background: var(--accent-text);
+  color: var(--accent-contrast);
+  font-size: var(--font-size-body-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    opacity 0.2s;
+}
+
+.transplant-btn:hover:not(:disabled) {
+  border-color: var(--positive);
+  background: var(--positive);
+}
+
+.transplant-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.transplant-btn:disabled {
+  border-color: var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+@media (max-width: 1180px) {
+  .seedling-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .seedling-container {
+    gap: 18px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .image-container {
+    height: 250px;
+  }
+
+  .plant-info,
+  .side-column > .card {
+    padding: 16px;
+  }
+
+  .plant-titles h2 {
+    font-size: 22px;
+  }
+
+  .timeline-item {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .milestone-status {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
