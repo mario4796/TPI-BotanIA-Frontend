@@ -88,7 +88,7 @@
             @if (plantaActual().humedad.actual !== null) {
               <span class="metric-value text-lime">{{ plantaActual().humedad.actual }} %</span>
             } @else {
-              <span class="metric-value text-muted">Sin medición</span>
+              <span class="metric-value text-cyan">Sin medición</span>
             }
             <span class="metric-sub"
               >Óptimo recomendado: {{ this.plantaActual().humedad.rangoOptimo }}</span

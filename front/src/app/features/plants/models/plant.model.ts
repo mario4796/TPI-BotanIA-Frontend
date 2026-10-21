@@ -116,7 +116,13 @@ export interface SeedlingSheetData {
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
   completedMilestones: SeedlingMilestone[];
 }
-
+export interface CalendarioItemDto {
+  id: string;
+  dia: string;
+  tarea: string;
+  colorTexto: string;
+  esHoy: boolean;
+}
 export type SeedlingMilestone = 'cotyledons' | 'true_leaves' | 'hardened_stem';
 
 export type PlantRegistrationView =
