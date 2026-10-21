@@ -11,7 +11,7 @@ export const PLANT_TIPS: PlantTip[] = [
     text: 'Antes de regar, introducí un palito de madera en el sustrato. Si sale limpio y seco, es momento de regar; si sale con tierra pegada, aún tiene humedad.'
   },
   {
-    icon: 'drainage',
+    icon: 'water_damage',
     title: 'El drenaje es fundamental',
     text: 'Asegurate de que tu maceta siempre tenga orificios de salida. El estancamiento de agua en el fondo pudre las raíces rápidamente.'
   },
