@@ -219,11 +219,12 @@
                   <div style="width: 100%; display: flex; flex-direction: column; align-items: center;"
                     (click)="aiFileInput.click()">
                     <div class="camera-icon-box">
-                      <span class="material-symbols-outlined camera-icon" aria-hidden="true">add_a_photo</span>
+                      <img src="/illustrations/landing/photo-or-name.svg" alt="" width="104" height="104"
+                        aria-hidden="true" style="object-fit: contain;" />
                     </div>
-                    <p class="dropzone-label">Arrastrá tu foto acá o <span class="highlight-link">elegí un
-                        archivo</span></p>
-                    <p class="dropzone-formats">Formatos compatibles: JPG, PNG o WEBP (máx. 12 MB)</p>
+                    <p class="dropzone-title">Arrastrá una foto acá </p>
+                    <p class="dropzone-subtitle">o hacé clic para elegirla desde tu dispositivo</p>
+                    <p class="dropzone-formats">JPG, PNG o WEBP (máx. 12 MB)</p>
                     <div class="dropzone-tip">
                       <span class="material-symbols-outlined tip-icon" aria-hidden="true">light_mode</span>
                       <span>Procurá fotografiar hojas y ápice con buena iluminación</span>
@@ -304,9 +305,12 @@
                   <div class="manual-info-box">
                     <span class="material-symbols-outlined info-icon" aria-hidden="true">psychiatry</span>
                     <div>
-                      <strong>{{ registerType() === 'seed' ? 'Recomendación de germinación' : 'Siguiente paso: Ficha provisoria' }}</strong>
+                      <strong>{{ registerType() === 'seed' ? 'Recomendación de germinación' : 'Siguiente paso: Ficha
+                        provisoria' }}</strong>
                       <p>
-                        {{ registerType() === 'seed' ? 'Mantené el almácigo en interior con luz indirecta y evitá el sol directo para que el sustrato no se seque.' : 'Vamos a generar una propuesta inicial con los cuidados orientativos para revisarla.' }}
+                        {{ registerType() === 'seed' ? 'Mantené el almácigo en interior con luz indirecta y evitá el sol
+                        directo para que el sustrato no se seque.' : 'Vamos a generar una propuesta inicial con los
+                        cuidados orientativos para revisarla.' }}
                       </p>
                     </div>
                   </div>

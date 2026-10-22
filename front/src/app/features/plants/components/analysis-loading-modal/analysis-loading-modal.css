@@ -191,6 +191,17 @@
   outline-offset: 3px;
 }
 
+.tip-box {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tip-box.fade-out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
 /* Animaciones */
 @keyframes analysis-spin {
   to { transform: rotate(360deg); }
