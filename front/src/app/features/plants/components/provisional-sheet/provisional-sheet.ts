@@ -13,6 +13,7 @@ export class ProvisionalSheet {
   @Input() analysisDurationSeconds: number | null = null;
   @Input() plantName = '';
   @Input() isAnalyzing = false;
+  @Input() wasRegenerated = false;
   @Input() analysisError: string | null = null;
   @Input() stepNumber = 3;
   @Output() continuar = new EventEmitter<void>();

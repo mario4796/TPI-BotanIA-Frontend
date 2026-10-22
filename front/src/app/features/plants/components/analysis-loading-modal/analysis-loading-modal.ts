@@ -8,7 +8,7 @@ import { PLANT_TIPS, PlantTip } from '../../../../utils/plants-tips';
 })
 export class AnalysisLoadingModal implements OnInit {
   @Input() title = 'Analizando tu planta';
-  @Input() description = 'Gemma está revisando la imagen y preparando una ficha inicial.';
+  @Input() description = 'Estamos analizando la imagen y preparando una ficha inicial.';
   @Input() elapsedSeconds = 0;
   @Input() cancelable = false;
 

@@ -58,12 +58,18 @@
         <span class="material-symbols-outlined text-lime">auto_awesome</span>
       </div>
       <div class="plant-header">
+        @if (wasRegenerated) {
+          <span class="identification-source">Resultado de Pl@ntNet</span>
+        }
         <h3 class="plant-name">
           {{ analysisResult?.planta ?? analysisResult?.fichaPlanta?.nombreCientifico ?? 'No identificada' }}
         </h3>
         <span class="plant-scientific">
           {{ analysisResult?.fichaPlanta?.nombreCientifico ?? 'Nombre científico no disponible' }}
         </span>
+        @if (analysisResult?.diagnosticoVisual) {
+          <span class="plant-diagnosis">{{ analysisResult.diagnosticoVisual }}</span>
+        }
       </div>
       <div class="stats-grid">
         <div class="stat-box stat-full">

@@ -60,6 +60,7 @@ export class CreatePlant implements OnDestroy {
 
   readonly isDragging = signal(false);
   readonly isAnalyzing = signal(false);
+  readonly analysisIsRegenerating = signal(false);
   readonly analysisElapsedSeconds = signal(0);
   readonly analysisDurationSeconds = signal<number | null>(null);
   readonly analysisError = signal<string | null>(null);
@@ -504,6 +505,7 @@ export class CreatePlant implements OnDestroy {
       return;
     }
     this.isAnalyzing.set(true);
+    this.analysisIsRegenerating.set(detailed);
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
@@ -519,7 +521,7 @@ export class CreatePlant implements OnDestroy {
     }, 1000);
 
     const analysis = detailed
-      ? this.plantIdentificationService.reidentify(photo, suggestedName)
+      ? this.plantIdentificationService.reidentify(photo)
       : this.plantIdentificationService.analyze(photo, suggestedName);
 
     this.analysisSubscription = analysis.subscribe({
@@ -529,13 +531,16 @@ export class CreatePlant implements OnDestroy {
           Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1),),
         );
         this.stopAnalysisTimer();
-        this.analysisResult.set(result);
+        const displayedResult = detailed
+          ? this.mergePlantNetResult(this.analysisResult(), result)
+          : result;
+        this.analysisResult.set(displayedResult);
         this.revision.set(true);
         this.identificationMethod.set('ai');
-        this.commonName = result.planta ?? '';
+        this.commonName = displayedResult.planta ?? '';
         this.scientificName =
-          result.fichaPlanta.nombreCientifico ?? '';
-        this.identificationHint.set(result.planta ?? '');
+          displayedResult.fichaPlanta.nombreCientifico ?? '';
+        this.identificationHint.set(displayedResult.planta ?? '');
         this.isAnalyzing.set(false);
         this.goTo(this.stepConfig().values.review);
       },
@@ -543,9 +548,45 @@ export class CreatePlant implements OnDestroy {
         this.analysisSubscription = undefined;
         this.stopAnalysisTimer();
         this.isAnalyzing.set(false);
+        this.analysisIsRegenerating.set(false);
         this.analysisError.set(this.getAnalysisErrorMessage(error));
       },
     });
+  }
+
+  private mergePlantNetResult(
+    previous: PlantIdentificationResponse | null,
+    plantNet: PlantIdentificationResponse,
+  ): PlantIdentificationResponse {
+    if (!previous) {
+      return plantNet;
+    }
+
+    const didNotIdentify = plantNet.planta?.toLocaleLowerCase() === 'indeterminada';
+    return {
+      ...plantNet,
+      planta: didNotIdentify ? previous.planta : plantNet.planta,
+      confianza: didNotIdentify ? previous.confianza : plantNet.confianza,
+      habito: plantNet.habito ?? previous.habito,
+      advertencias: plantNet.advertencias.length > 0
+        ? plantNet.advertencias
+        : previous.advertencias,
+      diagnosticoVisual: plantNet.diagnosticoVisual,
+      fichaPlanta: {
+        ...previous.fichaPlanta,
+        ...plantNet.fichaPlanta,
+        nombreCientifico: didNotIdentify
+          ? previous.fichaPlanta.nombreCientifico
+          : plantNet.fichaPlanta.nombreCientifico ?? previous.fichaPlanta.nombreCientifico,
+        tipoPlanta: plantNet.fichaPlanta.tipoPlanta ?? previous.fichaPlanta.tipoPlanta,
+        demandaAgua: plantNet.fichaPlanta.demandaAgua === 'desconocida'
+          ? previous.fichaPlanta.demandaAgua
+          : plantNet.fichaPlanta.demandaAgua,
+        luzRecomendada: plantNet.fichaPlanta.luzRecomendada ?? previous.fichaPlanta.luzRecomendada,
+        sustratoRecomendado: plantNet.fichaPlanta.sustratoRecomendado ?? previous.fichaPlanta.sustratoRecomendado,
+        criterioRiego: plantNet.fichaPlanta.criterioRiego ?? previous.fichaPlanta.criterioRiego,
+      },
+    };
   }
 
   cancelAnalysis(): void {
@@ -553,6 +594,7 @@ export class CreatePlant implements OnDestroy {
     this.analysisSubscription = undefined;
     this.stopAnalysisTimer();
     this.isAnalyzing.set(false);
+    this.analysisIsRegenerating.set(false);
     this.analysisElapsedSeconds.set(0);
   }
 
