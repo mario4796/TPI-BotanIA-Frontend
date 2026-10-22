@@ -23,6 +23,7 @@ export class NotificationStore {
 
   constructor() {
     this.loadNotifications();
+    console.log(this.items());
   }
 
   // --- Lógica de Interfaz ---

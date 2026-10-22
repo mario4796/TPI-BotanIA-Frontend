@@ -15,8 +15,7 @@ export class SeedlingSheet {
   // Inputs de datos
   readonly seedlingInput = input.required<SeedlingSheetData>();
   
-  // NUEVO INPUT: Calendario semanal (igual que en ficha planta)
-  readonly calendario = input<CalendarioItemDto[]>([]); 
+ readonly calendario = computed(() => this.seedlingInput().calendario || []);
 
   // Inputs de estado
   readonly isTransplanting = input(false);

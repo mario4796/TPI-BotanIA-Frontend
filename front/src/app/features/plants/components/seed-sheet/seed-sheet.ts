@@ -14,8 +14,7 @@ export type { SeedSheetData, CalendarioItemDto };
 export class SeedSheet {
   readonly semillaInput = input.required<SeedSheetData>();
   
-  // NUEVO: Input para el calendario
-  readonly calendario = input<CalendarioItemDto[]>([]);
+  readonly calendario = computed(() => this.semillaInput().calendario || []);
 
   readonly wateringConfirmed = output<void>();
   readonly sprouted = output<void>();

@@ -81,13 +81,7 @@ export interface PlantSheetData {
   humedad: { actual: number | null; rangoOptimo: string };
   proximaFertilizacion: string;
   recomendaciones: { title: string; description: string }[];
-  calendario: {
-    id: string;
-    dia: string;
-    tarea: string;
-    colorTexto: string;
-    esHoy?: boolean;
-  }[];
+  calendario: CalendarioItemDto[]; 
 }
 
 export interface SeedSheetData {
@@ -103,6 +97,7 @@ export interface SeedSheetData {
   cantidad: number;
   environment?: PlantEnvironment;
   potType?: string;
+  calendario: CalendarioItemDto[]; 
 }
 
 export interface SeedlingSheetData {
@@ -110,11 +105,12 @@ export interface SeedlingSheetData {
   name: string;
   scientificName: string | null;
   location: string;
-  sproutDate: string; // Formato 'YYYY-MM-DD' o Date
+  sproutDate: string; 
   image: string | null;
   moisture: number | null;
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
   completedMilestones: SeedlingMilestone[];
+  calendario: CalendarioItemDto[]; 
 }
 export interface CalendarioItemDto {
   id: string;

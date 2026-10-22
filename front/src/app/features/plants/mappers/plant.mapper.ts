@@ -102,7 +102,7 @@ export function toPlantSheet(dto: PlantSheetDto): PlantSheetData {
 }
 
 export function toSeedSheet(dto: SeedSheetDto): SeedSheetData {
-  const { imageUrl, environment, potType, ...rest } = dto;
+  const { imageUrl, environment, potType, calendario, ...rest } = dto;
   const image = imageUrl?.trim();
   return {
     ...rest,
@@ -112,11 +112,12 @@ export function toSeedSheet(dto: SeedSheetDto): SeedSheetData {
         : '/plants/seedling.png',
     environment: pickOneOf(environment, ENVIRONMENTS),
     potType: potType ?? undefined,
+    calendario: calendario ?? [], // <-- Fallback seguro
   };
 }
 
 export function toSeedlingSheet(dto: SeedlingSheetDto): SeedlingSheetData {
-  const { imageUrl, completedMilestones, ...rest } = dto;
+  const { imageUrl, completedMilestones, calendario, ...rest } = dto;
   const image = imageUrl?.trim();
   return {
     ...rest,
@@ -125,6 +126,7 @@ export function toSeedlingSheet(dto: SeedlingSheetDto): SeedlingSheetData {
         ? toPlantImageUrl(image)
         : '/plants/seedling.png',
     completedMilestones: completedMilestones ?? [],
+    calendario: calendario ?? [], // <-- Fallback seguro
   };
 }
 
