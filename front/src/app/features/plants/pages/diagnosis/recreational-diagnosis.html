@@ -183,7 +183,7 @@
             }
           </div>
           <span class="result-kicker">Identificación orientativa</span>
-          <h2>{{ result.planta ?? 'Planta no identificada' }}</h2>
+          <h2>{{ displayPlantName(result.planta) }}</h2>
           @if (result.fichaPlanta.nombreCientifico) {
           <p class="scientific-name">{{ result.fichaPlanta.nombreCientifico }}</p>
           }

@@ -165,7 +165,7 @@
                 @for (photo of photoTimeline(); track photo.id) {
                   <li class="photo-timeline-item">
                     <img [src]="photo.url" [alt]="photo.altText">
-                    <div>
+                    <div class="photo-timeline-content">
                       <strong>{{ photoKindLabel(photo.kind) }}</strong>
                       <time [attr.datetime]="photo.capturedAt">{{ photo.capturedAt | date:'medium' }}</time>
                       <span class="photo-health-status"

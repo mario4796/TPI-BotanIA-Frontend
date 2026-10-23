@@ -302,7 +302,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: 16px;
+  padding: 16px 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -349,10 +349,15 @@
   gap: 4px;
 }
 
+.photo-timeline-content {
+  flex: 1;
+}
+
 .photo-timeline-actions {
   display: flex;
   flex-direction: row !important;
   gap: 6px !important;
+  margin-top: auto;
 }
 
 .photo-action-button {
