@@ -18,7 +18,10 @@ import { environment } from '../../../../environments/environment';
 
 const HEALTH_STATUSES: readonly PlantHealthStatus[] = [
   'Saludable',
+  'Recuperándose',
+  'Estable',
   'Atender',
+  'Empeorando',
   'Crítico',
   'Sin diagnóstico',
 ];
@@ -33,9 +36,19 @@ const ENVIRONMENTS: readonly PlantEnvironment[] = ['indoor', 'outdoor', 'covered
 const DEFAULT_PLANT_IMAGE = '/plants/potted-plant.png';
 
 const ESTADO_COLOR: Record<string, string> = {
-  healthy: 'green',
+  healthy: 'lime',
+  saludable: 'lime',
+  recovering: 'lime',
+  'recuperándose': 'lime',
+  stable: 'gray',
+  estable: 'gray',
   thirsty: 'amber',
-  sick: 'red',
+  atender: 'amber',
+  worsening: 'amber',
+  empeorando: 'amber',
+  sick: 'alert',
+  critical: 'alert',
+  'crítico': 'alert',
 };
 
 function mockedRecommendations(dto: PlantSheetDto): PlantSheetData['recomendaciones'] {

@@ -37,16 +37,8 @@ export const plantsRoutes: Routes = [
   },
   {
     path: 'plantas/:id/plan-rescate',
-    title: 'BotanIA · Plan de Sanación',
-    data: {
-      breadcrumb: [
-        { label: 'Mis plantas', routerLink: '/plantas' },
-        { label: 'Planta', routerLink: '/ficha/jazmin-chino' },
-        { label: 'Plan de rescate' },
-      ],
-    },
-    loadComponent: () =>
-      import('./pages/emergency-plan/emergency-plan').then((m) => m.EmergencyPlan),
+    redirectTo: '/ficha/:id',
+    pathMatch: 'full',
   },
   {
     path: 'plantas/:id/historial',

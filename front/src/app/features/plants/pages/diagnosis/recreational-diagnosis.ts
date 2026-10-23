@@ -43,6 +43,10 @@ export class RecreationalDiagnosis implements OnDestroy {
   readonly analysisElapsedSeconds = signal(0);
   readonly analysisDurationSeconds = signal<number | null>(null);
 
+  displayPlantName(name: string | null): string {
+    return name?.replace(/\s*\(posiblemente\)\s*$/i, '').trim() || 'Planta no identificada';
+  }
+
   // Estado de la cámara integrada.
   readonly activeCamera = signal(false);
 
