@@ -204,6 +204,162 @@
   font-size: 13px;
   line-height: 1.4;
 }
+.edit-label {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.editable-care-field {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+.editable-care-field:focus {
+  outline: 2px solid color-mix(in srgb, var(--focus-ring) 45%, transparent);
+  border-color: var(--focus-ring);
+}
+.plant-name-input {
+  font-size: 24px;
+  font-weight: 700;
+}
+.scientific-name-input {
+  font-size: 14px;
+  font-style: italic;
+}
+.identification-caution {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--amber) 10%, var(--surface));
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.better-photo-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.better-photo-button .material-symbols-outlined {
+  font-size: 18px;
+}
+.photo-guidance {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--amber) 42%, var(--line));
+  border-radius: 14px;
+  background:
+    linear-gradient(120deg,
+      color-mix(in srgb, var(--amber) 13%, var(--surface)) 0%,
+      color-mix(in srgb, var(--surface-soft) 72%, var(--surface)) 100%);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--amber) 9%, transparent);
+}
+.photo-guidance-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--amber) 32%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--amber) 17%, var(--surface));
+  color: var(--amber);
+}
+.photo-guidance-icon .material-symbols-outlined {
+  font-size: 25px;
+}
+.photo-guidance-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.photo-guidance-eyebrow {
+  color: var(--amber);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.photo-guidance h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.photo-guidance p {
+  margin: 0 0 4px;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.photo-guidance .better-photo-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--amber) 16%, var(--surface));
+  color: var(--text);
+  font-size: 13px;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.photo-guidance .better-photo-button:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--amber) 24%, var(--surface));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--amber) 15%, transparent);
+}
+.photo-guidance .better-photo-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--amber) 55%, transparent);
+  outline-offset: 2px;
+}
+.photo-guidance .button-arrow {
+  margin-left: 2px;
+  font-size: 17px;
+}
+.warnings-editor {
+  min-height: 76px;
+  resize: vertical;
+}
+.species-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.species-confirmation input {
+  margin-top: 3px;
+  accent-color: var(--lime);
+}
 
 /* Grilla de estadísticas */
 .stats-grid {

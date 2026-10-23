@@ -1,7 +1,37 @@
+import type { PlantIdentificationResponse } from './plant-identification.model';
+
 export type LifecycleStage = 'seed' | 'seedling' | 'juvenile' | 'mature';
 export type PlantEnvironment = 'indoor' | 'outdoor' | 'covered';
 export type PlantCategory = 'Vegetales' | 'Aromáticas' | 'Suculentas' | 'Flores' | 'Otras';
-export type PlantHealthStatus = 'Saludable' | 'Atender' | 'Crítico' | 'Sin diagnóstico';
+export type PlantHealthStatus =
+  | 'Saludable'
+  | 'Recuperándose'
+  | 'Estable'
+  | 'Atender'
+  | 'Empeorando'
+  | 'Crítico'
+  | 'Sin diagnóstico';
+
+export interface PlantComparisonDiagnosis {
+  healthStatus:
+    | 'healthy'
+    | 'recovering'
+    | 'stable'
+    | 'mild_stress'
+    | 'worsening'
+    | 'critical'
+    | 'unknown';
+  confidence: number;
+  summary: string;
+  visibleChanges: string[];
+  possibleIssues: string[];
+  recommendations: string[];
+  assessedAt: string;
+  referencePhotoStorageKey: string;
+  referencePhotoKind: 'profile' | 'diagnosis';
+  referencePhotoCapturedAt: string;
+  currentPhotoStorageKey: string;
+}
 
 export interface Plant {
   id: string;
@@ -27,10 +57,11 @@ export type CreatePlantRequest = Omit<
 > & {
   commonName: string;
   scientificName: string;
-  category?: PlantCategory;
+  category?: string;
   locationName: string;
   imageUrl?: string;
   imageFile?: File;
+  identificationResult?: PlantIdentificationResponse;
 };
 
 export type UpdatePlantRequest = Partial<CreatePlantRequest>;

@@ -86,7 +86,7 @@
 @if (isAnalyzing()) {
 <app-analysis-loading-modal [title]="analysisIsRegenerating() ? 'Regenerando ficha' : 'Analizando tu planta'"
   [description]="analysisIsRegenerating()
-    ? 'Pl@ntNet está comparando la imagen para verificar la especie.'
+    ? 'Pl@ntNet está comparando la imagen y LM Studio completará los cuidados faltantes si puede.'
     : 'LM Studio analiza la imagen; si no logra identificarla, Pl@ntNet la verifica.'"
   [elapsedSeconds]="analysisElapsedSeconds()" [cancelable]="true" (cancelled)="cancelAnalysis()" />
 }
@@ -340,7 +340,12 @@
               [analysisDurationSeconds]="analysisDurationSeconds()" [plantName]="identificationHint()"
               [isAnalyzing]="isAnalyzing()" [wasRegenerated]="analysisIsRegenerating()"
               [analysisError]="analysisError()" [stepNumber]="3"
+              [requiresSpeciesConfirmation]="analysisResult() !== null && analysisResult()?.confianza !== 'alta'"
+              [speciesConfirmed]="speciesConfirmed()"
               (continuar)="goTo(stepConfig().values.env)" (nameChanged)="identificationHint.set($event)"
+              (resultChanged)="onIdentificationResultChange($event)"
+              (speciesConfirmedChange)="speciesConfirmed.set($event)"
+              (requestBetterPhoto)="goTo(stepConfig().values.ident)"
               (regenerate)="onRegenerateWithAi($event)"></app-provisional-sheet>
           </div>
           <div class="step-actions">

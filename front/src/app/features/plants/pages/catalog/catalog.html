@@ -45,6 +45,9 @@
     <button type="button" (click)="loadPlants()">Reintentar</button>
   </div>
 } @else if (filteredPlants().length) {
+  @if (deleteError()) {
+    <p class="catalog-action-error" role="alert">No se pudo eliminar la planta del catálogo. Intentá de nuevo.</p>
+  }
   <section class="plant-grid" aria-label="Plantas registradas">
     @for (plant of filteredPlants(); track plant.id; let i = $index) {
       <article class="plant-card">
@@ -83,10 +86,22 @@
               <span>PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
             </div>
           </div>
-          <a class="details-action" [routerLink]="['/ficha', plant.id]"
-            >Ver detalles
-            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
-          >
+          <div class="plant-card-actions">
+            <a class="details-action" [routerLink]="['/ficha', plant.id]"
+              >Ver detalles
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
+            >
+            <button
+              class="delete-plant-button"
+              type="button"
+              [disabled]="deletingPlantId() === plant.id"
+              [attr.aria-label]="'Eliminar ' + plant.name + ' del catálogo'"
+              (click)="deletePlant(plant)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              {{ deletingPlantId() === plant.id ? 'Quitando...' : 'Eliminar' }}
+            </button>
+          </div>
         </div>
       </article>
     }

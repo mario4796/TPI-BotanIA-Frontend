@@ -17,6 +17,11 @@ export class ProvisionalSheet {
   @Input() analysisError: string | null = null;
   @Input() stepNumber = 3;
   @Output() continuar = new EventEmitter<void>();
+  @Output() resultChanged = new EventEmitter<PlantIdentificationResponse>();
+  @Input() requiresSpeciesConfirmation = false;
+  @Input() speciesConfirmed = false;
+  @Output() speciesConfirmedChange = new EventEmitter<boolean>();
+  @Output() requestBetterPhoto = new EventEmitter<void>();
   @Output() nameChanged = new EventEmitter<string>();
   @Output() regenerate = new EventEmitter<string>();
 
@@ -42,6 +47,69 @@ export class ProvisionalSheet {
 
   onRegenerate(): void {
     this.regenerate.emit(this.plantName);
+  }
+
+  updatePlantName(event: Event): void {
+    this.updateResult((result) => ({
+      ...result,
+      planta: (event.target as HTMLInputElement).value,
+    }));
+  }
+
+  updateScientificName(event: Event): void {
+    this.updateResult((result) => ({
+      ...result,
+      fichaPlanta: {
+        ...result.fichaPlanta,
+        nombreCientifico: (event.target as HTMLInputElement).value || null,
+      },
+    }));
+  }
+
+  updateCareField(
+    event: Event,
+    field: 'tipoPlanta' | 'luzRecomendada' | 'sustratoRecomendado' | 'criterioRiego',
+  ): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.updateResult((result) => ({
+      ...result,
+      fichaPlanta: {
+        ...result.fichaPlanta,
+        [field]: value || null,
+      },
+    }));
+  }
+
+  updateWaterDemand(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as PlantIdentificationResponse['fichaPlanta']['demandaAgua'];
+    this.updateResult((result) => ({
+      ...result,
+      fichaPlanta: { ...result.fichaPlanta, demandaAgua: value },
+    }));
+  }
+
+  updateWarnings(event: Event): void {
+    const advertencias = (event.target as HTMLTextAreaElement).value
+      .split('\n')
+      .map((warning) => warning.trim())
+      .filter(Boolean);
+    this.updateResult((result) => ({ ...result, advertencias }));
+  }
+
+  onSpeciesConfirmationChange(event: Event): void {
+    this.speciesConfirmedChange.emit((event.target as HTMLInputElement).checked);
+  }
+
+  onRequestBetterPhoto(): void {
+    this.requestBetterPhoto.emit();
+  }
+
+  private updateResult(
+    update: (result: PlantIdentificationResponse) => PlantIdentificationResponse,
+  ): void {
+    if (this.analysisResult) {
+      this.resultChanged.emit(update(this.analysisResult));
+    }
   }
 }
 

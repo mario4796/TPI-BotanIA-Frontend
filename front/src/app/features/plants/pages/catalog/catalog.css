@@ -51,8 +51,13 @@
 .plant-readings span { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; letter-spacing: 0.5px; }
 .plant-readings strong { display: block; margin-top: 5px; color: var(--cyan); font-size: 28px; line-height: 1.2; font-weight: 500; }
 .plant-readings > div:last-child strong { color: var(--text-soft); font-size: 14px; }
-.details-action { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; border-radius: 7px; background: var(--surface-strong); color: var(--text-soft); font-size: 12px; font-weight: 500; text-decoration: none; }
+.plant-card-actions { display: flex; gap: 8px; }
+.details-action { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; min-height: 34px; border-radius: 7px; background: var(--surface-strong); color: var(--text-soft); font-size: 12px; font-weight: 500; text-decoration: none; }
 .details-action .material-symbols-outlined { font-size: 16px; }
+.delete-plant-button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line)); border-radius: 7px; background: var(--surface); color: var(--danger); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.delete-plant-button .material-symbols-outlined { font-size: 16px; }
+.delete-plant-button:disabled { cursor: wait; opacity: 0.6; }
+.catalog-action-error { padding: 10px 14px; border-radius: 8px; background: var(--danger-surface); color: var(--danger); font-size: 13px; }
 .empty-state { padding: 36px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: center; font-size: 13px; }
 @media (max-width: 1050px) { .plant-grid { grid-template-columns: 1fr; } .catalog-toolbar { flex-wrap: wrap; } .category-tabs { order: 3; flex-basis: 100%; } }
 @media (max-width: 768px) { .plant-card { align-items: stretch; flex-direction: column; } .plant-photo { width: 100%; height: 180px; flex-basis: auto; } .plant-card-body { min-height: 0; } .page-header h1 { font-size: 29px; } }

@@ -65,6 +65,7 @@ export class CreatePlant implements OnDestroy {
   readonly analysisDurationSeconds = signal<number | null>(null);
   readonly analysisError = signal<string | null>(null);
   readonly analysisResult = signal<PlantIdentificationResponse | null>(null);
+  readonly speciesConfirmed = signal(false);
   readonly identificationHint = signal('');
 
   readonly aiSelectedFile = signal<File | null>(null);
@@ -535,6 +536,7 @@ export class CreatePlant implements OnDestroy {
           ? this.mergePlantNetResult(this.analysisResult(), result)
           : result;
         this.analysisResult.set(displayedResult);
+        this.speciesConfirmed.set(false);
         this.revision.set(true);
         this.identificationMethod.set('ai');
         this.commonName = displayedResult.planta ?? '';
@@ -568,10 +570,8 @@ export class CreatePlant implements OnDestroy {
       planta: didNotIdentify ? previous.planta : plantNet.planta,
       confianza: didNotIdentify ? previous.confianza : plantNet.confianza,
       habito: plantNet.habito ?? previous.habito,
-      advertencias: plantNet.advertencias.length > 0
-        ? plantNet.advertencias
-        : previous.advertencias,
-      diagnosticoVisual: plantNet.diagnosticoVisual,
+      advertencias: [...new Set([...previous.advertencias, ...plantNet.advertencias])],
+      diagnosticoVisual: plantNet.diagnosticoVisual ?? previous.diagnosticoVisual,
       fichaPlanta: {
         ...previous.fichaPlanta,
         ...plantNet.fichaPlanta,
@@ -587,6 +587,21 @@ export class CreatePlant implements OnDestroy {
         criterioRiego: plantNet.fichaPlanta.criterioRiego ?? previous.fichaPlanta.criterioRiego,
       },
     };
+  }
+
+  onIdentificationResultChange(result: PlantIdentificationResponse): void {
+    const previous = this.analysisResult();
+    if (
+      previous?.planta !== result.planta ||
+      previous.fichaPlanta.nombreCientifico !== result.fichaPlanta.nombreCientifico
+    ) {
+      this.speciesConfirmed.set(false);
+    }
+
+    this.analysisResult.set(result);
+    this.commonName = result.planta ?? '';
+    this.scientificName = result.fichaPlanta.nombreCientifico ?? '';
+    this.identificationHint.set(result.planta ?? '');
   }
 
   cancelAnalysis(): void {
@@ -655,6 +670,7 @@ export class CreatePlant implements OnDestroy {
       potType: this.cultivation(),
       acquiredAt: this.date || undefined,
       notes: this.notes.trim() || undefined,
+      category: this.analysisResult()?.fichaPlanta.tipoPlanta ?? undefined,
       commonName:
         this.commonName.trim() ||
         this.customName.trim() ||
@@ -665,6 +681,10 @@ export class CreatePlant implements OnDestroy {
         this.aiSelectedFile() ??
         this.manualSelectedFile() ??
         undefined,
+      identificationResult:
+        this.identificationMethod() === 'ai'
+          ? this.analysisResult() ?? undefined
+          : undefined,
     };
     this.plantService.createPlant(request).subscribe({
       next: (plant) => this.completeCreate(plant.id),
@@ -707,6 +727,7 @@ export class CreatePlant implements OnDestroy {
     this.manualPreviewUrl.set(null);
     this.createdId.set(null);
     this.analysisResult.set(null);
+    this.speciesConfirmed.set(false);
     this.identificationHint.set('');
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);

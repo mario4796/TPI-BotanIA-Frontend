@@ -26,6 +26,26 @@
       <div class="card-image-container">
         <img [src]="photoPreview ?? '/plants/jazmin.png'" [alt]="analysisResult?.planta ?? 'Vista previa de la planta'">
       </div>
+      @if (requiresSpeciesConfirmation) {
+        <section class="photo-guidance" aria-labelledby="photo-guidance-title">
+          <div class="photo-guidance-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">center_focus_weak</span>
+          </div>
+          <div class="photo-guidance-content">
+            <span class="photo-guidance-eyebrow">IDENTIFICACIÓN POCO SEGURA</span>
+            <h3 id="photo-guidance-title">¿Podés sacar una foto mejor?</h3>
+            <p>
+              Acercate a las hojas y al tallo, buscá buena luz y evitá que otros objetos tapen la planta.
+              Una foto más clara puede ayudar a identificarla.
+            </p>
+            <button type="button" class="better-photo-button" (click)="onRequestBetterPhoto()">
+              <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+              Cambiar foto y volver a analizar
+              <span class="material-symbols-outlined button-arrow" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </section>
+      }
       <div class="form-group">
         <label class="form-label">Nombre de la planta <span class="text-muted text-s">(opcional)</span></label>
         <input type="text" class="input-control"
@@ -59,36 +79,48 @@
       </div>
       <div class="plant-header">
         @if (wasRegenerated) {
-          <span class="identification-source">Resultado de Pl@ntNet</span>
+          <span class="identification-source">Identificación: Pl@ntNet · Cuidados faltantes consultados a LM Studio</span>
         }
-        <h3 class="plant-name">
-          {{ analysisResult?.planta ?? analysisResult?.fichaPlanta?.nombreCientifico ?? 'No identificada' }}
-        </h3>
-        <span class="plant-scientific">
-          {{ analysisResult?.fichaPlanta?.nombreCientifico ?? 'Nombre científico no disponible' }}
-        </span>
+        <label class="edit-label" for="identifiedCommonName">Nombre común identificado</label>
+        <input id="identifiedCommonName" class="editable-care-field plant-name-input"
+          [value]="analysisResult?.planta ?? ''" maxlength="200"
+          (input)="updatePlantName($event)">
+        <label class="edit-label" for="identifiedScientificName">Nombre científico (podés corregirlo)</label>
+        <input id="identifiedScientificName" class="editable-care-field scientific-name-input"
+          [value]="analysisResult?.fichaPlanta?.nombreCientifico ?? ''" maxlength="200"
+          (input)="updateScientificName($event)">
         @if (analysisResult?.diagnosticoVisual) {
           <span class="plant-diagnosis">{{ analysisResult.diagnosticoVisual }}</span>
         }
       </div>
+      @if (requiresSpeciesConfirmation) {
+        <div class="identification-caution" role="note">
+          La identificación es tentativa. Revisá el nombre de la especie antes de confiar en los cuidados sugeridos.
+        </div>
+      }
       <div class="stats-grid">
         <div class="stat-box stat-full">
-          <span class="stat-label">TIPO DE PLANTA</span>
-          <span class="stat-value text-cyan">
-            {{ analysisResult ? (analysisResult.fichaPlanta.tipoPlanta ?? 'No disponible') : 'Arbusto trepador / Flor de
-            interior y balcón' }}
-          </span>
+          <label class="stat-label" for="carePlantType">TIPO DE PLANTA</label>
+          <input id="carePlantType" class="editable-care-field text-cyan"
+            [value]="analysisResult?.fichaPlanta?.tipoPlanta ?? ''"
+            placeholder="Sin datos; podés completarlo"
+            (input)="updateCareField($event, 'tipoPlanta')">
         </div>
         <div class="stat-box">
-          <span class="stat-label">DEMANDA DE AGUA</span>
-          <span class="stat-value text-amber">
-            {{ analysisResult?.fichaPlanta?.demandaAgua ?? 'Media' }}
-          </span>
+          <label class="stat-label" for="careWaterDemand">DEMANDA DE AGUA</label>
+          <select id="careWaterDemand" class="editable-care-field text-amber"
+            [value]="analysisResult?.fichaPlanta?.demandaAgua ?? 'desconocida'"
+            (change)="updateWaterDemand($event)">
+            <option value="desconocida">Desconocida</option>
+            <option value="baja">Baja</option>
+            <option value="media">Media</option>
+            <option value="alta">Alta</option>
+          </select>
         </div>
         <div class="stat-box">
           <span class="stat-label">CERTEZA DE IDENT.</span>
           <span class="stat-value text-lime">
-            {{ analysisResult?.confianza ?? 'Alta' }}
+            {{ analysisResult?.confianza ?? 'No evaluada' }}
           </span>
         </div>
       </div>
@@ -98,48 +130,49 @@
         </div>
         <div class="care-list">
           <div class="care-item">
-            <span class="care-item-title">Luz</span>
-            <span class="care-item-desc">
-              {{ analysisResult ? (analysisResult.fichaPlanta.luzRecomendada ?? 'No disponible') : 'Luz solar directa o
-              muy brillante indirecta (mínimo 4-6 horas diarias).' }}
-            </span>
+            <label class="care-item-title" for="careLight">Luz (editable)</label>
+            <input id="careLight" class="editable-care-field"
+              [value]="analysisResult?.fichaPlanta?.luzRecomendada ?? ''"
+              placeholder="Sin datos; podés completarlo"
+              (input)="updateCareField($event, 'luzRecomendada')">
           </div>
           <div class="care-item">
-            <span class="care-item-title">Sustrato</span>
-            <span class="care-item-desc">
-              {{ analysisResult ? (analysisResult.fichaPlanta.sustratoRecomendado ?? 'No disponible') : 'Sustrato
-              liviano, rico en materia orgánica y con excelente drenaje en maceta.' }}
-            </span>
+            <label class="care-item-title" for="careSubstrate">Sustrato (editable)</label>
+            <input id="careSubstrate" class="editable-care-field"
+              [value]="analysisResult?.fichaPlanta?.sustratoRecomendado ?? ''"
+              placeholder="Sin datos; podés completarlo"
+              (input)="updateCareField($event, 'sustratoRecomendado')">
           </div>
           <div class="care-item">
-            <span class="care-item-title">Criterio de riego</span>
-            <span class="care-item-desc">
-              {{ analysisResult ? (analysisResult.fichaPlanta.criterioRiego ?? 'Comprobar la humedad del sustrato antes
-              de regar.') : 'Comprobar la humedad del sustrato antes de regar (regar cuando los primeros 3 cm se sientan
-              secos).' }}
-            </span>
+            <label class="care-item-title" for="careWatering">Criterio de riego (editable)</label>
+            <input id="careWatering" class="editable-care-field"
+              [value]="analysisResult?.fichaPlanta?.criterioRiego ?? ''"
+              placeholder="Sin datos; podés completarlo"
+              (input)="updateCareField($event, 'criterioRiego')">
           </div>
         </div>
       </div>
       <div class="warnings-section">
         <span class="section-label">ADVERTENCIAS</span>
-        <ul class="warnings-list">
-          @if (analysisResult) {
-          @for (warning of analysisResult.advertencias; track $index) {
-          <li>{{ warning }}</li>
-          } @empty {
-          <li>Sin advertencias para mostrar.</li>
-          }
-          } @else {
-          <li>Evitar el encharcamiento prolongado para prevenir la pudrición radicular.</li>
-          <li>Proteger de heladas intensas y corrientes de aire frío directo.</li>
-          }
-        </ul>
+        <textarea id="careWarnings" class="editable-care-field warnings-editor"
+          aria-label="Advertencias, una por línea"
+          [value]="analysisResult?.advertencias?.join('\n') ?? ''"
+          placeholder="No se informaron advertencias. Podés agregar una por línea."
+          (input)="updateWarnings($event)"></textarea>
+        <p class="form-hint">Que no haya advertencias no confirma que la planta esté libre de riesgos.</p>
       </div>
 
+      @if (requiresSpeciesConfirmation) {
+        <label class="species-confirmation">
+          <input type="checkbox" [checked]="speciesConfirmed"
+            (change)="onSpeciesConfirmationChange($event)">
+          Confirmo que revisé el nombre de la especie; si no coincide, lo corregí.
+        </label>
+      }
       <div class="action-container mt-auto">
         <div>
-          <button type="button" class="btn btn-primary btn-full" (click)="onContinuar()">
+          <button type="button" class="btn btn-primary btn-full"
+            [disabled]="requiresSpeciesConfirmation && !speciesConfirmed" (click)="onContinuar()">
             <span>Continuar</span>
             <span class="material-symbols-outlined">arrow_forward</span>
           </button>

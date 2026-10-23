@@ -23,12 +23,31 @@ import {
   CreateSeedRequest,
   Plant,
   PlantCatalogItem,
+  PlantComparisonDiagnosis,
   PlantRegistrationView,
   SeedlingMilestone,
   PlantSheetData,
   SeedSheetData,
   SeedlingSheetData,
 } from '../models/plant.model';
+
+export interface PlantPhotoTimelineEntry {
+  id: string;
+  url: string;
+  kind: string;
+  altText: string;
+  capturedAt: string;
+  healthStatus:
+    | 'healthy'
+    | 'recovering'
+    | 'stable'
+    | 'mild_stress'
+    | 'worsening'
+    | 'critical'
+    | 'unknown'
+    | null;
+  healthSummary: string | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class PlantApiService {
@@ -40,6 +59,10 @@ export class PlantApiService {
     return this.http
       .get<PlantCatalogItemDto[]>(this.baseUrl)
       .pipe(map((items) => items.map(toCatalogItem)));
+  }
+
+  deletePlant(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${encodeURIComponent(id)}`);
   }
 
   getSheetById(id: string): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
@@ -87,7 +110,7 @@ export class PlantApiService {
       name: request.name,
       commonName: request.commonName,
       scientificName: request.scientificName,
-      category: request.category ?? 'Otras',
+      category: request.category,
       lifecycleStage: request.lifecycleStage,
       environment: request.environment,
       potType: request.potType,
@@ -104,6 +127,9 @@ export class PlantApiService {
     }
     if (request.imageFile) {
       formData.append('photo', request.imageFile);
+    }
+    if (request.identificationResult) {
+      formData.append('identificationResult', JSON.stringify(request.identificationResult));
     }
 
     return this.http.post<CreatedPlantDto>(this.baseUrl, formData).pipe(
@@ -128,6 +154,65 @@ export class PlantApiService {
 
   createSeed(request: CreateSeedRequest): Observable<SeedSheetData> {
     return this.http.post<SeedSheetDto>(`${this.baseUrl}/seeds`, request).pipe(map(toSeedSheet));
+  }
+
+  diagnosePlantByPhotoComparison(id: string, photo: File): Observable<PlantComparisonDiagnosis> {
+    const formData = new FormData();
+    formData.append('photo', photo);
+    return this.http.post<PlantComparisonDiagnosis>(
+      `${this.baseUrl}/${encodeURIComponent(id)}/diagnosis`,
+      formData,
+    );
+  }
+
+  getPlantPhotoUrl(storageKey: string): string {
+    return `${this.baseUrl}/photos/${encodeURIComponent(storageKey)}`;
+  }
+
+  getPlantPhotoTimeline(id: string): Observable<PlantPhotoTimelineEntry[]> {
+    return this.http
+      .get<{
+        photos: {
+          id: string;
+          storageKey: string;
+          kind: string;
+          altText: string | null;
+          capturedAt: string;
+          healthStatus: PlantPhotoTimelineEntry['healthStatus'];
+          healthSummary: string | null;
+        }[];
+      }>(
+        `${this.baseUrl}/${encodeURIComponent(id)}/detail`,
+      )
+      .pipe(
+        map(({ photos }) =>
+          photos
+            .slice()
+            .reverse()
+            .map((photo) => ({
+              id: photo.id,
+              url: this.getPlantPhotoUrl(photo.storageKey),
+              kind: photo.kind,
+              altText: photo.altText ?? 'Foto de seguimiento de la planta',
+              capturedAt: photo.capturedAt,
+              healthStatus: photo.healthStatus,
+              healthSummary: photo.healthSummary,
+            })),
+        ),
+      );
+  }
+
+  archivePlantPhoto(plantId: string, photoId: string): Observable<void> {
+    return this.http.patch<void>(
+      `${this.baseUrl}/${encodeURIComponent(plantId)}/photos/${encodeURIComponent(photoId)}/archive`,
+      null,
+    );
+  }
+
+  deletePlantPhoto(plantId: string, photoId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${this.baseUrl}/${encodeURIComponent(plantId)}/photos/${encodeURIComponent(photoId)}`,
+    );
   }
 
   convertSeedToPlant(id: string): Observable<PlantCatalogItem> {
