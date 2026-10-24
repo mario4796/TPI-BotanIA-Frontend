@@ -21,6 +21,9 @@ export interface RegisterRequest {
   displayName: string;
   // timeZone puede ser opcional si el backend inserta el valor por defecto de la BD[cite: 3]
   timeZone?: string;
+  locationName: string;
+  provinceId: string;
+  localityId: string;
 }
 
 // Respuesta exitosa de autenticación

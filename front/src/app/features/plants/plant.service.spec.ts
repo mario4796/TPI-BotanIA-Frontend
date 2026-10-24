@@ -137,6 +137,7 @@ describe('PlantService persistence', () => {
       lifecycleStage: request.lifecycleStage,
       environment: request.environment,
       potType: request.potType,
+      calendario: [],
       potVolumeLiters: null,
       acquiredAt: request.acquiredAt,
       notes: request.notes,
@@ -157,6 +158,7 @@ describe('PlantService persistence', () => {
     const request: CreateSeedRequest = {
       commonName: 'Tomate platense',
       scientificName: 'Solanum lycopersicum',
+      locationId: '10000000-0000-0000-0000-000000000001',
       locationName: 'Almácigo cocina',
       environment: 'indoor',
       potType: 'Almácigo',
@@ -184,6 +186,7 @@ describe('PlantService persistence', () => {
       cantidad: request.quantity,
       environment: request.environment,
       potType: request.potType,
+      calendario: [],
     });
 
     expect(created).toEqual({
@@ -191,6 +194,7 @@ describe('PlantService persistence', () => {
       nombre: request.commonName,
       nombreCientifico: request.scientificName,
       imagenUrl: '/plants/seedling.png',
+      calendario: [],
       fechaSiembra: request.acquiredAt,
       ubicacion: request.locationName,
       diasEstimadosGerminacion: 14,
@@ -297,6 +301,7 @@ describe('PlantService persistence', () => {
         moisture: 58,
         acclimationStage: 'true_leaves',
         completedMilestones: [],
+        calendario: [],
       });
     }
   });

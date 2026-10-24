@@ -55,9 +55,12 @@ export class PlantApiService {
   private readonly authStore = inject(AuthStore);
   private readonly baseUrl = `${environment.apiUrl}/plants`;
 
-  getPlants(): Observable<PlantCatalogItem[]> {
+  getPlants(locationId?: string): Observable<PlantCatalogItem[]> {
+    const url = locationId
+      ? `${this.baseUrl}?locationId=${encodeURIComponent(locationId)}`
+      : this.baseUrl;
     return this.http
-      .get<PlantCatalogItemDto[]>(this.baseUrl)
+      .get<PlantCatalogItemDto[]>(url)
       .pipe(map((items) => items.map(toCatalogItem)));
   }
 
@@ -117,6 +120,7 @@ export class PlantApiService {
       potVolumeLiters: request.potVolumeLiters,
       acquiredAt: request.acquiredAt,
       notes: request.notes,
+      locationId: request.locationId,
       locationName: request.locationName,
     };
 

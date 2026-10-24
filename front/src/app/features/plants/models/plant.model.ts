@@ -69,6 +69,7 @@ export type UpdatePlantRequest = Partial<CreatePlantRequest>;
 export interface CreateSeedRequest {
   commonName: string;
   scientificName: string;
+  locationId: string;
   locationName: string;
   environment?: PlantEnvironment;
   potType?: string;

@@ -15,6 +15,7 @@ import {CreatePlantRequest,CreateSeedRequest,ProvisionalPlantData,} from '../../
 import { PlantService } from '../../services/plant.service';
 import { PlantIdentificationService } from '../../services/plant-identification.service';
 import { PageTransitionService } from '../../../../utils/animations/page-transition.service';
+import { LocationContextStore } from '../../../locations/services/location-context.store';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -45,6 +46,7 @@ export class CreatePlant implements OnDestroy {
   private readonly plantService = inject(PlantService);
   private readonly plantIdentificationService = inject(PlantIdentificationService,);
   private readonly pageTransitionService = inject(PageTransitionService);
+  private readonly locationContext = inject(LocationContextStore);
 
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
@@ -632,7 +634,8 @@ export class CreatePlant implements OnDestroy {
 
   savePlant(): void {
     const environment = this.environment();
-    if (!environment || this.saving()) {
+    const locationId = this.locationContext.activeLocationId();
+    if (!environment || !locationId || this.saving()) {
       return;
     }
     this.saving.set(true);
@@ -645,6 +648,7 @@ export class CreatePlant implements OnDestroy {
           this.commonName.trim() ||
           'Semilla sin identificar',
         scientificName: this.scientificName.trim() || 'Sin identificar',
+        locationId,
         locationName: this.room,
         environment,
         potType: this.cultivation(),
@@ -676,6 +680,7 @@ export class CreatePlant implements OnDestroy {
         this.customName.trim() ||
         'Planta sin identificar',
       scientificName: this.scientificName.trim(),
+      locationId,
       locationName: this.room,
       imageFile:
         this.aiSelectedFile() ??

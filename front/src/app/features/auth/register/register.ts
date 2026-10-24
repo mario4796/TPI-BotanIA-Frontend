@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
@@ -9,21 +9,28 @@ import { AuthService } from '../services/auth.service';
 import { TermsModalComponent } from '../../terms-modal/terms-modal';
 import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
 import { CustomValidators } from '../../../utils/validators'
+import { GeographyService } from '../../locations/services/geography.service';
+import { Locality, Province } from '../../locations/models/location.model';
 @Component({
   imports: [CommonModule, FormsModule, RouterLink, RouterModule, DatePickerModule, PasswordModule, TermsModalComponent, PrivacyModalComponent],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',
 })
-export class Register {
+export class Register implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly geography = inject(GeographyService);
 
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
   readonly showConfirmPassword = signal(false);
   readonly showRealtimeWeatherLocation = false;
   readonly maxBirthDate = this.createMaxBirthDate();
+  readonly provinces = signal<Province[]>([]);
+  readonly localities = signal<Locality[]>([]);
+  readonly geographyLoading = signal(false);
+  readonly geographyError = signal(false);
 
   onTermsAcceptedFromModal(): void {
     this.updateField('termsAccepted', true);
@@ -45,6 +52,7 @@ export class Register {
     birthDate: null as Date | null,
     province: '',
     city: '',
+    locationName: 'Casa',
     password: '',
     confirmPassword: '',
     termsAccepted: false,
@@ -53,6 +61,38 @@ export class Register {
 
   readonly isLoading = signal(false);
   readonly hasAttemptedSubmit = signal(false);
+
+  ngOnInit(): void {
+    this.geographyLoading.set(true);
+    this.geography.getProvinces().subscribe({
+      next: (provinces) => {
+        this.provinces.set(provinces);
+        this.geographyLoading.set(false);
+      },
+      error: () => {
+        this.geographyError.set(true);
+        this.geographyLoading.set(false);
+      },
+    });
+  }
+
+  onProvinceChange(provinceId: string): void {
+    this.formData.update((current) => ({ ...current, province: provinceId, city: '' }));
+    this.localities.set([]);
+    if (!provinceId) return;
+
+    this.geographyLoading.set(true);
+    this.geography.getLocalities(provinceId).subscribe({
+      next: (localities) => {
+        this.localities.set(localities);
+        this.geographyLoading.set(false);
+      },
+      error: () => {
+        this.geographyError.set(true);
+        this.geographyLoading.set(false);
+      },
+    });
+  }
 
   // Computed signals puros para validar cada campo en tiempo real
   readonly isEmailValid = computed(() => CustomValidators.isValidEmail(this.formData().email));
@@ -89,7 +129,10 @@ export class Register {
     const request: RegisterRequest = {
       email: data.email,
       password: data.password,
-      displayName: `${data.firstName} ${data.lastName}`.trim()
+      displayName: `${data.firstName} ${data.lastName}`.trim(),
+      locationName: data.locationName.trim(),
+      provinceId: data.province,
+      localityId: data.city,
     };
 
     this.authService.register(request).subscribe({

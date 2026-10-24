@@ -112,33 +112,52 @@
             }
           </div>
 
-          <div class="input-group" [class.has-error]="(province.invalid && (province.touched || hasAttemptedSubmit()))">
-            <input
-              type="text"
-              placeholder="Provincia"
+          <div class="input-group select-group" [class.has-error]="(province.invalid && (province.touched || hasAttemptedSubmit()))">
+            <select
               name="regProvince"
               required
               [ngModel]="formData().province"
-              (ngModelChange)="updateField('province', $event)"
+              (ngModelChange)="onProvinceChange($event)"
               #province="ngModel"
-            />
+              [disabled]="geographyLoading()"
+            >
+              <option value="">Provincia</option>
+              @for (item of provinces(); track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
             <span class="material-symbols-outlined input-icon" aria-hidden="true">map</span>
           </div>
         </div>
 
         <!-- Selector de Ubicación / Ciudad con Mapa -->
-        <div class="location-picker-group" [class.has-error]="hasAttemptedSubmit() && !formData().city">
-          <div class="input-group location-input">
+        <div class="form-row">
+          <div class="input-group">
             <input
               type="text"
-              placeholder="Ciudad / Localidad"
+              placeholder="Nombre del domicilio (ej. Casa)"
+              name="regLocationName"
+              required
+              [ngModel]="formData().locationName"
+              (ngModelChange)="updateField('locationName', $event)"
+            />
+            <span class="material-symbols-outlined input-icon" aria-hidden="true">home</span>
+          </div>
+        <div class="location-picker-group" [class.has-error]="hasAttemptedSubmit() && !formData().city">
+          <div class="input-group location-input">
+            <select
               name="regCity"
               required
               [ngModel]="formData().city"
               (ngModelChange)="updateField('city', $event)"
               #city="ngModel"
-            />
-            <button type="button" class="material-symbols-outlined input-icon location-btn" title="Usar mi ubicación actual" aria-label="Usar mi ubicación actual">my_location</button>
+              [disabled]="!formData().province || geographyLoading()"
+            >
+              <option value="">Ciudad / Localidad</option>
+              @for (item of localities(); track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
           </div>
           @if (hasAttemptedSubmit() && !formData().city) {
             <div class="field-error">Debe seleccionar o ubicar su ciudad/localidad.</div>
@@ -152,6 +171,10 @@
             </div>
           }
         </div>
+        </div>
+        @if (geographyError()) {
+          <div class="validation-error">No pudimos cargar provincias y localidades desde Georef. Intentá nuevamente.</div>
+        }
 
         <!-- Fila: Contraseña y Confirmar Contraseña -->
         <div class="form-row">

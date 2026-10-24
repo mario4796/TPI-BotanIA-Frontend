@@ -28,6 +28,15 @@
     <div class="topbar">
       <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
       <div class="topbar-actions">
+  <label class="location-selector">
+    <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+    <select [ngModel]="locationContext.activeLocationId() ?? ''" (ngModelChange)="onLocationSelection($event)" aria-label="Domicilio activo">
+      @for (location of locationContext.locations(); track location.id) {
+        <option [value]="location.id">{{ location.name }}</option>
+      }
+      <option value="__add__">＋ Agregar domicilio</option>
+    </select>
+  </label>
   <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
     <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
     <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
@@ -79,6 +88,21 @@
       <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">store</span><span><strong>Tienda</strong><small>Productos para el cuidado</small></span></a>
       <a routerLink="/ayuda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">help</span><span><strong>Ayuda</strong><small>Preguntas frecuentes</small></span></a>
       <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span></a>
+    </section>
+  }
+
+  @if (locationFormOpen()) {
+    <button class="location-dialog-backdrop" type="button" aria-label="Cerrar" (click)="closeLocationForm()"></button>
+    <section class="location-dialog" role="dialog" aria-modal="true" aria-labelledby="location-dialog-title">
+      <header>
+        <div><small>NUEVO DOMICILIO</small><h2 id="location-dialog-title">Agregar ubicación</h2></div>
+        <button type="button" aria-label="Cerrar" (click)="closeLocationForm()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <label>Nombre<input type="text" placeholder="Ej. Departamento" [ngModel]="newLocation().name" (ngModelChange)="updateNewLocation('name', $event)" /></label>
+      <label>Provincia<select [ngModel]="newLocation().provinceId" (ngModelChange)="updateNewLocation('provinceId', $event)"><option value="">Seleccionar</option>@for (province of provinces(); track province.id) {<option [value]="province.id">{{ province.name }}</option>}</select></label>
+      <label>Ciudad o localidad<select [disabled]="!newLocation().provinceId" [ngModel]="newLocation().localityId" (ngModelChange)="updateNewLocation('localityId', $event)"><option value="">Seleccionar</option>@for (locality of localities(); track locality.id) {<option [value]="locality.id">{{ locality.name }}</option>}</select></label>
+      @if (locationFormError()) {<p class="location-dialog-error">{{ locationFormError() }}</p>}
+      <footer><button type="button" class="secondary" (click)="closeLocationForm()">Cancelar</button><button type="button" class="primary" [disabled]="savingLocation()" (click)="saveLocation()">{{ savingLocation() ? 'Guardando…' : 'Agregar' }}</button></footer>
     </section>
   }
 </div>

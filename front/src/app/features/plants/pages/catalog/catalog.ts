@@ -1,8 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlantClimateImpact } from '../../../climate/models/weather.model';
 import { WeatherService } from '../../../climate/services/weather.service';
-import { environment } from '../../../../../environments/environment';
+import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { PlantCatalogItem } from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
 
@@ -15,6 +15,7 @@ import { PlantService } from '../../services/plant.service';
 export class PlantCatalog implements OnInit {
   private readonly plantService = inject(PlantService);
   private readonly weatherService = inject(WeatherService);
+  private readonly locationContext = inject(LocationContextStore);
 
   readonly searchTerm = signal('');
   readonly selectedCategory = signal('Todos');
@@ -25,6 +26,17 @@ export class PlantCatalog implements OnInit {
   readonly climateImpacts = signal<PlantClimateImpact[]>([]);
   readonly deletingPlantId = signal<string | null>(null);
   readonly deleteError = signal(false);
+  private plantsRequestVersion = 0;
+  private impactsRequestVersion = 0;
+
+  constructor() {
+    effect(() => {
+      const locationId = this.locationContext.activeLocationId();
+      if (!locationId) return;
+      this.loadPlants(locationId);
+      this.loadClimateImpacts(locationId);
+    });
+  }
 
   readonly filteredPlants = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
@@ -48,19 +60,21 @@ export class PlantCatalog implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadPlants();
-    this.loadClimateImpacts();
+    // Las cargas dependen del domicilio activo y se disparan desde el effect.
   }
 
-  loadPlants(): void {
+  loadPlants(locationId = this.locationContext.activeLocationId() ?? undefined): void {
+    const requestVersion = ++this.plantsRequestVersion;
     this.loading.set(true);
     this.loadError.set(false);
-    this.plantService.getPlants().subscribe({
+    this.plantService.getPlants(locationId).subscribe({
       next: (plants) => {
+        if (requestVersion !== this.plantsRequestVersion) return;
         this.plants.set(plants);
         this.loading.set(false);
       },
       error: () => {
+        if (requestVersion !== this.plantsRequestVersion) return;
         this.loadError.set(true);
         this.loading.set(false);
       },
@@ -104,10 +118,15 @@ export class PlantCatalog implements OnInit {
     return 'Clima: sin cambios';
   }
 
-  private loadClimateImpacts(): void {
-    this.weatherService.getPlantImpactsByLocationId(environment.weatherLocationId).subscribe({
-      next: (impacts) => this.climateImpacts.set(impacts),
-      error: () => this.climateImpacts.set([]),
+  private loadClimateImpacts(locationId: string): void {
+    const requestVersion = ++this.impactsRequestVersion;
+    this.weatherService.getPlantImpactsByLocationId(locationId).subscribe({
+      next: (impacts) => {
+        if (requestVersion === this.impactsRequestVersion) this.climateImpacts.set(impacts);
+      },
+      error: () => {
+        if (requestVersion === this.impactsRequestVersion) this.climateImpacts.set([]);
+      },
     });
   }
 
