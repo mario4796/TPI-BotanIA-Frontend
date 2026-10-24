@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, computed, effect, inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, interval } from 'rxjs';
 import { LocationContextStore } from '../../locations/services/location-context.store';
@@ -28,12 +28,14 @@ export class WeatherStore {
   constructor() {
     effect(() => {
       const locationId = this.locationContext.activeLocationId();
-      this.requestVersion++;
-      this.weatherState.set(null);
-      this.lastSuccessfulLoadAt = null;
-      this.loadingState.set(false);
-      this.loadingLocationId = null;
-      if (locationId) this.load(true, locationId);
+      untracked(() => {
+        this.requestVersion++;
+        this.weatherState.set(null);
+        this.lastSuccessfulLoadAt = null;
+        this.loadingState.set(false);
+        this.loadingLocationId = null;
+        if (locationId) this.load(true, locationId);
+      });
     });
   }
 

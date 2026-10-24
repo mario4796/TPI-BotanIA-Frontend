@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlantClimateImpact } from '../../../climate/models/weather.model';
 import { WeatherService } from '../../../climate/services/weather.service';
@@ -33,8 +33,10 @@ export class PlantCatalog implements OnInit {
     effect(() => {
       const locationId = this.locationContext.activeLocationId();
       if (!locationId) return;
-      this.loadPlants(locationId);
-      this.loadClimateImpacts(locationId);
+      untracked(() => {
+        this.loadPlants(locationId);
+        this.loadClimateImpacts(locationId);
+      });
     });
   }
 
