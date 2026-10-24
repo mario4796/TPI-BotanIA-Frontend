@@ -1,4 +1,5 @@
-import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { filter, map, startWith } from 'rxjs';
 import {
   ActivatedRoute,
@@ -14,17 +15,93 @@ import { MenuItem } from '@openng/optimus-ui/api';
 import { WeatherWidget } from '../../features/climate/components/weather-widget/weather-widget';
 import { ThemeService } from '../../core/services/theme/theme.service';
 import { NotificationBell } from '../../features/notifications/components/notification-bell/notification-bell';
+import { LocationContextStore } from '../../features/locations/services/location-context.store';
+import { LocationService } from '../../features/locations/services/location.service';
+import { GeographyService } from '../../features/locations/services/geography.service';
+import { Locality, Province } from '../../features/locations/models/location.model';
 
 @Component({
   selector: 'app-shell',
-  imports: [BreadcrumbModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget, NotificationBell],
+  imports: [BreadcrumbModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget, NotificationBell],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })
-export class AppShell {
+export class AppShell implements OnInit {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   readonly themeService = inject(ThemeService);
+  readonly locationContext = inject(LocationContextStore);
+  private readonly locationService = inject(LocationService);
+  private readonly geography = inject(GeographyService);
+  readonly locationFormOpen = signal(false);
+  readonly provinces = signal<Province[]>([]);
+  readonly localities = signal<Locality[]>([]);
+  readonly savingLocation = signal(false);
+  readonly locationFormError = signal<string | null>(null);
+  readonly newLocation = signal({ name: '', provinceId: '', localityId: '' });
+
+  ngOnInit(): void {
+    this.locationContext.load();
+  }
+
+  onLocationSelection(value: string): void {
+    if (value === '__add__') {
+      this.openLocationForm();
+      return;
+    }
+    this.locationContext.select(value);
+  }
+
+  openLocationForm(): void {
+    this.locationFormOpen.set(true);
+    this.locationFormError.set(null);
+    if (this.provinces().length === 0) {
+      this.geography.getProvinces().subscribe({
+        next: (provinces) => this.provinces.set(provinces),
+        error: () => this.locationFormError.set('No pudimos cargar las provincias.'),
+      });
+    }
+  }
+
+  closeLocationForm(): void {
+    this.locationFormOpen.set(false);
+  }
+
+  updateNewLocation(field: 'name' | 'provinceId' | 'localityId', value: string): void {
+    this.newLocation.update((current) => ({ ...current, [field]: value }));
+    if (field === 'provinceId') {
+      this.newLocation.update((current) => ({ ...current, localityId: '' }));
+      this.localities.set([]);
+      if (value) {
+        this.geography.getLocalities(value).subscribe({
+          next: (localities) => this.localities.set(localities),
+          error: () => this.locationFormError.set('No pudimos cargar las localidades.'),
+        });
+      }
+    }
+  }
+
+  saveLocation(): void {
+    const value = this.newLocation();
+    if (!value.name.trim() || !value.provinceId || !value.localityId) {
+      this.locationFormError.set('Completá el nombre, la provincia y la localidad.');
+      return;
+    }
+    this.savingLocation.set(true);
+    this.locationService.create({ ...value, name: value.name.trim() }).subscribe({
+      next: (location) => {
+        this.savingLocation.set(false);
+        this.locationFormOpen.set(false);
+        this.newLocation.set({ name: '', provinceId: '', localityId: '' });
+        this.locationContext.load();
+        this.locationContext.select(location.id);
+      },
+      error: () => {
+        this.savingLocation.set(false);
+        this.locationFormError.set('No pudimos guardar el domicilio.');
+      },
+    });
+  }
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
