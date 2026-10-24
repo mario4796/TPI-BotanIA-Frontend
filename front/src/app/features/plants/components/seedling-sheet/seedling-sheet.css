@@ -195,45 +195,65 @@
   gap: 16px;
 }
 
+/* --- TARJETAS DE MÉTRICAS (Igualadas a Ficha Planta) --- */
 .metric-card {
-  min-height: 150px;
-  justify-content: space-between;
-  gap: 14px;
+  min-height: 146px;
   padding: 18px;
+  gap: 14px;
+  justify-content: space-between;
 }
 
-.metric-header,
-.panel-header {
+.metric-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  align-items: center;
 }
 
 .metric-label {
-  color: var(--seedling-muted);
   font-size: var(--font-size-overline);
   font-weight: 700;
+  color: var(--seedling-muted);
+  text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
-.metric-body h3 {
-  margin: 0;
-  color: var(--seedling-cyan);
+.metric-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-value {
   font-size: 22px;
+  font-weight: 700;
 }
 
-.metric-body p,
-.panel-desc {
-  margin: 6px 0 0;
-  color: var(--text-soft);
+.metric-sub {
   font-size: var(--font-size-body-sm);
-  line-height: 1.5;
+  line-height: 1.4;
+  color: var(--seedling-muted);
+  margin-top: 0.25rem;
 }
 
-.metric-body .text-amber {
-  color: var(--amber);
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: var(--surface-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 14px; /* Separación extra para la barra */
 }
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+}
+
+/* Colores de apoyo para las métricas */
+.text-amber { color: var(--amber); }
+.text-cyan { color: var(--cyan); }
+.bg-cyan { background-color: var(--cyan); }
+
+
 
 .progress-background {
   height: 6px;
@@ -253,7 +273,12 @@
   gap: 16px;
   padding: 20px;
 }
-
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
 .panel-header h3 {
   margin: 0;
   color: var(--seedling-text);
@@ -296,26 +321,28 @@
   color: var(--seedling-muted);
 }
 
+/* Contenedor principal de la lista */
 .timeline {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
+/* El ítem ahora usa Flexbox robusto */
 .timeline-item {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 12px;
-  padding: 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px; /* Espacio fijo entre el checkbox y los textos */
+  padding: 16px;
   border: 1px solid var(--seedling-line);
   border-radius: 12px;
   background: var(--surface);
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.timeline-item:hover,
-.timeline-item.active {
+.timeline-item:hover, .timeline-item.active {
   border-color: color-mix(in srgb, var(--seedling-cyan) 58%, var(--line));
   background: color-mix(in srgb, var(--seedling-cyan) 7%, var(--surface));
 }
@@ -325,35 +352,48 @@
   background: color-mix(in srgb, var(--seedling-lime) 7%, var(--surface));
 }
 
-.timeline-item input {
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
-  accent-color: var(--seedling-lime);
+/* 
+  LA MAGIA ESTÁ ACÁ: 
+  flex: 0 0 22px evita que el checkbox se encoja o cambie de tamaño.
+*/
+.timeline-item input[type="checkbox"] {
+  flex: 0 0 22px; 
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0 0;
   cursor: pointer;
+  accent-color: var(--seedling-lime);
 }
 
 .timeline-item input:disabled {
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
+/* Ya no necesitamos el span vacío para el check falso */
+.timeline-check {
+  display: none;
+}
+
+/* Contenedor de texto fluido */
 .timeline-copy {
   display: flex;
-  min-width: 0;
   flex-direction: column;
+  flex: 1 1 auto; /* Ocupa todo el ancho sobrante sin aplastar al checkbox */
   gap: 4px;
 }
 
 .timeline-title {
   color: var(--seedling-text);
-  font-size: var(--font-size-body);
+  font-size: 15px;
   font-weight: 650;
+  line-height: 1.2;
 }
 
 .timeline-description {
   color: var(--seedling-muted);
-  font-size: var(--font-size-body-sm);
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .milestone-status {
@@ -436,6 +476,190 @@
   color: var(--muted);
   cursor: not-allowed;
 }
+.reco-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reco-item {
+  background-color: var(--surface-soft);
+  border: 1px solid var(--seedling-line);
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: background-color 0.2s;
+}
+
+.reco-item.urgent-task {
+  border-left: 4px solid var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 5%, var(--surface));
+}
+
+.icon-box {
+  background-color: color-mix(in srgb, var(--seedling-cyan) 15%, var(--surface));
+  color: var(--seedling-cyan);
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-box.bg-alert {
+  background-color: var(--danger-surface);
+}
+
+.text-alert {
+  color: var(--danger);
+}
+
+.reco-text h4 {
+  font-size: var(--font-size-body-lg);
+  font-weight: 600;
+  color: var(--seedling-text);
+  margin: 0 0 0.25rem 0;
+}
+
+.reco-text p {
+  font-size: var(--font-size-body-sm);
+  color: var(--seedling-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.btn-check {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 8px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.btn-check .material-symbols-outlined {
+  font-size: 28px;
+}
+
+.btn-check:hover {
+  color: var(--positive);
+  background-color: var(--positive-surface);
+}
+
+.empty-cuidados {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 16px;
+  border-radius: 12px;
+  background-color: var(--surface-soft);
+  border: 1px dashed var(--line-strong);
+}
+
+.empty-cuidados .material-symbols-outlined {
+  font-size: 32px;
+  color: var(--positive);
+}
+
+.empty-cuidados strong {
+  display: block;
+  font-size: 15px;
+  color: var(--seedling-text);
+  margin-bottom: 2px;
+}
+
+.empty-cuidados p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--seedling-muted);
+}
+
+/* --- CALENDARIO SEMANAL --- */
+.calendar-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 50%, transparent);
+}
+
+.calendar-empty > .material-symbols-outlined {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--seedling-muted);
+  font-size: 22px;
+}
+
+.calendar-empty strong {
+  color: var(--seedling-text);
+  font-size: var(--font-size-body);
+}
+
+.calendar-empty p {
+  margin: 3px 0 0;
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.45;
+}
+
+.cal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 0.75rem;
+  gap: 1.25rem;
+}
+
+.cal-row:hover {
+  background-color: var(--surface-soft);
+  border-radius: 0.5rem;
+}
+
+.cal-day {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--seedling-muted);
+  white-space: nowrap;
+}
+
+.cal-task {
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
+  color: var(--seedling-muted);
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  background-color: var(--seedling-line);
+  margin: 0;
+}
+
+.text-white { color: var(--text) !important; }
+.text-healthy { color: var(--positive); }
+.text-muted { color: var(--muted); }
+.text-right { text-align: right; }
+
 
 @media (max-width: 1180px) {
   .seedling-layout {

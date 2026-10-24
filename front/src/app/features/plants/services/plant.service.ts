@@ -90,6 +90,6 @@ export class PlantService {
   }
 
   confirmSeedWatering(id: string): Observable<boolean> {
-    return this.demo.confirmSeedWatering(id);
+    return this.api.confirmSeedWatering(id);
   }
 }

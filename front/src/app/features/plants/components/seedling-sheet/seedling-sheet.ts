@@ -1,8 +1,9 @@
-import { Component, computed, input, output, signal } from '@angular/core';
-import { SeedlingMilestone, SeedlingSheetData } from '../../models/plant.model';
+import { Component, computed, input, output, signal, inject } from '@angular/core';
+import { SeedlingMilestone, SeedlingSheetData, CalendarioItemDto } from '../../models/plant.model';
+import { NotificationStore } from '../../../notifications/services/notification.store';
 
 export type Plantin = SeedlingSheetData;
-export type { SeedlingSheetData };
+export type { SeedlingSheetData, CalendarioItemDto };
 
 @Component({
   selector: 'app-seedling-sheet',
@@ -13,8 +14,10 @@ export type { SeedlingSheetData };
 export class SeedlingSheet {
   // Inputs de datos
   readonly seedlingInput = input.required<SeedlingSheetData>();
+  
+ readonly calendario = computed(() => this.seedlingInput().calendario || []);
 
-  // Inputs de estado (para deshabilitar botones mientras carga)
+  // Inputs de estado
   readonly isTransplanting = input(false);
   readonly isUploadingPhoto = input(false);
   readonly isSavingProgress = input(false);
@@ -22,14 +25,23 @@ export class SeedlingSheet {
   readonly progressSaveError = input(false);
   readonly transplantError = input(false);
 
-  // Outputs (Eventos que escucha el componente padre)
+  // Outputs
   readonly transplanted = output<void>();
-  readonly photoSelected = output<File>(); // Le pasamos el archivo físico al padre para que lo suba a Cloudinary
+  readonly photoSelected = output<File>();
   readonly progressChanged = output<SeedlingMilestone[]>();
+
   readonly photoSelectionError = signal('');
 
-  // Alias computado para usar 'plant' directamente en el HTML y mantenerlo limpio
+  // INYECCIÓN DEL STORE DE NOTIFICACIONES (Cuidados diarios)
+  readonly notificationStore = inject(NotificationStore);
+
   readonly plant = computed(() => this.seedlingInput());
+
+  // Computamos las tareas urgentes/diarias para ESTE plantín en específico
+  readonly cuidadosDiarios = computed(() => {
+    const currentPlantId = this.plant().id;
+    return this.notificationStore.notifications().filter(n => n.targetId === currentPlantId);
+  });
 
   readonly acclimationStages: {
     id: SeedlingMilestone;
@@ -73,9 +85,11 @@ export class SeedlingSheet {
   });
 
   readonly daysUntilTransplantAge = computed(() => Math.max(0, 15 - this.daysSinceSprout()));
+
   readonly allMilestonesComplete = computed(() =>
     this.acclimationStages.every((stage) => this.isMilestoneCompleted(stage.id)),
   );
+
   readonly canTransplant = computed(
     () => this.daysSinceSprout() >= 15 && this.allMilestonesComplete(),
   );
@@ -85,6 +99,7 @@ export class SeedlingSheet {
     if (moisture === null) return false;
     return moisture >= 50 && moisture <= 65;
   });
+
   readonly moistureProgress = computed(() => {
     const moisture = this.plant().moisture;
     return moisture === null ? 0 : Math.max(0, Math.min(moisture, 100));
@@ -115,6 +130,7 @@ export class SeedlingSheet {
   onMilestoneChange(milestone: SeedlingMilestone, event: Event): void {
     const checkbox = event.target as HTMLInputElement;
     const checked = checkbox.checked;
+    // Evitamos que cambie la UI si no está permitido
     checkbox.checked = this.isMilestoneCompleted(milestone);
     this.toggleMilestone(milestone, checked);
   }
@@ -130,6 +146,7 @@ export class SeedlingSheet {
     const photo = input.files?.[0];
     input.value = '';
     this.photoSelectionError.set('');
+
     if (!photo) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)) {
       this.photoSelectionError.set('Elegí una imagen JPG, PNG o WebP.');
@@ -144,8 +161,10 @@ export class SeedlingSheet {
 
   toggleMilestone(milestone: SeedlingMilestone, checked: boolean): void {
     if (this.isSavingProgress()) return;
+
     const index = this.acclimationStages.findIndex((stage) => stage.id === milestone);
     const current = this.plant().completedMilestones;
+
     if (checked) {
       if (!this.canCompleteMilestone(milestone)) return;
       this.progressChanged.emit([
@@ -156,6 +175,7 @@ export class SeedlingSheet {
       ]);
       return;
     }
+
     this.progressChanged.emit(
       current.filter(
         (item) => this.acclimationStages.findIndex((stage) => stage.id === item) < index,
@@ -167,6 +187,9 @@ export class SeedlingSheet {
     if (this.isTransplanting() || !this.canTransplant()) return;
     this.transplanted.emit();
   }
-}
 
-export { SeedlingSheet as FichaPlantin };
+  // MÉTODO NUEVO: Resolver cuidados (Alertas de clima, humedad, etc)
+  completarCuidado(id: string): void {
+    this.notificationStore.markAsResolved(id);
+  }
+}

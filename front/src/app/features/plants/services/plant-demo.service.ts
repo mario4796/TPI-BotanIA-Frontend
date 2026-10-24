@@ -30,6 +30,7 @@ export class PlantDemoService {
         cantidad: 1,
         environment: 'indoor',
         potType: 'Almácigo',
+        calendario: []
       },
     ],
   ]);

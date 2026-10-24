@@ -13,10 +13,11 @@ import { BreadcrumbModule } from '@openng/optimus-ui/breadcrumb';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { WeatherWidget } from '../../features/climate/components/weather-widget/weather-widget';
 import { ThemeService } from '../../core/services/theme/theme.service';
+import { NotificationBell } from '../../features/notifications/components/notification-bell/notification-bell';
 
 @Component({
   selector: 'app-shell',
-  imports: [BreadcrumbModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget],
+  imports: [BreadcrumbModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget, NotificationBell],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })

@@ -1,8 +1,9 @@
-import { Component, computed, input, output } from '@angular/core';
-import { SeedSheetData } from '../../models/plant.model';
+import { Component, computed, input, output, inject } from '@angular/core';
+import { SeedSheetData, CalendarioItemDto } from '../../models/plant.model';
+import { NotificationStore } from '../../../notifications/services/notification.store';
 
 export type Semilla = SeedSheetData;
-export type { SeedSheetData };
+export type { SeedSheetData, CalendarioItemDto };
 
 @Component({
   selector: 'app-seed-sheet',
@@ -12,11 +13,23 @@ export type { SeedSheetData };
 })
 export class SeedSheet {
   readonly semillaInput = input.required<SeedSheetData>();
+  
+  readonly calendario = computed(() => this.semillaInput().calendario || []);
+
   readonly wateringConfirmed = output<void>();
   readonly sprouted = output<void>();
   readonly regadaHoy = computed(() => this.semillaInput().regadaHoy);
   readonly convirtiendo = input(false);
   readonly errorConversion = input(false);
+
+  // Inyección del Store de Notificaciones
+  readonly notificationStore = inject(NotificationStore);
+
+  // Filtramos las tareas/notificaciones solo para esta semilla
+  readonly cuidadosDiarios = computed(() => {
+    const currentPlantId = this.semillaInput().id;
+    return this.notificationStore.notifications().filter(n => n.targetId === currentPlantId);
+  });
 
   readonly diasDesdeSiembra = computed(() => {
     const siembra = new Date(this.semillaInput().fechaSiembra);
@@ -44,13 +57,18 @@ export class SeedSheet {
     return 'En proceso';
   });
 
-  confirmarRiego(): void {
-    this.wateringConfirmed.emit();
-  }
-
   registrarBrote(): void {
     this.sprouted.emit();
   }
-}
 
-export { SeedSheet as FichaSemilla };
+  // MÉTODO NUEVO: Completa la notificación/tarea desde la ficha
+  completarCuidado(id: string): void {
+    this.notificationStore.markAsResolved(id);
+  }
+
+  // Método que emite el evento cuando el usuario confirma el riego de la semilla
+  confirmarRiego(): void {
+    if (this.regadaHoy()) return;
+    this.wateringConfirmed.emit();
+  }
+}

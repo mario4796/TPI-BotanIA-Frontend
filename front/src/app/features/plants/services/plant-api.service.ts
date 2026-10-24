@@ -243,4 +243,18 @@ export class PlantApiService {
   transplantSeedling(id: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/transplant`, null);
   }
+
+  confirmSeedWatering(id: string): Observable<boolean> {
+
+    console.log("LLegue a api service confirmSeedWatering con id:", id);
+  // Reemplazá '/plants/${id}/watering' por la ruta exacta de tu endpoint en C#
+  // Si tu API usa otra ruta (ej. '/seeds/${id}/water' o '/care-events'), cambiala acá.
+  return this.http.post(`${this.baseUrl}/${id}/watering`, {}).pipe(
+    map(() => true), // Si el backend responde 200 OK / 204 No Content, devolvemos true
+    catchError((error) => {
+      console.error('Error al confirmar la humedad de la semilla:', error);
+      return of(false); // Si falla, devolvemos false para que no se recargue la página en falso
+    })
+  );
+}
 }

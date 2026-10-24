@@ -1,0 +1,62 @@
+<button
+  #bellButton
+  class="bell"
+  type="button"
+  [attr.aria-expanded]="store.panelOpen()"
+  aria-controls="notification-panel"
+  [attr.aria-label]="bellLabel()"
+  (click)="toggle($event)"
+>
+  <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+  @if (store.unreadCount() > 0) {
+    <span class="badge">{{ store.unreadCount() }}</span>
+  }
+</button>
+
+@if (store.panelOpen()) {
+  <section #panel id="notification-panel" class="panel" role="dialog" aria-label="Notificaciones" tabindex="-1">
+    <header class="panel-header">
+      <h2>Notificaciones</h2>
+      <!-- Se eliminó el count y el botón de marcar resueltas -->
+      <a class="icon-button" routerLink="/perfil" [queryParams]="{ seccion: 'notificaciones' }" aria-label="Ajustes de notificaciones" (click)="store.close()">
+        <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+      </a>
+    </header>
+
+    <div class="panel-body">
+      @if (store.loading()) {
+        <div class="loading-state">Cargando...</div>
+      } @else {
+        @for (item of store.notifications(); track item.id) {
+          <article class="item" [class.urgent]="item.priority === 'urgent'">
+            <!-- Al hacer clic te manda a la ficha para leer el detalle -->
+            <a class="notification-link" [routerLink]="item.targetId ? ['/ficha', item.targetId] : ['/inicio']" (click)="store.close()">
+              
+              <!-- Si hay foto de la planta la mostramos, sino el ícono por defecto -->
+              @if (item.imageUrl) {
+                <img [src]="item.imageUrl" [alt]="item.plantName" class="notification-thumb" />
+              } @else {
+                <span class="item-icon material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+              }
+
+              <span class="item-copy">
+                <strong>{{ item.title }}</strong>
+                <!-- Texto genérico solicitado -->
+                <small>
+                  {{ item.plantName || 'Tu planta' }} necesita {{ item.priority === 'urgent' ? 'Atención Urgente' : 'Atención' }}
+                </small>
+              </span>
+              <time [attr.datetime]="item.createdAt">{{ whenLabel(item.createdAt) }}</time>
+            </a>
+          </article>
+        } @empty {
+          <div class="empty">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications_none</span>
+            <strong>Todavía no hay notificaciones</strong>
+            <p>Cuando haya un aviso de tus plantas, va a aparecer acá.</p>
+          </div>
+        }
+      }
+    </div>
+  </section>
+}

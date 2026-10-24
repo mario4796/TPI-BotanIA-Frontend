@@ -1,9 +1,12 @@
+
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PlantComparisonDiagnosis, PlantSheetData } from '../../models/plant.model';
 import { PlantApiService, PlantPhotoTimelineEntry } from '../../services/plant-api.service';
+import { NotificationStore } from '../../../notifications/services/notification.store';
+
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };
@@ -18,6 +21,7 @@ export type { PlantSheetData };
 export class PlantSheet implements OnDestroy, OnInit {
   private readonly plantApi = inject(PlantApiService);
   readonly plantaActual = input.required<PlantSheetData>();
+
   readonly diagnosis = signal<PlantComparisonDiagnosis | null>(null);
   readonly diagnosisLoading = signal(false);
   readonly diagnosisError = signal<string | null>(null);
@@ -198,6 +202,15 @@ export class PlantSheet implements OnDestroy, OnInit {
     }
   }
 
+  readonly notificationStore = inject(NotificationStore); // Inyectamos el store
+
+  // Computamos automáticamente solo las notificaciones activas para esta planta
+  readonly cuidadosDiarios = computed(() => {
+    const currentPlantId = this.plantaActual().id;
+    return this.notificationStore.notifications().filter(n => n.targetId === currentPlantId);
+  });
+
+
   getColorStatusDot(): string {
     const latestPhoto = this.photoTimeline().at(-1);
     if (latestPhoto) {
@@ -228,6 +241,9 @@ export class PlantSheet implements OnDestroy, OnInit {
         return 'white';
     }
   }
-}
 
-export { PlantSheet as FichaPlanta };
+  // Método para completar la tarea desde la ficha
+  completarCuidado(id: string): void {
+    this.notificationStore.markAsResolved(id);
+  }
+}
