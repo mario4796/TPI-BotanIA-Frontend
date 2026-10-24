@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import {Component,ElementRef,OnDestroy,computed,inject,signal,} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { InputGroup } from '@openng/optimus-ui/inputgroup';
@@ -7,14 +7,14 @@ import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { StepperModule } from '@openng/optimus-ui/stepper';
 import { Subscription } from 'rxjs';
+import gsap from 'gsap';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
 import { PlantIdentificationResponse } from '../../models/plant-identification.model';
-import { CreatePlantRequest, CreateSeedRequest, ProvisionalPlantData } from '../../models/plant.model';
+import {CreatePlantRequest,CreateSeedRequest,ProvisionalPlantData,} from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
-import {
-  PlantIdentificationService,
-} from '../../services/plant-identification.service';
+import { PlantIdentificationService } from '../../services/plant-identification.service';
+import { PageTransitionService } from '../../../../utils/animations/page-transition.service';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -41,6 +41,11 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
   ],
 })
 export class CreatePlant implements OnDestroy {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly plantService = inject(PlantService);
+  private readonly plantIdentificationService = inject(PlantIdentificationService,);
+  private readonly pageTransitionService = inject(PageTransitionService);
+
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
   readonly revision = signal(false);
@@ -53,23 +58,27 @@ export class CreatePlant implements OnDestroy {
   readonly provisionalLoading = signal(false);
   readonly provisionalError = signal(false);
 
-  // Estados para Drag & Drop e IA avanzados de dev
   readonly isDragging = signal(false);
   readonly isAnalyzing = signal(false);
+  readonly analysisIsRegenerating = signal(false);
   readonly analysisElapsedSeconds = signal(0);
   readonly analysisDurationSeconds = signal<number | null>(null);
   readonly analysisError = signal<string | null>(null);
   readonly analysisResult = signal<PlantIdentificationResponse | null>(null);
+  readonly speciesConfirmed = signal(false);
   readonly identificationHint = signal('');
-  readonly selectedFile = signal<File | null>(null);
-  readonly previewUrl = signal<string | null>(null);
+
+  readonly aiSelectedFile = signal<File | null>(null);
+  readonly aiPreviewUrl = signal<string | null>(null);
+  readonly manualSelectedFile = signal<File | null>(null);
+  readonly manualPreviewUrl = signal<string | null>(null);
   readonly createdId = signal<string | null>(null);
 
-  private readonly plantService = inject(PlantService);
-  private readonly plantIdentificationService = inject(PlantIdentificationService);
   private analysisStartedAt: number | null = null;
   private analysisTimer: ReturnType<typeof setInterval> | null = null;
   private analysisSubscription?: Subscription;
+  private isStepAnimating = false;
+  private activeStepTimeline?: gsap.core.Timeline;
 
   commonName = '';
   scientificName = '';
@@ -77,10 +86,8 @@ export class CreatePlant implements OnDestroy {
   room = '';
   location = 'Living / Luz indirecta';
 
-  // Signals para luz y cultivo
   readonly light = signal('Luz indirecta');
   readonly cultivation = signal('Maceta');
-
   date = '';
   quantity = 1;
   notes = '';
@@ -95,7 +102,9 @@ export class CreatePlant implements OnDestroy {
     'Galería / Sombra exterior',
   ];
 
-  readonly typeLabel = computed(() => (this.registerType() === 'seed' ? 'Semilla' : 'Planta'));
+  readonly typeLabel = computed(() =>
+    this.registerType() === 'seed' ? 'Semilla' : 'Planta',
+  );
 
   readonly methodLabel = computed(() =>
     this.registerType() === 'seed'
@@ -105,57 +114,62 @@ export class CreatePlant implements OnDestroy {
         : 'Carga manual',
   );
 
-  // --- FILTROS DE VISIBILIDAD DE LUZ ---
+  get selectedFile(): File | null {
+    return this.aiSelectedFile() || this.manualSelectedFile();
+  }
+
+  get previewUrl(): string | null {
+    return this.aiPreviewUrl() || this.manualPreviewUrl();
+  }
+
   readonly showShadowOption = computed(() => {
-    const c = this.cultivation().toLowerCase();
-    return !c.includes('almácigo') && !c.includes('tierra');
+    const cultivation = this.cultivation().toLowerCase();
+    return (
+      !cultivation.includes('almácigo') &&
+      !cultivation.includes('tierra')
+    );
   });
 
   readonly showIndirectOption = computed(() => {
-    const c = this.cultivation().toLowerCase();
-    return !c.includes('tierra');
+    const cultivation = this.cultivation().toLowerCase();
+    return !cultivation.includes('tierra');
   });
 
-  // --- SELECCIÓN DE CULTIVO CON VALIDACIÓN AUTOMÁTICA DE LUZ ---
   selectCultivation(type: string): void {
     this.cultivation.set(type);
-
-    if ((type === 'Almácigo' || type === 'Tierra directa') && this.light() === 'Sombra') {
+    if ((type === 'Almácigo' || type === 'Tierra directa') &&
+      this.light() === 'Sombra') {
       this.light.set('Luz indirecta');
     }
-    if (type === 'Tierra directa' && this.light() === 'Luz indirecta') {
+    if (type === 'Tierra directa' &&
+      this.light() === 'Luz indirecta') {
       this.light.set('Sol parcial');
     }
   }
 
-  // --- ILUSTRACIÓN DINÁMICA POR TIPO DE CULTIVO ---
   readonly environmentIllustration = computed(() => {
-    const c = this.cultivation().toLowerCase();
-
-    if (c.includes('almácigo')) {
+    const cultivation = this.cultivation().toLowerCase();
+    if (cultivation.includes('almácigo')) {
       return {
         img: '/plants/planta-almacigo.jpg',
         title: 'Bandeja de Almácigo',
         desc: 'Espacio protegido y cálido para la germinación inicial de semillas.',
       };
     }
-
-    if (c.includes('tierra')) {
+    if (cultivation.includes('tierra')) {
       return {
         img: '/plants/planta-tierra-directa.jpg',
         title: 'Cultivo en Tierra Directa',
         desc: 'Suelo abierto a la intemperie para desarrollo libre de raíces.',
       };
     }
-
-    if (c.includes('jardinera')) {
+    if (cultivation.includes('jardinera')) {
       return {
         img: '/plants/planta-jardinera.jpg',
         title: 'Jardinera de Balcón',
         desc: 'Contenedor alargado ideal para galerías, ventanas y balcones.',
       };
     }
-
     return {
       img: '/plants/planta-maceta.jpg',
       title: 'Planta en Maceta',
@@ -163,59 +177,54 @@ export class CreatePlant implements OnDestroy {
     };
   });
 
-  loadProvisionalPlant(query = this.scientificName || this.commonName): void {
-    if (!query.trim()) {
-      this.provisionalPlant.set(null);
-      this.provisionalError.set(false);
-      return;
-    }
-
-    this.provisionalLoading.set(true);
-    this.provisionalError.set(false);
-    this.provisionalPlant.set(null);
-
-    this.plantService.getProvisionalPlant(query).subscribe({
-      next: (plant) => {
-        if (!plant) {
-          this.provisionalError.set(true);
-        } else {
-          this.provisionalPlant.set(plant);
-        }
-        this.provisionalLoading.set(false);
-      },
-      error: () => {
-        this.provisionalError.set(true);
-        this.provisionalLoading.set(false);
-      },
-    });
-  }
-
   readonly environmentLabel = computed(() => {
     const labels: Record<Exclude<Environment, null>, string> = {
       indoor: 'Interior',
       outdoor: 'Exterior',
       covered: 'Semicubierto',
     };
-    return this.environment() ? labels[this.environment()!] : 'Sin seleccionar';
+    const environment = this.environment();
+    return environment ? labels[environment] : 'Sin seleccionar';
   });
 
   readonly stepConfig = computed(() => {
-    const type = this.registerType();
-    const isSeed = type === 'seed';
+    const isSeed = this.registerType() === 'seed';
     return {
       list: [
-        { id: 'type', label: 'Tipo', value: 1, disabled: false },
-        { id: 'ident', label: 'Identificación', value: 2, disabled: !type },
-        ...(isSeed
-          ? []
-          : [{ id: 'review', label: 'Revisión', value: 3, disabled: !this.revision() }]),
+        {
+          id: 'type',
+          label: 'Tipo',
+          value: 1,
+          disabled: false,
+        },
+        {
+          id: 'ident',
+          label: 'Identificación',
+          value: 2,
+          disabled: !this.registerType(),
+        },
+        ...(!isSeed
+          ? [
+              {
+                id: 'review',
+                label: 'Revisión',
+                value: 3,
+                disabled: !this.revision(),
+              },
+            ]
+          : []),
         {
           id: 'env',
           label: 'Entorno',
           value: isSeed ? 3 : 4,
           disabled: !this.identificationMethod(),
         },
-        { id: 'conf', label: 'Confirmación', value: isSeed ? 4 : 5, disabled: !this.environment() },
+        {
+          id: 'conf',
+          label: 'Confirmación',
+          value: isSeed ? 4 : 5,
+          disabled: !this.environment(),
+        },
       ],
       values: {
         type: 1,
@@ -241,9 +250,127 @@ export class CreatePlant implements OnDestroy {
     this.goTo(this.stepConfig().values.ident);
   }
 
+  onStepperValueChange(step: number | undefined): void {
+    if (step == null || step === this.activeStep()) {
+      return;
+    }
+    this.goTo(step);
+  }
+
+  /*** Al avanzar:* - El paso actual sale hacia la izquierda.* - El siguiente entra desde la derecha.** Al retroceder:* - El paso actual sale hacia la derecha.* - El anterior entra desde la izquierda.*/
   goTo(step: number): void {
-    this.activeStep.set(step);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const currentStep = this.activeStep();
+    if (step === currentStep || this.isStepAnimating) {
+      return;
+    }
+
+    const shell = this.elementRef.nativeElement.querySelector('.stepper-shell',) as HTMLElement | null;
+    if (!shell) {
+      this.activeStep.set(step);
+      return;
+    }
+
+    const getVisibleStep = (): HTMLElement | null => {
+      const elements = shell.querySelectorAll('.step-content');
+      return ((Array.from(elements).find((element) => element.getClientRects().length > 0,) as HTMLElement | undefined) ?? null);
+    };
+
+    const currentContent = getVisibleStep();
+    if (!currentContent) {
+      this.activeStep.set(step);
+      return;
+    }
+
+    const forward = step > currentStep;
+    const exitX = forward ? -35 : 35;
+    const enterX = forward ? 35 : -35;
+
+    this.isStepAnimating = true;
+    this.activeStepTimeline?.kill();
+    gsap.killTweensOf(currentContent);
+
+    this.activeStepTimeline = gsap.timeline({
+      onComplete: () => {
+        this.activeStep.set(step);
+
+        // Sube suavemente al principio del stepper al cambiar de paso
+        const stepperShellTop = shell.getBoundingClientRect().top + window.pageYOffset - 20;
+        window.scrollTo({
+          top: Math.max(0, stepperShellTop),
+          behavior: 'smooth'
+        });
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const nextContent = getVisibleStep();
+            if (!nextContent) {
+              this.isStepAnimating = false;
+              this.activeStepTimeline = undefined;
+              return;
+            }
+
+            gsap.killTweensOf(nextContent);
+            this.activeStepTimeline = gsap.timeline({
+              onComplete: () => {
+                gsap.set(nextContent, {
+                  clearProps: 'transform,opacity,visibility',
+                });
+                this.isStepAnimating = false;
+                this.activeStepTimeline = undefined;
+              },
+            });
+
+            this.activeStepTimeline.fromTo(
+              nextContent,
+              {
+                x: enterX,
+                autoAlpha: 0,
+              },
+              {
+                x: 0,
+                autoAlpha: 1,
+                duration: 0.46,
+                ease: 'power3.out',
+              },
+            );
+          });
+        });
+      },
+    });
+
+    this.activeStepTimeline.to(currentContent, {
+      x: exitX,
+      autoAlpha: 0,
+      duration: 0.32,
+      ease: 'power2.in',
+    });
+  }
+
+  loadProvisionalPlant(
+    query = this.scientificName || this.commonName,
+  ): void {
+    if (!query.trim()) {
+      this.provisionalPlant.set(null);
+      this.provisionalError.set(false);
+      return;
+    }
+    this.provisionalLoading.set(true);
+    this.provisionalError.set(false);
+    this.provisionalPlant.set(null);
+    this.plantService.getProvisionalPlant(query).subscribe({
+      next: (plant) => {
+        if (!plant) {
+          this.provisionalError.set(true);
+        } else {
+          this.provisionalPlant.set(plant);
+        }
+        this.provisionalLoading.set(false);
+      },
+      error: () => {
+        this.provisionalError.set(true);
+        this.provisionalLoading.set(false);
+      },
+    });
   }
 
   onDragOver(event: DragEvent): void {
@@ -262,19 +389,20 @@ export class CreatePlant implements OnDestroy {
     event.preventDefault();
     event.stopPropagation();
     this.isDragging.set(false);
-    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
-      this.handleFile(event.dataTransfer.files[0]);
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) {
+      this.handleAiFile(files[0]);
     }
   }
 
-  onFileSelected(event: Event): void {
+  onAiFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
-      this.handleFile(input.files[0]);
+      this.handleAiFile(input.files[0]);
     }
   }
 
-  handleFile(file: File): void {
+  handleAiFile(file: File): void {
     if (this.isAnalyzing()) {
       return;
     }
@@ -290,36 +418,36 @@ export class CreatePlant implements OnDestroy {
     this.revision.set(false);
 
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      this.selectedFile.set(null);
-      this.previewUrl.set(null);
+      this.aiSelectedFile.set(null);
+      this.aiPreviewUrl.set(null);
       this.analysisError.set('El formato debe ser JPG, PNG o WEBP.');
       return;
     }
     if (file.size > 12 * 1024 * 1024) {
-      this.selectedFile.set(null);
-      this.previewUrl.set(null);
+      this.aiSelectedFile.set(null);
+      this.aiPreviewUrl.set(null);
       this.analysisError.set('La imagen no puede superar los 12 MB.');
       return;
     }
 
-    this.selectedFile.set(file);
+    this.aiSelectedFile.set(file);
     this.aiPhotoName = file.name;
     const reader = new FileReader();
     reader.onload = () => {
-      this.previewUrl.set(reader.result as string);
+      this.aiPreviewUrl.set(reader.result as string);
     };
     reader.onerror = () => {
-      this.selectedFile.set(null);
-      this.previewUrl.set(null);
+      this.aiSelectedFile.set(null);
+      this.aiPreviewUrl.set(null);
       this.analysisError.set('No se pudo leer la imagen seleccionada.');
     };
     reader.readAsDataURL(file);
   }
 
-  clearFile(event: Event): void {
+  clearAiFile(event: Event): void {
     event.stopPropagation();
-    this.selectedFile.set(null);
-    this.previewUrl.set(null);
+    this.aiSelectedFile.set(null);
+    this.aiPreviewUrl.set(null);
     this.aiPhotoName = '';
     this.analysisResult.set(null);
     this.identificationHint.set('');
@@ -327,6 +455,38 @@ export class CreatePlant implements OnDestroy {
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
     this.revision.set(false);
+  }
+
+  onManualFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.handleManualFile(input.files[0]);
+    }
+  }
+
+  handleManualFile(file: File): void {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.manualSelectedFile.set(null);
+      this.manualPreviewUrl.set(null);
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      this.manualSelectedFile.set(null);
+      this.manualPreviewUrl.set(null);
+      return;
+    }
+    this.manualSelectedFile.set(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.manualPreviewUrl.set(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearManualFile(event: Event): void {
+    event.stopPropagation();
+    this.manualSelectedFile.set(null);
+    this.manualPreviewUrl.set(null);
   }
 
   onAnalyzeWithAi(suggestedName = ''): void {
@@ -337,13 +497,16 @@ export class CreatePlant implements OnDestroy {
     this.runPlantAnalysis(suggestedName, true);
   }
 
-  private runPlantAnalysis(suggestedName: string, detailed: boolean): void {
-    const photo = this.selectedFile();
+  private runPlantAnalysis(
+    suggestedName: string,
+    detailed: boolean,
+  ): void {
+    const photo = this.aiSelectedFile();
     if (!photo || this.isAnalyzing()) {
       return;
     }
-
     this.isAnalyzing.set(true);
+    this.analysisIsRegenerating.set(detailed);
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
@@ -353,27 +516,33 @@ export class CreatePlant implements OnDestroy {
     this.analysisTimer = setInterval(() => {
       if (this.analysisStartedAt !== null) {
         this.analysisElapsedSeconds.set(
-          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
+          Math.floor((performance.now() - this.analysisStartedAt) / 1000,),
         );
       }
     }, 1000);
 
     const analysis = detailed
-      ? this.plantIdentificationService.reidentify(photo, suggestedName)
+      ? this.plantIdentificationService.reidentify(photo)
       : this.plantIdentificationService.analyze(photo, suggestedName);
+
     this.analysisSubscription = analysis.subscribe({
       next: (result) => {
         this.analysisSubscription = undefined;
         this.analysisDurationSeconds.set(
-          Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1)),
+          Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1),),
         );
         this.stopAnalysisTimer();
-        this.analysisResult.set(result);
+        const displayedResult = detailed
+          ? this.mergePlantNetResult(this.analysisResult(), result)
+          : result;
+        this.analysisResult.set(displayedResult);
+        this.speciesConfirmed.set(false);
         this.revision.set(true);
         this.identificationMethod.set('ai');
-        this.commonName = result.planta ?? '';
-        this.scientificName = result.fichaPlanta.nombreCientifico ?? '';
-        this.identificationHint.set(result.planta ?? '');
+        this.commonName = displayedResult.planta ?? '';
+        this.scientificName =
+          displayedResult.fichaPlanta.nombreCientifico ?? '';
+        this.identificationHint.set(displayedResult.planta ?? '');
         this.isAnalyzing.set(false);
         this.goTo(this.stepConfig().values.review);
       },
@@ -381,9 +550,58 @@ export class CreatePlant implements OnDestroy {
         this.analysisSubscription = undefined;
         this.stopAnalysisTimer();
         this.isAnalyzing.set(false);
+        this.analysisIsRegenerating.set(false);
         this.analysisError.set(this.getAnalysisErrorMessage(error));
       },
     });
+  }
+
+  private mergePlantNetResult(
+    previous: PlantIdentificationResponse | null,
+    plantNet: PlantIdentificationResponse,
+  ): PlantIdentificationResponse {
+    if (!previous) {
+      return plantNet;
+    }
+
+    const didNotIdentify = plantNet.planta?.toLocaleLowerCase() === 'indeterminada';
+    return {
+      ...plantNet,
+      planta: didNotIdentify ? previous.planta : plantNet.planta,
+      confianza: didNotIdentify ? previous.confianza : plantNet.confianza,
+      habito: plantNet.habito ?? previous.habito,
+      advertencias: [...new Set([...previous.advertencias, ...plantNet.advertencias])],
+      diagnosticoVisual: plantNet.diagnosticoVisual ?? previous.diagnosticoVisual,
+      fichaPlanta: {
+        ...previous.fichaPlanta,
+        ...plantNet.fichaPlanta,
+        nombreCientifico: didNotIdentify
+          ? previous.fichaPlanta.nombreCientifico
+          : plantNet.fichaPlanta.nombreCientifico ?? previous.fichaPlanta.nombreCientifico,
+        tipoPlanta: plantNet.fichaPlanta.tipoPlanta ?? previous.fichaPlanta.tipoPlanta,
+        demandaAgua: plantNet.fichaPlanta.demandaAgua === 'desconocida'
+          ? previous.fichaPlanta.demandaAgua
+          : plantNet.fichaPlanta.demandaAgua,
+        luzRecomendada: plantNet.fichaPlanta.luzRecomendada ?? previous.fichaPlanta.luzRecomendada,
+        sustratoRecomendado: plantNet.fichaPlanta.sustratoRecomendado ?? previous.fichaPlanta.sustratoRecomendado,
+        criterioRiego: plantNet.fichaPlanta.criterioRiego ?? previous.fichaPlanta.criterioRiego,
+      },
+    };
+  }
+
+  onIdentificationResultChange(result: PlantIdentificationResponse): void {
+    const previous = this.analysisResult();
+    if (
+      previous?.planta !== result.planta ||
+      previous.fichaPlanta.nombreCientifico !== result.fichaPlanta.nombreCientifico
+    ) {
+      this.speciesConfirmed.set(false);
+    }
+
+    this.analysisResult.set(result);
+    this.commonName = result.planta ?? '';
+    this.scientificName = result.fichaPlanta.nombreCientifico ?? '';
+    this.identificationHint.set(result.planta ?? '');
   }
 
   cancelAnalysis(): void {
@@ -391,6 +609,7 @@ export class CreatePlant implements OnDestroy {
     this.analysisSubscription = undefined;
     this.stopAnalysisTimer();
     this.isAnalyzing.set(false);
+    this.analysisIsRegenerating.set(false);
     this.analysisElapsedSeconds.set(0);
   }
 
@@ -416,13 +635,15 @@ export class CreatePlant implements OnDestroy {
     if (!environment || this.saving()) {
       return;
     }
-
     this.saving.set(true);
     this.saveError.set(false);
 
     if (this.registerType() === 'seed') {
       const request: CreateSeedRequest = {
-        commonName: this.customName.trim() || this.commonName.trim() || 'Semilla sin identificar',
+        commonName:
+          this.customName.trim() ||
+          this.commonName.trim() ||
+          'Semilla sin identificar',
         scientificName: this.scientificName.trim() || 'Sin identificar',
         locationName: this.room,
         environment,
@@ -432,7 +653,6 @@ export class CreatePlant implements OnDestroy {
         notes: this.notes.trim() || undefined,
         quantity: Math.max(1, Number(this.quantity) || 1),
       };
-
       this.plantService.createSeed(request).subscribe({
         next: (seed) => this.completeCreate(seed.id),
         error: () => this.failCreate(),
@@ -441,18 +661,31 @@ export class CreatePlant implements OnDestroy {
     }
 
     const request: CreatePlantRequest = {
-      name: this.customName.trim() || this.commonName.trim() || 'Planta sin nombre',
+      name:
+        this.customName.trim() ||
+        this.commonName.trim() ||
+        'Planta sin nombre',
       lifecycleStage: 'juvenile',
       environment,
       potType: this.cultivation(),
       acquiredAt: this.date || undefined,
       notes: this.notes.trim() || undefined,
-      commonName: this.commonName.trim() || this.customName.trim() || 'Planta sin identificar',
+      category: this.analysisResult()?.fichaPlanta.tipoPlanta ?? undefined,
+      commonName:
+        this.commonName.trim() ||
+        this.customName.trim() ||
+        'Planta sin identificar',
       scientificName: this.scientificName.trim(),
       locationName: this.room,
-      imageFile: this.selectedFile() ?? undefined,
+      imageFile:
+        this.aiSelectedFile() ??
+        this.manualSelectedFile() ??
+        undefined,
+      identificationResult:
+        this.identificationMethod() === 'ai'
+          ? this.analysisResult() ?? undefined
+          : undefined,
     };
-
     this.plantService.createPlant(request).subscribe({
       next: (plant) => this.completeCreate(plant.id),
       error: () => this.failCreate(),
@@ -463,6 +696,9 @@ export class CreatePlant implements OnDestroy {
     this.analysisSubscription?.unsubscribe();
     this.analysisSubscription = undefined;
     this.stopAnalysisTimer();
+    this.activeStepTimeline?.kill();
+    this.activeStepTimeline = undefined;
+    this.isStepAnimating = false;
     this.activeStep.set(1);
     this.registerType.set(null);
     this.revision.set(false);
@@ -472,6 +708,8 @@ export class CreatePlant implements OnDestroy {
     this.saving.set(false);
     this.saveError.set(false);
     this.provisionalPlant.set(null);
+    this.provisionalLoading.set(false);
+    this.provisionalError.set(false);
     this.commonName = '';
     this.scientificName = '';
     this.customName = '';
@@ -483,22 +721,47 @@ export class CreatePlant implements OnDestroy {
     this.quantity = 1;
     this.notes = '';
     this.aiPhotoName = '';
-    this.selectedFile.set(null);
-    this.previewUrl.set(null);
+    this.aiSelectedFile.set(null);
+    this.aiPreviewUrl.set(null);
+    this.manualSelectedFile.set(null);
+    this.manualPreviewUrl.set(null);
     this.createdId.set(null);
     this.analysisResult.set(null);
+    this.speciesConfirmed.set(false);
     this.identificationHint.set('');
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
     this.analysisElapsedSeconds.set(0);
     this.isAnalyzing.set(false);
+    this.isDragging.set(false);
   }
 
   private completeCreate(id: string): void {
     this.createdId.set(id);
     this.saving.set(false);
     this.created.set(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    setTimeout(() => {
+      const successCard =
+        document.querySelector<HTMLElement>('.success-card');
+      if (successCard) {
+        gsap.fromTo(
+          successCard,
+          {
+            opacity: 0,
+            scale: 0.95,
+            y: 30,
+          },
+          {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            duration: 0.5,
+            ease: 'back.out(1.2)',
+          },
+        );
+      }
+    }, 50);
   }
 
   private failCreate(): void {
@@ -517,6 +780,8 @@ export class CreatePlant implements OnDestroy {
   ngOnDestroy(): void {
     this.analysisSubscription?.unsubscribe();
     this.stopAnalysisTimer();
+    this.activeStepTimeline?.kill();
+    this.pageTransitionService.destroy();
   }
 
   private getAnalysisErrorMessage(error: unknown): string {

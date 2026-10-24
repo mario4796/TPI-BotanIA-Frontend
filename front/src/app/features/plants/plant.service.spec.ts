@@ -67,6 +67,14 @@ describe('PlantService persistence', () => {
     });
   });
 
+  it('removes a plant from the catalog through the archive endpoint', () => {
+    service.deletePlant('plant-1').subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/plant-1`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
+
   it('sends saved plant details and the chosen image as multipart form data', () => {
     const ownerUserId = 'ec4ef4be-459d-4c44-b506-9e6037c32e6b';
     authStore.setSession(
@@ -83,6 +91,7 @@ describe('PlantService persistence', () => {
       name: 'Violeta del balcón',
       commonName: 'Pansy o Viola',
       scientificName: 'Viola spp.',
+      category: 'Flores',
       lifecycleStage: 'juvenile',
       environment: 'covered',
       potType: 'Maceta',
@@ -90,6 +99,21 @@ describe('PlantService persistence', () => {
       notes: 'Maceta azul',
       locationName: 'Balcón',
       imageFile: new File(['photo bytes'], 'violeta.jpg', { type: 'image/jpeg' }),
+      identificationResult: {
+        planta: 'Violeta',
+        confianza: 'alta',
+        advertencias: [],
+        habito: 'Herbácea',
+        diagnosticoVisual: 'Flores visibles.',
+        fichaPlanta: {
+          nombreCientifico: 'Viola spp.',
+          tipoPlanta: 'Flores',
+          demandaAgua: 'media',
+          luzRecomendada: 'Sol parcial',
+          sustratoRecomendado: 'Drenado',
+          criterioRiego: 'Comprobar la humedad.',
+        },
+      },
     };
 
     service.createPlant(request).subscribe();
@@ -100,6 +124,8 @@ describe('PlantService persistence', () => {
     expect(form.get('ownerUserId')).toBe(ownerUserId);
     expect(form.get('name')).toBe('Violeta del balcón');
     expect(form.get('commonName')).toBe('Pansy o Viola');
+    expect(form.get('category')).toBe('Flores');
+    expect(JSON.parse(form.get('identificationResult') as string)).toEqual(request.identificationResult);
     expect(form.has('selectedLight')).toBe(false);
     expect(form.has('warningsJson')).toBe(false);
     expect(form.get('photo')).toBeInstanceOf(File);

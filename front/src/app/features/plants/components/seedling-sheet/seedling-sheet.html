@@ -6,6 +6,7 @@
 
   <div class="seedling-layout">
     <div class="main-column">
+      <!-- Tarjeta Principal (Foto e info) -->
       <section class="card plant-card">
         <div class="image-container">
           <img
@@ -16,6 +17,7 @@
           <div class="acclimation-badge">
             <span class="blue-dot"></span> {{ acclimationStageLabel() }}
           </div>
+
           <label class="photo-upload">
             <input
               type="file"
@@ -37,7 +39,6 @@
               <span class="scientific-name">{{ plant().scientificName || 'Sin identificar' }}</span>
             </h2>
           </div>
-
           <div class="plant-details">
             <p><strong>Ubicación:</strong> {{ plant().location }}</p>
             <p><strong>Fecha de brote:</strong> {{ formattedSproutDate() }}</p>
@@ -55,33 +56,33 @@
       </section>
 
       <div class="metrics-grid">
+        <!-- Métrica Luz -->
         <section class="card metric-card">
           <header class="metric-header">
             <span class="metric-label">GUÍA DE LUZ</span>
-            <span class="material-symbols-outlined icon-amber">light_mode</span>
+            <span class="material-symbols-outlined text-amber">light_mode</span>
           </header>
-          <div class="metric-body">
-            <h3 class="text-amber">Luz natural indirecta</h3>
-            <p>
+          <div class="metric-content">
+            <span class="metric-value text-amber">Luz natural indirecta</span>
+            <span class="metric-sub">
               Como orientación general, evitá el sol directo fuerte mientras el plantín se aclimata.
-            </p>
+            </span>
           </div>
         </section>
 
+        <!-- Métrica Humedad -->
         <section class="card metric-card">
           <header class="metric-header">
             <span class="metric-label">HUMEDAD DEL SUSTRATO</span>
-            <span class="material-symbols-outlined icon-blue">water_drop</span>
+            <span class="material-symbols-outlined text-cyan">water_drop</span>
           </header>
-          <div class="metric-body">
-            <h3 class="text-blue">
-              @if (plant().moisture === null) {
-                Sin medición
-              } @else {
-                {{ plant().moisture }}%
-              }
-            </h3>
-            <p>
+          <div class="metric-content">
+            @if (plant().moisture === null) {
+              <span class="metric-value text-cyan">Sin medición</span>
+            } @else {
+              <span class="metric-value text-cyan">{{ plant().moisture }}%</span>
+            }
+            <span class="metric-sub">
               @if (plant().moisture === null) {
                 Todavía no hay una lectura de humedad disponible para este plantín.
               } @else if (isMoistureOptimal()) {
@@ -89,45 +90,61 @@
               } @else {
                 El rango orientativo para plantines es de 50% a 65%; revisá también el sustrato.
               }
-            </p>
+            </span>
           </div>
           @if (plant().moisture !== null) {
-            <div class="progress-background">
-              <div class="progress-bar bg-blue-main" [style.width.%]="moistureProgress()"></div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill bg-cyan" [style.width.%]="moistureProgress()"></div>
             </div>
           }
         </section>
       </div>
     </div>
 
+    <!-- COLUMNA DERECHA -->
     <aside class="side-column">
+      
+      <!-- NUEVA SECCIÓN: Cuidados Diarios (Remplaza Guía Aclimatación) -->
       <section class="card">
         <header class="panel-header">
-          <h3>Guía de Aclimatación</h3>
-          <span class="material-symbols-outlined icon-emerald">energy_savings_leaf</span>
+          <h3>Cuidados diarios</h3>
+          <span class="material-symbols-outlined icon-emerald">spa</span>
         </header>
-        <p class="panel-desc">
-          Acostumbralo de a poco a las condiciones del exterior y evitá cambios bruscos de luz o
-          temperatura.
-        </p>
 
-        <div class="green-alert">
-          <span class="material-symbols-outlined">air</span>
-          <div class="alert-text">
-            <h4>Ventilación progresiva</h4>
-            <p>
-              Si usaste una cubierta, retirala un rato cada día y aumentá el tiempo gradualmente.
-            </p>
-          </div>
+        <div class="reco-list">
+          @for (cuidado of cuidadosDiarios(); track cuidado.id) {
+            <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
+              <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
+                <span class="material-symbols-outlined" [class.text-alert]="cuidado.priority === 'urgent'">
+                  {{ cuidado.icon }}
+                </span>
+              </div>
+              <div class="reco-text">
+                <h4>{{ cuidado.title }}</h4>
+                <p>{{ cuidado.body }}</p>
+              </div>
+              <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Marcar como completado">
+                <span class="material-symbols-outlined">check_circle</span>
+              </button>
+            </div>
+          } @empty {
+            <div class="empty-cuidados">
+              <span class="material-symbols-outlined text-muted">check_circle</span>
+              <div>
+                <strong>¡Todo al día!</strong>
+                <p>Tu plantín no requiere atenciones especiales hoy.</p>
+              </div>
+            </div>
+          }
         </div>
       </section>
 
+      <!-- SECCIÓN: Hitos de Desarrollo (Con checks más limpios) -->
       <section class="card">
         <header class="panel-header">
           <h3>Hitos de Desarrollo</h3>
           <span class="material-symbols-outlined icon-gray">trending_up</span>
         </header>
-
         <div class="timeline">
           @for (stage of acclimationStages; track stage.id; let index = $index) {
             <label
@@ -139,10 +156,7 @@
               <input
                 type="checkbox"
                 [checked]="isMilestoneCompleted(stage.id)"
-                [disabled]="
-                  isSavingProgress() ||
-                  (!isMilestoneCompleted(stage.id) && !canCompleteMilestone(stage.id))
-                "
+                [disabled]="isSavingProgress() || (!isMilestoneCompleted(stage.id) && !canCompleteMilestone(stage.id))"
                 (change)="onMilestoneChange(stage.id, $event)"
               />
               <span class="timeline-check" aria-hidden="true"></span>
@@ -150,18 +164,11 @@
                 <span class="timeline-title">{{ stage.label }}</span>
                 <span class="timeline-description">{{ stage.description }}</span>
               </span>
-              <span class="milestone-status">
-                {{
-                  isMilestoneCompleted(stage.id)
-                    ? 'Listo'
-                    : index === 0 || canCompleteMilestone(stage.id)
-                      ? 'Marcar'
-                      : 'Pendiente'
-                }}
-              </span>
+              <!-- Se eliminó el texto "Marcar/Pendiente", el status visual ahora lo da el check nativo y el color del ítem -->
             </label>
           }
         </div>
+
         @if (isSavingProgress()) {
           <p class="form-feedback" role="status">Guardando tus avances...</p>
         } @else if (progressSaveError()) {
@@ -185,7 +192,7 @@
               aclimatación.
             </p>
           }
-         <button
+          <button
             class="transplant-btn"
             type="button"
             (click)="registrarTrasplante()"
@@ -196,6 +203,7 @@
             </span>
             {{ isTransplanting() ? 'Registrando trasplante...' : 'Registrar trasplante' }}
           </button>
+
           @if (transplantError()) {
             <p class="inline-error" role="alert">
               No se pudo registrar el trasplante. Revisá tu conexión e intentá de nuevo.
@@ -203,6 +211,40 @@
           }
         </div>
       </section>
+
+      <!-- NUEVA SECCIÓN: Calendario Semanal -->
+      <section class="card">
+        <header class="panel-header">
+          <h3>Calendario de Cuidados</h3>
+          <span class="material-symbols-outlined icon-gray">calendar_month</span>
+        </header>
+        <div class="calendar-list">
+          @if (calendario().length === 0) {
+            <div class="calendar-empty">
+              <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+              <div>
+                <strong>Sin tareas pendientes</strong>
+                <p>Los próximos cuidados aparecerán acá cuando los programes.</p>
+              </div>
+            </div>
+          } @else {
+            @for (tarea of calendario(); track tarea.id) {
+              <div class="cal-row">
+                <span class="cal-day" [class.text-white]="tarea.esHoy">
+                  {{ tarea.dia }} @if (tarea.esHoy) { (Hoy) }
+                </span>
+                <span class="cal-task text-right {{ tarea.colorTexto }}">
+                  {{ tarea.tarea }}
+                </span>
+              </div>
+              @if (!$last) {
+                <hr class="divider" />
+              }
+            }
+          }
+        </div>
+      </section>
+
     </aside>
   </div>
 </div>

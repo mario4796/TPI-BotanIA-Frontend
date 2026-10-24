@@ -14,9 +14,9 @@ export class PlantIdentificationService {
     return this.sendAnalysis(`${this.endpoint}/analyze`, photo, suggestedName);
   }
 
-  reidentify(photo: File, suggestedName?: string): Observable<PlantIdentificationResponse> {
-    // El consumo de tokens de la reidentificación depende del prompt y modelo usados por el backend.
-    return this.sendAnalysis(`${this.endpoint}/analyze/reidentify`, photo, suggestedName);
+  reidentify(photo: File): Observable<PlantIdentificationResponse> {
+    // La segunda identificación usa Pl@ntNet; el backend mantiene la clave fuera del navegador.
+    return this.sendAnalysis(`${this.endpoint}/analyze/reidentify`, photo);
   }
 
   private sendAnalysis(

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PlantIdentificationResponse } from '../../models/plant-identification.model';
 import { ProvisionalSheet } from './provisional-sheet';
 
 describe('ProvisionalSheet', () => {
@@ -59,5 +60,77 @@ describe('ProvisionalSheet', () => {
 
     expect(fixture.nativeElement.querySelector('.input-control').disabled).toBe(true);
     expect(fixture.nativeElement.querySelector('.btn-primary').disabled).toBe(true);
+  });
+
+  it('emits corrected species and care data from the review form', () => {
+    const result: PlantIdentificationResponse = {
+      planta: 'Nombre incorrecto',
+      confianza: 'baja',
+      advertencias: [],
+      habito: null,
+      diagnosticoVisual: null,
+      fichaPlanta: {
+        nombreCientifico: 'Species wrong',
+        tipoPlanta: null,
+        demandaAgua: 'desconocida',
+        luzRecomendada: null,
+        sustratoRecomendado: null,
+        criterioRiego: null,
+      },
+    };
+    fixture.componentRef.setInput('analysisResult', result);
+    fixture.componentRef.setInput('requiresSpeciesConfirmation', true);
+    fixture.detectChanges();
+    const changed = vi.spyOn(component.resultChanged, 'emit');
+
+    const commonName = fixture.nativeElement.querySelector('#identifiedCommonName') as HTMLInputElement;
+    commonName.value = 'Nombre corregido';
+    commonName.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const waterDemand = fixture.nativeElement.querySelector('#careWaterDemand') as HTMLSelectElement;
+    waterDemand.value = 'baja';
+    waterDemand.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const [correctedName, correctedCare] = changed.mock.calls.map(([value]) => value);
+    expect(correctedName?.planta).toBe('Nombre corregido');
+    expect(correctedCare?.fichaPlanta.demandaAgua).toBe('baja');
+    expect(fixture.nativeElement.querySelector('.card-right .btn-primary').disabled).toBe(true);
+
+    const confirmation = fixture.nativeElement.querySelector('.species-confirmation input') as HTMLInputElement;
+    confirmation.checked = true;
+    confirmation.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    fixture.componentRef.setInput('speciesConfirmed', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.card-right .btn-primary').disabled).toBe(false);
+  });
+
+  it('offers to replace the photo when species confidence is not high', () => {
+    fixture.componentRef.setInput('analysisResult', {
+      planta: 'Posible especie',
+      confianza: 'baja',
+      advertencias: [],
+      habito: null,
+      diagnosticoVisual: null,
+      fichaPlanta: {
+        nombreCientifico: 'Species example',
+        tipoPlanta: null,
+        demandaAgua: 'desconocida',
+        luzRecomendada: null,
+        sustratoRecomendado: null,
+        criterioRiego: null,
+      },
+    } satisfies PlantIdentificationResponse);
+    fixture.componentRef.setInput('requiresSpeciesConfirmation', true);
+    fixture.detectChanges();
+    const requestBetterPhoto = vi.spyOn(component.requestBetterPhoto, 'emit');
+
+    const guidance = fixture.nativeElement.querySelector('.photo-guidance');
+    expect(guidance.textContent).toContain('buena luz');
+    fixture.nativeElement.querySelector('.better-photo-button').click();
+
+    expect(requestBetterPhoto).toHaveBeenCalledOnce();
   });
 });

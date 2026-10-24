@@ -59,7 +59,6 @@
   gap: 1.5rem;
 }
 
-/* Las tarjetas usan tu variable de superficie oscura */
 .card {
   background-color: var(--b-surface-card);
   border: 1px solid var(--b-line);
@@ -77,7 +76,6 @@
   overflow: hidden;
 }
 
-/* El difuminado ahora usa la superficie oscura para integrarse perfecto */
 .image-wrapper::after {
   content: '';
   position: absolute;
@@ -207,7 +205,7 @@
 }
 
 .conversion-error {
-  color: var(--b-text-muted);
+  color: var(--danger);
   font-size: 0.875rem;
   margin: 0;
 }
@@ -219,6 +217,7 @@
   margin: 0.5rem 0 0 0;
 }
 
+/* --- TARJETAS DE MÉTRICAS (Igualadas a Planta/Plantín con 22px) --- */
 .metrics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -232,9 +231,10 @@
 }
 
 .metric-card {
+  min-height: 146px;
   padding: 1.25rem;
-  gap: 1rem;
-  justify-content: space-between;
+  gap: 14px;
+  justify-content: flex-start;
 }
 
 .metric-header {
@@ -244,7 +244,7 @@
 }
 
 .metric-label {
-  font-size: 0.65rem;
+ font-size: var(--font-size-overline);
   font-weight: 700;
   color: var(--b-text-muted);
   text-transform: uppercase;
@@ -257,23 +257,25 @@
 }
 
 .metric-value {
-  font-size: 1.25rem;
+  font-size: 22px; /* Tamaño unificado igual a plant/seedling */
   font-weight: 700;
 }
 
 .metric-sub {
-  font-size: 0.75rem;
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
   color: var(--b-text-muted);
+  line-height: 1.4;
   margin-top: 0.25rem;
 }
 
-/* Barras de progreso alineadas al modo oscuro */
 .progress-bar-bg {
   width: 100%;
   height: 6px;
   background-color: var(--b-surface-hover);
   border-radius: 10px;
   overflow: hidden;
+  margin-top: auto;
 }
 
 .progress-bar-fill {
@@ -281,13 +283,18 @@
   border-radius: 10px;
   transition: width 0.5s ease-in-out;
 }
+
 .progress-bar-fill.bg-amber { background-color: var(--b-amber); }
 .progress-bar-fill.bg-cyan { background-color: var(--b-cyan); }
 
+
 /* --- COLUMNA DERECHA --- */
+/* --- CORRECCIÓN DE LA TARJETA DE CONTROL DE HUMEDAD --- */
 .section-card {
   padding: 1.5rem;
-  gap: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* Espaciado uniforme entre el header, el texto y el botón */
 }
 
 .card-header {
@@ -303,25 +310,20 @@
   margin: 0;
 }
 
-.reco-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
 .reco-desc {
-  font-size: 0.95rem; 
+  font-size: 14px;
   color: var(--b-text-muted);
-  margin-bottom: 0.5rem; 
+  margin: 0;
   line-height: 1.5;
+  padding-bottom: 10px;
 }
 
-/* Botón interactivo de riego */
+/* Botón principal unificado y con el padding correcto */
 .btn-primary-action {
   background-color: var(--b-cyan);
-  color: rgba(0, 0, 0, 0.9); /* Contraste oscuro para el botón cyan */
+  color: rgba(0, 0, 0, 0.9);
   border: none;
-  padding: 1rem;
+  padding: 0.85rem 1rem;
   border-radius: 0.75rem;
   font-size: 0.875rem;
   font-weight: 700;
@@ -333,6 +335,7 @@
   transition: all 0.2s;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  margin-top: 0.25rem;
 }
 
 .btn-primary-action:hover:not(:disabled) {
@@ -349,6 +352,78 @@
 
 :host-context([data-theme='light']) .btn-primary-action {
   color: #ffffff;
+}
+/* --- CALENDARIO SEMANAL --- */
+.calendar-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--b-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--b-surface-hover) 50%, transparent);
+}
+
+.calendar-empty > .material-symbols-outlined {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--b-surface-hover);
+  color: var(--b-text-muted);
+  font-size: 22px;
+}
+
+.calendar-empty strong {
+  color: var(--b-text-main);
+  font-size: 0.95rem;
+}
+
+.calendar-empty p {
+  margin: 3px 0 0;
+  color: var(--b-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.cal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 0.75rem;
+  gap: 1.25rem;
+}
+
+.cal-row:hover {
+  background-color: var(--b-surface-hover);
+  border-radius: 0.5rem;
+}
+
+.cal-day {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--b-text-muted);
+  white-space: nowrap;
+}
+
+.cal-task {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--b-text-muted);
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  background-color: var(--b-line);
+  margin: 0;
 }
 
 /* Animaciones y utilidades */
@@ -369,195 +444,10 @@
   100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
 }
 
+.text-white { color: var(--b-text-main) !important; }
 .text-muted { color: var(--b-text-muted); }
 .text-cyan { color: var(--b-cyan); }
 .text-amber { color: var(--b-amber); }
+.text-healthy { color: var(--positive); }
+.text-right { text-align: right; }
 .w-full { width: 100%; }
-
-
-/* ==========================================================================
-   LÍNEA DE TIEMPO DE GERMINACIÓN (TIMELINE)
-   ========================================================================== */
-
-/* --- 1. VARIABLES - MODO CLARO (POR DEFECTO) --- */
-.timeline-container {
-  /* Línea conectora base */
-  --tl-line: #cbd5e1;
-
-  /* Círculo base (Futuro) */
-  --tl-marker-bg: #f8fafc;
-  --tl-marker-border: #94a3b8;
-  --tl-icon-color: #64748b;
-
-  /* Textos (Oscuros para asegurar lectura) */
-  --tl-heading: #0f172a;
-  --tl-text: #475569;
-  --tl-date: #64748b;
-  --tl-future-text: #64748b;
-
-  /* Paso COMPLETADO (Cian estándar) */
-  --tl-cyan: #0891b2;
-  --tl-cyan-bg: #e0f2fe;
-
-  /* Paso ACTUAL - MODO CLARO (Invertido: Fondo sólido azul, ícono blanco) */
-  --tl-active: #0284c7;
-  --tl-active-bg: #0284c7;  /* Fondo sólido */
-  --tl-active-icon: #ffffff; /* Ícono blanco */
-  --tl-active-text: #0f172a; /* Título bien negro para que se lea perfecto */
-  --tl-pulse: 2, 132, 199;
-
-  padding-top: 0.5rem;
-  display: flex;
-  flex-direction: column;
-}
-
-/* --- 2. VARIABLES - MODO OSCURO --- */
-:host-context([data-theme='dark']) .timeline-container,
-:host-context(.dark) .timeline-container {
-    --tl-line: #334155;
-    --tl-marker-bg: #1e293b;
-    --tl-marker-border: #334155;
-    --tl-icon-color: #64748b;
-
-    --tl-heading: #e2e8f0;
-    --tl-text: #94a3b8;
-    --tl-date: #64748b;
-    --tl-future-text: #64748b;
-
-    --tl-cyan: #06b6d4;
-    --tl-cyan-bg: rgba(6, 182, 212, 0.15);
-
-    /* Paso ACTUAL - MODO OSCURO (Se mantiene el diseño original) */
-    --tl-active: #22d3ee;
-    --tl-active-bg: rgba(34, 211, 238, 0.25); /* Fondo transparente */
-    --tl-active-icon: #22d3ee; /* Ícono cian */
-    --tl-active-text: #e2e8f0; /* Título blanco */
-    --tl-pulse: 34, 211, 238;
-}
-
-/* --- 3. MAQUETACIÓN Y DISEÑO --- */
-
-.timeline-card {
-  margin-top: 0.8rem;
-}
-
-.timeline-step {
-  display: flex;
-  gap: 1rem;
-  position: relative;
-  padding-bottom: 1.5rem;
-}
-
-/* La línea conecta los bordes de los círculos sin cruzarlos */
-.timeline-step:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  top: 36px;
-  left: 17px;
-  bottom: 0;
-  width: 2px;
-  background-color: var(--tl-line);
-  z-index: 1;
-  transition: background-color 0.3s ease;
-}
-
-/* Línea conectada para pasos ya completados */
-.timeline-step.completed::before {
-  background-color: var(--tl-cyan);
-}
-
-/* El círculo del ícono (Estado Futuro por defecto) */
-.timeline-marker {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--tl-marker-bg);
-  color: var(--tl-icon-color);
-  border: 2px solid var(--tl-marker-border);
-  z-index: 2;
-  transition: all 0.3s ease;
-}
-
-/* PASO COMPLETADO (Lo que ya pasó) */
-.timeline-step.completed .timeline-marker {
-  background-color: var(--tl-cyan-bg);
-  color: var(--tl-cyan);
-  border-color: var(--tl-cyan);
-}
-.timeline-step.completed .timeline-content h4,
-.timeline-step.completed .timeline-content p {
-  color: var(--tl-text);
-}
-
-/* PASO ACTUAL (Donde está el usuario ahora) */
-.timeline-step.active .timeline-marker {
-  background-color: var(--tl-active-bg);
-  color: var(--tl-active-icon); /* Usamos la variable nueva para el ícono */
-  border-color: var(--tl-active);
-  border-width: 2px;
-}
-.timeline-step.active .timeline-content h4 {
-  color: var(--tl-active-text); /* Variable estricta para asegurar lectura */
-  font-weight: 700;
-}
-.timeline-step.active .timeline-content p {
-  color: var(--tl-text);
-}
-
-/* ESTADO FUTURO (Aún no llega) */
-.timeline-step.future .timeline-content h4 {
-  color: var(--tl-future-text);
-  font-weight: 500;
-}
-.timeline-step.future .timeline-marker {
-  opacity: 0.6;
-}
-
-/* Contenido de texto */
-.timeline-content {
-  flex: 1;
-  padding-top: 4px;
-}
-
-.timeline-content h4 {
-  margin: 0 0 0.25rem 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--tl-heading);
-  transition: color 0.3s ease;
-}
-
-.timeline-content p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--tl-text);
-  line-height: 1.4;
-  transition: color 0.3s ease;
-}
-
-.timeline-date {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--tl-date);
-  margin-top: 0.25rem;
-  transition: color 0.3s ease;
-}
-
-.timeline-step.active .timeline-date {
-  color: var(--tl-active);
-  font-weight: 500;
-}
-
-/* Animación de latido (Modo Claro - Ajustado al color azul sólido) */
-.pulse-marker {
-  animation: pulse-border 2s infinite;
-}
-
-@keyframes pulse-border {
-  0% { box-shadow: 0 0 0 0 rgba(var(--tl-pulse), 0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(var(--tl-pulse), 0); }
-  100% { box-shadow: 0 0 0 0 rgba(var(--tl-pulse), 0); }
-}

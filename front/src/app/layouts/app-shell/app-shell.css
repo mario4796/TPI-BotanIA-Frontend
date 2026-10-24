@@ -358,9 +358,10 @@
   .topbar-actions {
     width: 100%;
   }
-  .topbar-actions app-weather-widget {
-    width: 100%;
-  }
+.topbar-actions app-weather-widget {
+  flex: 1;
+  min-width: 0;
+}
 
   .mobile-bottom-nav {
     position: fixed;

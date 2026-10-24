@@ -1126,6 +1126,7 @@
   color: var(--accent-text);
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   .visual-ring {animation: none;}
   .inspiration-card img,.primary-action-btn,.dropzone-area {transition: none;}

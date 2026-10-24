@@ -23,6 +23,8 @@ export class PlantCatalog implements OnInit {
   readonly loading = signal(true);
   readonly loadError = signal(false);
   readonly climateImpacts = signal<PlantClimateImpact[]>([]);
+  readonly deletingPlantId = signal<string | null>(null);
+  readonly deleteError = signal(false);
 
   readonly filteredPlants = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
@@ -61,6 +63,30 @@ export class PlantCatalog implements OnInit {
       error: () => {
         this.loadError.set(true);
         this.loading.set(false);
+      },
+    });
+  }
+
+  deletePlant(plant: PlantCatalogItem): void {
+    if (this.deletingPlantId()) {
+      return;
+    }
+    if (!globalThis.confirm(
+      `¿Eliminar "${plant.name}" del catálogo? La planta dejará de aparecer, pero sus fotos e historial se conservarán archivados.`,
+    )) {
+      return;
+    }
+
+    this.deleteError.set(false);
+    this.deletingPlantId.set(plant.id);
+    this.plantService.deletePlant(plant.id).subscribe({
+      next: () => {
+        this.plants.update((plants) => plants.filter((item) => item.id !== plant.id));
+        this.deletingPlantId.set(null);
+      },
+      error: () => {
+        this.deleteError.set(true);
+        this.deletingPlantId.set(null);
       },
     });
   }

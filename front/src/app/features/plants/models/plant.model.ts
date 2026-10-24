@@ -1,7 +1,37 @@
+import type { PlantIdentificationResponse } from './plant-identification.model';
+
 export type LifecycleStage = 'seed' | 'seedling' | 'juvenile' | 'mature';
 export type PlantEnvironment = 'indoor' | 'outdoor' | 'covered';
 export type PlantCategory = 'Vegetales' | 'Aromáticas' | 'Suculentas' | 'Flores' | 'Otras';
-export type PlantHealthStatus = 'Saludable' | 'Atender' | 'Crítico' | 'Sin diagnóstico';
+export type PlantHealthStatus =
+  | 'Saludable'
+  | 'Recuperándose'
+  | 'Estable'
+  | 'Atender'
+  | 'Empeorando'
+  | 'Crítico'
+  | 'Sin diagnóstico';
+
+export interface PlantComparisonDiagnosis {
+  healthStatus:
+    | 'healthy'
+    | 'recovering'
+    | 'stable'
+    | 'mild_stress'
+    | 'worsening'
+    | 'critical'
+    | 'unknown';
+  confidence: number;
+  summary: string;
+  visibleChanges: string[];
+  possibleIssues: string[];
+  recommendations: string[];
+  assessedAt: string;
+  referencePhotoStorageKey: string;
+  referencePhotoKind: 'profile' | 'diagnosis';
+  referencePhotoCapturedAt: string;
+  currentPhotoStorageKey: string;
+}
 
 export interface Plant {
   id: string;
@@ -27,10 +57,11 @@ export type CreatePlantRequest = Omit<
 > & {
   commonName: string;
   scientificName: string;
-  category?: PlantCategory;
+  category?: string;
   locationName: string;
   imageUrl?: string;
   imageFile?: File;
+  identificationResult?: PlantIdentificationResponse;
 };
 
 export type UpdatePlantRequest = Partial<CreatePlantRequest>;
@@ -81,13 +112,7 @@ export interface PlantSheetData {
   humedad: { actual: number | null; rangoOptimo: string };
   proximaFertilizacion: string;
   recomendaciones: { title: string; description: string }[];
-  calendario: {
-    id: string;
-    dia: string;
-    tarea: string;
-    colorTexto: string;
-    esHoy?: boolean;
-  }[];
+  calendario: CalendarioItemDto[]; 
 }
 
 export interface SeedSheetData {
@@ -103,6 +128,7 @@ export interface SeedSheetData {
   cantidad: number;
   environment?: PlantEnvironment;
   potType?: string;
+  calendario: CalendarioItemDto[]; 
 }
 
 export interface SeedlingSheetData {
@@ -110,13 +136,20 @@ export interface SeedlingSheetData {
   name: string;
   scientificName: string | null;
   location: string;
-  sproutDate: string; // Formato 'YYYY-MM-DD' o Date
+  sproutDate: string; 
   image: string | null;
   moisture: number | null;
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
   completedMilestones: SeedlingMilestone[];
+  calendario: CalendarioItemDto[]; 
 }
-
+export interface CalendarioItemDto {
+  id: string;
+  dia: string;
+  tarea: string;
+  colorTexto: string;
+  esHoy: boolean;
+}
 export type SeedlingMilestone = 'cotyledons' | 'true_leaves' | 'hardened_stem';
 
 export type PlantRegistrationView =

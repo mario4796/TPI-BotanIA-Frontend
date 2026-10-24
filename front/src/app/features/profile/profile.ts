@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../auth/services/auth.store';
 import { AuthService } from '../auth/services/auth.service';
 
@@ -16,6 +17,7 @@ export class Profile {
   private readonly authStore = inject(AuthStore);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly activeSection = signal<ProfileSection>('personal');
 
@@ -49,9 +51,33 @@ export class Profile {
     { name: 'Resumen semanal', description: 'Estado general de tu jardín y próximas tareas', icon: 'summarize', push: false, email: true, telegram: false },
   ];
 
-  selectSection(section: ProfileSection): void {
-    this.activeSection.set(section);
-  }
+constructor() {
+  this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+    const section = params.get('seccion');
+    if (section === 'notificaciones') {
+      this.activeSection.set('notifications');
+      return;
+    }
+    if (section === 'cuenta') {
+      this.activeSection.set('account');
+      return;
+    }
+    if (section === 'personal') {
+      this.activeSection.set('personal');
+    }
+  });
+}
+
+selectSection(section: ProfileSection): void {
+  this.activeSection.set(section);
+  const seccion =
+    section === 'notifications' ? 'notificaciones' : section === 'account' ? 'cuenta' : 'personal';
+  void this.router.navigate([], {
+    relativeTo: this.route,
+    queryParams: { seccion },
+    replaceUrl: true,
+  });
+}
 
   connectTelegram(): void {
     const telegram = this.channels.find((channel) => channel.id === 'telegram');

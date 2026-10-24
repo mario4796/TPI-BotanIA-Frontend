@@ -1,3 +1,5 @@
+import { CalendarioItemDto } from "./plant.model";
+
 export interface PlantCatalogItemDto {
   id: string;
   name: string;
@@ -24,13 +26,7 @@ export interface PlantSheetDto {
   humedad: { actual: number | null; rangoOptimo: string };
   proximaFertilizacion: string;
   recomendaciones: { title: string; description: string }[];
-  calendario: {
-    id: string;
-    dia: string;
-    tarea: string;
-    colorTexto: string;
-    esHoy: boolean;
-  }[];
+  calendario: CalendarioItemDto[];
 }
 
 export interface SeedSheetDto {
@@ -46,6 +42,7 @@ export interface SeedSheetDto {
   cantidad: number;
   environment: string | null;
   potType: string | null;
+  calendario: CalendarioItemDto[]; 
 }
 
 export interface SeedlingSheetDto {
@@ -58,6 +55,7 @@ export interface SeedlingSheetDto {
   moisture: number | null;
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
   completedMilestones?: ('cotyledons' | 'true_leaves' | 'hardened_stem')[];
+  calendario: CalendarioItemDto[]; 
 }
 
 export type PlantOrSeedSheetDto = PlantSheetDto | SeedSheetDto | SeedlingSheetDto;
