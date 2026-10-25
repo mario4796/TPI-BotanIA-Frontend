@@ -23,6 +23,8 @@
         <div class="form-row">
           <div class="input-group" [class.has-error]="(firstName.invalid && (firstName.touched || hasAttemptedSubmit()))">
             <input 
+              pInputText
+              class="auth-text-input"
               type="text" 
               placeholder="Nombre" 
               name="regFirstName" 
@@ -39,6 +41,8 @@
 
           <div class="input-group" [class.has-error]="(lastName.invalid && (lastName.touched || hasAttemptedSubmit()))">
             <input 
+              pInputText
+              class="auth-text-input"
               type="text" 
               placeholder="Apellido" 
               name="regLastName" 
@@ -58,6 +62,8 @@
         <div class="form-row">
           <div class="input-group" [class.has-error]="(email.touched || hasAttemptedSubmit()) && !isEmailValid()">
             <input 
+              pInputText
+              class="auth-text-input"
               type="email" 
               placeholder="Correo electrónico" 
               name="regEmail" 
@@ -74,6 +80,8 @@
 
           <div class="input-group" [class.has-error]="(phone.touched || hasAttemptedSubmit()) && !isPhoneValid()">
             <input 
+              pInputText
+              class="auth-text-input"
               type="tel" 
               placeholder="Teléfono (opcional)" 
               name="regPhone" 
@@ -113,19 +121,22 @@
           </div>
 
           <div class="input-group select-group" [class.has-error]="(province.invalid && (province.touched || hasAttemptedSubmit()))">
-            <select
+            <p-select
+              inputId="regProvince"
               name="regProvince"
               required
+              [options]="provinces()"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="Provincia"
               [ngModel]="formData().province"
               (ngModelChange)="onProvinceChange($event)"
               #province="ngModel"
-              [disabled]="geographyLoading()"
-            >
-              <option value="">Provincia</option>
-              @for (item of provinces(); track item.id) {
-                <option [value]="item.id">{{ item.name }}</option>
-              }
-            </select>
+              [loading]="geographyLoading()"
+              styleClass="auth-select"
+              panelStyleClass="auth-select-panel"
+              ariaLabel="Provincia"
+            />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">map</span>
           </div>
         </div>
@@ -134,6 +145,8 @@
         <div class="form-row">
           <div class="input-group">
             <input
+              pInputText
+              class="auth-text-input"
               type="text"
               placeholder="Nombre del domicilio (ej. Casa)"
               name="regLocationName"
@@ -145,19 +158,23 @@
           </div>
         <div class="location-picker-group" [class.has-error]="hasAttemptedSubmit() && !formData().city">
           <div class="input-group location-input">
-            <select
+            <p-select
+              inputId="regCity"
               name="regCity"
               required
+              [options]="localities()"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="Ciudad / Localidad"
               [ngModel]="formData().city"
               (ngModelChange)="updateField('city', $event)"
               #city="ngModel"
               [disabled]="!formData().province || geographyLoading()"
-            >
-              <option value="">Ciudad / Localidad</option>
-              @for (item of localities(); track item.id) {
-                <option [value]="item.id">{{ item.name }}</option>
-              }
-            </select>
+              [loading]="geographyLoading() && !!formData().province"
+              styleClass="auth-select"
+              panelStyleClass="auth-select-panel"
+              ariaLabel="Ciudad o localidad"
+            />
           </div>
           @if (hasAttemptedSubmit() && !formData().city) {
             <div class="field-error">Debe seleccionar o ubicar su ciudad/localidad.</div>
@@ -205,18 +222,20 @@
           </div>
 
           <div class="input-group" [class.has-error]="(confirmPassword.invalid && (confirmPassword.touched || hasAttemptedSubmit())) || (formData().password !== formData().confirmPassword && formData().confirmPassword !== '')">
-            <input 
-              [type]="showConfirmPassword() ? 'text' : 'password'" 
-              placeholder="Confirmar contraseña" 
-              name="regConfirmPassword" 
-              required 
-              [ngModel]="formData().confirmPassword" 
-              (ngModelChange)="updateField('confirmPassword', $event)" 
-              #confirmPassword="ngModel" 
+            <p-password
+              inputId="regConfirmPassword"
+              placeholder="Confirmar contraseña"
+              name="regConfirmPassword"
+              required
+              [feedback]="false"
+              [toggleMask]="true"
+              [ngModel]="formData().confirmPassword"
+              (ngModelChange)="updateField('confirmPassword', $event)"
+              #confirmPassword="ngModel"
+              styleClass="auth-password"
+              inputStyleClass="auth-control-input"
+              ariaLabel="Confirmar contraseña"
             />
-            <button type="button" class="material-symbols-outlined input-icon password-toggle" (click)="toggleConfirmPasswordVisibility()" aria-label="Mostrar u ocultar confirmar contraseña">
-              {{ showConfirmPassword() ? 'visibility_off' : 'visibility' }}
-            </button>
             @if ((confirmPassword.invalid || formData().password !== formData().confirmPassword) && (confirmPassword.touched || hasAttemptedSubmit())) {
               <div class="field-error">Las contraseñas no coinciden.</div>
             }
@@ -226,7 +245,7 @@
         <!-- SECCIÓN DE CHECKBOXES LEGALES -->
         <div class="legal-acceptance-group">
           <label class="checkbox-label">
-            <input type="checkbox" name="termsAccepted" required [ngModel]="formData().termsAccepted" (ngModelChange)="updateField('termsAccepted', $event)" />
+            <p-checkbox inputId="termsAccepted" name="termsAccepted" required [binary]="true" [ngModel]="formData().termsAccepted" (ngModelChange)="updateField('termsAccepted', $event)" />
             <span>Acepto los <button type="button" class="link-button" (click)="isTermsModalOpen.set(true)">Términos y Condiciones</button>.</span>
           </label>
           @if (hasAttemptedSubmit() && !formData().termsAccepted) {
@@ -234,7 +253,7 @@
           }
 
           <label class="checkbox-label">
-            <input type="checkbox" name="privacyAccepted" required [ngModel]="formData().privacyAccepted" (ngModelChange)="updateField('privacyAccepted', $event)" />
+            <p-checkbox inputId="privacyAccepted" name="privacyAccepted" required [binary]="true" [ngModel]="formData().privacyAccepted" (ngModelChange)="updateField('privacyAccepted', $event)" />
             <span>Declaro haber leído la <button type="button" class="link-button" (click)="isPrivacyModalOpen.set(true)">Política de Privacidad</button>.</span>
           </label>
           @if (hasAttemptedSubmit() && !formData().privacyAccepted) {

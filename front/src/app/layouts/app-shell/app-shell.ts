@@ -12,6 +12,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreadcrumbModule } from '@openng/optimus-ui/breadcrumb';
 import { MenuItem } from '@openng/optimus-ui/api';
+import { SelectModule } from '@openng/optimus-ui/select';
 import { WeatherWidget } from '../../features/climate/components/weather-widget/weather-widget';
 import { ThemeService } from '../../core/services/theme/theme.service';
 import { NotificationBell } from '../../features/notifications/components/notification-bell/notification-bell';
@@ -22,7 +23,7 @@ import { Locality, Province } from '../../features/locations/models/location.mod
 
 @Component({
   selector: 'app-shell',
-  imports: [BreadcrumbModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget, NotificationBell],
+  imports: [BreadcrumbModule, SelectModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget, NotificationBell],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })

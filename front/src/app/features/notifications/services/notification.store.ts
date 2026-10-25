@@ -18,19 +18,18 @@ export class NotificationStore {
   readonly panelOpen = this.panelOpenState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
 
-  // El backend solo devuelve las activas (no resueltas), así que todas son "no leídas"
-  readonly unreadCount = computed(() => this.items().length);
+  readonly unreadCount = computed(() => this.items().filter((item) => !item.read).length);
 
   constructor() {
     this.loadNotifications();
-    console.log(this.items());
   }
 
   // --- Lógica de Interfaz ---
   toggle(): void {
     this.panelOpenState.update((open) => !open);
     if (this.panelOpenState()) {
-      this.loadNotifications(); // Refresca al abrir el panel
+      this.items.update((items) => items.map((item) => ({ ...item, read: true })));
+      this.loadNotifications(true);
     }
   }
 
@@ -39,12 +38,21 @@ export class NotificationStore {
   }
 
   // --- Comunicación con Backend ---
-  loadNotifications(): void {
+  loadNotifications(markAsRead = false): void {
     this.loadingState.set(true);
     this.notificationService.getActiveNotifications().subscribe({
       next: (data) => {
-        this.items.set(data);
+        this.items.set(markAsRead ? data.map((item) => ({ ...item, read: true })) : data);
         this.loadingState.set(false);
+
+        if (markAsRead && data.some((item) => !item.read)) {
+          this.notificationService.markAllAsRead().subscribe({
+            error: (err) => {
+              console.error('Error al marcar las notificaciones como leídas', err);
+              this.items.set(data);
+            }
+          });
+        }
       },
       error: (err) => {
         console.error('Error al cargar notificaciones', err);

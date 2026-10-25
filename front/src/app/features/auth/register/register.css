@@ -1,4 +1,15 @@
-:host {display: block;width: 100vw;height: 100vh;overflow: hidden;}
+:host {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  --auth-field-bg: #152219;
+  --auth-field-hover: #192a1e;
+  --auth-field-border: #314535;
+  --auth-field-border-hover: #4c6650;
+  --auth-field-text: #eaf1e6;
+  --auth-field-placeholder: #91a095;
+}
 .auth-page {width: 100vw;height: 100vh;margin: 0;padding: 0;}
 .auth-card {display: grid;grid-template-columns: 1fr 1fr;width: 100vw;height: 100vh;background: #111b13;overflow: hidden;}
 .form-container {display: flex;flex-direction: column;justify-content: center;padding: 40px 80px;background: #111b13;overflow-y: auto;}
@@ -19,35 +30,78 @@ h2 {margin: 0;font-size: 28px;font-weight: 500;color: #eaf1e6;}
 
 .form-row {display: grid;grid-template-columns: 1fr 1fr;gap: 16px;}
 .input-group {position: relative;margin-bottom: 22px;}
-.input-group input {width: 100%;padding: 10px 32px 10px 0;background: transparent;border: none;border-bottom: 1px solid #273829;color: #eaf1e6;font-size: 14px;outline: none;transition: border-color 0.3s ease;}
-.input-group select {width: 100%;padding: 10px 32px 10px 0;background: #111b13;border: none;border-bottom: 1px solid #273829;color: #eaf1e6;font-size: 14px;outline: none;}
-.input-group select:focus {border-bottom-color: var(--cyan, #38bdf8);}
-.input-group select:disabled {opacity: .65;}
+.input-group input.auth-text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 42px 10px 12px;
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  background: var(--auth-field-bg);
+  color: var(--auth-field-text);
+  font-size: 14px;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.input-group input.auth-text-input:hover {border-color: var(--auth-field-border-hover);background: var(--auth-field-hover);}
 
-.input-group.has-error input {
-  border-bottom-color: #ff5c5c;
+.input-group.has-error input.auth-text-input {
+  border-color: #ff6f6f;
 }
 
 .input-group input[type="date"] {color-scheme: dark;}
-.input-group input:focus {border-bottom-color: var(--cyan, #38bdf8);}
-.input-group input::placeholder {color: var(--muted);}
+.input-group input.auth-text-input:focus {border-color: var(--lime);box-shadow: 0 0 0 3px rgba(195, 236, 136, .14);}
+.input-group input.auth-text-input::placeholder {color: var(--auth-field-placeholder);}
 
 :host ::ng-deep .auth-datepicker,
 :host ::ng-deep .auth-password {width: 100%;}
 :host ::ng-deep .auth-datepicker {position: relative;display: flex;}
-:host ::ng-deep .auth-control-input {width: 100%;padding: 10px 32px 10px 0;background: transparent;border: none;border-bottom: 1px solid #273829;border-radius: 0;color: #eaf1e6;font-size: 14px;box-shadow: none;}
-:host ::ng-deep .auth-control-input:focus {border-bottom-color: var(--cyan, #38bdf8);}
-:host ::ng-deep .has-error .auth-control-input {border-bottom-color: #ff5c5c;}
-:host ::ng-deep .auth-datepicker .p-datepicker-dropdown {position: absolute;top: 0;right: 0;width: 32px;height: 100%;padding: 0;background: transparent;border: none;border-radius: 0;color: var(--muted, #819180);box-shadow: none;}
+:host ::ng-deep .auth-control-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 42px 10px 12px;
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  background: var(--auth-field-bg);
+  color: var(--auth-field-text);
+  font-size: 14px;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+:host ::ng-deep .auth-control-input:hover {border-color: var(--auth-field-border-hover);background: var(--auth-field-hover);}
+:host ::ng-deep .auth-control-input:focus {border-color: var(--lime);box-shadow: 0 0 0 3px rgba(195, 236, 136, .14);outline: none;}
+:host ::ng-deep .has-error .auth-control-input {border-color: #ff6f6f;}
+:host ::ng-deep .auth-datepicker .p-datepicker-dropdown {position: absolute;top: 1px;right: 1px;width: 40px;height: 42px;padding: 0;background: transparent;border: none;border-radius: 9px;color: var(--auth-field-placeholder);box-shadow: none;}
 :host ::ng-deep .auth-datepicker .p-datepicker-dropdown:hover,
 :host ::ng-deep .auth-datepicker .p-datepicker-dropdown:focus-visible {background: transparent;color: var(--lime);}
 
-.input-icon {position: absolute;right: 0;top: 50%;transform: translateY(-50%);color: var(--muted, #819180);font-size: 18px;background: transparent;border: none;padding: 0;margin: 0;display: flex;align-items: center;justify-content: center;}
+.input-icon {position: absolute;right: 12px;top: 22px;transform: translateY(-50%);z-index: 2;color: var(--auth-field-placeholder);font-size: 18px;background: transparent;border: none;padding: 0;margin: 0;display: flex;align-items: center;justify-content: center;pointer-events: none;}
 
 .password-toggle, .location-btn {
   cursor: pointer;
   transition: color 0.2s ease;
 }
+
+:host ::ng-deep .auth-password {position: relative;display: flex;}
+:host ::ng-deep .auth-password .p-password-toggle-mask-icon {right: 12px;color: var(--auth-field-placeholder);}
+
+:host ::ng-deep .auth-select.p-select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  background: var(--auth-field-bg);
+  color: var(--auth-field-text);
+  box-shadow: none;
+}
+:host ::ng-deep .auth-select.p-select:hover {border-color: var(--auth-field-border-hover);background: var(--auth-field-hover);}
+:host ::ng-deep .auth-select.p-select.p-focus {border-color: var(--lime);box-shadow: 0 0 0 3px rgba(195, 236, 136, .14);}
+:host ::ng-deep .auth-select .p-select-label {padding: 11px 42px 11px 12px;color: var(--auth-field-text);font-size: 14px;}
+:host ::ng-deep .auth-select .p-select-label.p-placeholder {color: var(--auth-field-placeholder);}
+:host ::ng-deep .auth-select .p-select-dropdown {width: 40px;color: var(--auth-field-placeholder);}
+:host ::ng-deep .select-group .input-icon {right: 40px;}
+:host ::ng-deep .has-error .auth-select.p-select {border-color: #ff6f6f;}
+:host ::ng-deep .auth-select.p-disabled {opacity: .58;}
 .password-toggle:hover, .location-btn:hover {
   color: var(--lime);
 }
@@ -79,8 +133,8 @@ h2 {margin: 0;font-size: 28px;font-weight: 500;color: #eaf1e6;}
 .overlay-desc {margin: 0;color: #8c9e8a;font-size: 14px;line-height: 1.6;max-width: 340px;}
 
 .location-picker-group {margin-bottom: 22px;position: relative;}
-.location-picker-group.has-error input {
-  border-bottom-color: #ff5c5c;
+.location-picker-group.has-error .auth-select {
+  border-color: #ff6f6f;
 }
 .map-preview {position: relative;width: 100%;height: 70px;border-radius: 12px;border: 1px solid #273829;overflow: hidden;background: linear-gradient(rgba(17, 27, 19, 0.7), rgba(17, 27, 19, 0.7)),url('https://tile.openstreetmap.org/15/10756/20803.png') center/cover no-repeat #152217;display: flex;align-items: center;justify-content: center;margin-top: 6px;}
 .map-overlay-pin {display: flex;align-items: center;gap: 6px;padding: 5px 12px;background: rgba(13, 23, 15, 0.88);border: 1px solid var(--lime);border-radius: 20px;backdrop-filter: blur(4px);}
@@ -89,7 +143,9 @@ h2 {margin: 0;font-size: 28px;font-weight: 500;color: #eaf1e6;}
 
 .legal-acceptance-group {margin: 16px 0 22px;display: flex;flex-direction: column;gap: 10px;}
 .checkbox-label {display: flex;align-items: flex-start;gap: 10px;cursor: pointer;color: #b0c0b1;font-size: 13px;line-height: 1.4;}
-.checkbox-label input[type="checkbox"] {accent-color: var(--lime);width: 16px;height: 16px;margin-top: 1px;cursor: pointer;}
+:host ::ng-deep .checkbox-label .p-checkbox {flex: 0 0 auto;margin-top: 1px;}
+:host ::ng-deep .checkbox-label .p-checkbox-box {border-color: var(--auth-field-border);background: var(--auth-field-bg);}
+:host ::ng-deep .checkbox-label .p-checkbox-checked .p-checkbox-box {border-color: var(--lime);background: var(--lime);color: #142016;}
 .validation-error {color: #ff5c5c;font-size: 12px;margin-top: -4px;margin-bottom: 4px;font-weight: 500;}
 
 @media (max-width: 900px) {

@@ -4,6 +4,9 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
 import { PasswordModule } from '@openng/optimus-ui/password';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 import { RegisterRequest } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 import { TermsModalComponent } from '../../terms-modal/terms-modal';
@@ -12,7 +15,7 @@ import { CustomValidators } from '../../../utils/validators'
 import { GeographyService } from '../../locations/services/geography.service';
 import { Locality, Province } from '../../locations/models/location.model';
 @Component({
-  imports: [CommonModule, FormsModule, RouterLink, RouterModule, DatePickerModule, PasswordModule, TermsModalComponent, PrivacyModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, RouterModule, DatePickerModule, PasswordModule, InputTextModule, SelectModule, CheckboxModule, TermsModalComponent, PrivacyModalComponent],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',
@@ -24,7 +27,6 @@ export class Register implements OnInit {
 
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
-  readonly showConfirmPassword = signal(false);
   readonly showRealtimeWeatherLocation = false;
   readonly maxBirthDate = this.createMaxBirthDate();
   readonly provinces = signal<Province[]>([]);
@@ -38,10 +40,6 @@ export class Register implements OnInit {
 
   onPrivacyAcceptedFromModal(): void {
     this.updateField('privacyAccepted', true);
-  }
-
-  toggleConfirmPasswordVisibility(): void {
-    this.showConfirmPassword.update(value => !value);
   }
 
   readonly formData = signal({

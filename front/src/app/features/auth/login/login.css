@@ -3,6 +3,12 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
+  --auth-field-bg: #152219;
+  --auth-field-hover: #192a1e;
+  --auth-field-border: #314535;
+  --auth-field-border-hover: #4c6650;
+  --auth-field-text: #eaf1e6;
+  --auth-field-placeholder: #91a095;
 }
 
 .auth-page {
@@ -54,58 +60,79 @@ h2 {
   margin-bottom: 22px;
 }
 
-.input-group input {
+.input-group input.auth-text-input {
   width: 100%;
-  padding: 12px 32px 12px 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #273829;
-  color: #eaf1e6;
+  min-height: 44px;
+  padding: 10px 42px 10px 12px;
+  background: var(--auth-field-bg);
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  color: var(--auth-field-text);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.3s ease;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
-.input-group input::placeholder {
-  color: var(--muted);
+.input-group input.auth-text-input:hover {
+  border-color: var(--auth-field-border-hover);
+  background: var(--auth-field-hover);
+}
+
+.input-group input.auth-text-input::placeholder {
+  color: var(--auth-field-placeholder);
 }
 
 /* --- COMIENZO DE AJUSTE PARA FOCO Y ERROR --- */
 
 /* Estilo normal del input cuando está focuseado */
-.input-group input:focus {
-  border-bottom-color: var(--cyan, #38bdf8);
+.input-group input.auth-text-input:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(195, 236, 136, .14);
 }
 
 /* Estilo visual cuando el campo es inválido y ha sido tocado o enviado */
-.input-group input.ng-invalid.ng-touched,
-.input-group input.ng-invalid.ng-submitted {
-  border-bottom-color: #ef4444; /* Color rojo */
+.input-group input.auth-text-input.ng-invalid.ng-touched,
+.input-group input.auth-text-input.ng-invalid.ng-submitted {
+  border-color: #ff6f6f;
 }
 
 .input-icon {
   position: absolute;
-  right: 0;
-  top: 50%;
+  right: 12px;
+  top: 22px;
   transform: translateY(-50%);
-  color: var(--muted, #819180);
+  color: var(--auth-field-placeholder);
   font-size: 18px;
   pointer-events: none;
   transition: color 0.3s ease;
 }
 
 /* El ícono también se pone rojo si el campo es inválido */
-.input-group input.ng-invalid.ng-touched ~ .input-icon,
-.input-group input.ng-invalid.ng-submitted ~ .input-icon {
-  color: #ef4444; /* Color rojo */
+.input-group input.auth-text-input.ng-invalid.ng-touched ~ .input-icon,
+.input-group input.auth-text-input.ng-invalid.ng-submitted ~ .input-icon {
+  color: #ff6f6f;
 }
 
 /* --- FIN DE AJUSTE --- */
 
-.password-toggle {
-  pointer-events: auto;
-  cursor: pointer;
+:host ::ng-deep .auth-password {position: relative;display: flex;width: 100%;}
+:host ::ng-deep .auth-control-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 42px 10px 12px;
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  background: var(--auth-field-bg);
+  color: var(--auth-field-text);
+  font-size: 14px;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
+:host ::ng-deep .auth-control-input:hover {border-color: var(--auth-field-border-hover);background: var(--auth-field-hover);}
+:host ::ng-deep .auth-control-input:focus {border-color: var(--lime);box-shadow: 0 0 0 3px rgba(195, 236, 136, .14);outline: none;}
+:host ::ng-deep .auth-control-input.ng-invalid.ng-touched {border-color: #ff6f6f;}
+:host ::ng-deep .auth-password .p-password-toggle-mask-icon {right: 12px;color: var(--auth-field-placeholder);}
 
 .field-error {
   margin-top: 6px;
@@ -129,9 +156,9 @@ h2 {
   cursor: pointer;
 }
 
-.checkbox-label input[type="checkbox"] {
-  accent-color: var(--lime);
-}
+:host ::ng-deep .checkbox-label .p-checkbox {flex: 0 0 auto;}
+:host ::ng-deep .checkbox-label .p-checkbox-box {border-color: var(--auth-field-border);background: var(--auth-field-bg);}
+:host ::ng-deep .checkbox-label .p-checkbox-checked .p-checkbox-box {border-color: var(--lime);background: var(--lime);color: #142016;}
 
 .accent-link {
   color: var(--lime);

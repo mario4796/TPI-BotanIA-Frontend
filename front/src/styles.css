@@ -162,6 +162,154 @@ app-landing .landing-footer .landing-brand .botania-logo {
   width: 140px;
 }
 
+body .auth-select-panel.p-select-overlay {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+body .auth-select-panel .p-select-list {
+  gap: 2px;
+  padding: 6px;
+  background: var(--surface);
+}
+
+body .auth-select-panel .p-select-option {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text-soft);
+}
+
+body .auth-select-panel .p-select-option:hover,
+body .auth-select-panel .p-select-option.p-focus {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+body .auth-select-panel .p-select-option.p-select-option-selected {
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+body .p-password-overlay {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-soft);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+body .p-password-overlay .p-password-content {
+  padding: 12px;
+  background: var(--surface);
+}
+
+body .p-password-overlay .p-password-meter {
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+body .p-password-overlay .p-password-meter-label {
+  border-radius: 999px;
+}
+
+body .p-password-overlay .p-password-meter-text {
+  margin-top: 8px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+body .p-datepicker-panel {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.42);
+}
+
+body .p-datepicker-panel .p-datepicker-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+body .p-datepicker-panel .p-datepicker-select-month,
+body .p-datepicker-panel .p-datepicker-select-year,
+body .p-datepicker-panel .p-datepicker-decade {
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 650;
+}
+
+body .p-datepicker-panel .p-datepicker-select-month:hover,
+body .p-datepicker-panel .p-datepicker-select-year:hover,
+body .p-datepicker-panel .p-datepicker-prev-button:hover,
+body .p-datepicker-panel .p-datepicker-next-button:hover {
+  background: var(--surface-soft);
+  color: var(--accent-text);
+}
+
+body .p-datepicker-panel .p-datepicker-prev-button,
+body .p-datepicker-panel .p-datepicker-next-button {
+  color: var(--text-soft);
+}
+
+body .p-datepicker-panel .p-datepicker-weekday {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+body .p-datepicker-panel .p-datepicker-day,
+body .p-datepicker-panel .p-datepicker-month,
+body .p-datepicker-panel .p-datepicker-year {
+  border-radius: 9px;
+  color: var(--text-soft);
+}
+
+body .p-datepicker-panel .p-datepicker-day:hover,
+body .p-datepicker-panel .p-datepicker-month:hover,
+body .p-datepicker-panel .p-datepicker-year:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+body .p-datepicker-panel .p-datepicker-day-selected,
+body .p-datepicker-panel .p-datepicker-month-selected,
+body .p-datepicker-panel .p-datepicker-year-selected {
+  background: var(--accent-text);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+body .p-datepicker-panel .p-datepicker-today .p-datepicker-day:not(.p-datepicker-day-selected) {
+  border: 1px solid var(--accent-text);
+  color: var(--accent-text);
+}
+
+body .p-datepicker-panel .p-datepicker-other-month .p-datepicker-day,
+body .p-datepicker-panel .p-disabled {
+  color: var(--muted);
+  opacity: 0.45;
+}
+
+body .p-datepicker-panel .p-datepicker-buttonbar {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+body .p-datepicker-panel .p-datepicker-today-button,
+body .p-datepicker-panel .p-datepicker-clear-button {
+  color: var(--accent-text);
+}
+
 @media (max-width: 700px) {
   app-landing .landing-brand .botania-logo {
     width: 135px;

@@ -18,4 +18,8 @@ export class NotificationService {
   resolveNotification(id: string): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/${id}/resolve`, {}, { withCredentials: true });
   }
+
+  markAllAsRead(): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/read-all`, {}, { withCredentials: true });
+  }
 }

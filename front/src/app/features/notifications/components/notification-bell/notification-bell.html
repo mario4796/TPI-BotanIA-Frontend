@@ -14,7 +14,16 @@
 </button>
 
 @if (store.panelOpen()) {
-  <section #panel id="notification-panel" class="panel" role="dialog" aria-label="Notificaciones" tabindex="-1">
+  <section
+    #panel
+    id="notification-panel"
+    class="panel"
+    animate.enter="notification-panel-enter"
+    animate.leave="notification-panel-leave"
+    role="dialog"
+    aria-label="Notificaciones"
+    tabindex="-1"
+  >
     <header class="panel-header">
       <h2>Notificaciones</h2>
       <!-- Se eliminó el count y el botón de marcar resueltas -->

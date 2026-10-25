@@ -5,9 +5,6 @@
       <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
       <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2428" height="937" />
     </a>
-    <button class="theme-toggle mobile-theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-      <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
-    </button>
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
@@ -17,32 +14,55 @@
       }
     </nav>
     <img class="sidebar-shelf" src="/illustrations/plant-shelf.svg" alt="" width="220" height="180" aria-hidden="true" />
-    <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
-      <img class="avatar" src="/profle/julian-alvarez-profile.png" alt="" width="96" height="96" />
-      <span class="profile-summary"><strong>Julián Álvarez</strong><small>Mi perfil</small></span>
-      <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
-    </a>
   </aside>
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
       <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
       <div class="topbar-actions">
-  <label class="location-selector">
-    <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-    <select [ngModel]="locationContext.activeLocationId() ?? ''" (ngModelChange)="onLocationSelection($event)" aria-label="Domicilio activo">
-      @for (location of locationContext.locations(); track location.id) {
-        <option [value]="location.id">{{ location.name }}</option>
-      }
-      <option value="__add__">＋ Agregar domicilio</option>
-    </select>
-  </label>
+        <div class="header-actions">
+  <div class="location-selector">
+    <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
+    <p-select
+      #locationSelect
+      styleClass="location-select"
+      panelStyleClass="location-select-panel"
+      [panelStyle]="{
+        background: 'var(--surface)',
+        border: '1px solid var(--line-strong)',
+        borderRadius: '12px',
+        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38)',
+        overflow: 'hidden'
+      }"
+      [options]="locationContext.locations()"
+      optionLabel="name"
+      optionValue="id"
+      [loading]="locationContext.loading()"
+      [ngModel]="locationContext.activeLocationId()"
+      (ngModelChange)="onLocationSelection($event)"
+      ariaLabel="Domicilio activo"
+      emptyMessage="No hay domicilios"
+    >
+      <ng-template #footer>
+        <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          Agregar domicilio
+        </button>
+      </ng-template>
+    </p-select>
+  </div>
+  <app-notification-bell />
   <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
     <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
     <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
   </button>
+  <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
+    <img class="avatar" src="/profle/julian-alvarez-profile.png" alt="" width="96" height="96" />
+    <span class="profile-summary"><strong>Julián Álvarez</strong><small>Mi perfil</small></span>
+    <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
+  </a>
+        </div>
   <app-weather-widget />
-  <app-notification-bell />
 </div>
     </div>
     <router-outlet />
