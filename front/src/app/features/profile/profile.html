@@ -2,8 +2,8 @@
   <div class="identity">
     <div class="photo-wrap">
       <img
-        src="/profle/julian-alvarez-profile.png"
-        alt="Foto de perfil de Julián Álvarez"
+        [src]="avatarUrl()"
+        [alt]="'Foto de perfil de ' + (displayName() || 'usuario')"
         width="160"
         height="160"
       />
@@ -13,7 +13,7 @@
     </div>
     <div>
       <p class="eyebrow">MI CUENTA</p>
-      <h1>Julián Álvarez</h1>
+      <h1>{{ displayName() || 'Mi cuenta' }}</h1>
       <p>Administrá tus datos, tu ubicación y cómo querés recibir novedades de tu jardín.</p>
     </div>
   </div>
@@ -71,8 +71,8 @@
           ><span>Teléfono <small>Opcional</small></span
           ><input type="tel" [(ngModel)]="phone"
         /></label>
-        <label><span>Ciudad</span><input type="text" [(ngModel)]="city" /></label>
-        <label><span>Provincia</span><input type="text" [(ngModel)]="province" /></label>
+        <label><span>Ciudad</span><input type="text" [(ngModel)]="city" readonly /></label>
+        <label><span>Provincia</span><input type="text" [(ngModel)]="province" readonly /></label>
       </div>
     </section>
 
@@ -106,11 +106,17 @@
       </div>
       <p class="location-note">
         <span class="material-symbols-outlined" aria-hidden="true">location_on</span>Ubicación
-        climática actual: Buenos Aires, CABA
+        climática actual: {{ currentClimateLocationLabel() }}
       </p>
+      @if (saveMessage()) {
+        <p class="location-note">{{ saveMessage() }}</p>
+      }
+      @if (saveError()) {
+        <p class="location-note">{{ saveError() }}</p>
+      }
       <div class="climate-actions">
-        <button type="button">
-          <span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar cambios
+        <button type="button" [disabled]="saving()" (click)="saveProfile()">
+          <span class="material-symbols-outlined" aria-hidden="true">save</span>{{ saving() ? 'Guardando…' : 'Guardar cambios' }}
         </button>
       </div>
     </section>

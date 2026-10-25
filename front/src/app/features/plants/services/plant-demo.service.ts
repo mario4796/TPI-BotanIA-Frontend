@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { delay, Observable, of } from 'rxjs';
+import { AuthStore } from '../../auth/services/auth.store';
 import {
   EmergencyPlanData,
   PlantTimelineData,
@@ -12,6 +13,7 @@ const RESPONSE_DELAY_MS = 350;
 
 @Injectable({ providedIn: 'root' })
 export class PlantDemoService {
+  private readonly authStore = inject(AuthStore);
   private readonly timeline = this.createJazminTimeline();
   private readonly emergencyPlan = this.createJazminEmergencyPlan();
   private readonly seeds = new Map<string, SeedSheetData>([
@@ -44,6 +46,7 @@ export class PlantDemoService {
   }
 
   getPlantTimeline(id: string): Observable<PlantTimelineData | undefined> {
+    const author = this.currentAuthorName();
     return of({
       plant: {
         name: 'Jazmín Chino',
@@ -54,7 +57,7 @@ export class PlantDemoService {
         location: 'Living ventana · En maceta',
         backLink: `/ficha/${encodeURIComponent(id)}`,
       },
-      milestones: this.timeline.map((item) => this.cloneMilestone(item)),
+      milestones: this.timeline.map((item) => this.cloneMilestone(item, author)),
     }).pipe(delay(RESPONSE_DELAY_MS));
   }
 
@@ -72,7 +75,7 @@ export class PlantDemoService {
 
     milestone.observations.push({
       id: `obs-${crypto.randomUUID()}`,
-      author: 'Julián',
+      author: this.currentAuthorName(),
       timeLabel: this.nowLabel(),
       text: observation,
     });
@@ -124,7 +127,7 @@ export class PlantDemoService {
         observations: [
           {
             id: 'obs-1',
-            author: 'Julián',
+            author: '',
             timeLabel: 'Hoy, 08:35 AM',
             text: 'Detecté hojas marchitas y tierra seca; inicié el protocolo de recuperación.',
           },
@@ -169,7 +172,7 @@ export class PlantDemoService {
         observations: [
           {
             id: 'obs-0',
-            author: 'Julián',
+            author: '',
             timeLabel: '23 Sep 2026, 10:12 AM',
             text: 'Registré el jazmín con botones florales y maceta de barro.',
           },
@@ -263,13 +266,21 @@ export class PlantDemoService {
     };
   }
 
-  private cloneMilestone(item: TimelineMilestoneData): TimelineMilestoneData {
+  private cloneMilestone(item: TimelineMilestoneData, defaultAuthor: string): TimelineMilestoneData {
     return {
       ...item,
       protocol: item.protocol ? { ...item.protocol } : undefined,
-      observations: item.observations.map((observation) => ({ ...observation })),
+      observations: item.observations.map((observation) => ({
+        ...observation,
+        author: observation.author || defaultAuthor,
+      })),
       telemetry: { ...item.telemetry },
     };
+  }
+
+  private currentAuthorName(): string {
+    const displayName = this.authStore.currentUser()?.displayName?.trim();
+    return displayName ? displayName.split(/\s+/)[0] : 'Mi jardín';
   }
 
   private cloneEmergencyPlan(plan: EmergencyPlanData): EmergencyPlanData {

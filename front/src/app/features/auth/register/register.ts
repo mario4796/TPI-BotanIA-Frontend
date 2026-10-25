@@ -128,6 +128,8 @@ export class Register implements OnInit {
       email: data.email,
       password: data.password,
       displayName: `${data.firstName} ${data.lastName}`.trim(),
+      phone: data.phone.trim() || null,
+      birthDate: data.birthDate ? this.formatDateIso(data.birthDate) : null,
       locationName: data.locationName.trim(),
       provinceId: data.province,
       localityId: data.city,
@@ -143,6 +145,13 @@ export class Register implements OnInit {
         this.isLoading.set(false);
       }
     });
+  }
+
+  private formatDateIso(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   private createMaxBirthDate(): Date {

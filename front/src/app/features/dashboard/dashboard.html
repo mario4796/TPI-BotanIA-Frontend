@@ -1,7 +1,7 @@
 <header class="page-header">
   <div>
     <p class="eyebrow">TU ESPACIO VERDE, MÁS CONECTADO</p>
-    <h1>{{ greeting() }}, Julián.</h1>
+    <h1>{{ greeting() }}{{ userFirstName() ? ', ' + userFirstName() : '' }}.</h1>
     <p>Hay dos alertas que necesitan tu atención. Empecemos por lo importante.</p>
   </div>
 

@@ -20,6 +20,8 @@ import { LocationContextStore } from '../../features/locations/services/location
 import { LocationService } from '../../features/locations/services/location.service';
 import { GeographyService } from '../../features/locations/services/geography.service';
 import { Locality, Province } from '../../features/locations/models/location.model';
+import { AuthStore } from '../../features/auth/services/auth.store';
+import { ProfileService } from '../../features/profile/services/profile.service';
 
 @Component({
   selector: 'app-shell',
@@ -34,6 +36,8 @@ export class AppShell implements OnInit {
   readonly locationContext = inject(LocationContextStore);
   private readonly locationService = inject(LocationService);
   private readonly geography = inject(GeographyService);
+  private readonly authStore = inject(AuthStore);
+  private readonly profileService = inject(ProfileService);
   readonly locationFormOpen = signal(false);
   readonly provinces = signal<Province[]>([]);
   readonly localities = signal<Locality[]>([]);
@@ -41,8 +45,17 @@ export class AppShell implements OnInit {
   readonly locationFormError = signal<string | null>(null);
   readonly newLocation = signal({ name: '', provinceId: '', localityId: '' });
 
+  readonly userDisplayName = computed(
+    () => this.authStore.currentUser()?.displayName?.trim() || 'Mi perfil',
+  );
+
+  readonly userAvatarUrl = computed(
+    () => this.authStore.currentUser()?.avatarUrl || '/profle/julian-alvarez-profile.png',
+  );
+
   ngOnInit(): void {
     this.locationContext.load();
+    this.profileService.getMe().subscribe({ error: () => undefined });
   }
 
   onLocationSelection(value: string): void {

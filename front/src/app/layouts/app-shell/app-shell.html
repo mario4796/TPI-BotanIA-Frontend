@@ -56,9 +56,9 @@
     <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
     <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
   </button>
-  <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
-    <img class="avatar" src="/profle/julian-alvarez-profile.png" alt="" width="96" height="96" />
-    <span class="profile-summary"><strong>Julián Álvarez</strong><small>Mi perfil</small></span>
+  <a routerLink="/perfil" routerLinkActive="active" class="profile-link" [attr.aria-label]="'Ir a Mi perfil de ' + userDisplayName()">
+    <img class="avatar" [src]="userAvatarUrl()" alt="" width="96" height="96" />
+    <span class="profile-summary"><strong>{{ userDisplayName() }}</strong><small>Mi perfil</small></span>
     <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
   </a>
         </div>
