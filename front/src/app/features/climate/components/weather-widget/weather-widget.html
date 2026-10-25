@@ -5,9 +5,9 @@
   [attr.aria-busy]="weatherStore.loading()"
 >
   @if (weather(); as data) {
-    <span class="location"
+    <span class="location" [attr.title]="data.location.city ?? data.location.name"
       ><span class="material-symbols-outlined" aria-hidden="true">location_on</span
-      >{{ data.location.city ?? data.location.name }}</span
+      ><span class="location-name">{{ data.location.city ?? data.location.name }}</span></span
     >
     <span class="weather-item"
       ><span class="material-symbols-outlined condition" aria-hidden="true">{{
