@@ -1,6 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import {
+  CreatePlantTaskRequest,
+  PlantTaskDto,
+  RecordWateringRequest,
+  WateringResultDto,
+} from '../models/plant.dto';
+import {
   CreatePlantRequest,
   CreateSeedRequest,
   EmergencyPlanData,
@@ -67,6 +73,18 @@ export class PlantService {
 
   transplantSeedling(id: string): Observable<void> {
     return this.api.transplantSeedling(id);
+  }
+
+  createPlantTask(id: string, request: CreatePlantTaskRequest): Observable<PlantTaskDto> {
+    return this.api.createPlantTask(id, request);
+  }
+
+  completeDiagnosisTask(plantId: string, taskId: string): Observable<PlantTaskDto> {
+    return this.api.completeDiagnosisTask(plantId, taskId);
+  }
+
+  recordWatering(id: string, request: RecordWateringRequest): Observable<WateringResultDto> {
+    return this.api.recordWatering(id, request);
   }
 
   getProvisionalPlant(query: string): Observable<ProvisionalPlantData | undefined> {

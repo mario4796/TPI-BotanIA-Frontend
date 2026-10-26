@@ -275,13 +275,17 @@
                 <p>{{ cuidado.body }}</p>
               </div>
               <!-- Botón para completar la acción -->
-              <button
-                class="btn-check"
-                (click)="completarCuidado(cuidado.id)"
-                aria-label="Marcar como completado"
-              >
-                <span class="material-symbols-outlined">check_circle</span>
-              </button>
+              @if (cuidado.sourceType === 'task') {
+                <span class="calendar-task-status">Usá el calendario para registrar el cuidado</span>
+              } @else {
+                <button
+                  class="btn-check"
+                  (click)="completarCuidado(cuidado.id)"
+                  aria-label="Marcar como resuelta"
+                >
+                  <span class="material-symbols-outlined">check_circle</span>
+                </button>
+              }
             </div>
           } @empty {
             <!-- Estado vacío cuando la planta está al día -->
@@ -324,6 +328,18 @@
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
                   {{ tarea.tarea }}
                 </span>
+                @if (tarea.status === 'pending' && (tarea.actionType === 'water' || tarea.actionType === 'diagnosis')) {
+                  <button
+                    class="calendar-action"
+                    type="button"
+                    [disabled]="taskPendingId() !== null"
+                    (click)="completeTask(tarea)"
+                  >
+                    {{ taskPendingId() === tarea.id ? 'Guardando...' : tarea.actionType === 'water' ? 'Registrar riego' : 'Completar' }}
+                  </button>
+                } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+                  <span class="calendar-task-status">Resuelta</span>
+                }
               </div>
 
               @if (!$last) {
@@ -332,6 +348,59 @@
             }
           }
         </div>
+
+        <form class="task-form" (ngSubmit)="createTask()">
+          <h4>Programar un cuidado</h4>
+          <label>
+            Tipo de cuidado
+            <select
+              name="actionType"
+              [ngModel]="taskActionType()"
+              (ngModelChange)="taskActionType.set($event)"
+            >
+              <option value="water">Riego</option>
+              <option value="diagnosis">Revisión de la planta</option>
+            </select>
+          </label>
+          <label>
+            Título
+            <input
+              name="title"
+              type="text"
+              maxlength="200"
+              required
+              [ngModel]="taskTitle()"
+              (ngModelChange)="taskTitle.set($event)"
+            />
+          </label>
+          <label>
+            Instrucciones (opcional)
+            <textarea
+              name="instructions"
+              rows="2"
+              [ngModel]="taskInstructions()"
+              (ngModelChange)="taskInstructions.set($event)"
+            ></textarea>
+          </label>
+          <label>
+            Fecha y hora
+            <input
+              name="dueAt"
+              type="datetime-local"
+              required
+              [ngModel]="taskDueAt()"
+              (ngModelChange)="taskDueAt.set($event)"
+            />
+          </label>
+          <button class="btn-secondary w-full" type="submit" [disabled]="creatingTask()">
+            {{ creatingTask() ? 'Programando...' : 'Programar cuidado' }}
+          </button>
+          @if (taskError()) {
+            <p class="comparison-error" role="alert">
+              No se pudo guardar el cuidado. Revisá los datos e intentá de nuevo.
+            </p>
+          }
+        </form>
 
         <a
           class="btn-secondary w-full mt-auto text-lime"

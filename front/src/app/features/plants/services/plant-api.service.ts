@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, of, throwError } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthStore } from '../../auth/services/auth.store';
 import {
@@ -12,11 +12,15 @@ import {
   toSeedSheet,
 } from '../mappers/plant.mapper';
 import {
+  CreatePlantTaskRequest,
   CreatedPlantDto,
+  PlantTaskDto,
   PlantCatalogItemDto,
   PlantOrSeedSheetDto,
+  RecordWateringRequest,
   SeedSheetDto,
   SeedlingSheetDto,
+  WateringResultDto,
 } from '../models/plant.dto';
 import {
   CreatePlantRequest,
@@ -237,28 +241,52 @@ export class PlantApiService {
     id: string,
     completedMilestones: SeedlingMilestone[],
   ): Observable<SeedlingSheetData> {
-    return this.http
-      .patch<SeedlingSheetDto>(`${this.baseUrl}/${encodeURIComponent(id)}/seedling-progress`, {
-        completedMilestones,
-      })
-      .pipe(map(toSeedlingSheet));
+    const milestoneRoutes: Record<SeedlingMilestone, string> = {
+      cotyledons: 'cotyledons',
+      true_leaves: 'true-leaves',
+      hardened_stem: 'hardened-stem',
+    };
+    const updates = (Object.keys(milestoneRoutes) as SeedlingMilestone[]).map((milestone) =>
+      this.http.put<void>(
+        `${this.baseUrl}/${encodeURIComponent(id)}/seedling-milestones/${milestoneRoutes[milestone]}`,
+        { completed: completedMilestones.includes(milestone) },
+      ),
+    );
+
+    return forkJoin(updates).pipe(
+      switchMap(() =>
+        this.http.get<SeedlingSheetDto>(`${this.baseUrl}/${encodeURIComponent(id)}`),
+      ),
+      map(toSeedlingSheet),
+    );
   }
 
   transplantSeedling(id: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/transplant`, null);
   }
 
-  confirmSeedWatering(id: string): Observable<boolean> {
+  createPlantTask(id: string, request: CreatePlantTaskRequest): Observable<PlantTaskDto> {
+    return this.http.post<PlantTaskDto>(
+      `${this.baseUrl}/${encodeURIComponent(id)}/tasks`,
+      request,
+    );
+  }
 
-    console.log("LLegue a api service confirmSeedWatering con id:", id);
-  // Reemplazá '/plants/${id}/watering' por la ruta exacta de tu endpoint en C#
-  // Si tu API usa otra ruta (ej. '/seeds/${id}/water' o '/care-events'), cambiala acá.
-  return this.http.post(`${this.baseUrl}/${id}/watering`, {}).pipe(
-    map(() => true), // Si el backend responde 200 OK / 204 No Content, devolvemos true
-    catchError((error) => {
-      console.error('Error al confirmar la humedad de la semilla:', error);
-      return of(false); // Si falla, devolvemos false para que no se recargue la página en falso
-    })
-  );
-}
+  completeDiagnosisTask(plantId: string, taskId: string): Observable<PlantTaskDto> {
+    return this.http.post<PlantTaskDto>(
+      `${this.baseUrl}/${encodeURIComponent(plantId)}/tasks/${encodeURIComponent(taskId)}/complete`,
+      null,
+    );
+  }
+
+  recordWatering(id: string, request: RecordWateringRequest): Observable<WateringResultDto> {
+    return this.http.post<WateringResultDto>(
+      `${this.baseUrl}/${encodeURIComponent(id)}/watering`,
+      request,
+    );
+  }
+
+  confirmSeedWatering(id: string): Observable<boolean> {
+    return this.http.post<boolean>(`${this.baseUrl}/${encodeURIComponent(id)}/watering`, null);
+  }
 }

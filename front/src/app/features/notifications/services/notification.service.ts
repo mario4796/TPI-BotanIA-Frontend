@@ -16,10 +16,14 @@ export class NotificationService {
   }
 
   resolveNotification(id: string): Observable<void> {
-    return this.http.patch<void>(`${this.apiUrl}/${id}/resolve`, {}, { withCredentials: true });
+    return this.http.patch<void>(
+      `${this.apiUrl}/${encodeURIComponent(id)}/resolve`,
+      null,
+      { withCredentials: true },
+    );
   }
 
   markAllAsRead(): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/read-all`, {}, { withCredentials: true });
+    return this.http.post<void>(`${this.apiUrl}/read-all`, null, { withCredentials: true });
   }
 }

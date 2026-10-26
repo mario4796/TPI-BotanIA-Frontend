@@ -27,6 +27,7 @@ export interface PlantSheetDto {
   proximaFertilizacion: string;
   recomendaciones: { title: string; description: string }[];
   calendario: CalendarioItemDto[];
+  desarrolloSeedling?: SeedlingDevelopmentDto | null;
 }
 
 export interface SeedSheetDto {
@@ -54,11 +55,52 @@ export interface SeedlingSheetDto {
   imageUrl: string | null;
   moisture: number | null;
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
+  desarrolloSeedling?: SeedlingDevelopmentDto | null;
   completedMilestones?: ('cotyledons' | 'true_leaves' | 'hardened_stem')[];
-  calendario: CalendarioItemDto[]; 
+  calendario: CalendarioItemDto[];
+}
+
+export interface SeedlingDevelopmentDto {
+  cotyledonsUnfolded: boolean;
+  trueLeavesAppeared: boolean;
+  stemHardened: boolean;
+  daysUntilAcclimationComplete: number | null;
+  transplantedAt: string | null;
 }
 
 export type PlantOrSeedSheetDto = PlantSheetDto | SeedSheetDto | SeedlingSheetDto;
+
+export interface CreatePlantTaskRequest {
+  actionType: 'water' | 'diagnosis';
+  title: string;
+  instructions?: string;
+  dueAt: string;
+}
+
+export interface PlantTaskDto {
+  id: string;
+  plantId: string;
+  actionType: 'water' | 'diagnosis';
+  title: string;
+  instructions: string | null;
+  status: string;
+  dueAt: string | null;
+}
+
+export interface RecordWateringRequest {
+  taskId?: string;
+  watered: boolean;
+  amount?: number;
+  unit?: string;
+  notes?: string;
+}
+
+export interface WateringResultDto {
+  watered: boolean;
+  taskId: string | null;
+  taskStatus: string | null;
+  checkedAt: string;
+}
 
 export interface CreatedPlantDto {
   id: string;

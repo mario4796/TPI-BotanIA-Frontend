@@ -114,6 +114,11 @@
             </span>
             {{ regadaHoy() ? 'Humedad confirmada hoy (OK)' : 'Confirmar sustrato húmedo' }}
           </button>
+          @if (errorRiego()) {
+            <p class="conversion-error" role="alert">
+              No se pudo registrar la revisión de humedad. Revisá tu conexión e intentá de nuevo.
+            </p>
+          }
         </div>
       </div>
 

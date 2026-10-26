@@ -20,6 +20,13 @@ describe('PlantDetail', () => {
         moisture: 58,
         acclimationStage: 'true_leaves',
         completedMilestones: [],
+        development: {
+          cotyledonsUnfolded: false,
+          trueLeavesAppeared: false,
+          stemHardened: false,
+          daysUntilAcclimationComplete: null,
+          transplantedAt: null,
+        },
         calendario: [],
       },
     };

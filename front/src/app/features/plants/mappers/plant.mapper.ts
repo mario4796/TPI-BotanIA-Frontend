@@ -130,15 +130,36 @@ export function toSeedSheet(dto: SeedSheetDto): SeedSheetData {
 }
 
 export function toSeedlingSheet(dto: SeedlingSheetDto): SeedlingSheetData {
-  const { imageUrl, completedMilestones, calendario, ...rest } = dto;
+  const { imageUrl, completedMilestones, calendario, desarrolloSeedling, ...rest } = dto;
   const image = imageUrl?.trim();
+  const milestones = desarrolloSeedling
+    ? [
+        ...(desarrolloSeedling.cotyledonsUnfolded ? (['cotyledons'] as const) : []),
+        ...(desarrolloSeedling.trueLeavesAppeared ? (['true_leaves'] as const) : []),
+        ...(desarrolloSeedling.stemHardened ? (['hardened_stem'] as const) : []),
+      ]
+    : (completedMilestones ?? []);
+  const acclimationStage = milestones.includes('hardened_stem')
+    ? 'hardened_stem'
+    : milestones.includes('true_leaves')
+      ? 'true_leaves'
+      : rest.acclimationStage;
+
   return {
     ...rest,
     image:
       image && image !== 'demo/plants/default.jpg'
         ? toPlantImageUrl(image)
         : '/plants/seedling.png',
-    completedMilestones: completedMilestones ?? [],
+    acclimationStage,
+    completedMilestones: milestones,
+    development: desarrolloSeedling ?? {
+      cotyledonsUnfolded: milestones.includes('cotyledons'),
+      trueLeavesAppeared: milestones.includes('true_leaves'),
+      stemHardened: milestones.includes('hardened_stem'),
+      daysUntilAcclimationComplete: null,
+      transplantedAt: null,
+    },
     calendario: calendario ?? [], // <-- Fallback seguro
   };
 }

@@ -30,6 +30,7 @@ export class PlantDetail implements OnInit {
   readonly loadError = signal(false);
   readonly convertingSeed = signal(false);
   readonly seedConversionError = signal(false);
+  readonly seedWateringError = signal(false);
   readonly uploadingSeedlingPhoto = signal(false);
   readonly seedlingPhotoUploadError = signal(false);
   readonly savingSeedlingProgress = signal(false);
@@ -48,10 +49,14 @@ export class PlantDetail implements OnInit {
     if (!seedId) {
       return;
     }
-    this.plantService.confirmSeedWatering(seedId).subscribe((confirmed) => {
-      if (confirmed) {
-        this.loadRegistration(seedId);
-      }
+    this.seedWateringError.set(false);
+    this.plantService.confirmSeedWatering(seedId).subscribe({
+      next: (confirmed) => {
+        if (confirmed) {
+          this.loadRegistration(seedId);
+        }
+      },
+      error: () => this.seedWateringError.set(true),
     });
   }
 
@@ -63,6 +68,7 @@ export class PlantDetail implements OnInit {
 
     this.convertingSeed.set(true);
     this.seedConversionError.set(false);
+    this.seedWateringError.set(false);
     this.plantService.convertSeedToPlant(seedId).subscribe({
       next: (plant) => {
         this.convertingSeed.set(false);

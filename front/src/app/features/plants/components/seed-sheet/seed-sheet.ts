@@ -19,6 +19,7 @@ export class SeedSheet {
   readonly wateringConfirmed = output<void>();
   readonly sprouted = output<void>();
   readonly regadaHoy = computed(() => this.semillaInput().regadaHoy);
+  readonly errorRiego = input(false);
   readonly convirtiendo = input(false);
   readonly errorConversion = input(false);
 

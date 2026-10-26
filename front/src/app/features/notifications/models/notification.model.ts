@@ -7,7 +7,9 @@ export interface AppNotification {
   targetId: string | null;
   sourceType: string;
   createdAt: string;
-  read: boolean;
-  plantName?: string; // Viene del backend
-  imageUrl?: string;  // Viene del backend
+  isRead: boolean;
+  route: string;
+  actionLabel: string | null;
+  plantName: string | null;
+  imageUrl: string | null;
 }

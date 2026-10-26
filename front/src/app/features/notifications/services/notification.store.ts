@@ -18,7 +18,7 @@ export class NotificationStore {
   readonly panelOpen = this.panelOpenState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
 
-  readonly unreadCount = computed(() => this.items().filter((item) => !item.read).length);
+  readonly unreadCount = computed(() => this.items().filter((item) => !item.isRead).length);
 
   constructor() {
     this.loadNotifications();
@@ -28,7 +28,7 @@ export class NotificationStore {
   toggle(): void {
     this.panelOpenState.update((open) => !open);
     if (this.panelOpenState()) {
-      this.items.update((items) => items.map((item) => ({ ...item, read: true })));
+      this.items.update((items) => items.map((item) => ({ ...item, isRead: true })));
       this.loadNotifications(true);
     }
   }
@@ -42,10 +42,10 @@ export class NotificationStore {
     this.loadingState.set(true);
     this.notificationService.getActiveNotifications().subscribe({
       next: (data) => {
-        this.items.set(markAsRead ? data.map((item) => ({ ...item, read: true })) : data);
+        this.items.set(markAsRead ? data.map((item) => ({ ...item, isRead: true })) : data);
         this.loadingState.set(false);
 
-        if (markAsRead && data.some((item) => !item.read)) {
+        if (markAsRead && data.some((item) => !item.isRead)) {
           this.notificationService.markAllAsRead().subscribe({
             error: (err) => {
               console.error('Error al marcar las notificaciones como leídas', err);

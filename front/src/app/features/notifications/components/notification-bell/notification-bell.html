@@ -38,22 +38,24 @@
       } @else {
         @for (item of store.notifications(); track item.id) {
           <article class="item" [class.urgent]="item.priority === 'urgent'">
-            <!-- Al hacer clic te manda a la ficha para leer el detalle -->
-            <a class="notification-link" [routerLink]="item.targetId ? ['/ficha', item.targetId] : ['/inicio']" (click)="store.close()">
+            <a class="notification-link" [routerLink]="item.route" (click)="store.close()">
               
-              <!-- Si hay foto de la planta la mostramos, sino el ícono por defecto -->
               @if (item.imageUrl) {
-                <img [src]="item.imageUrl" [alt]="item.plantName" class="notification-thumb" />
+                <img
+                  [src]="item.imageUrl"
+                  [alt]="item.plantName || 'Planta relacionada con la notificación'"
+                  class="notification-thumb"
+                />
               } @else {
                 <span class="item-icon material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
               }
 
               <span class="item-copy">
                 <strong>{{ item.title }}</strong>
-                <!-- Texto genérico solicitado -->
-                <small>
-                  {{ item.plantName || 'Tu planta' }} necesita {{ item.priority === 'urgent' ? 'Atención Urgente' : 'Atención' }}
-                </small>
+                <small>{{ item.body }}</small>
+                @if (item.actionLabel) {
+                  <small>{{ item.actionLabel }}</small>
+                }
               </span>
               <time [attr.datetime]="item.createdAt">{{ whenLabel(item.createdAt) }}</time>
             </a>

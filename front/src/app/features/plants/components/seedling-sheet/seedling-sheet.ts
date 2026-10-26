@@ -1,5 +1,7 @@
 import { Component, computed, input, output, signal, inject } from '@angular/core';
+import { finalize } from 'rxjs';
 import { SeedlingMilestone, SeedlingSheetData, CalendarioItemDto } from '../../models/plant.model';
+import { PlantApiService } from '../../services/plant-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 
 export type Plantin = SeedlingSheetData;
@@ -12,6 +14,8 @@ export type { SeedlingSheetData, CalendarioItemDto };
   styleUrl: './seedling-sheet.css',
 })
 export class SeedlingSheet {
+  private readonly plantApi = inject(PlantApiService);
+
   // Inputs de datos
   readonly seedlingInput = input.required<SeedlingSheetData>();
   
@@ -29,6 +33,9 @@ export class SeedlingSheet {
   readonly transplanted = output<void>();
   readonly photoSelected = output<File>();
   readonly progressChanged = output<SeedlingMilestone[]>();
+  readonly tasksChanged = output<void>();
+  readonly taskPendingId = signal<string | null>(null);
+  readonly taskActionError = signal(false);
 
   readonly photoSelectionError = signal('');
 
@@ -191,5 +198,22 @@ export class SeedlingSheet {
   // MÉTODO NUEVO: Resolver cuidados (Alertas de clima, humedad, etc)
   completarCuidado(id: string): void {
     this.notificationStore.markAsResolved(id);
+  }
+
+  recordWateringTask(task: CalendarioItemDto): void {
+    if (task.actionType !== 'water' || task.status !== 'pending' || this.taskPendingId()) return;
+
+    this.taskActionError.set(false);
+    this.taskPendingId.set(task.id);
+    this.plantApi
+      .recordWatering(this.plant().id, { taskId: task.id, watered: true })
+      .pipe(finalize(() => this.taskPendingId.set(null)))
+      .subscribe({
+        next: () => {
+          this.notificationStore.loadNotifications();
+          this.tasksChanged.emit();
+        },
+        error: () => this.taskActionError.set(true),
+      });
   }
 }

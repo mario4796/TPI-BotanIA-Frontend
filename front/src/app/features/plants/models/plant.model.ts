@@ -113,7 +113,8 @@ export interface PlantSheetData {
   humedad: { actual: number | null; rangoOptimo: string };
   proximaFertilizacion: string;
   recomendaciones: { title: string; description: string }[];
-  calendario: CalendarioItemDto[]; 
+  calendario: CalendarioItemDto[];
+  desarrolloSeedling?: SeedlingDevelopmentData | null;
 }
 
 export interface SeedSheetData {
@@ -129,7 +130,7 @@ export interface SeedSheetData {
   cantidad: number;
   environment?: PlantEnvironment;
   potType?: string;
-  calendario: CalendarioItemDto[]; 
+  calendario: CalendarioItemDto[];
 }
 
 export interface SeedlingSheetData {
@@ -142,7 +143,8 @@ export interface SeedlingSheetData {
   moisture: number | null;
   acclimationStage: 'cotyledons' | 'true_leaves' | 'hardened_stem';
   completedMilestones: SeedlingMilestone[];
-  calendario: CalendarioItemDto[]; 
+  development: SeedlingDevelopmentData;
+  calendario: CalendarioItemDto[];
 }
 export interface CalendarioItemDto {
   id: string;
@@ -150,6 +152,17 @@ export interface CalendarioItemDto {
   tarea: string;
   colorTexto: string;
   esHoy: boolean;
+  actionType: string;
+  status: string;
+  dueAt: string | null;
+}
+
+export interface SeedlingDevelopmentData {
+  cotyledonsUnfolded: boolean;
+  trueLeavesAppeared: boolean;
+  stemHardened: boolean;
+  daysUntilAcclimationComplete: number | null;
+  transplantedAt: string | null;
 }
 export type SeedlingMilestone = 'cotyledons' | 'true_leaves' | 'hardened_stem';
 

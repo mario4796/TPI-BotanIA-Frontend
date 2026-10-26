@@ -1,9 +1,20 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { PlantComparisonDiagnosis, PlantSheetData } from '../../models/plant.model';
+import { finalize } from 'rxjs';
+import { PlantComparisonDiagnosis, PlantSheetData, CalendarioItemDto } from '../../models/plant.model';
 import { PlantApiService, PlantPhotoTimelineEntry } from '../../services/plant-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 
@@ -14,13 +25,14 @@ export type { PlantSheetData };
 @Component({
   selector: 'app-plant-sheet',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
 })
 export class PlantSheet implements OnDestroy, OnInit {
   private readonly plantApi = inject(PlantApiService);
   readonly plantaActual = input.required<PlantSheetData>();
+  readonly tasksChanged = output<void>();
 
   readonly diagnosis = signal<PlantComparisonDiagnosis | null>(null);
   readonly diagnosisLoading = signal(false);
@@ -33,6 +45,13 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly photoActionError = signal<string | null>(null);
   readonly photoActionPending = signal<string | null>(null);
   readonly diagnosisPanelOpen = signal(false);
+  readonly taskActionType = signal<'water' | 'diagnosis'>('water');
+  readonly taskTitle = signal('');
+  readonly taskInstructions = signal('');
+  readonly taskDueAt = signal('');
+  readonly taskPendingId = signal<string | null>(null);
+  readonly taskError = signal(false);
+  readonly creatingTask = signal(false);
 
   ngOnInit(): void {
     this.refreshPhotoTimeline();
@@ -245,5 +264,69 @@ export class PlantSheet implements OnDestroy, OnInit {
   // Método para completar la tarea desde la ficha
   completarCuidado(id: string): void {
     this.notificationStore.markAsResolved(id);
+  }
+
+  createTask(): void {
+    const title = this.taskTitle().trim();
+    const dueAt = new Date(this.taskDueAt());
+    if (!title || !this.taskDueAt() || Number.isNaN(dueAt.getTime()) || this.creatingTask()) return;
+
+    this.creatingTask.set(true);
+    this.taskError.set(false);
+    this.plantApi
+      .createPlantTask(this.plantaActual().id, {
+        actionType: this.taskActionType(),
+        title,
+        instructions: this.taskInstructions().trim() || undefined,
+        dueAt: dueAt.toISOString(),
+      })
+      .pipe(finalize(() => this.creatingTask.set(false)))
+      .subscribe({
+        next: () => {
+          this.taskTitle.set('');
+          this.taskInstructions.set('');
+          this.taskDueAt.set('');
+          this.tasksChanged.emit();
+        },
+        error: () => this.taskError.set(true),
+      });
+  }
+
+  completeTask(task: CalendarioItemDto): void {
+    if (task.status !== 'pending' || this.taskPendingId()) return;
+    if (task.actionType !== 'water' && task.actionType !== 'diagnosis') return;
+
+    this.taskError.set(false);
+    this.taskPendingId.set(task.id);
+
+    const plantId = this.plantaActual().id;
+    const onSuccess = () => this.tasksChanged.emit();
+    const onError = () => this.taskError.set(true);
+    const onFinalize = () => this.taskPendingId.set(null);
+
+    if (task.actionType === 'water') {
+      this.plantApi
+        .recordWatering(plantId, { taskId: task.id, watered: true })
+        .pipe(finalize(onFinalize))
+        .subscribe({
+          next: () => {
+            this.notificationStore.loadNotifications();
+            onSuccess();
+          },
+          error: onError,
+        });
+      return;
+    }
+
+    this.plantApi
+      .completeDiagnosisTask(plantId, task.id)
+      .pipe(finalize(onFinalize))
+      .subscribe({
+        next: () => {
+          this.notificationStore.loadNotifications();
+          onSuccess();
+        },
+        error: onError,
+      });
   }
 }

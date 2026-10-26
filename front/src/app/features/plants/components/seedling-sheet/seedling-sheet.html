@@ -123,9 +123,17 @@
                 <h4>{{ cuidado.title }}</h4>
                 <p>{{ cuidado.body }}</p>
               </div>
-              <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Marcar como completado">
-                <span class="material-symbols-outlined">check_circle</span>
-              </button>
+              @if (cuidado.sourceType === 'task') {
+                <span class="calendar-task-status">Usá el calendario para registrar el cuidado</span>
+              } @else {
+                <button
+                  class="btn-check"
+                  (click)="completarCuidado(cuidado.id)"
+                  aria-label="Marcar como resuelta"
+                >
+                  <span class="material-symbols-outlined">check_circle</span>
+                </button>
+              }
             </div>
           } @empty {
             <div class="empty-cuidados">
@@ -236,6 +244,18 @@
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
                   {{ tarea.tarea }}
                 </span>
+                @if (tarea.actionType === 'water' && tarea.status === 'pending') {
+                  <button
+                    class="calendar-action"
+                    type="button"
+                    [disabled]="taskPendingId() !== null"
+                    (click)="recordWateringTask(tarea)"
+                  >
+                    {{ taskPendingId() === tarea.id ? 'Guardando...' : 'Registrar riego' }}
+                  </button>
+                } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+                  <span class="calendar-task-status">Resuelta</span>
+                }
               </div>
               @if (!$last) {
                 <hr class="divider" />
@@ -243,6 +263,11 @@
             }
           }
         </div>
+        @if (taskActionError()) {
+          <p class="inline-error" role="alert">
+            No se pudo registrar el riego. Revisá tu conexión e intentá de nuevo.
+          </p>
+        }
       </section>
 
     </aside>

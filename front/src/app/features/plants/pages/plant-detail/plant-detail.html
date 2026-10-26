@@ -19,6 +19,7 @@
       (sprouted)="convertSeedToPlant()"
       [convirtiendo]="convertingSeed()"
       [errorConversion]="seedConversionError()"
+      [errorRiego]="seedWateringError()"
     />
   } @else if (seedling(); as seedlingData) {
     <app-seedling-sheet
@@ -32,8 +33,9 @@
       (transplanted)="transplantSeedling()"
       (photoSelected)="uploadSeedlingPhoto($event)"
       (progressChanged)="updateSeedlingProgress($event)"
+      (tasksChanged)="loadRegistration()"
     />
   } @else if (plant(); as plantData) {
-    <app-plant-sheet [plantaActual]="plantData" />
+    <app-plant-sheet [plantaActual]="plantData" (tasksChanged)="loadRegistration()" />
   }
 </main>
