@@ -75,10 +75,6 @@ export class PlantService {
     return this.api.transplantSeedling(id);
   }
 
-  createPlantTask(id: string, request: CreatePlantTaskRequest): Observable<PlantTaskDto> {
-    return this.api.createPlantTask(id, request);
-  }
-
   completeDiagnosisTask(plantId: string, taskId: string): Observable<PlantTaskDto> {
     return this.api.completeDiagnosisTask(plantId, taskId);
   }

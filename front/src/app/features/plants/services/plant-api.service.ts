@@ -265,12 +265,7 @@ transplantSeedling(id: string): Observable<void> {
   return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/transplant`, {});
 }
 
-  createPlantTask(id: string, request: CreatePlantTaskRequest): Observable<PlantTaskDto> {
-    return this.http.post<PlantTaskDto>(
-      `${this.baseUrl}/${encodeURIComponent(id)}/tasks`,
-      request,
-    );
-  }
+  
 
   completeDiagnosisTask(plantId: string, taskId: string): Observable<PlantTaskDto> {
     return this.http.post<PlantTaskDto>(

@@ -266,31 +266,7 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.notificationStore.markAsResolved(id);
   }
 
-  createTask(): void {
-    const title = this.taskTitle().trim();
-    const dueAt = new Date(this.taskDueAt());
-    if (!title || !this.taskDueAt() || Number.isNaN(dueAt.getTime()) || this.creatingTask()) return;
-
-    this.creatingTask.set(true);
-    this.taskError.set(false);
-    this.plantApi
-      .createPlantTask(this.plantaActual().id, {
-        actionType: this.taskActionType(),
-        title,
-        instructions: this.taskInstructions().trim() || undefined,
-        dueAt: dueAt.toISOString(),
-      })
-      .pipe(finalize(() => this.creatingTask.set(false)))
-      .subscribe({
-        next: () => {
-          this.taskTitle.set('');
-          this.taskInstructions.set('');
-          this.taskDueAt.set('');
-          this.tasksChanged.emit();
-        },
-        error: () => this.taskError.set(true),
-      });
-  }
+  
 
   completeTask(task: CalendarioItemDto): void {
     if (task.status !== 'pending' || this.taskPendingId()) return;

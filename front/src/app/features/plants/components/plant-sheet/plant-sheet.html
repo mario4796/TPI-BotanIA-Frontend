@@ -349,58 +349,7 @@
           }
         </div>
 
-        <form class="task-form" (ngSubmit)="createTask()">
-          <h4>Programar un cuidado</h4>
-          <label>
-            Tipo de cuidado
-            <select
-              name="actionType"
-              [ngModel]="taskActionType()"
-              (ngModelChange)="taskActionType.set($event)"
-            >
-              <option value="water">Riego</option>
-              <option value="diagnosis">Revisión de la planta</option>
-            </select>
-          </label>
-          <label>
-            Título
-            <input
-              name="title"
-              type="text"
-              maxlength="200"
-              required
-              [ngModel]="taskTitle()"
-              (ngModelChange)="taskTitle.set($event)"
-            />
-          </label>
-          <label>
-            Instrucciones (opcional)
-            <textarea
-              name="instructions"
-              rows="2"
-              [ngModel]="taskInstructions()"
-              (ngModelChange)="taskInstructions.set($event)"
-            ></textarea>
-          </label>
-          <label>
-            Fecha y hora
-            <input
-              name="dueAt"
-              type="datetime-local"
-              required
-              [ngModel]="taskDueAt()"
-              (ngModelChange)="taskDueAt.set($event)"
-            />
-          </label>
-          <button class="btn-secondary w-full" type="submit" [disabled]="creatingTask()">
-            {{ creatingTask() ? 'Programando...' : 'Programar cuidado' }}
-          </button>
-          @if (taskError()) {
-            <p class="comparison-error" role="alert">
-              No se pudo guardar el cuidado. Revisá los datos e intentá de nuevo.
-            </p>
-          }
-        </form>
+        
 
         <a
           class="btn-secondary w-full mt-auto text-lime"
