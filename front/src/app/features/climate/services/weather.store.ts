@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, computed, inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, interval } from 'rxjs';
-import { environment } from '../../../../environments/environment';
+import { LocationContextStore } from '../../locations/services/location-context.store';
 import { WeatherResponse } from '../models/weather.model';
 import { WeatherService } from './weather.service';
 
@@ -13,6 +13,7 @@ export class WeatherStore {
   private static readonly visibilityRefreshMilliseconds = 10 * 60 * 1000;
 
   private readonly weatherService = inject(WeatherService);
+  private readonly locationContext = inject(LocationContextStore);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly weatherState = signal<WeatherResponse | null>(null);
@@ -21,6 +22,22 @@ export class WeatherStore {
   private readonly staleState = signal(false);
   private lastSuccessfulLoadAt: number | null = null;
   private autoRefreshStarted = false;
+  private requestVersion = 0;
+  private loadingLocationId: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const locationId = this.locationContext.activeLocationId();
+      untracked(() => {
+        this.requestVersion++;
+        this.weatherState.set(null);
+        this.lastSuccessfulLoadAt = null;
+        this.loadingState.set(false);
+        this.loadingLocationId = null;
+        if (locationId) this.load(true, locationId);
+      });
+    });
+  }
 
   readonly weather = this.weatherState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
@@ -55,25 +72,35 @@ export class WeatherStore {
       });
   }
 
-  load(force = false): void {
-    if (this.loadingState() || (!force && this.weatherState())) {
+  load(force = false, locationId = this.locationContext.activeLocationId()): void {
+    if (!locationId) return;
+    if (this.loadingState() && this.loadingLocationId === locationId) {
+      return;
+    }
+    if (!force && this.weatherState()) {
       return;
     }
 
+    const requestVersion = ++this.requestVersion;
     this.loadingState.set(true);
+    this.loadingLocationId = locationId;
     this.errorState.set(null);
 
-    this.weatherService.getByLocationId(environment.weatherLocationId).subscribe({
+    this.weatherService.getByLocationId(locationId).subscribe({
       next: (weather) => {
+        if (requestVersion !== this.requestVersion) return;
         this.weatherState.set(weather);
         this.lastSuccessfulLoadAt = Date.now();
         this.staleState.set(false);
         this.loadingState.set(false);
+        this.loadingLocationId = null;
       },
       error: (error: HttpErrorResponse) => {
+        if (requestVersion !== this.requestVersion) return;
         this.errorState.set(this.errorMessage(error));
         this.staleState.set(this.weatherState() !== null);
         this.loadingState.set(false);
+        this.loadingLocationId = null;
       },
     });
   }

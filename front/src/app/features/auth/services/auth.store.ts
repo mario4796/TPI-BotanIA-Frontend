@@ -19,6 +19,13 @@ export class AuthStore {
     storage.setItem(USER_KEY, JSON.stringify(user));
   }
 
+  updateUser(user: AppUser): void {
+    const remember = localStorage.getItem(USER_KEY) !== null;
+    this.userSignal.set(user);
+    const storage = remember ? localStorage : sessionStorage;
+    storage.setItem(USER_KEY, JSON.stringify(user));
+  }
+
   clearSession(): void {
     this.userSignal.set(null);
     this.clearStorage();

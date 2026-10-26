@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map, timer } from 'rxjs';
+import { AuthStore } from '../auth/services/auth.store';
 import { WeatherStore } from '../climate/services/weather.store';
 
 interface PlantCard {
@@ -35,8 +36,14 @@ interface RainSummary {
 })
 export class Dashboard implements OnInit {
   readonly weatherStore = inject(WeatherStore);
+  private readonly authStore = inject(AuthStore);
   private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
     initialValue: new Date(),
+  });
+
+  readonly userFirstName = computed(() => {
+    const displayName = this.authStore.currentUser()?.displayName?.trim();
+    return displayName ? displayName.split(/\s+/)[0] : '';
   });
 
   readonly greeting = computed(() => {

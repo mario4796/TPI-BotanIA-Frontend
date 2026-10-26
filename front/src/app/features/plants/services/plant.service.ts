@@ -22,8 +22,8 @@ export class PlantService {
   private readonly api = inject(PlantApiService);
   private readonly demo = inject(PlantDemoService);
 
-  getPlants(): Observable<PlantCatalogItem[]> {
-    return this.api.getPlants();
+  getPlants(locationId?: string): Observable<PlantCatalogItem[]> {
+    return this.api.getPlants(locationId);
   }
 
   deletePlant(id: string): Observable<void> {

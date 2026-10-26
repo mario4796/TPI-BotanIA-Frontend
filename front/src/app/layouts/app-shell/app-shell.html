@@ -5,9 +5,6 @@
       <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
       <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2428" height="937" />
     </a>
-    <button class="theme-toggle mobile-theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-      <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
-    </button>
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
@@ -17,23 +14,55 @@
       }
     </nav>
     <img class="sidebar-shelf" src="/illustrations/plant-shelf.svg" alt="" width="220" height="180" aria-hidden="true" />
-    <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
-      <img class="avatar" src="/profle/julian-alvarez-profile.png" alt="" width="96" height="96" />
-      <span class="profile-summary"><strong>Julián Álvarez</strong><small>Mi perfil</small></span>
-      <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
-    </a>
   </aside>
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
       <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
       <div class="topbar-actions">
+        <div class="header-actions">
+  <div class="location-selector">
+    <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
+    <p-select
+      #locationSelect
+      styleClass="location-select"
+      panelStyleClass="location-select-panel"
+      [panelStyle]="{
+        background: 'var(--surface)',
+        border: '1px solid var(--line-strong)',
+        borderRadius: '12px',
+        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38)',
+        overflow: 'hidden'
+      }"
+      [options]="locationContext.locations()"
+      optionLabel="name"
+      optionValue="id"
+      [loading]="locationContext.loading()"
+      [ngModel]="locationContext.activeLocationId()"
+      (ngModelChange)="onLocationSelection($event)"
+      ariaLabel="Domicilio activo"
+      emptyMessage="No hay domicilios"
+    >
+      <ng-template #footer>
+        <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          Agregar domicilio
+        </button>
+      </ng-template>
+    </p-select>
+  </div>
+  <app-notification-bell />
   <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
     <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
     <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
   </button>
+  <a routerLink="/perfil" routerLinkActive="active" class="profile-link" [attr.aria-label]="'Ir a Mi perfil de ' + userDisplayName()">
+    <img class="avatar" [src]="userAvatarUrl()" alt="" width="96" height="96" />
+    <span class="profile-summary"><strong>{{ userDisplayName() }}</strong><small>Mi perfil</small></span>
+    <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
+  </a>
+        </div>
   <app-weather-widget />
-  <app-notification-bell />
 </div>
     </div>
     <router-outlet />
@@ -79,6 +108,21 @@
       <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">store</span><span><strong>Tienda</strong><small>Productos para el cuidado</small></span></a>
       <a routerLink="/ayuda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">help</span><span><strong>Ayuda</strong><small>Preguntas frecuentes</small></span></a>
       <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span></a>
+    </section>
+  }
+
+  @if (locationFormOpen()) {
+    <button class="location-dialog-backdrop" type="button" aria-label="Cerrar" (click)="closeLocationForm()"></button>
+    <section class="location-dialog" role="dialog" aria-modal="true" aria-labelledby="location-dialog-title">
+      <header>
+        <div><small>NUEVO DOMICILIO</small><h2 id="location-dialog-title">Agregar ubicación</h2></div>
+        <button type="button" aria-label="Cerrar" (click)="closeLocationForm()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <label>Nombre<input type="text" placeholder="Ej. Departamento" [ngModel]="newLocation().name" (ngModelChange)="updateNewLocation('name', $event)" /></label>
+      <label>Provincia<select [ngModel]="newLocation().provinceId" (ngModelChange)="updateNewLocation('provinceId', $event)"><option value="">Seleccionar</option>@for (province of provinces(); track province.id) {<option [value]="province.id">{{ province.name }}</option>}</select></label>
+      <label>Ciudad o localidad<select [disabled]="!newLocation().provinceId" [ngModel]="newLocation().localityId" (ngModelChange)="updateNewLocation('localityId', $event)"><option value="">Seleccionar</option>@for (locality of localities(); track locality.id) {<option [value]="locality.id">{{ locality.name }}</option>}</select></label>
+      @if (locationFormError()) {<p class="location-dialog-error">{{ locationFormError() }}</p>}
+      <footer><button type="button" class="secondary" (click)="closeLocationForm()">Cancelar</button><button type="button" class="primary" [disabled]="savingLocation()" (click)="saveLocation()">{{ savingLocation() ? 'Guardando…' : 'Agregar' }}</button></footer>
     </section>
   }
 </div>

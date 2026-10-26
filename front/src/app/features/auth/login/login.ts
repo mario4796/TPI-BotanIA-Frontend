@@ -5,9 +5,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LoginRequest } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 import { AuthStore } from '../services/auth.store';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { PasswordModule } from '@openng/optimus-ui/password';
+import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 
 @Component({
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, InputTextModule, PasswordModule, CheckboxModule],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
@@ -26,12 +29,7 @@ export class Login {
 
   isLoading = false;
   errorMessage = '';
-  showPassword = false;
   submitted = false;
-
-  togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
-  }
 
   onSubmit(form: NgForm): void {
     this.submitted = true;

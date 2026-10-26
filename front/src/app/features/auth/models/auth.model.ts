@@ -1,16 +1,20 @@
-// Perfil del usuario autenticado (refleja accounts.app_user sin datos sensibles)[cite: 3]
+// Perfil del usuario autenticado (refleja accounts.app_user sin datos sensibles)
 export interface AppUser {
-  id: string; // uuid generado por la BD[cite: 3]
+  id: string;
   email: string;
   displayName: string;
-  planTier: 'freemium' | 'premium'; // default: 'freemium'[cite: 3]
-  timeZone: string; // default: 'America/Argentina/Buenos_Aires'[cite: 3]
+  phone?: string | null;
+  birthDate?: string | null;
+  avatarUrl?: string | null;
+  temperatureUnit?: 'celsius' | 'fahrenheit';
+  planTier: 'freemium' | 'premium';
+  timeZone: string;
 }
 
 // Request para /login
 export interface LoginRequest {
   email: string;
-  password: string; // El backend se encargará de validarlo contra password_hash[cite: 3]
+  password: string;
   rememberMe: boolean;
 }
 
@@ -19,8 +23,12 @@ export interface RegisterRequest {
   email: string;
   password: string;
   displayName: string;
-  // timeZone puede ser opcional si el backend inserta el valor por defecto de la BD[cite: 3]
+  phone?: string | null;
+  birthDate?: string | null;
   timeZone?: string;
+  locationName: string;
+  provinceId: string;
+  localityId: string;
 }
 
 // Respuesta exitosa de autenticación

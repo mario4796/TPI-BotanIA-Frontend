@@ -11,6 +11,8 @@
 
         <div class="input-group">
           <input 
+            pInputText
+            class="auth-text-input"
             type="email" 
             placeholder="Usuario o email" 
             name="loginEmail" 
@@ -25,21 +27,19 @@
         </div>
 
         <div class="input-group">
-          <input 
-            [type]="showPassword ? 'text' : 'password'" 
-            placeholder="Contraseña" 
-            name="loginPassword" 
-            required 
+          <p-password
+            inputId="loginPassword"
+            placeholder="Contraseña"
+            name="loginPassword"
+            required
+            [feedback]="false"
+            [toggleMask]="true"
             [(ngModel)]="formData.password"
             #passwordInput="ngModel"
+            styleClass="auth-password"
+            inputStyleClass="auth-control-input"
+            ariaLabel="Contraseña"
           />
-          <span 
-            class="material-symbols-outlined input-icon password-toggle" 
-            aria-hidden="true" 
-            (click)="togglePasswordVisibility()"
-          >
-            {{ showPassword ? 'visibility_off' : 'visibility' }}
-          </span>
           <div *ngIf="passwordInput.invalid && (passwordInput.dirty || passwordInput.touched || submitted)" class="field-error">
             Por favor, ingresá tu contraseña.
           </div>
@@ -47,7 +47,7 @@
 
         <div class="form-options">
           <label class="checkbox-label">
-            <input type="checkbox" name="rememberMe" [(ngModel)]="formData.rememberMe" />
+            <p-checkbox inputId="rememberMe" name="rememberMe" [binary]="true" [(ngModel)]="formData.rememberMe" />
             <span>Recordarme</span>
           </label>
           <a routerLink="/recuperar-contraseña" class="accent-link">¿Olvidaste tu contraseña?</a>

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map, timer } from 'rxjs';
@@ -245,10 +245,12 @@ export class Climate implements OnInit {
   constructor() {
     effect(() => {
       const weather = this.weatherStore.weather();
-      if (!weather || weather.updatedAt === this.lastPlantImpactVersion) return;
+      if (!weather) return;
+      const versionKey = `${weather.location.id}:${weather.updatedAt}`;
+      if (versionKey === this.lastPlantImpactVersion) return;
 
-      this.lastPlantImpactVersion = weather.updatedAt;
-      this.loadPlantImpacts(weather.location.id);
+      this.lastPlantImpactVersion = versionKey;
+      untracked(() => this.loadPlantImpacts(weather.location.id));
     });
   }
 
