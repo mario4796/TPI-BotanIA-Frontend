@@ -204,7 +204,7 @@
             class="transplant-btn"
             type="button"
             (click)="registrarTrasplante()"
-            [disabled]="!canTransplant() || isTransplanting() || isSavingProgress()"
+            [disabled]="isTransplanting() || isSavingProgress()"
           >
             <span class="material-symbols-outlined" aria-hidden="true">
               {{ isTransplanting() ? 'hourglass_top' : 'psychiatry' }}

@@ -97,9 +97,10 @@ export class SeedlingSheet {
     this.acclimationStages.every((stage) => this.isMilestoneCompleted(stage.id)),
   );
 
+  /*No se si lo vamos a restringir
   readonly canTransplant = computed(
     () => this.daysSinceSprout() >= 15 && this.allMilestonesComplete(),
-  );
+  );*/
 
   readonly isMoistureOptimal = computed(() => {
     const moisture = this.plant().moisture;
@@ -191,7 +192,7 @@ export class SeedlingSheet {
   }
 
   registrarTrasplante(): void {
-    if (this.isTransplanting() || !this.canTransplant()) return;
+   // if (this.isTransplanting() || !this.canTransplant()) return;
     this.transplanted.emit();
   }
 
