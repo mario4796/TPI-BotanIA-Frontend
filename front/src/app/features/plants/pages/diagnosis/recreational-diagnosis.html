@@ -173,6 +173,7 @@
               aria-hidden="true">verified</span>Imagen analizada</span>
         </div>
         <div class="result-identity">
+          @if (result.planta || result.fichaPlanta.nombreCientifico) {
           <div class="result-meta">
             <span class="confidence-tag"><span class="material-symbols-outlined"
                 aria-hidden="true">check_circle</span>Confianza {{ result.confianza }}</span>
@@ -183,8 +184,8 @@
             }
           </div>
           <span class="result-kicker">Identificación orientativa</span>
-          <h2>{{ displayPlantName(result.planta) }}</h2>
-          @if (result.fichaPlanta.nombreCientifico) {
+          <h2>{{ displayPlantName(result.planta ?? result.fichaPlanta.nombreCientifico) }}</h2>
+          @if (result.planta && result.fichaPlanta.nombreCientifico) {
           <p class="scientific-name">{{ result.fichaPlanta.nombreCientifico }}</p>
           }
           <div class="visual-diagnosis">
@@ -194,9 +195,24 @@
               <p>{{ result.diagnosticoVisual ?? 'No se pudo determinar solo con esta imagen.' }}</p>
             </div>
           </div>
+          } @else {
+          <span class="result-kicker">Foto poco clara</span>
+          <h2>No pudimos distinguir la planta</h2>
+          <div class="visual-diagnosis">
+            <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+            <div>
+              <strong>Probá con otra toma</strong>
+              <p>{{ result.diagnosticoVisual ?? 'No se distinguieron rasgos suficientes en esta imagen.' }}</p>
+              @for (warning of result.advertencias; track $index) {
+              <p>{{ warning }}</p>
+              }
+            </div>
+          </div>
+          }
         </div>
       </div>
 
+      @if (result.planta || result.fichaPlanta.nombreCientifico) {
       <div class="result-section-heading">
         <div><span>Guía inicial de cuidado</span>
           <h3>Condiciones recomendadas</h3>
@@ -260,6 +276,14 @@
           <span>Volver a Mis plantas</span>
         </a>
       </div>
+      } @else {
+      <div class="result-actions">
+        <button type="button" class="secondary-btn" (click)="reset()">
+          <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+          Elegir otra foto
+        </button>
+      </div>
+      }
     </div>
   </section>
   }

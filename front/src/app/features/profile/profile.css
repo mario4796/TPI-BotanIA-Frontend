@@ -28,3 +28,80 @@ input, select { width: 100%; min-height: 45px; padding: 10px 12px; border: 1px s
   .profile-tabs button { min-width: 0; flex-direction: column; gap: 3px; padding: 7px 4px; font-size: 11px; line-height: 1.15; text-align: center; }
   .profile-tabs span { font-size: 19px; }
 }
+
+
+/* --- Estilos Web Push y Test de Notificaciones --- */
+.push-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.push-alert.success {
+  background: color-mix(in srgb, #4ade80 14%, var(--surface));
+  color: #4ade80;
+  border: 1px solid color-mix(in srgb, #4ade80 32%, transparent);
+}
+.push-alert.error {
+  background: color-mix(in srgb, #ff6b6b 14%, var(--surface));
+  color: #ff8b8b;
+  border: 1px solid color-mix(in srgb, #ff6b6b 32%, transparent);
+}
+.channel-status.blocked {
+  color: #ff8b8b;
+}
+.channel-status.blocked i {
+  background: #ff8b8b;
+}
+.test-push-card {
+  padding: 21px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+}
+.test-push-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.test-push-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent-text);
+  color: var(--accent-contrast);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.test-push-btn:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.test-push-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.test-push-btn span {
+  font-size: 19px;
+}
+.test-push-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.test-push-note span {
+  font-size: 18px;
+  color: var(--accent-text);
+}
