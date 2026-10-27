@@ -36,6 +36,6 @@
       (tasksChanged)="loadRegistration()"
     />
   } @else if (plant(); as plantData) {
-    <app-plant-sheet [plantaActual]="plantData" (tasksChanged)="loadRegistration()" />
+    <app-plant-sheet [plantaActual]="plantData" (tasksChanged)="refreshRegistrationSilently()" />
   }
 </main>

@@ -261,9 +261,9 @@ export class PlantSheet implements OnDestroy, OnInit {
     }
   }
 
-  // Método para completar la tarea desde la ficha
-  completarCuidado(id: string): void {
+completarCuidado(id: string): void {
     this.notificationStore.markAsResolved(id);
+    this.tasksChanged.emit(); // <-- Esto le avisa al padre que recargue la ficha y el calendario de abajo
   }
 
   
@@ -271,24 +271,32 @@ export class PlantSheet implements OnDestroy, OnInit {
   completeTask(task: CalendarioItemDto): void {
     if (task.status !== 'pending' || this.taskPendingId()) return;
     if (task.actionType !== 'water' && task.actionType !== 'diagnosis') return;
-
+    
     this.taskError.set(false);
     this.taskPendingId.set(task.id);
-
     const plantId = this.plantaActual().id;
-    const onSuccess = () => this.tasksChanged.emit();
-    const onError = () => this.taskError.set(true);
-    const onFinalize = () => this.taskPendingId.set(null);
+
+    // Función unificada para actualizar tanto el store como la ficha
+    const onSuccess = () => {
+      this.notificationStore.loadNotifications(); // Refresca las notificaciones de arriba
+      this.tasksChanged.emit();                   // Refresca el calendario y la ficha de abajo
+    };
+
+    const onError = () => {
+      this.taskError.set(true);
+      this.taskPendingId.set(null);
+    };
+
+    const onFinalize = () => {
+      this.taskPendingId.set(null);
+    };
 
     if (task.actionType === 'water') {
       this.plantApi
         .recordWatering(plantId, { taskId: task.id, watered: true })
         .pipe(finalize(onFinalize))
         .subscribe({
-          next: () => {
-            this.notificationStore.loadNotifications();
-            onSuccess();
-          },
+          next: () => onSuccess(),
           error: onError,
         });
       return;
@@ -298,11 +306,13 @@ export class PlantSheet implements OnDestroy, OnInit {
       .completeDiagnosisTask(plantId, task.id)
       .pipe(finalize(onFinalize))
       .subscribe({
-        next: () => {
-          this.notificationStore.loadNotifications();
-          onSuccess();
-        },
+        next: () => onSuccess(),
         error: onError,
       });
+  }
+
+  // Busca la tarea pendiente en el calendario usando el sourceId de la notificación
+  getTaskForNotification(taskId: string): CalendarioItemDto | undefined {
+    return this.plantaActual().calendario.find((t) => t.id === taskId);
   }
 }
