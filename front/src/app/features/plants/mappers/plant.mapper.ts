@@ -143,6 +143,7 @@ export function toCatalogItem(dto: PlantCatalogItemDto): PlantCatalogItem {
     nextWatering: formatNextWatering(dto.nextWatering),
     status: pickOneOf(dto.status, HEALTH_STATUSES) ?? 'Sin diagnóstico',
     category: pickOneOf(dto.category, CATEGORIES) ?? 'Vegetales',
+    lifecycleStage: dto.lifecycleStage || 'mature',
   };
 }
 
