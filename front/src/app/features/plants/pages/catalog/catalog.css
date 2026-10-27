@@ -202,7 +202,7 @@
 }
 
 :host-context([data-theme='light']) .plant-card {
-  background-color: #edf4eb;
+  background-color: #E6EDE5;
   border-color: #d3e1cf;
 }
 
@@ -476,7 +476,8 @@
 }
 
 :host-context([data-theme='light']) .details-action {
-  background-color: #008E98;
+  /*background-color: #4f9690;*/
+  background-color: #0ea094;
   color: #ffffff;
   border: none;
 }
