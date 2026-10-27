@@ -132,28 +132,35 @@
   </div>
   <a routerLink="/plantas">Ver todas en Mis plantas →</a>
 </div>
-@if (plantsLoadError()) {
-  <p class="plants-load-error" role="alert">No se pudieron cargar las plantas. Reintentaremos automáticamente.</p>
-}
 <section class="plants-grid">
+  @if (!plantsLoading() && livePlants().length === 0) {
+    <article class="empty-plants">
+      <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+      <div>
+        <strong>Todavía no tenés plantas registradas</strong>
+        <p>Agregá tu primera planta para empezar a recibir cuidados y recomendaciones.</p>
+      </div>
+      <a routerLink="/plantas/crear">Agregar una planta <span aria-hidden="true">→</span></a>
+    </article>
+  }
   @for (plant of plantsByPriority(); track plant.id) {
   <article class="plant-card">
     <div class="plant-top">
       <img
         class="plant-photo"
         [src]="plant.image"
-        [alt]="plant.alt" 
+        [alt]="plant.imageAlt"
         width="900"
         height="900"
         loading="lazy"
       />
       <!-- Usamos una función para determinar la clase CSS según el status real -->
-      <span class="status" [class]="getStatusClass(plant.status)">{{ plant.status }}</span>
+      <span class="status" [class]="plant.statusClass">{{ plant.status }}</span>
     </div>
     <h3>{{ plant.name }}</h3>
     <div class="plant-info">
       <!-- Armamos el "kind" concatenando la categoría y la ubicación que vienen de la BD -->
-      <span>TIPO</span><strong>{{ plant.category }} &middot; {{ plant.location }}</strong>
+      <span>TIPO</span><strong>{{ plant.speciesCategory }} &middot; {{ plant.location }}</strong>
     </div>
     <div class="plant-action">
       <span class="material-symbols-outlined" aria-hidden="true">schedule</span>

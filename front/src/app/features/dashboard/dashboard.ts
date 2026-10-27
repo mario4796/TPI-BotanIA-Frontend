@@ -131,7 +131,16 @@ export class Dashboard implements OnInit {
     };
   });
 
- 
+  readonly plantsByPriority = computed<PlantCard[]>(() => {
+    const summariesById = new Map(this.livePlantSummaries().map((summary) => [summary.id, summary]));
+
+    return [...this.livePlants()]
+      .map((plant, index) => ({ plant, index, score: this.calculateCriticalScore(plant) }))
+      .sort((first, second) => second.score - first.score || first.index - second.index)
+      .slice(0, 3)
+      .map(({ plant }) => this.toPlantCard(plant, summariesById.get(plant.id)))
+      ;
+  });
 
   readonly alerts: AlertItem[] = [
     {
@@ -149,58 +158,6 @@ export class Dashboard implements OnInit {
       icon: 'device_thermostat',
     },
   ];
-
-  readonly plantsByPriority = computed(() => {
-    return [...this.livePlants()]
-      .map(plant => ({
-        plant,
-        score: this.calculateCriticalScore(plant)
-      }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3)
-      .map(item => item.plant);
-  });
-
-  // 2. Método corregido que parsea el string de `nextWatering`
-  private calculateCriticalScore(plant: PlantCatalogItem): number {
-    // Puntaje por estado de salud
-    const healthMap: Record<string, number> = {
-      'crítica': 100,
-      'critica': 100,
-      'empeorando': 75,
-      'atender': 50,
-      'saludable': 10,
-      'sin diagnóstico': 0
-    };
-    const statusLower = plant.status?.toLowerCase() || '';
-    const healthScore = healthMap[statusLower] ?? 10;
-
-    // Puntaje por urgencia de riego basado en el string
-    let wateringScore = 0;
-    const nw = plant.nextWatering?.toLowerCase() || '';
-
-    if (nw.includes('inmediato') || nw.includes('vencido') || nw.includes('crítico')) {
-      wateringScore = 100;
-    } 
-    else if (nw.includes('hoy')) {
-      wateringScore = 50;
-    } 
-    else if (nw.includes('mañana') || nw.includes('1 día') || nw.includes('1 dia')) {
-      wateringScore = 20;
-    } 
-    else if (nw.includes('hs') || nw.includes('hora')) {
-      // Extrae el número del texto, ej: de "En 4 hs" saca el 4
-      const match = nw.match(/\d+/);
-      if (match) {
-        const hours = parseInt(match[0], 10);
-        if (hours <= 3) wateringScore = 80;
-        else if (hours <= 12) wateringScore = 50;
-        else if (hours <= 24) wateringScore = 20;
-      }
-    }
-
-    return healthScore + wateringScore;
-  }
 
   ngOnInit(): void {
     this.weatherStore.startAutoRefresh();
@@ -261,33 +218,65 @@ export class Dashboard implements OnInit {
   }
 
   private statusClass(status: PlantHealthStatus): PlantCard['statusClass'] {
-    if (status === 'Crítico') return 'critical';
-    if (status === 'Atender' || status === 'Empeorando') return 'attention';
-    if (status === 'Saludable' || status === 'Recuperándose' || status === 'Estable') return 'healthy';
+    const normalizedStatus = this.normalize(status);
+    if (normalizedStatus === 'critico' || normalizedStatus === 'critica') return 'critical';
+    if (normalizedStatus === 'atender' || normalizedStatus === 'empeorando') return 'attention';
+    if (
+      normalizedStatus === 'saludable' ||
+      normalizedStatus === 'recuperandose' ||
+      normalizedStatus === 'estable'
+    ) {
+      return 'healthy';
+    }
     return 'unknown';
-  }
-
-  private plantPriority(plant: PlantCard): number {
-    if (plant.statusClass === 'critical') return 0;
-    if (plant.urgentWatering) return 1;
-    if (plant.statusClass === 'attention') return 2;
-    return 3;
   }
 
   private isUrgentWatering(nextWatering: string): boolean {
     return /^(?:riego inmediato|ahora|hoy|vencido)|^en \d+\s*hs?\b/i.test(nextWatering.trim());
   }
 
-  private wateringHours(nextWatering: string): number {
-    const overdue = nextWatering.match(/^vencido hace (\d+)\s*d[ií]as?/i);
-    if (overdue) return -1000 - Number(overdue[1]);
-    if (/^(?:riego inmediato|ahora)\b/i.test(nextWatering)) return -100;
-    if (/^vencido\b/i.test(nextWatering)) return -99;
+  private calculateCriticalScore(plant: PlantCatalogItem): number {
+    const status = this.normalize(plant.status);
+    const healthScore: Record<string, number> = {
+      critica: 100,
+      critico: 100,
+      empeorando: 75,
+      atender: 50,
+      saludable: 10,
+      'sin diagnostico': 0,
+    };
+    const score = healthScore[status] ?? 10;
+    const nextWatering = this.normalize(plant.nextWatering);
 
-    const hours = nextWatering.match(/^en (\d+)\s*hs?\b/i);
-    if (hours) return Number(hours[1]);
+    if (
+      nextWatering.includes('inmediato') ||
+      nextWatering.includes('vencido') ||
+      nextWatering.includes('critico')
+    ) {
+      return score + 100;
+    }
 
-    return Number.POSITIVE_INFINITY;
+    if (nextWatering.includes('hoy')) return score + 50;
+    if (nextWatering.includes('manana') || nextWatering.includes('1 dia')) return score + 20;
+
+    if (nextWatering.includes('hs') || nextWatering.includes('hora')) {
+      const match = nextWatering.match(/\d+/);
+      if (match) {
+        const hours = Number.parseInt(match[0], 10);
+        if (hours <= 3) return score + 80;
+        if (hours <= 12) return score + 50;
+        if (hours <= 24) return score + 20;
+      }
+    }
+
+    return score;
+  }
+
+  private normalize(value: string): string {
+    return value
+      .toLocaleLowerCase('es-AR')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
   }
 
   private isPrecipitation(conditionCode: number): boolean {
@@ -321,11 +310,4 @@ export class Dashboard implements OnInit {
     return value.charAt(0).toLocaleUpperCase('es-AR') + value.slice(1);
   }
 
-  getStatusClass(status: string): string {
-    const s = status?.toLowerCase() || '';
-    if (s.includes('crítica') || s.includes('critica')) return 'critical';
-    if (s.includes('empeorando') || s.includes('atender')) return 'attention';
-    if (s.includes('saludable')) return 'healthy';
-    return 'neutral'; // Clase por defecto para 'Sin diagnóstico' u otros
-  }
 }
