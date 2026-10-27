@@ -44,19 +44,37 @@ export class PlantCatalog implements OnInit {
     });
   }
 
-  readonly filteredPlants = computed(() => {
+ readonly filteredPlants = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
-    const category = this.selectedCategory();
+    const selectedTab = this.selectedCategory(); // 'Todas', 'Planta', 'Plantín', 'Semilla'
 
     return this.plants()
       .filter((plant) => {
-        const matchesCategory = category === 'Todas' || plant.category === category;
+        // 1. Verificamos si coincide la etapa de vida (LifecycleStage)
+        let matchesLifecycle = false;
+        switch (selectedTab) {
+          case 'Todas': 
+            matchesLifecycle = true; 
+            break;
+          case 'Semilla': 
+            matchesLifecycle = plant.lifecycleStage === 'seed'; 
+            break;
+          case 'Plantín': 
+            matchesLifecycle = plant.lifecycleStage === 'seedling'; 
+            break;
+          case 'Planta': 
+          matchesLifecycle = plant.lifecycleStage === 'mature' || plant.lifecycleStage === 'juvenile'; 
+          break;
+        }
+
+        // 2. Verificamos la búsqueda de texto (se mantiene igual)
         const matchesSearch =
           !search ||
           `${plant.name} ${plant.scientificName} ${plant.location} ${plant.category}`
             .toLocaleLowerCase()
             .includes(search);
-        return matchesCategory && matchesSearch;
+
+        return matchesLifecycle && matchesSearch;
       })
       .sort(
         (first, second) =>

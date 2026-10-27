@@ -1,4 +1,4 @@
-import { CalendarioItemDto } from "./plant.model";
+import { CalendarioItemDto, LifecycleStage } from "./plant.model";
 
 export interface PlantCatalogItemDto {
   id: string;
@@ -11,6 +11,7 @@ export interface PlantCatalogItemDto {
   category: string;
   image: string;
   alt: string;
+  lifecycleStage: LifecycleStage;
 }
 
 export interface PlantSheetDto {

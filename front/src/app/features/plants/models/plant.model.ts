@@ -99,6 +99,7 @@ export interface PlantCatalogItem {
   category: PlantCategory;
   image: string;
   alt: string;
+  lifecycleStage: LifecycleStage;
 }
 export interface PlantSheetData {
   id: string;
