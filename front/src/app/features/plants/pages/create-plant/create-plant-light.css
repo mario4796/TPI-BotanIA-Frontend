@@ -279,9 +279,9 @@
   color: var(--text-soft);
 }
 :host-context([data-theme='light']) ::ng-deep .p-step-active .p-step-number {
-  border-color: var(--lime);
-  background: var(--accent-surface);
-  color: var(--accent-text);
+  border-color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 18%, var(--surface));
+  color: var(--brown);
 }
 :host-context([data-theme='light']) ::ng-deep .p-stepper-separator {
   background: var(--line);
