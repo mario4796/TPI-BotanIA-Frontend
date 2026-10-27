@@ -70,6 +70,7 @@ h1 {
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   min-height: 138px;
   padding: 17px 18px;
   border: 1px solid var(--line);
@@ -124,14 +125,14 @@ h1 {
 }
 .summary-value {
   display: block;
-  font-size: 34px;
+  font-size: 31px;
   font-weight: 500;
   line-height: 1.1;
-  margin-bottom: 4px;
+  margin: 0;
 }
 .summary-detail {
   display: block;
-  margin-top: auto;
+  margin-top: 0;
   max-width: calc(100% - 68px);
   padding-top: 8px;
   color: var(--muted);

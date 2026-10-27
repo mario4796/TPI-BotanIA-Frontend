@@ -76,15 +76,7 @@
 }
 
 .image-container::after {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 30%;
-  background: linear-gradient(to top, var(--surface), transparent);
-  content: '';
-  pointer-events: none;
+  content: none;
 }
 
 .acclimation-badge,

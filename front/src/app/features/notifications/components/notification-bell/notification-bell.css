@@ -81,6 +81,20 @@
   will-change: transform, opacity;
 }
 
+:host-context([data-theme='light']) .panel {
+  border-color: #d7e1d5;
+  background: #ffffff;
+}
+
+:host-context([data-theme='light']) .panel-header,
+:host-context([data-theme='light']) .panel-body {
+  background: #ffffff;
+}
+
+:host-context([data-theme='light']) .item {
+  background: transparent;
+}
+
 .notification-panel-enter {
   animation: notification-panel-in 180ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -214,10 +228,26 @@
   background: var(--surface-soft);
 }
 
+:host-context([data-theme='light']) .item:hover,
+:host-context([data-theme='light']) .icon-button:hover,
+:host-context([data-theme='light']) .text-button:hover {
+  background: #e0efdc;
+  color: #285a33;
+}
+
 /* Estado Urgente: Tono cálido para advertencias climáticas/riego crítico */
 .item.urgent {
   background: var(--surface-soft);
   border-left-color: var(--ambar, #e8bd57);
+}
+
+:host-context([data-theme='light']) .item.urgent {
+  background: #fff7e2;
+  border-left-color: #c58a1a;
+}
+
+:host-context([data-theme='light']) .item.urgent:hover {
+  background: #e0efdc;
 }
 
 .item.urgent .item-icon {

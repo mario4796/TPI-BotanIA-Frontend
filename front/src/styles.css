@@ -120,15 +120,6 @@ html.theme-changing *::after {
   color: #356d3f !important;
 }
 
-:root[data-theme='light'] .workspace .page-header {
-  padding-block: 22px 28px;
-}
-
-:root[data-theme='light'] .workspace .page-header > div:first-child {
-  flex: 1;
-  text-align: center;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html.theme-changing *,
   html.theme-changing *::before,

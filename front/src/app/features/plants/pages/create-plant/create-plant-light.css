@@ -22,9 +22,18 @@
 
 :host-context([data-theme='light']) .method-title,
 :host-context([data-theme='light']) .dropzone-label,
+:host-context([data-theme='light']) .dropzone-title,
 :host-context([data-theme='light']) .preview-info strong,
 :host-context([data-theme='light']) .manual-info-box strong {
   color: var(--text);
+}
+
+:host-context([data-theme='light']) .dropzone-subtitle,
+:host-context([data-theme='light']) .dropzone-help,
+:host-context([data-theme='light']) .dropzone-formats,
+:host-context([data-theme='light']) .method-description,
+:host-context([data-theme='light']) .manual-info-box p {
+  color: var(--text-soft);
 }
 
 :host-context([data-theme='light']) .dropzone-area,
@@ -95,7 +104,7 @@
 }
 :host-context([data-theme='light']) .dropzone-formats,
 :host-context([data-theme='light']) .manual-info-box p {
-  color: var(--muted);
+  color: var(--text-soft);
 }
 :host-context([data-theme='light']) .dropzone-tip {
   color: var(--text-soft);
@@ -127,7 +136,7 @@
 }
 
 :host-context([data-theme='light']) .env-card.selected {
-  border-color: #c3ec88;
+  border-color: #356d3f;
   box-shadow:
     0 0 0 2px rgba(54, 93, 37, 0.28),
     0 10px 26px rgba(23, 35, 27, 0.2);
@@ -143,8 +152,8 @@
   place-items: center;
   border: 2px solid rgba(255, 255, 255, 0.75);
   border-radius: 50%;
-  background: #c3ec88;
-  color: #192617;
+  background: #356d3f;
+  color: #ffffff;
   content: 'check';
   font-family: 'Material Symbols Outlined';
   font-size: 19px;

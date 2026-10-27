@@ -81,26 +81,7 @@
 }
 
 .image-wrapper::after {
-  content: '';
-  /* Obligatorio para que ::after exista */
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 24%;
-
-  /* El color inicial (0%) DEBE ser el mismo color de fondo que tiene tu tarjeta (.card) */
-  background: linear-gradient(
-    to top,
-    var(--surface) 0%,
-    color-mix(in srgb, var(--surface) 78%, transparent) 30%,
-    transparent 100%
-  );
-
-  pointer-events: none;
-  /* Evita que el difuminado bloquee clics en la imagen */
-  z-index: 1;
-  /* Lo pone por encima de la imagen */
+  content: none;
 }
 
 .plant-hero-card img {
@@ -111,13 +92,7 @@
 }
 
 :host-context([data-theme='light']) .image-wrapper::after {
-  height: 22%;
-  background: linear-gradient(
-    to top,
-    var(--surface) 0%,
-    rgba(255, 255, 255, 0.68) 28%,
-    transparent 100%
-  );
+  content: none;
 }
 
 .plant-hero-card .image-wrapper:hover img {
