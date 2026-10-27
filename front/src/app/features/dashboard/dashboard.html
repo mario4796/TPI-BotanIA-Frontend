@@ -137,46 +137,6 @@
 }
 <section class="plants-grid">
   @for (plant of plantsByPriority(); track plant.id) {
-<<<<<<< HEAD
-    <article class="plant-card">
-      <div class="plant-top">
-        <img
-          class="plant-photo"
-          [src]="plant.image"
-          [alt]="plant.imageAlt"
-          width="900"
-          height="900"
-          loading="lazy"
-        />
-        <span class="status" [class]="plant.statusClass">{{ plant.status }}</span>
-      </div>
-      <h3>{{ plant.name }}</h3>
-      <div class="plant-info">
-        <span>ESPECIE</span><strong>{{ plant.speciesCategory }}</strong>
-        <span class="location-label">UBICACIÓN</span>
-        <strong class="plant-location">
-          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-          {{ plant.location }}
-        </strong>
-      </div>
-      <div class="plant-action" [class.urgent]="plant.urgentWatering">
-        <span class="material-symbols-outlined" aria-hidden="true">schedule</span
-        ><span class="watering-label">{{ plant.urgentWatering ? 'RIEGO URGENTE' : 'PRÓXIMO RIEGO' }}</span>
-        <strong>{{ plant.nextWatering }}</strong>
-      </div>
-    </article>
-  }
-  @if (!plantsLoading() && plantsByPriority().length === 0 && !plantsLoadError()) {
-    <div class="empty-plants">
-      <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
-      <div>
-        <strong>Todavía no tenés plantas cargadas</strong>
-        <p>Agregá tus plantas para empezar a recibir sus cuidados y próximos riegos.</p>
-      </div>
-      <a routerLink="/plantas/crear">Cargar mi primera planta</a>
-    </div>
-  }
-=======
   <article class="plant-card">
     <div class="plant-top">
       <img
@@ -201,5 +161,4 @@
     </div>
   </article>
 }
->>>>>>> ea049bf494c9399a6f121783213e68510f56d62a
 </section>

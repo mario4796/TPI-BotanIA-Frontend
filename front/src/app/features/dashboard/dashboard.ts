@@ -131,26 +131,8 @@ export class Dashboard implements OnInit {
     };
   });
 
-<<<<<<< HEAD
-  readonly plantsByPriority = computed<PlantCard[]>(() => {
-    const summariesById = new Map(this.livePlantSummaries().map((summary) => [summary.id, summary]));
+ 
 
-    return this.livePlants()
-      .map((plant) => this.toPlantCard(plant, summariesById.get(plant.id)))
-      .sort((first, second) => {
-        const priorityDifference = this.plantPriority(first) - this.plantPriority(second);
-        if (priorityDifference !== 0) return priorityDifference;
-
-        const urgencyDifference = Number(second.urgentWatering) - Number(first.urgentWatering);
-        if (urgencyDifference !== 0) return urgencyDifference;
-
-        return this.wateringHours(first.nextWatering) - this.wateringHours(second.nextWatering);
-      })
-      .slice(0, 3);
-  });
-
-=======
->>>>>>> ea049bf494c9399a6f121783213e68510f56d62a
   readonly alerts: AlertItem[] = [
     {
       title: 'Sansevieria · Humedad crítica (12%)',
