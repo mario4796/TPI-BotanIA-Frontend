@@ -1,6 +1,7 @@
 :host-context([data-theme='light']) .method-card,
-:host-context([data-theme='light']) .stepper-shell {
-  background: var(--surface);
+:host-context([data-theme='light']) .review-list,
+:host-context([data-theme='light']) .success-card {
+  background: #ffffff;
 }
 
 :host-context([data-theme='light']) .method-card:hover {
@@ -424,4 +425,54 @@
 
 :host-context([data-theme='light']) .delete-btn:hover {
   background: rgba(220, 38, 38, 0.18);
+}
+
+/* Ajustes finales de contraste y jerarquía para la paleta clara. */
+:host-context([data-theme='light']) .step-heading > span {
+  border-color: #167487;
+  background: #167487;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+:host-context([data-theme='light']) .manual-info-box {
+  border-color: #79aebb;
+  background: #e5f3f5;
+  box-shadow: 0 6px 16px rgba(22, 116, 135, 0.08);
+}
+
+:host-context([data-theme='light']) .manual-info-box .info-icon,
+:host-context([data-theme='light']) .manual-info-box strong {
+  color: #0f687a;
+}
+
+:host-context([data-theme='light']) .pills-section {
+  border-color: #b7c9bd;
+  background: #f3f8f1;
+}
+
+:host-context([data-theme='light']) .stepper-shell {
+  border-color: #b7c9bd !important;
+  background: #dde9da !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-steplist {
+  border-bottom-color: #b7c9bd !important;
+  background: #dde9da !important;
+}
+
+:host-context([data-theme='light']) .method-card,
+:host-context([data-theme='light']) .review-list,
+:host-context([data-theme='light']) .success-card,
+:host-context([data-theme='light']) .env-preview-card,
+:host-context([data-theme='light']) .review-list-item {
+  background: #ffffff !important;
+}
+
+:host-context([data-theme='light']) .custom-input,
+:host-context([data-theme='light']) .custom-select,
+:host-context([data-theme='light']) .manual-photo-preview,
+:host-context([data-theme='light']) ::ng-deep .env-input-group .p-inputtext {
+  border-color: #9ebcc2 !important;
+  background: #f4f8f3 !important;
 }

@@ -35,10 +35,10 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --page-bg: #f4f7f2;
-  --surface: #e6ede5;
+  --page-bg: #ffffff;
+  --surface: #dde9da;
   --surface-soft: #eaf0e9;
-  --surface-strong: #ffffff;
+ --surface-strong: #e5ece3;
   --line: #ccd7cd;
   --line-strong: #9caf9d;
   --text: #17231b;
@@ -75,7 +75,6 @@
 :root[data-theme='light'] .page-header h1,
 :root[data-theme='light'] .profile-header h1 {
   color: #0b3a2e !important;
-  font-size: 34px !important;
 }
 
 * {

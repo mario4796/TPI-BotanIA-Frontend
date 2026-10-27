@@ -1212,10 +1212,194 @@ h1 {
   font-weight: 600;
 }
 
-:host-context([data-theme='light']) .seed-info-content p strong {
-  color: #68b6cb;
-}
+:host-context([data-theme='light']) {
 
+  /* --- 1. Stepper / Shell Principal --- */
+  .stepper-shell {
+    background: #ffffff !important;
+    border: 1px solid #e2e9e1 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  }
+
+  /* Rediseño completo de la barra de pasos (p-stepper) */
+  ::ng-deep .p-steplist {
+    border-bottom: 1px solid #e2e9e1 !important;
+    background: #fafcf9 !important;
+    padding: 16px 20px !important;
+    border-radius: 18px 18px 0 0;
+  }
+
+  ::ng-deep .p-step {
+    color: #627566 !important;
+    font-weight: 500;
+  }
+
+  ::ng-deep .p-step-active {
+    color: #2e7d32 !important;
+    font-weight: 700;
+  }
+
+  ::ng-deep .p-step-number {
+    background: #e5ece3 !important;
+    color: #384c3e !important;
+    border-radius: 50%;
+  }
+
+  ::ng-deep .p-step-active .p-step-number {
+    background: #2e7d32 !important;
+    color: #ffffff !important;
+  }
+
+  /* Indicador del paso del encabezado (01, 02, etc.) */
+  .step-heading > span {
+    background: #e8f5e9 !important;
+    color: #2e7d32 !important;
+    font-weight: 700;
+  }
+
+  .step-heading h2 {
+    color: #132219 !important;
+  }
+
+  /* --- 2. Tarjetas de Métodos (IA / Carga Manual) --- */
+  .method-card {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e9e1 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  }
+
+  .method-card:hover {
+    border-color: #c2d1c0 !important;
+  }
+
+  .method-title {
+    color: #132219 !important;
+  }
+
+  .method-description {
+    color: #627566 !important;
+  }
+
+  /* --- 3. Dropzone (Área de foto con IA) --- */
+  .dropzone-area,
+  .manual-photo-picker {
+    background: #f8faf7 !important;
+    border: 1.5px dashed #c2d1c0 !important;
+  }
+
+  .dropzone-area:hover,
+  .dropzone-area.dragging,
+  .manual-photo-picker:hover {
+    border-color: #2e7d32 !important;
+    background-color: #f0f7ef !important;
+    box-shadow: 0 0 16px rgba(46, 125, 50, 0.08) !important;
+  }
+
+  .dropzone-title {
+    color: #132219 !important;
+  }
+
+  .dropzone-subtitle,
+  .dropzone-formats {
+    color: #627566 !important;
+  }
+
+  .dropzone-tip {
+    background: #e8f5e9 !important;
+    border: 1px solid #c8e6c9 !important;
+    color: #2e7d32 !important;
+  }
+
+  /* --- 4. Inputs y Sub-bloques del Formulario --- */
+  .custom-input,
+  ::ng-deep .env-input-group .p-inputtext {
+    background-color: #f8faf7 !important;
+    border: 1px solid #d8e2d7 !important;
+    color: #132219 !important;
+  }
+
+  .custom-input::placeholder {
+    color: #8fa093 !important;
+  }
+
+  .custom-input:focus,
+  ::ng-deep .env-input-group:focus-within .p-inputtext {
+    border-color: #2e7d32 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.15) !important;
+  }
+
+  ::ng-deep .env-input-group .p-inputgroupaddon {
+    background: #e8f5e9 !important;
+    border-color: #d8e2d7 !important;
+    color: #2e7d32 !important;
+  }
+
+  /* Cajas informativas */
+  .manual-info-box {
+    background: #f0f7ef !important;
+    border: 1px dashed #a5d6a7 !important;
+  }
+
+  .manual-info-box strong {
+    color: #1b5e20 !important;
+  }
+
+  .manual-info-box p {
+    color: #384c3e !important;
+  }
+
+  /* --- 5. Píldoras y Opciones de Entorno --- */
+  .pills-section {
+    background: #f8faf7 !important;
+    border: 1px solid #e2e9e1 !important;
+  }
+
+  .pill-group button {
+    background: #ffffff !important;
+    border: 1px solid #d8e2d7 !important;
+    color: #384c3e !important;
+  }
+
+  .pill-group button:hover {
+    background: #e8f5e9 !important;
+    color: #132219 !important;
+  }
+
+  .pill-group button.active {
+    background: #2e7d32 !important;
+    border-color: #2e7d32 !important;
+    color: #ffffff !important;
+  }
+
+  /* --- 6. Botones Principales --- */
+  .primary-action-btn,
+  .primary-button {
+    background: #2e7d32 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(46, 125, 50, 0.25) !important;
+  }
+
+  .primary-action-btn:hover:not(:disabled),
+  .primary-button:hover:not(:disabled) {
+    background: #1b5e20 !important;
+    box-shadow: 0 6px 18px rgba(46, 125, 50, 0.35) !important;
+  }
+
+  .sparkle-icon,
+  .arrow-icon {
+    color: #ffffff !important;
+  }
+
+  .text-button {
+    color: #5d6d61 !important;
+  }
+
+  .text-button:hover {
+    color: #132219 !important;
+    background: #f0f4ef !important;
+  }
+}
 /* ========================================================
    RESPONSIVIDAD (MEDIA QUERIES)
    ======================================================== */
