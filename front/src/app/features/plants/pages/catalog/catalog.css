@@ -16,7 +16,7 @@
 }
 
 :host-context([data-theme='light']) .page-header .eyebrow {
-  color: #008e98;
+  color: #356d3f;
 }
 
 .page-header h1 {
@@ -152,12 +152,16 @@
 }
 
 :host-context([data-theme='light']) .new-plant-button {
-  background: #008E98;
+  background: #356d3f;
   color: #ffffff;
 }
 
 .new-plant-button:hover {
   opacity: 0.92;
+}
+
+:host-context([data-theme='light']) .new-plant-button:hover {
+  background: #285a33;
 }
 
 .new-plant-button .material-symbols-outlined {
@@ -312,16 +316,28 @@
   color: #0B3A2E;
 }
 
+:host-context([data-theme='light']) .plant-status.healthy {
+  background: #dcefdc;
+  border-color: #9bc89e;
+  color: #256334;
+}
+
 :host-context([data-theme='light']) .plant-status.attention {
-  background: #fef3c7;
-  border-color: #fde68a;
-  color: #92400e;
+  background: #fff1c9;
+  border-color: #e8c66b;
+  color: #805500;
+}
+
+:host-context([data-theme='light']) .plant-status.worsening {
+  background: #fff1c9;
+  border-color: #e8c66b;
+  color: #805500;
 }
 
 :host-context([data-theme='light']) .plant-status.critical {
-  background: #fee2e2;
-  border-color: #fca5a5;
-  color: #991b1b;
+  background: #ffebe8;
+  border-color: #e3a19a;
+  color: #a12e28;
 }
 
 /* Cuerpo de la tarjeta debajo de la foto */
@@ -476,14 +492,13 @@
 }
 
 :host-context([data-theme='light']) .details-action {
-  /*background-color: #4f9690;*/
-  background-color: #0ea094;
+  background-color: #356d3f;
   color: #ffffff;
   border: none;
 }
 
 :host-context([data-theme='light']) .details-action:hover {
-  background-color: #007780;
+  background-color: #285a33;
 }
 
 .catalog-action-error {

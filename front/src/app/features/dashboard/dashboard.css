@@ -360,8 +360,8 @@ h1 {
   color: var(--dashboard-attention-text, #e0cd7d);
 }
 .status.critical {
-  background: var(--dashboard-warning-bg, #412b20);
-  color: var(--dashboard-warning-text, #f0b875);
+  background: var(--dashboard-critical-bg, var(--dashboard-warning-bg, #412b20));
+  color: var(--dashboard-critical-text, var(--dashboard-warning-text, #f0b875));
 }
 .plant-card h3 {
   margin: 17px 0 12px;
@@ -419,6 +419,8 @@ h1 {
   --dashboard-alert-bg: #fffaf0;
   --dashboard-warning-bg: #f5e4ca;
   --dashboard-warning-text: #70480f;
+  --dashboard-critical-bg: #ffebe8;
+  --dashboard-critical-text: #a12e28;
   --dashboard-healthy-bg: #dcefdc;
   --dashboard-healthy-text: #2f6434;
   --dashboard-attention-bg: #f3ebc9;

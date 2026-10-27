@@ -35,26 +35,26 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --page-bg: #f4f7f2;
-  --surface: #ffffff;
-  --surface-soft: #eaf0e9;
-  --surface-strong: #e6ede5;
-  --line: #ccd7cd;
-  --line-strong: #9caf9d;
-  --text: #17231b;
-  --text-soft: #3d5042;
-  --muted: #5d6d61;
-  --lime: #426b2d;
-  --accent-text: #365d25;
-  --accent-surface: #dcebd3;
+  --page-bg: #ffffff;
+  --surface: #edf4eb;
+  --surface-soft: #e2eddf;
+  --surface-strong: #f5f8f3;
+  --line: #d1ddce;
+  --line-strong: #9db49a;
+  --text: #1b2b1f;
+  --text-soft: #3d5741;
+  --muted: #58705b;
+  --lime: #4c7434;
+  --accent-text: #356d3f;
+  --accent-surface: #e0efdc;
   --accent-contrast: #ffffff;
-  --cyan: #167487;
-  --amber: #8a6418;
-  --positive: #275f32;
+  --cyan: #147c86;
+  --amber: #94620f;
+  --positive: #2e7138;
   --positive-surface: #dcefdc;
-  --danger: #963d2d;
-  --danger-surface: #ffe1db;
-  --focus-ring: #365d25;
+  --danger: #a93630;
+  --danger-surface: #ffebe8;
+  --focus-ring: #356d3f;
 }
 
 * {
@@ -117,7 +117,16 @@ html.theme-changing *::after {
 }
 
 :root[data-theme='light'] .eyebrow {
-  color: #008E98 !important;
+  color: #356d3f !important;
+}
+
+:root[data-theme='light'] .workspace .page-header {
+  padding-block: 22px 28px;
+}
+
+:root[data-theme='light'] .workspace .page-header > div:first-child {
+  flex: 1;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

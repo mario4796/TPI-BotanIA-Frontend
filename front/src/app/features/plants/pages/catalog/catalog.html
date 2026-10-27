@@ -67,7 +67,9 @@
 
           <span
             class="plant-status"
+            [class.healthy]="plant.status === 'Saludable' || plant.status === 'Recuperándose'"
             [class.attention]="plant.status === 'Atender'"
+            [class.worsening]="plant.status === 'Empeorando'"
             [class.critical]="plant.status === 'Crítico'"
             [attr.aria-label]="'Estado: ' + plant.status"
             >{{ plant.status }}</span
