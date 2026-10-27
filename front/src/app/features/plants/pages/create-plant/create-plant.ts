@@ -9,6 +9,7 @@ import { StepperModule } from '@openng/optimus-ui/stepper';
 import { Subscription } from 'rxjs';
 import gsap from 'gsap';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
+import { PlantCompatibility } from '../../components/plant-compatibility/plant-compatibility';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
 import { PlantIdentificationResponse } from '../../models/plant-identification.model';
 import {CreatePlantRequest,CreateSeedRequest,ProvisionalPlantData,} from '../../models/plant.model';
@@ -32,6 +33,7 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
     InputText,
     AnalysisLoadingModal,
     ProvisionalSheet,
+    PlantCompatibility,
   ],
   templateUrl: './create-plant.html',
   styleUrls: [
@@ -222,10 +224,16 @@ export class CreatePlant implements OnDestroy {
           disabled: !this.identificationMethod(),
         },
         {
+          id: 'compat',
+          label: 'Compatibilidad',
+          value: isSeed ? 4 : 5,
+          disabled: !this.environment() || !this.room,
+        },
+        {
           id: 'conf',
           label: 'Confirmación',
-          value: isSeed ? 4 : 5,
-          disabled: !this.environment(),
+          value: isSeed ? 5 : 6,
+          disabled: !this.environment() || !this.room,
         },
       ],
       values: {
@@ -233,7 +241,8 @@ export class CreatePlant implements OnDestroy {
         ident: 2,
         review: 3,
         env: isSeed ? 3 : 4,
-        conf: isSeed ? 4 : 5,
+        compat: isSeed ? 4 : 5,
+        conf: isSeed ? 5 : 6,
       },
     };
   });
@@ -613,6 +622,15 @@ export class CreatePlant implements OnDestroy {
     this.isAnalyzing.set(false);
     this.analysisIsRegenerating.set(false);
     this.analysisElapsedSeconds.set(0);
+  }
+
+  onCompatibilityRoomSelected(newRoom: string): void {
+    this.room = newRoom;
+  }
+
+  onCompatibilityConfirm(confirmedRoom: string): void {
+    this.room = confirmedRoom;
+    this.goTo(this.stepConfig().values.conf);
   }
 
   onCompleteManual(): void {
