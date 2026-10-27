@@ -26,7 +26,7 @@
         (click)="selectedCategory.set(category)"
       >
         {{ category }}
-        @if (category === 'Todos') {
+        @if (category === 'Todas') {
           ({{ plants().length }})
         }
       </button>
@@ -91,11 +91,14 @@
           }
           <div class="plant-readings">
             <div>
-              <span>HUMEDAD SUELO</span>
-              <strong>{{ plant.moisture === null ? 'Sin medición' : plant.moisture + '%' }}</strong>
+              <span>Humedad del suelo</span>
+              <strong [class.no-reading]="plant.moisture === null">
+                {{ plant.moisture === null ? 'Sin medición' : plant.moisture + '%' }}
+              </strong>
             </div>
-            <div>
-              <span>PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+            <div class="next-watering">
+              <span>Próximo riego</span>
+              <strong>{{ plant.nextWatering }}</strong>
             </div>
           </div>
           <div class="plant-card-actions">
@@ -112,4 +115,20 @@
   <p class="empty-state">
     {{ plants().length ? 'No hay plantas que coincidan con la búsqueda.' : 'Todavía no hay plantas guardadas en tu jardín.' }}
   </p>
+}
+
+@if (showDeleteModal()) {
+  <div class="delete-modal-backdrop" role="presentation" (click)="cancelDelete()"></div>
+  <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="delete-modal-icon">
+      <span class="material-symbols-outlined">delete_forever</span>
+    </div>
+    <h2 id="delete-modal-title">Eliminar planta</h2>
+    <p>¿Estás seguro que querés eliminar <strong>{{ plantToDelete()?.name }}</strong> del catálogo?</p>
+    <p class="delete-modal-note">Sus fotos e historial se conservarán archivados.</p>
+    <div class="delete-modal-actions">
+      <button type="button" class="delete-modal-cancel" (click)="cancelDelete()">Cancelar</button>
+      <button type="button" class="delete-modal-confirm" (click)="confirmDelete()">Sí, eliminar</button>
+    </div>
+  </div>
 }

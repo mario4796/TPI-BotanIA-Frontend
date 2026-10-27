@@ -67,6 +67,36 @@ describe('PlantService persistence', () => {
     });
   });
 
+  it('shows the next watering date as the number of days remaining', () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextWatering = [
+      String(tomorrow.getDate()).padStart(2, '0'),
+      String(tomorrow.getMonth() + 1).padStart(2, '0'),
+      tomorrow.getFullYear(),
+    ].join('/');
+    let plants: PlantCatalogItem[] = [];
+
+    service.getPlants().subscribe((result) => (plants = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+      {
+        id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
+        name: 'Mi violeta',
+        scientificName: 'Viola spp.',
+        location: 'Balcón',
+        status: 'Saludable',
+        moisture: null,
+        nextWatering,
+        category: 'Flores',
+        image: 'a1b2c3.jpg',
+        alt: 'Foto de Mi violeta',
+      },
+    ]);
+
+    expect(plants[0].nextWatering).toBe('En 1 día');
+  });
+
   it('removes a plant from the catalog through the archive endpoint', () => {
     service.deletePlant('plant-1').subscribe();
 

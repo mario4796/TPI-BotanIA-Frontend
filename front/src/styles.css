@@ -116,6 +116,10 @@ html.theme-changing *::after {
   font-weight: 600 !important;
 }
 
+:root[data-theme='light'] .eyebrow {
+  color: #008E98 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.theme-changing *,
   html.theme-changing *::before,
