@@ -155,7 +155,7 @@ h1 {
   background: var(--alert-bg);
 }
 .weather-alert.alert-important {
-  --alert-color: var(--brown);
+  --alert-color: #b65c21;
 }
 .weather-alert.alert-urgent {
   --alert-color: var(--danger);

@@ -363,7 +363,7 @@
   height: 38px;
   place-items: center;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--amber) 18%, var(--surface));
+  background: var(--accent-surface);
   color: var(--accent-text);
   font-size: 19px;
 }

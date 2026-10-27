@@ -151,12 +151,17 @@
       </div>
       <h3>{{ plant.name }}</h3>
       <div class="plant-info">
-        <span>ESPECIE</span><strong>{{ plant.speciesCategory }}</strong>
-        <span class="location-label">UBICACIÓN</span>
-        <strong class="plant-location">
-          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-          {{ plant.location }}
-        </strong>
+        <div class="plant-info-item">
+          <span>ESPECIE</span>
+          <strong>{{ plant.speciesCategory }}</strong>
+        </div>
+        <div class="plant-info-item plant-location-item">
+          <span>UBICACIÓN</span>
+          <strong class="plant-location">
+            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+            {{ plant.location }}
+          </strong>
+        </div>
       </div>
       <div class="plant-action" [class.urgent]="plant.urgentWatering">
         <span class="material-symbols-outlined" aria-hidden="true">schedule</span

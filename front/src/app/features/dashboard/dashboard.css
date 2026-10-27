@@ -378,8 +378,21 @@ h1 {
   font-weight: 500;
 }
 .plant-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
   padding: 12px 0;
   border-block: 1px solid var(--line);
+}
+.plant-info-item {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.plant-info-item > span {
+  display: block;
+}
+.plant-info-item > strong {
+  min-width: 0;
 }
 .plant-info span,
 .watering-label {
@@ -395,14 +408,17 @@ h1 {
   font-size: 15px;
   font-weight: 500;
 }
-.plant-info .location-label {
-  display: block;
-  margin-top: 12px;
+.plant-location-item {
+  margin-left: auto;
+  text-align: right;
 }
 .plant-info .plant-location {
   display: flex;
   align-items: center;
   gap: 5px;
+  margin-top: 7px;
+  text-align: right;
+  justify-content: flex-end;
 }
 .plant-location .material-symbols-outlined {
   color: var(--cyan);

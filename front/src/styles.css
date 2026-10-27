@@ -17,8 +17,7 @@
   --accent-surface: #213321;
   --accent-contrast: #192617;
   --cyan: #47c7da;
-  --amber: #fff636;
-  --brown: #8a6418;
+  --amber: #8a6418;
   --positive: #aee28e;
   --positive-surface: #1f3b27;
   --danger: #efaa8f;
@@ -37,7 +36,7 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --page-bg: #f4f7f2;
-  --surface: #cfe3c5;
+  --surface: #e6ede5;
   --surface-soft: #eaf0e9;
   --surface-strong: #ffffff;
   --line: #ccd7cd;
@@ -50,8 +49,7 @@
   --accent-surface: #dcebd3;
   --accent-contrast: #ffffff;
   --cyan: #167487;
-  --amber: #fff636;
-  --brown: #8a6418;
+  --amber: #8a6418;
   --positive: #275f32;
   --positive-surface: #dcefdc;
   --danger: #963d2d;

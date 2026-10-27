@@ -139,8 +139,8 @@
   background: linear-gradient(120deg, var(--surface), var(--season-surface));
 }
 .season-autumn {
-  --season-color: var(--brown);
-  --season-surface: color-mix(in srgb, var(--brown) 13%, var(--surface));
+  --season-color: #d68b4b;
+  --season-surface: color-mix(in srgb, #d68b4b 13%, var(--surface));
 }
 .season-winter {
   --season-color: #72c8e8;
@@ -151,8 +151,8 @@
   --season-surface: color-mix(in srgb, #9edb70 13%, var(--surface));
 }
 .season-summer {
-  --season-color: var(--amber);
-  --season-surface: color-mix(in srgb, var(--amber) 13%, var(--surface));
+  --season-color: #efc65a;
+  --season-surface: color-mix(in srgb, #efc65a 13%, var(--surface));
 }
 .season-icon {
   display: grid;
