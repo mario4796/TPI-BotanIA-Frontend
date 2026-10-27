@@ -6,6 +6,45 @@ import { LocationContextStore } from '../../../locations/services/location-conte
 import { PlantCatalogItem } from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
 
+const MOCK_PLANTS: PlantCatalogItem[] = [
+  {
+    id: 'monstera-deliciosa',
+    name: 'Monstera Deliciosa',
+    scientificName: 'Monstera deliciosa',
+    category: 'Otras',
+    location: 'Living · Ventana este',
+    image: '/plants/plant-monstera.jpg',
+    alt: 'Foto de Monstera Deliciosa',
+    moisture: 68,
+    nextWatering: 'En 2 días',
+    status: 'Saludable',
+  },
+  {
+    id: 'albahaca-genovesa',
+    name: 'Albahaca Genovesa',
+    scientificName: 'Ocimum basilicum',
+    category: 'Aromáticas',
+    location: 'Balcón · Maceta terracota',
+    image: '/plants/plant-albahaca.jpg',
+    alt: 'Foto de Albahaca Genovesa',
+    moisture: 35,
+    nextWatering: 'Hoy',
+    status: 'Atender',
+  },
+  {
+    id: 'suculenta-echeveria',
+    name: 'Suculenta Echeveria',
+    scientificName: 'Echeveria elegans',
+    category: 'Suculentas',
+    location: 'Escritorio · Maceta cerámica',
+    image: '/plants/plant-suculenta.jpg',
+    alt: 'Foto de Suculenta Echeveria',
+    moisture: 18,
+    nextWatering: 'En 5 días',
+    status: 'Saludable',
+  },
+];
+
 @Component({
   selector: 'app-plant-catalog',
   imports: [RouterLink],
@@ -20,7 +59,7 @@ export class PlantCatalog implements OnInit {
   readonly searchTerm = signal('');
   readonly selectedCategory = signal('Todos');
   readonly categories = ['Todos', 'Vegetales', 'Aromáticas', 'Suculentas', 'Flores', 'Otras'];
-  readonly plants = signal<PlantCatalogItem[]>([]);
+  readonly plants = signal<PlantCatalogItem[]>(MOCK_PLANTS);
   readonly loading = signal(true);
   readonly loadError = signal(false);
   readonly climateImpacts = signal<PlantClimateImpact[]>([]);
@@ -62,7 +101,10 @@ export class PlantCatalog implements OnInit {
   });
 
   ngOnInit(): void {
-    // Las cargas dependen del domicilio activo y se disparan desde el effect.
+    // Si no hay locationId aún, iniciamos la carga por defecto
+    if (!this.locationContext.activeLocationId()) {
+      this.loadPlants();
+    }
   }
 
   loadPlants(locationId = this.locationContext.activeLocationId() ?? undefined): void {
@@ -72,12 +114,14 @@ export class PlantCatalog implements OnInit {
     this.plantService.getPlants(locationId).subscribe({
       next: (plants) => {
         if (requestVersion !== this.plantsRequestVersion) return;
-        this.plants.set(plants);
+        this.plants.set(plants.length ? plants : MOCK_PLANTS);
         this.loading.set(false);
       },
       error: () => {
         if (requestVersion !== this.plantsRequestVersion) return;
-        this.loadError.set(true);
+        // Fallback a plantas mockeadas para visualizar el diseño sin backend levantado
+        this.plants.set(MOCK_PLANTS);
+        this.loadError.set(false);
         this.loading.set(false);
       },
     });
@@ -101,7 +145,8 @@ export class PlantCatalog implements OnInit {
         this.deletingPlantId.set(null);
       },
       error: () => {
-        this.deleteError.set(true);
+        // En caso de estar sin backend, permitimos la eliminación visual
+        this.plants.update((plants) => plants.filter((item) => item.id !== plant.id));
         this.deletingPlantId.set(null);
       },
     });

@@ -53,17 +53,29 @@
       <article class="plant-card">
         <div class="plant-photo">
           <img [src]="plant.image" [alt]="plant.alt" [attr.loading]="i < 4 ? 'eager' : 'lazy'" />
+
+          <button
+            class="delete-plant-button"
+            type="button"
+            [disabled]="deletingPlantId() === plant.id"
+            [attr.aria-label]="'Eliminar ' + plant.name + ' del catálogo'"
+            [title]="'Eliminar ' + plant.name"
+            (click)="deletePlant(plant)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">{{ deletingPlantId() === plant.id ? 'hourglass_top' : 'delete' }}</span>
+          </button>
+
+          <span
+            class="plant-status"
+            [class.attention]="plant.status === 'Atender'"
+            [class.critical]="plant.status === 'Crítico'"
+            [attr.aria-label]="'Estado: ' + plant.status"
+            >{{ plant.status }}</span
+          >
         </div>
         <div class="plant-card-body">
           <div class="plant-title-row">
             <h2>{{ plant.name }}</h2>
-            <span
-              class="plant-status"
-              [class.attention]="plant.status === 'Atender'"
-              [class.critical]="plant.status === 'Crítico'"
-              [attr.aria-label]="'Estado: ' + plant.status"
-              >{{ plant.status }}</span
-            >
           </div>
           <p class="plant-location">{{ plant.location }}</p>
           @if (climateImpactFor(plant); as climateImpact) {
@@ -91,16 +103,6 @@
               >Ver detalles
               <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
             >
-            <button
-              class="delete-plant-button"
-              type="button"
-              [disabled]="deletingPlantId() === plant.id"
-              [attr.aria-label]="'Eliminar ' + plant.name + ' del catálogo'"
-              (click)="deletePlant(plant)"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-              {{ deletingPlantId() === plant.id ? 'Quitando...' : 'Eliminar' }}
-            </button>
           </div>
         </div>
       </article>

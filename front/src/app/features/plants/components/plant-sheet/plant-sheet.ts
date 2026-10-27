@@ -1,4 +1,3 @@
-
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -17,7 +16,6 @@ import { finalize } from 'rxjs';
 import { PlantComparisonDiagnosis, PlantSheetData, CalendarioItemDto } from '../../models/plant.model';
 import { PlantApiService, PlantPhotoTimelineEntry } from '../../services/plant-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
-
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };
@@ -53,6 +51,28 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly taskError = signal(false);
   readonly creatingTask = signal(false);
 
+  // Registro local de tareas completadas de forma optimista
+  readonly localCompletedTaskIds = signal<Set<string>>(new Set<string>());
+
+  readonly notificationStore = inject(NotificationStore);
+
+  // Computamos automáticamente solo las notificaciones activas para esta planta
+  readonly cuidadosDiarios = computed(() => {
+    const currentPlantId = this.plantaActual().id;
+    return this.notificationStore.notifications().filter((n) => n.targetId === currentPlantId);
+  });
+
+  // Lista de calendario enriquecida con los estados optimistas completados
+  readonly calendarioList = computed(() => {
+    const completedSet = this.localCompletedTaskIds();
+    return (this.plantaActual().calendario || []).map((tarea) => {
+      if (completedSet.has(tarea.id)) {
+        return { ...tarea, status: 'completed' };
+      }
+      return tarea;
+    });
+  });
+
   ngOnInit(): void {
     this.refreshPhotoTimeline();
   }
@@ -79,7 +99,6 @@ export class PlantSheet implements OnDestroy, OnInit {
       this.diagnosisPanelOpen.set(true);
       return;
     }
-    this.currentPhotoPreview.set(URL.createObjectURL(photo));
     this.currentPhotoPreview.set(URL.createObjectURL(photo));
     const latestSavedPhoto = this.photoTimeline().at(-1);
     this.referencePhotoUrl.set(latestSavedPhoto?.url ?? this.plantaActual().imagenUrl);
@@ -221,15 +240,6 @@ export class PlantSheet implements OnDestroy, OnInit {
     }
   }
 
-  readonly notificationStore = inject(NotificationStore); // Inyectamos el store
-
-  // Computamos automáticamente solo las notificaciones activas para esta planta
-  readonly cuidadosDiarios = computed(() => {
-    const currentPlantId = this.plantaActual().id;
-    return this.notificationStore.notifications().filter(n => n.targetId === currentPlantId);
-  });
-
-
   getColorStatusDot(): string {
     const latestPhoto = this.photoTimeline().at(-1);
     if (latestPhoto) {
@@ -261,17 +271,21 @@ export class PlantSheet implements OnDestroy, OnInit {
     }
   }
 
-completarCuidado(id: string): void {
+  completarCuidado(id: string): void {
     this.notificationStore.markAsResolved(id);
-    this.tasksChanged.emit(); // <-- Esto le avisa al padre que recargue la ficha y el calendario de abajo
+    const task = this.getTaskForNotification(id);
+    if (task) {
+      this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
+    }
+    this.tasksChanged.emit();
   }
-
-  
 
   completeTask(task: CalendarioItemDto): void {
     if (task.status !== 'pending' || this.taskPendingId()) return;
     if (task.actionType !== 'water' && task.actionType !== 'diagnosis') return;
     
+    // Marcado optimista e instantáneo en el calendario para que cambie sin recargar
+    this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     this.taskError.set(false);
     this.taskPendingId.set(task.id);
     const plantId = this.plantaActual().id;
@@ -279,7 +293,7 @@ completarCuidado(id: string): void {
     // Función unificada para actualizar tanto el store como la ficha
     const onSuccess = () => {
       this.notificationStore.loadNotifications(); // Refresca las notificaciones de arriba
-      this.tasksChanged.emit();                   // Refresca el calendario y la ficha de abajo
+      this.tasksChanged.emit();                   // Refresca el calendario y la ficha de fondo
     };
 
     const onError = () => {

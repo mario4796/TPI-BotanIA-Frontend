@@ -16,6 +16,7 @@
     <app-seed-sheet
       [semillaInput]="seedData"
       (wateringConfirmed)="confirmSeedWatering()"
+      (tasksChanged)="refreshRegistrationSilently()"
       (sprouted)="convertSeedToPlant()"
       [convirtiendo]="convertingSeed()"
       [errorConversion]="seedConversionError()"
@@ -33,7 +34,7 @@
       (transplanted)="transplantSeedling()"
       (photoSelected)="uploadSeedlingPhoto($event)"
       (progressChanged)="updateSeedlingProgress($event)"
-      (tasksChanged)="loadRegistration()"
+      (tasksChanged)="refreshRegistrationSilently()"
     />
   } @else if (plant(); as plantData) {
     <app-plant-sheet [plantaActual]="plantData" (tasksChanged)="refreshRegistrationSilently()" />
