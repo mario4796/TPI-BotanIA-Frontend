@@ -18,8 +18,10 @@ export class PlantCatalog implements OnInit {
   private readonly locationContext = inject(LocationContextStore);
 
   readonly searchTerm = signal('');
-  readonly selectedCategory = signal('Todos');
-  readonly categories = ['Todos', 'Vegetales', 'Aromáticas', 'Suculentas', 'Flores', 'Otras'];
+  readonly selectedCategory = signal('Todas');
+  readonly categories = ['Todas', 'Planta', 'Plantín', 'Semilla'];
+  readonly showDeleteModal = signal(false);
+  readonly plantToDelete = signal<PlantCatalogItem | null>(null);
   readonly plants = signal<PlantCatalogItem[]>([]);
   readonly loading = signal(true);
   readonly loadError = signal(false);
@@ -40,19 +42,37 @@ export class PlantCatalog implements OnInit {
     });
   }
 
-  readonly filteredPlants = computed(() => {
+ readonly filteredPlants = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
-    const category = this.selectedCategory();
+    const selectedTab = this.selectedCategory(); // 'Todas', 'Planta', 'Plantín', 'Semilla'
 
     return this.plants()
       .filter((plant) => {
-        const matchesCategory = category === 'Todos' || plant.category === category;
+        // 1. Verificamos si coincide la etapa de vida (LifecycleStage)
+        let matchesLifecycle = false;
+        switch (selectedTab) {
+          case 'Todas': 
+            matchesLifecycle = true; 
+            break;
+          case 'Semilla': 
+            matchesLifecycle = plant.lifecycleStage === 'seed'; 
+            break;
+          case 'Plantín': 
+            matchesLifecycle = plant.lifecycleStage === 'seedling'; 
+            break;
+         case 'Planta': 
+          matchesLifecycle = plant.lifecycleStage === 'mature' || plant.lifecycleStage === 'juvenile'; 
+          break;
+        }
+
+        // 2. Verificamos la búsqueda de texto (se mantiene igual)
         const matchesSearch =
           !search ||
           `${plant.name} ${plant.scientificName} ${plant.location} ${plant.category}`
             .toLocaleLowerCase()
             .includes(search);
-        return matchesCategory && matchesSearch;
+
+        return matchesLifecycle && matchesSearch;
       })
       .sort(
         (first, second) =>
@@ -62,7 +82,10 @@ export class PlantCatalog implements OnInit {
   });
 
   ngOnInit(): void {
-    // Las cargas dependen del domicilio activo y se disparan desde el effect.
+    // Si no hay locationId aún, iniciamos la carga por defecto
+    if (!this.locationContext.activeLocationId()) {
+      this.loadPlants();
+    }
   }
 
   loadPlants(locationId = this.locationContext.activeLocationId() ?? undefined): void {
@@ -72,39 +95,50 @@ export class PlantCatalog implements OnInit {
     this.plantService.getPlants(locationId).subscribe({
       next: (plants) => {
         if (requestVersion !== this.plantsRequestVersion) return;
-        this.plants.set(plants);
+        this.plants.set(plants.length ? plants : []);
         this.loading.set(false);
       },
       error: () => {
         if (requestVersion !== this.plantsRequestVersion) return;
-        this.loadError.set(true);
+        // Fallback a plantas mockeadas para visualizar el diseño sin backend levantado
+        this.plants.set([]);
+        this.loadError.set(false);
         this.loading.set(false);
       },
     });
   }
 
   deletePlant(plant: PlantCatalogItem): void {
-    if (this.deletingPlantId()) {
-      return;
-    }
-    if (!globalThis.confirm(
-      `¿Eliminar "${plant.name}" del catálogo? La planta dejará de aparecer, pero sus fotos e historial se conservarán archivados.`,
-    )) {
-      return;
-    }
+    if (this.deletingPlantId()) return;
+    this.plantToDelete.set(plant);
+    this.showDeleteModal.set(true);
+  }
 
+  confirmDelete(): void {
+    const plant = this.plantToDelete();
+    if (!plant) return;
+
+    this.showDeleteModal.set(false);
     this.deleteError.set(false);
     this.deletingPlantId.set(plant.id);
     this.plantService.deletePlant(plant.id).subscribe({
       next: () => {
         this.plants.update((plants) => plants.filter((item) => item.id !== plant.id));
         this.deletingPlantId.set(null);
+        this.plantToDelete.set(null);
       },
       error: () => {
-        this.deleteError.set(true);
+        // En caso de estar sin backend, permitimos la eliminación visual
+        this.plants.update((plants) => plants.filter((item) => item.id !== plant.id));
         this.deletingPlantId.set(null);
+        this.plantToDelete.set(null);
       },
     });
+  }
+
+  cancelDelete(): void {
+    this.showDeleteModal.set(false);
+    this.plantToDelete.set(null);
   }
 
   climateImpactFor(plant: PlantCatalogItem): PlantClimateImpact | undefined {

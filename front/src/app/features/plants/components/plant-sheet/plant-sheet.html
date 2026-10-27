@@ -275,13 +275,28 @@
                 <p>{{ cuidado.body }}</p>
               </div>
               <!-- Botón para completar la acción -->
+             @if (cuidado.sourceType === 'task') {
+            @if (getTaskForNotification(cuidado.id); as tarea) {
               <button
-                class="btn-check"
-                (click)="completarCuidado(cuidado.id)"
-                aria-label="Marcar como completado"
+                class="btn-secondary"
+                type="button"
+                style="margin-top: 12px; width: 100%; border-color: var(--color-lime); color: var(--color-lime);"
+                [disabled]="taskPendingId() !== null"
+                (click)="completeTask(tarea)"
               >
+                {{ taskPendingId() === tarea.id ? 'Guardando...' : tarea.actionType === 'water' ? 'Registrar riego' : 'Completar' }}
+              </button>
+            } @else {
+              <!-- Fallback si la tarea ya no existe en el calendario -->
+              <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Descartar aviso">
                 <span class="material-symbols-outlined">check_circle</span>
               </button>
+            }
+          } @else {
+            <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Marcar como resuelta">
+              <span class="material-symbols-outlined">check_circle</span>
+            </button>
+          }
             </div>
           } @empty {
             <!-- Estado vacío cuando la planta está al día -->
@@ -303,7 +318,7 @@
           <span class="material-symbols-outlined text-muted">calendar_month</span>
         </div>
         <div class="calendar-list">
-          @if (plantaActual().calendario.length === 0) {
+          @if (calendarioList().length === 0) {
             <div class="calendar-empty">
               <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
               <div>
@@ -312,7 +327,7 @@
               </div>
             </div>
           } @else {
-            @for (tarea of this.plantaActual().calendario; track tarea.id) {
+            @for (tarea of calendarioList(); track tarea.id) {
               <div class="cal-row">
                 <span class="cal-day" [class.text-white]="tarea.esHoy">
                   {{ tarea.dia }}
@@ -324,6 +339,11 @@
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
                   {{ tarea.tarea }}
                 </span>
+                @if (tarea.status === 'pending') {
+              <span class="calendar-task-status text-amber" style="font-size: 0.85rem;">Pendiente</span>
+            } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+              <span class="calendar-task-status" style="font-size: 0.85rem; color: var(--color-text-muted);">Resuelta</span>
+            }
               </div>
 
               @if (!$last) {
@@ -332,6 +352,8 @@
             }
           }
         </div>
+
+        
 
         <a
           class="btn-secondary w-full mt-auto text-lime"

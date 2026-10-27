@@ -79,12 +79,12 @@
           </header>
           <div class="metric-content">
             <span class="metric-value text-cyan">
-              {{ regadaHoy() ? 'Óptima' : 'Revisar' }}
+              {{ isRegadaHoy() ? 'Óptima' : 'Revisar' }}
             </span>
             <span class="metric-sub">No dejar secar la tierra</span>
           </div>
           <div class="progress-bar-bg">
-            <div class="progress-bar-fill bg-cyan" [style.width.%]="regadaHoy() ? 100 : 20"></div>
+            <div class="progress-bar-fill bg-cyan" [style.width.%]="isRegadaHoy() ? 100 : 20"></div>
           </div>
         </section>
       </div>
@@ -105,15 +105,20 @@
           </p>
           <button
             class="btn-primary-action w-full"
-            [class.btn-disabled]="regadaHoy()"
-            [disabled]="regadaHoy()"
+            [class.btn-disabled]="isRegadaHoy()"
+            [disabled]="isRegadaHoy()"
             (click)="confirmarRiego()"
           >
             <span class="material-symbols-outlined">
-              {{ regadaHoy() ? 'done_all' : 'water_drop' }}
+              {{ isRegadaHoy() ? 'done_all' : 'water_drop' }}
             </span>
-            {{ regadaHoy() ? 'Humedad confirmada hoy (OK)' : 'Confirmar sustrato húmedo' }}
+            {{ isRegadaHoy() ? 'Humedad confirmada hoy (OK)' : 'Confirmar sustrato húmedo' }}
           </button>
+          @if (errorRiego()) {
+            <p class="conversion-error" role="alert">
+              No se pudo registrar la revisión de humedad. Revisá tu conexión e intentá de nuevo.
+            </p>
+          }
         </div>
       </div>
 
@@ -124,7 +129,7 @@
           <span class="material-symbols-outlined text-muted">calendar_month</span>
         </div>
         <div class="calendar-list">
-          @if (calendario().length === 0) {
+          @if (calendarioList().length === 0) {
             <div class="calendar-empty">
               <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
               <div>
@@ -133,7 +138,7 @@
               </div>
             </div>
           } @else {
-            @for (tarea of calendario(); track tarea.id) {
+            @for (tarea of calendarioList(); track tarea.id) {
               <div class="cal-row">
                 <span class="cal-day" [class.text-white]="tarea.esHoy">
                   {{ tarea.dia }} @if (tarea.esHoy) { (Hoy) }
@@ -141,6 +146,11 @@
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
                   {{ tarea.tarea }}
                 </span>
+                @if (tarea.status === 'pending') {
+                  <span class="calendar-task-status text-amber" style="font-size: 0.85rem;">Pendiente</span>
+                } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+                  <span class="calendar-task-status" style="font-size: 0.85rem; color: var(--muted);">Resuelta</span>
+                }
               </div>
               @if (!$last) {
                 <hr class="divider" />

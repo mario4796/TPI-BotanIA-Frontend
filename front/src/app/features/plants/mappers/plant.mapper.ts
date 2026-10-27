@@ -88,12 +88,62 @@ function toPlantImageUrl(value: string | null | undefined): string {
   return `${environment.apiUrl}/plants/photos/${encodeURIComponent(image)}`;
 }
 
+function formatNextWatering(value: string): string {
+  const rawValue = value.trim();
+  const relativeDate = /^(?:en\s+)?(\d+)\s+d[ií]as?$/i.exec(rawValue);
+  if (relativeDate) {
+    const days = Number(relativeDate[1]);
+    return days === 0 ? 'Hoy · 0 días' : `En ${days} ${days === 1 ? 'día' : 'días'}`;
+  }
+  if (/^hoy$/i.test(rawValue)) return 'Hoy · 0 días';
+
+  const overdueDate = /^hace\s+(\d+)\s+d[ií]as?$/i.exec(rawValue);
+  if (overdueDate) {
+    const days = Number(overdueDate[1]);
+    return `Vencido hace ${days} ${days === 1 ? 'día' : 'días'}`;
+  }
+
+  const dateParts =
+    /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(rawValue) ??
+    /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawValue);
+  if (!dateParts) return rawValue;
+
+  const [first, second, third] = dateParts.slice(1).map(Number);
+  const isIsoDate = dateParts[1].length === 4;
+  const year = isIsoDate ? first : third;
+  const month = second;
+  const day = isIsoDate ? third : first;
+  const parsedDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsedDate.getUTCFullYear() !== year ||
+    parsedDate.getUTCMonth() !== month - 1 ||
+    parsedDate.getUTCDate() !== day
+  ) {
+    return rawValue;
+  }
+
+  const dueDay = parsedDate.getTime();
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysUntilWatering = Math.round((dueDay - today) / 86_400_000);
+
+  if (daysUntilWatering === 0) return 'Hoy · 0 días';
+  if (daysUntilWatering > 0) {
+    return `En ${daysUntilWatering} ${daysUntilWatering === 1 ? 'día' : 'días'}`;
+  }
+
+  const overdueDays = Math.abs(daysUntilWatering);
+  return `Vencido hace ${overdueDays} ${overdueDays === 1 ? 'día' : 'días'}`;
+}
+
 export function toCatalogItem(dto: PlantCatalogItemDto): PlantCatalogItem {
   return {
     ...dto,
     image: toPlantImageUrl(dto.image),
+    nextWatering: formatNextWatering(dto.nextWatering),
     status: pickOneOf(dto.status, HEALTH_STATUSES) ?? 'Sin diagnóstico',
     category: pickOneOf(dto.category, CATEGORIES) ?? 'Vegetales',
+    lifecycleStage: dto.lifecycleStage || 'mature',
   };
 }
 
@@ -130,15 +180,36 @@ export function toSeedSheet(dto: SeedSheetDto): SeedSheetData {
 }
 
 export function toSeedlingSheet(dto: SeedlingSheetDto): SeedlingSheetData {
-  const { imageUrl, completedMilestones, calendario, ...rest } = dto;
+  const { imageUrl, completedMilestones, calendario, desarrolloSeedling, ...rest } = dto;
   const image = imageUrl?.trim();
+  const milestones = desarrolloSeedling
+    ? [
+        ...(desarrolloSeedling.cotyledonsUnfolded ? (['cotyledons'] as const) : []),
+        ...(desarrolloSeedling.trueLeavesAppeared ? (['true_leaves'] as const) : []),
+        ...(desarrolloSeedling.stemHardened ? (['hardened_stem'] as const) : []),
+      ]
+    : (completedMilestones ?? []);
+  const acclimationStage = milestones.includes('hardened_stem')
+    ? 'hardened_stem'
+    : milestones.includes('true_leaves')
+      ? 'true_leaves'
+      : rest.acclimationStage;
+
   return {
     ...rest,
     image:
       image && image !== 'demo/plants/default.jpg'
         ? toPlantImageUrl(image)
         : '/plants/seedling.png',
-    completedMilestones: completedMilestones ?? [],
+    acclimationStage,
+    completedMilestones: milestones,
+    development: desarrolloSeedling ?? {
+      cotyledonsUnfolded: milestones.includes('cotyledons'),
+      trueLeavesAppeared: milestones.includes('true_leaves'),
+      stemHardened: milestones.includes('hardened_stem'),
+      daysUntilAcclimationComplete: null,
+      transplantedAt: null,
+    },
     calendario: calendario ?? [], // <-- Fallback seguro
   };
 }

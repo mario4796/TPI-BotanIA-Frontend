@@ -348,3 +348,31 @@
 :host-context([data-theme='light']) .review-layout + .step-actions {
   border-color: var(--line);
 }
+
+:host-context([data-theme='light']) .file-text strong {
+  color: var(--text);
+}
+
+:host-context([data-theme='light']) .file-text small {
+  color: var(--muted);
+}
+
+:host-context([data-theme='light']) .change-btn {
+  color: var(--text-soft);
+  border-color: var(--line-strong);
+  background: transparent;
+}
+
+:host-context([data-theme='light']) .change-btn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+:host-context([data-theme='light']) .delete-btn {
+  color: #b91c1c; /* Rojo oscuro para buen contraste en fondo claro */
+  background: rgba(220, 38, 38, 0.1);
+}
+
+:host-context([data-theme='light']) .delete-btn:hover {
+  background: rgba(220, 38, 38, 0.18);
+}

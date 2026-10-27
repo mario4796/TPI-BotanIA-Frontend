@@ -1,4 +1,4 @@
-<header class="page-header">
+﻿<header class="page-header">
   <div>
     <p class="eyebrow">TU ESPACIO VERDE, MÁS CONECTADO</p>
     <h1>{{ greeting() }}{{ userFirstName() ? ', ' + userFirstName() : '' }}.</h1>
@@ -20,6 +20,7 @@
 </header>
 
 <section class="summary-grid" aria-label="Resumen del jardín">
+  <!-- Plantas registradas - datos reales -->
   <article class="summary-card">
     <img
       class="card-illustration"
@@ -29,9 +30,19 @@
       height="96"
       aria-hidden="true"
     />
-    <p>Plantas registradas</p>
-    <strong>3</strong><small>1 saludable · 2 por revisar</small>
+    <p class="summary-label">Plantas registradas</p>
+    @if (plantsLoading()) {
+      <strong class="summary-value">—</strong>
+      <small class="summary-detail">Cargando...</small>
+    } @else {
+      <strong class="summary-value">{{ plantsCount() }}</strong>
+      <small class="summary-detail">
+        {{ plantsHealthy() }} saludable{{ plantsHealthy() !== 1 ? 's' : '' }} · {{ plantsPendingCare() }} por revisar
+      </small>
+    }
   </article>
+
+  <!-- Cuidados para hoy -->
   <article class="summary-card">
     <img
       class="card-illustration"
@@ -41,9 +52,19 @@
       height="96"
       aria-hidden="true"
     />
-    <p>Cuidados para hoy</p>
-    <strong>2</strong><small>1 riego · 1 control de humedad</small>
+    <p class="summary-label">Cuidados para hoy</p>
+    @if (plantsLoading()) {
+      <strong class="summary-value">—</strong>
+      <small class="summary-detail">Cargando...</small>
+    } @else {
+      <strong class="summary-value">{{ plantsNeedWatering() }}</strong>
+      <small class="summary-detail">
+        {{ plantsNeedWatering() === 0 ? 'Sin riegos pendientes hoy' : '' }}{{ plantsNeedWatering() > 0 ? (plantsNeedWatering() + (plantsNeedWatering() !== 1 ? ' riegos' : ' riego') + ' pendiente') : '' }}
+      </small>
+    }
   </article>
+
+  <!-- Próximas lluvias -->
   <article class="summary-card">
     <img
       class="card-illustration"
@@ -53,10 +74,12 @@
       height="96"
       aria-hidden="true"
     />
-    <p>Próximas lluvias</p>
-    <strong>{{ rainSummary().value }}</strong
-    ><small>{{ rainSummary().detail }}</small>
+    <p class="summary-label">Próximas lluvias</p>
+    <strong class="summary-value">{{ rainSummary().value }}</strong>
+    <small class="summary-detail">{{ rainSummary().detail }}</small>
   </article>
+
+  <!-- Dispositivos -->
   <article class="summary-card">
     <img
       class="card-illustration"
@@ -66,9 +89,9 @@
       height="96"
       aria-hidden="true"
     />
-    <p>Dispositivos</p>
-    <strong>1 <em>activo</em></strong
-    ><small>ESP32 conectado</small>
+    <p class="summary-label">Dispositivos</p>
+    <strong class="summary-value">5</strong>
+    <small class="summary-detail">4 activos · 1 desconectado</small>
   </article>
 </section>
 

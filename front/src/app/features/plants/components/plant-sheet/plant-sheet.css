@@ -783,6 +783,62 @@
   color: var(--b-text-muted);
 }
 
+.calendar-action {
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.calendar-action:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.calendar-task-status {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: var(--font-size-body-sm);
+}
+
+.task-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.task-form h4 {
+  margin: 0;
+  color: var(--text);
+}
+
+.task-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+}
+
+.task-form input,
+.task-form select,
+.task-form textarea {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
 .divider {
   border: 0;
   height: 1px;
@@ -1072,3 +1128,6 @@
   font-size: 13px;
   color: var(--muted);
 }
+.btn-complete-task { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; margin-left: auto; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--accent-text); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
+.btn-complete-task:hover:not(:disabled) { background: var(--accent-surface); border-color: var(--accent-text); }
+.btn-complete-task:disabled { opacity: 0.6; cursor: wait; }

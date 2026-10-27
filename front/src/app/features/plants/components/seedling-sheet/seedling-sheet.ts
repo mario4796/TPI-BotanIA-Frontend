@@ -1,5 +1,7 @@
 import { Component, computed, input, output, signal, inject } from '@angular/core';
+import { finalize } from 'rxjs';
 import { SeedlingMilestone, SeedlingSheetData, CalendarioItemDto } from '../../models/plant.model';
+import { PlantApiService } from '../../services/plant-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 
 export type Plantin = SeedlingSheetData;
@@ -12,10 +14,25 @@ export type { SeedlingSheetData, CalendarioItemDto };
   styleUrl: './seedling-sheet.css',
 })
 export class SeedlingSheet {
+  private readonly plantApi = inject(PlantApiService);
+
   // Inputs de datos
   readonly seedlingInput = input.required<SeedlingSheetData>();
-  
- readonly calendario = computed(() => this.seedlingInput().calendario || []);
+
+  readonly calendario = computed(() => this.seedlingInput().calendario || []);
+
+  // Tareas completadas localmente de manera optimista
+  readonly localCompletedTaskIds = signal<Set<string>>(new Set<string>());
+
+  readonly calendarioList = computed(() => {
+    const completedSet = this.localCompletedTaskIds();
+    return this.calendario().map((tarea) => {
+      if (completedSet.has(tarea.id)) {
+        return { ...tarea, status: 'completed' };
+      }
+      return tarea;
+    });
+  });
 
   // Inputs de estado
   readonly isTransplanting = input(false);
@@ -29,6 +46,9 @@ export class SeedlingSheet {
   readonly transplanted = output<void>();
   readonly photoSelected = output<File>();
   readonly progressChanged = output<SeedlingMilestone[]>();
+  readonly tasksChanged = output<void>();
+  readonly taskPendingId = signal<string | null>(null);
+  readonly taskActionError = signal(false);
 
   readonly photoSelectionError = signal('');
 
@@ -40,7 +60,7 @@ export class SeedlingSheet {
   // Computamos las tareas urgentes/diarias para ESTE plantín en específico
   readonly cuidadosDiarios = computed(() => {
     const currentPlantId = this.plant().id;
-    return this.notificationStore.notifications().filter(n => n.targetId === currentPlantId);
+    return this.notificationStore.notifications().filter((n) => n.targetId === currentPlantId);
   });
 
   readonly acclimationStages: {
@@ -88,10 +108,6 @@ export class SeedlingSheet {
 
   readonly allMilestonesComplete = computed(() =>
     this.acclimationStages.every((stage) => this.isMilestoneCompleted(stage.id)),
-  );
-
-  readonly canTransplant = computed(
-    () => this.daysSinceSprout() >= 15 && this.allMilestonesComplete(),
   );
 
   readonly isMoistureOptimal = computed(() => {
@@ -184,12 +200,66 @@ export class SeedlingSheet {
   }
 
   registrarTrasplante(): void {
-    if (this.isTransplanting() || !this.canTransplant()) return;
     this.transplanted.emit();
   }
 
-  // MÉTODO NUEVO: Resolver cuidados (Alertas de clima, humedad, etc)
+  // Resolver cuidados desde las notificaciones
   completarCuidado(id: string): void {
     this.notificationStore.markAsResolved(id);
+    const task = this.getTaskForNotification(id);
+    if (task) {
+      this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
+    }
+    this.tasksChanged.emit();
+  }
+
+  // Completar tarea directamente desde la lista de cuidados diarios
+  completeTask(task: CalendarioItemDto): void {
+    if (task.status !== 'pending' || this.taskPendingId()) return;
+
+    // Marcado optimista en el calendario
+    this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
+
+    if (task.actionType === 'water') {
+      this.recordWateringTask(task);
+      return;
+    }
+
+    this.taskActionError.set(false);
+    this.taskPendingId.set(task.id);
+    this.plantApi
+      .completeDiagnosisTask(this.plant().id, task.id)
+      .pipe(finalize(() => this.taskPendingId.set(null)))
+      .subscribe({
+        next: () => {
+          this.notificationStore.loadNotifications();
+          this.tasksChanged.emit();
+        },
+        error: () => this.taskActionError.set(true),
+      });
+  }
+
+  // Busca la tarea correspondiente a la notificación
+  getTaskForNotification(taskId: string): CalendarioItemDto | undefined {
+    return this.calendario().find((t) => t.id === taskId);
+  }
+
+  recordWateringTask(task: CalendarioItemDto): void {
+    if (task.actionType !== 'water' || task.status !== 'pending' || this.taskPendingId()) return;
+
+    // Marcado optimista en el calendario
+    this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
+    this.taskActionError.set(false);
+    this.taskPendingId.set(task.id);
+    this.plantApi
+      .recordWatering(this.plant().id, { taskId: task.id, watered: true })
+      .pipe(finalize(() => this.taskPendingId.set(null)))
+      .subscribe({
+        next: () => {
+          this.notificationStore.loadNotifications();
+          this.tasksChanged.emit();
+        },
+        error: () => this.taskActionError.set(true),
+      });
   }
 }

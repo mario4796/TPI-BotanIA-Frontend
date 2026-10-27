@@ -1,9 +1,11 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { map, timer } from 'rxjs';
+import { catchError, map, of, timer } from 'rxjs';
 import { AuthStore } from '../auth/services/auth.store';
 import { WeatherStore } from '../climate/services/weather.store';
+import { PlantService } from '../plants/services/plant.service';
+import { PlantCatalogItem } from '../plants/models/plant.model';
 
 interface PlantCard {
   name: string;
@@ -37,9 +39,15 @@ interface RainSummary {
 export class Dashboard implements OnInit {
   readonly weatherStore = inject(WeatherStore);
   private readonly authStore = inject(AuthStore);
+  private readonly plantService = inject(PlantService);
   private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
     initialValue: new Date(),
   });
+
+  readonly livePlants = signal<PlantCatalogItem[]>([]);
+  readonly plantsLoading = signal(true);
+  readonly devicesCount = signal(0);
+  readonly devicesConnected = signal(0);
 
   readonly userFirstName = computed(() => {
     const displayName = this.authStore.currentUser()?.displayName?.trim();
@@ -53,6 +61,11 @@ export class Dashboard implements OnInit {
     if (hour < 20) return 'Buenas tardes';
     return 'Buenas noches';
   });
+
+  readonly plantsCount = computed(() => this.livePlants().length);
+  readonly plantsHealthy = computed(() => this.livePlants().filter(p => p.status === 'Saludable').length);
+  readonly plantsPendingCare = computed(() => this.livePlants().filter(p => p.status !== 'Saludable').length);
+  readonly plantsNeedWatering = computed(() => this.livePlants().filter(p => p.nextWatering === 'Hoy').length);
 
   readonly rainSummary = computed<RainSummary>(() => {
     const weather = this.weatherStore.weather();
@@ -173,6 +186,17 @@ export class Dashboard implements OnInit {
   ngOnInit(): void {
     this.weatherStore.startAutoRefresh();
     this.weatherStore.load();
+    this.loadPlants();
+  }
+
+  private loadPlants(): void {
+    this.plantsLoading.set(true);
+    this.plantService.getPlants().pipe(
+      catchError(() => of([]))
+    ).subscribe(plants => {
+      this.livePlants.set(plants);
+      this.plantsLoading.set(false);
+    });
   }
 
   private isPrecipitation(conditionCode: number): boolean {

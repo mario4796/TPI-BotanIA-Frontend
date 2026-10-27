@@ -10,6 +10,7 @@ import {
   SeedlingSheetData,
 } from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
+import { NotificationStore } from '../../../notifications/services/notification.store';
 
 @Component({
   selector: 'app-plant-detail',
@@ -21,6 +22,7 @@ import { PlantService } from '../../services/plant.service';
 export class PlantDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly plantService = inject(PlantService);
+  private readonly notificationStore = inject(NotificationStore);
 
   readonly plant = signal<PlantSheetData | null>(null);
   readonly seed = signal<SeedSheetData | null>(null);
@@ -30,6 +32,7 @@ export class PlantDetail implements OnInit {
   readonly loadError = signal(false);
   readonly convertingSeed = signal(false);
   readonly seedConversionError = signal(false);
+  readonly seedWateringError = signal(false);
   readonly uploadingSeedlingPhoto = signal(false);
   readonly seedlingPhotoUploadError = signal(false);
   readonly savingSeedlingProgress = signal(false);
@@ -45,13 +48,20 @@ export class PlantDetail implements OnInit {
 
   confirmSeedWatering(): void {
     const seedId = this.seed()?.id;
-    if (!seedId) {
-      return;
-    }
-    this.plantService.confirmSeedWatering(seedId).subscribe((confirmed) => {
-      if (confirmed) {
-        this.loadRegistration(seedId);
-      }
+    if (!seedId) return;
+
+    this.seedWateringError.set(false);
+    this.plantService.confirmSeedWatering(seedId).subscribe({
+      next: (confirmed) => {
+        if (confirmed) {
+          // 2. FUNDAMENTAL: Recargar avisos para que desaparezca el botón
+          this.notificationStore.loadNotifications();
+
+          // 3. Recarga la ficha completa de fondo
+          this.refreshRegistrationSilently();
+        }
+      },
+      error: () => this.seedWateringError.set(true),
     });
   }
 
@@ -63,6 +73,7 @@ export class PlantDetail implements OnInit {
 
     this.convertingSeed.set(true);
     this.seedConversionError.set(false);
+    this.seedWateringError.set(false);
     this.plantService.convertSeedToPlant(seedId).subscribe({
       next: (plant) => {
         this.convertingSeed.set(false);
@@ -163,6 +174,25 @@ export class PlantDetail implements OnInit {
         this.loadError.set(true);
         this.loading.set(false);
       },
+    });
+  }
+
+  refreshRegistrationSilently(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+
+    this.plantService.getPlantRegistration(id).subscribe({
+      next: (registration) => {
+        if (registration?.kind === 'plant') {
+          this.plant.set(registration.data); // Actualiza la planta sin poner 'loading' en true
+        } else if (registration?.kind === 'seed') {
+          this.seed.set(registration.data);
+        } else if (registration?.kind === 'seedling') {
+          this.seedling.set(registration.data);
+        }
+      },
+      // Si falla la recarga silenciosa ignoramos el error para no romper la vista actual
+      error: () => console.warn('Error al actualizar datos de la planta en segundo plano'),
     });
   }
 }

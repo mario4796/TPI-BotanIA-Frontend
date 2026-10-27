@@ -123,9 +123,34 @@
                 <h4>{{ cuidado.title }}</h4>
                 <p>{{ cuidado.body }}</p>
               </div>
-              <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Marcar como completado">
-                <span class="material-symbols-outlined">check_circle</span>
-              </button>
+                            @if (cuidado.sourceType === 'task') {
+                @if (getTaskForNotification(cuidado.id); as tarea) {
+                  <button
+                    class="btn-complete-task"
+                    type="button"
+                    [disabled]="taskPendingId() === tarea.id"
+                    (click)="completeTask(tarea)"
+                  >
+                    {{ taskPendingId() === tarea.id ? 'Guardando...' : tarea.actionType === 'water' ? 'Registrar riego' : 'Completar' }}
+                  </button>
+                } @else {
+                  <button
+                    class="btn-check"
+                    (click)="completarCuidado(cuidado.id)"
+                    aria-label="Descartar aviso"
+                  >
+                    <span class="material-symbols-outlined">check_circle</span>
+                  </button>
+                }
+              } @else {
+                <button
+                  class="btn-check"
+                  (click)="completarCuidado(cuidado.id)"
+                  aria-label="Marcar como resuelta"
+                >
+                  <span class="material-symbols-outlined">check_circle</span>
+                </button>
+              }
             </div>
           } @empty {
             <div class="empty-cuidados">
@@ -196,7 +221,7 @@
             class="transplant-btn"
             type="button"
             (click)="registrarTrasplante()"
-            [disabled]="!canTransplant() || isTransplanting() || isSavingProgress()"
+            [disabled]="isTransplanting() || isSavingProgress()"
           >
             <span class="material-symbols-outlined" aria-hidden="true">
               {{ isTransplanting() ? 'hourglass_top' : 'psychiatry' }}
@@ -219,7 +244,7 @@
           <span class="material-symbols-outlined icon-gray">calendar_month</span>
         </header>
         <div class="calendar-list">
-          @if (calendario().length === 0) {
+          @if (calendarioList().length === 0) {
             <div class="calendar-empty">
               <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
               <div>
@@ -228,7 +253,7 @@
               </div>
             </div>
           } @else {
-            @for (tarea of calendario(); track tarea.id) {
+            @for (tarea of calendarioList(); track tarea.id) {
               <div class="cal-row">
                 <span class="cal-day" [class.text-white]="tarea.esHoy">
                   {{ tarea.dia }} @if (tarea.esHoy) { (Hoy) }
@@ -236,6 +261,18 @@
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
                   {{ tarea.tarea }}
                 </span>
+                @if (tarea.actionType === 'water' && tarea.status === 'pending') {
+                  <button
+                    class="calendar-action"
+                    type="button"
+                    [disabled]="taskPendingId() !== null"
+                    (click)="recordWateringTask(tarea)"
+                  >
+                    {{ taskPendingId() === tarea.id ? 'Guardando...' : 'Registrar riego' }}
+                  </button>
+                } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+                  <span class="calendar-task-status">Resuelta</span>
+                }
               </div>
               @if (!$last) {
                 <hr class="divider" />
@@ -243,6 +280,11 @@
             }
           }
         </div>
+        @if (taskActionError()) {
+          <p class="inline-error" role="alert">
+            No se pudo registrar el riego. Revisá tu conexión e intentá de nuevo.
+          </p>
+        }
       </section>
 
     </aside>

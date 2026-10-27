@@ -67,6 +67,36 @@ describe('PlantService persistence', () => {
     });
   });
 
+  it('shows the next watering date as the number of days remaining', () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextWatering = [
+      String(tomorrow.getDate()).padStart(2, '0'),
+      String(tomorrow.getMonth() + 1).padStart(2, '0'),
+      tomorrow.getFullYear(),
+    ].join('/');
+    let plants: PlantCatalogItem[] = [];
+
+    service.getPlants().subscribe((result) => (plants = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+      {
+        id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
+        name: 'Mi violeta',
+        scientificName: 'Viola spp.',
+        location: 'Balcón',
+        status: 'Saludable',
+        moisture: null,
+        nextWatering,
+        category: 'Flores',
+        image: 'a1b2c3.jpg',
+        alt: 'Foto de Mi violeta',
+      },
+    ]);
+
+    expect(plants[0].nextWatering).toBe('En 1 día');
+  });
+
   it('removes a plant from the catalog through the archive endpoint', () => {
     service.deletePlant('plant-1').subscribe();
 
@@ -287,6 +317,14 @@ describe('PlantService persistence', () => {
       imageUrl: 'c1b2c3.jpg',
       moisture: 58,
       acclimationStage: 'true_leaves',
+      desarrolloSeedling: {
+        cotyledonsUnfolded: true,
+        trueLeavesAppeared: true,
+        stemHardened: false,
+        daysUntilAcclimationComplete: 3,
+        transplantedAt: null,
+      },
+      calendario: [],
     });
 
     expect(registration?.kind).toBe('seedling');
@@ -300,7 +338,14 @@ describe('PlantService persistence', () => {
         image: `${environment.apiUrl}/plants/photos/c1b2c3.jpg`,
         moisture: 58,
         acclimationStage: 'true_leaves',
-        completedMilestones: [],
+        completedMilestones: ['cotyledons', 'true_leaves'],
+        development: {
+          cotyledonsUnfolded: true,
+          trueLeavesAppeared: true,
+          stemHardened: false,
+          daysUntilAcclimationComplete: 3,
+          transplantedAt: null,
+        },
         calendario: [],
       });
     }
@@ -326,7 +371,14 @@ describe('PlantService persistence', () => {
       imageUrl: 'seedling-photo.jpg',
       moisture: null,
       acclimationStage: 'cotyledons',
-      completedMilestones: [],
+      desarrolloSeedling: {
+        cotyledonsUnfolded: false,
+        trueLeavesAppeared: false,
+        stemHardened: false,
+        daysUntilAcclimationComplete: 14,
+        transplantedAt: null,
+      },
+      calendario: [],
     });
 
     expect(updated?.image).toBe(`${environment.apiUrl}/plants/photos/seedling-photo.jpg`);
@@ -338,10 +390,30 @@ describe('PlantService persistence', () => {
 
     service.updateSeedlingProgress(id, [...completedMilestones]).subscribe();
 
-    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/seedling-progress`);
-    expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({ completedMilestones });
-    request.flush({
+    const firstMilestone = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${id}/seedling-milestones/cotyledons`,
+    );
+    expect(firstMilestone.request.method).toBe('PUT');
+    expect(firstMilestone.request.body).toEqual({ completed: true });
+    firstMilestone.flush(null);
+
+    const secondMilestone = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${id}/seedling-milestones/true-leaves`,
+    );
+    expect(secondMilestone.request.method).toBe('PUT');
+    expect(secondMilestone.request.body).toEqual({ completed: true });
+    secondMilestone.flush(null);
+
+    const thirdMilestone = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${id}/seedling-milestones/hardened-stem`,
+    );
+    expect(thirdMilestone.request.method).toBe('PUT');
+    expect(thirdMilestone.request.body).toEqual({ completed: false });
+    thirdMilestone.flush(null);
+
+    const sheetRequest = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}`);
+    expect(sheetRequest.request.method).toBe('GET');
+    sheetRequest.flush({
       id,
       name: 'Tomate brotado',
       scientificName: 'Solanum lycopersicum',
@@ -350,7 +422,14 @@ describe('PlantService persistence', () => {
       imageUrl: null,
       moisture: null,
       acclimationStage: 'true_leaves',
-      completedMilestones,
+      desarrolloSeedling: {
+        cotyledonsUnfolded: true,
+        trueLeavesAppeared: true,
+        stemHardened: false,
+        daysUntilAcclimationComplete: 3,
+        transplantedAt: null,
+      },
+      calendario: [],
     });
   });
 
@@ -363,6 +442,81 @@ describe('PlantService persistence', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBeNull();
     request.flush(null);
+  });
+
+  it('confirms seed moisture with an empty watering request body', () => {
+    const id = '32b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let confirmed = false;
+
+    service.confirmSeedWatering(id).subscribe((result) => (confirmed = result));
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/watering`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush(true);
+
+    expect(confirmed).toBe(true);
+  });
+
+  it('records a watering task using the backend task id', () => {
+    const plantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const taskId = '72b03dae-7750-4f10-8e30-4c521ebf16a0';
+
+    service.recordWatering(plantId, { taskId, watered: true }).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${plantId}/watering`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ taskId, watered: true });
+    request.flush({ watered: true, taskId, taskStatus: 'completed', checkedAt: '2026-10-26T12:00:00Z' });
+  });
+
+  it('creates and completes diagnosis tasks through the backend endpoints', () => {
+    const plantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const taskId = '72b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const dueAt = '2026-10-27T12:00:00Z';
+
+    service
+      .createPlantTask(plantId, {
+        actionType: 'diagnosis',
+        title: 'Revisar hojas',
+        instructions: 'Buscar señales de plagas',
+        dueAt,
+      })
+      .subscribe();
+
+    const createRequest = httpTesting.expectOne(`${environment.apiUrl}/plants/${plantId}/tasks`);
+    expect(createRequest.request.method).toBe('POST');
+    expect(createRequest.request.body).toEqual({
+      actionType: 'diagnosis',
+      title: 'Revisar hojas',
+      instructions: 'Buscar señales de plagas',
+      dueAt,
+    });
+    createRequest.flush({
+      id: taskId,
+      plantId,
+      actionType: 'diagnosis',
+      title: 'Revisar hojas',
+      instructions: 'Buscar señales de plagas',
+      status: 'pending',
+      dueAt,
+    });
+
+    service.completeDiagnosisTask(plantId, taskId).subscribe();
+    const completeRequest = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${plantId}/tasks/${taskId}/complete`,
+    );
+    expect(completeRequest.request.method).toBe('POST');
+    expect(completeRequest.request.body).toBeNull();
+    completeRequest.flush({
+      id: taskId,
+      plantId,
+      actionType: 'diagnosis',
+      title: 'Revisar hojas',
+      instructions: 'Buscar señales de plagas',
+      status: 'completed',
+      dueAt,
+    });
   });
 
   it('converts a seed into a seedling through the existing backend endpoint', () => {

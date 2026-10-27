@@ -1,12 +1,21 @@
-
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { PlantComparisonDiagnosis, PlantSheetData } from '../../models/plant.model';
+import { finalize } from 'rxjs';
+import { PlantComparisonDiagnosis, PlantSheetData, CalendarioItemDto } from '../../models/plant.model';
 import { PlantApiService, PlantPhotoTimelineEntry } from '../../services/plant-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
-
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };
@@ -14,13 +23,14 @@ export type { PlantSheetData };
 @Component({
   selector: 'app-plant-sheet',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
 })
 export class PlantSheet implements OnDestroy, OnInit {
   private readonly plantApi = inject(PlantApiService);
   readonly plantaActual = input.required<PlantSheetData>();
+  readonly tasksChanged = output<void>();
 
   readonly diagnosis = signal<PlantComparisonDiagnosis | null>(null);
   readonly diagnosisLoading = signal(false);
@@ -33,6 +43,35 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly photoActionError = signal<string | null>(null);
   readonly photoActionPending = signal<string | null>(null);
   readonly diagnosisPanelOpen = signal(false);
+  readonly taskActionType = signal<'water' | 'diagnosis'>('water');
+  readonly taskTitle = signal('');
+  readonly taskInstructions = signal('');
+  readonly taskDueAt = signal('');
+  readonly taskPendingId = signal<string | null>(null);
+  readonly taskError = signal(false);
+  readonly creatingTask = signal(false);
+
+  // Registro local de tareas completadas de forma optimista
+  readonly localCompletedTaskIds = signal<Set<string>>(new Set<string>());
+
+  readonly notificationStore = inject(NotificationStore);
+
+  // Computamos automáticamente solo las notificaciones activas para esta planta
+  readonly cuidadosDiarios = computed(() => {
+    const currentPlantId = this.plantaActual().id;
+    return this.notificationStore.notifications().filter((n) => n.targetId === currentPlantId);
+  });
+
+  // Lista de calendario enriquecida con los estados optimistas completados
+  readonly calendarioList = computed(() => {
+    const completedSet = this.localCompletedTaskIds();
+    return (this.plantaActual().calendario || []).map((tarea) => {
+      if (completedSet.has(tarea.id)) {
+        return { ...tarea, status: 'completed' };
+      }
+      return tarea;
+    });
+  });
 
   ngOnInit(): void {
     this.refreshPhotoTimeline();
@@ -60,7 +99,6 @@ export class PlantSheet implements OnDestroy, OnInit {
       this.diagnosisPanelOpen.set(true);
       return;
     }
-    this.currentPhotoPreview.set(URL.createObjectURL(photo));
     this.currentPhotoPreview.set(URL.createObjectURL(photo));
     const latestSavedPhoto = this.photoTimeline().at(-1);
     this.referencePhotoUrl.set(latestSavedPhoto?.url ?? this.plantaActual().imagenUrl);
@@ -202,15 +240,6 @@ export class PlantSheet implements OnDestroy, OnInit {
     }
   }
 
-  readonly notificationStore = inject(NotificationStore); // Inyectamos el store
-
-  // Computamos automáticamente solo las notificaciones activas para esta planta
-  readonly cuidadosDiarios = computed(() => {
-    const currentPlantId = this.plantaActual().id;
-    return this.notificationStore.notifications().filter(n => n.targetId === currentPlantId);
-  });
-
-
   getColorStatusDot(): string {
     const latestPhoto = this.photoTimeline().at(-1);
     if (latestPhoto) {
@@ -242,8 +271,62 @@ export class PlantSheet implements OnDestroy, OnInit {
     }
   }
 
-  // Método para completar la tarea desde la ficha
   completarCuidado(id: string): void {
     this.notificationStore.markAsResolved(id);
+    const task = this.getTaskForNotification(id);
+    if (task) {
+      this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
+    }
+    this.tasksChanged.emit();
+  }
+
+  completeTask(task: CalendarioItemDto): void {
+    if (task.status !== 'pending' || this.taskPendingId()) return;
+    if (task.actionType !== 'water' && task.actionType !== 'diagnosis') return;
+    
+    // Marcado optimista e instantáneo en el calendario para que cambie sin recargar
+    this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
+    this.taskError.set(false);
+    this.taskPendingId.set(task.id);
+    const plantId = this.plantaActual().id;
+
+    // Función unificada para actualizar tanto el store como la ficha
+    const onSuccess = () => {
+      this.notificationStore.loadNotifications(); // Refresca las notificaciones de arriba
+      this.tasksChanged.emit();                   // Refresca el calendario y la ficha de fondo
+    };
+
+    const onError = () => {
+      this.taskError.set(true);
+      this.taskPendingId.set(null);
+    };
+
+    const onFinalize = () => {
+      this.taskPendingId.set(null);
+    };
+
+    if (task.actionType === 'water') {
+      this.plantApi
+        .recordWatering(plantId, { taskId: task.id, watered: true })
+        .pipe(finalize(onFinalize))
+        .subscribe({
+          next: () => onSuccess(),
+          error: onError,
+        });
+      return;
+    }
+
+    this.plantApi
+      .completeDiagnosisTask(plantId, task.id)
+      .pipe(finalize(onFinalize))
+      .subscribe({
+        next: () => onSuccess(),
+        error: onError,
+      });
+  }
+
+  // Busca la tarea pendiente en el calendario usando el sourceId de la notificación
+  getTaskForNotification(taskId: string): CalendarioItemDto | undefined {
+    return this.plantaActual().calendario.find((t) => t.id === taskId);
   }
 }
