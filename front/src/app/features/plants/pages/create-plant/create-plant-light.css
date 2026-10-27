@@ -1,7 +1,7 @@
 :host-context([data-theme='light']) .method-card,
 :host-context([data-theme='light']) .review-list,
 :host-context([data-theme='light']) .success-card {
-  background: #ffffff;
+  background: #fcfae8;
 }
 
 :host-context([data-theme='light']) .method-card:hover {
@@ -284,6 +284,12 @@
   background: var(--accent-surface);
   color: var(--accent-text);
 }
+
+:host-context([data-theme='light']) .step-heading > span {
+  border: 0;
+  background: #f9f8ec !important;
+  color: #355342;
+}
 :host-context([data-theme='light']) ::ng-deep .p-stepper-separator {
   background: var(--line);
 }
@@ -357,7 +363,7 @@
 }
 :host-context([data-theme='light']) .review-list {
   border-color: var(--line-strong);
-  background: var(--surface);
+  background-color: #fcfae8;
   box-shadow: 0 10px 28px rgba(23, 35, 27, 0.08);
 }
 :host-context([data-theme='light']) .review-list-item {
@@ -366,7 +372,7 @@
 }
 :host-context([data-theme='light']) .review-list-item:hover {
   border-color: var(--line-strong);
-  background: var(--accent-surface);
+  background: #fcfae8;
 }
 :host-context([data-theme='light'])
   .review-list-item:nth-child(2)
@@ -451,6 +457,11 @@
   background: #f3f8f1;
 }
 
+:host-context([data-theme='light']) .plant-option-action {
+  background: #2e7d32;
+  color: #ffffff;
+}
+
 :host-context([data-theme='light']) .stepper-shell {
   border-color: #b7c9bd !important;
   background: #dde9da !important;
@@ -464,8 +475,15 @@
 :host-context([data-theme='light']) .method-card,
 :host-context([data-theme='light']) .review-list,
 :host-context([data-theme='light']) .success-card,
-:host-context([data-theme='light']) .env-preview-card,
-:host-context([data-theme='light']) .review-list-item {
+:host-context([data-theme='light']) .env-preview-card {
+  background: #f9f8ec !important;
+}
+
+:host-context([data-theme='light']) .review-list-item{
+  background: #ffffff !important;
+}
+
+:host-context([data-theme='light']) .card .card-left{
   background: #ffffff !important;
 }
 

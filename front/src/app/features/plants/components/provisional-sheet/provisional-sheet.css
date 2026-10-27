@@ -166,7 +166,6 @@
 .input-control:focus {
   outline: none;
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-ring) 20%, transparent);
 }
 
 .form-hint {
@@ -308,7 +307,7 @@
 }
 
 .editable-care-field:focus {
-  outline: 2px solid color-mix(in srgb, var(--focus-ring) 45%, transparent);
+ outline: none;
   border-color: var(--focus-ring);
 }
 
@@ -445,9 +444,10 @@
 }
 
 .btn-primary {
-  background-color: var(--lime);
+  background-color: #2e7d32;
   color: var(--accent-contrast);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--lime) 22%, transparent);
+  width: 100%;
 }
 
 .btn-primary:hover {
@@ -467,15 +467,18 @@
 
 .action-container {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   gap: 8px;
   margin-top: auto;
 }
 
 .action-container .btn {
-  flex: 1 1 0;
-  min-width: 0;
+  width: 100%;
+}
+
+.action-container > div {
+  width: 100%;
 }
 
 .mt-auto {
@@ -504,6 +507,7 @@
     flex-wrap: wrap;
     gap: 10px;
   }
+
   .analysis-duration {
     margin-left: 54px;
   }
@@ -516,4 +520,19 @@
   .care-item:last-child {
     grid-column: span 1;
   }
+}
+
+:host-context([data-theme='light']) .card-left,
+:host-context([data-theme='light']) .card-right {
+  background: #f9f8ec !important;
+}
+
+:host-context([data-theme='light']) .step-number {
+  border: 0;
+  background: #f9f8ec !important;
+}
+
+:host-context([data-theme='light']) .editable-care-field,
+:host-context([data-theme='light']) .input-control {
+  background: #f4f8f3 !important;
 }

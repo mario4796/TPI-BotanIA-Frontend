@@ -1263,7 +1263,7 @@ h1 {
 
   /* --- 2. Tarjetas de Métodos (IA / Carga Manual) --- */
   .method-card {
-    background-color: #ffffff !important;
+    background-color: #000 !important;
     border: 1px solid #e2e9e1 !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
   }
@@ -1337,12 +1337,12 @@ h1 {
 
   /* Cajas informativas */
   .manual-info-box {
-    background: #f0f7ef !important;
-    border: 1px dashed #a5d6a7 !important;
+    background: #e5f3f5 !important;
+    border: 1px dashed #5da9b4 !important;
   }
 
   .manual-info-box strong {
-    color: #1b5e20 !important;
+    color: #000 !important;
   }
 
   .manual-info-box p {
@@ -1351,12 +1351,12 @@ h1 {
 
   /* --- 5. Píldoras y Opciones de Entorno --- */
   .pills-section {
-    background: #f8faf7 !important;
+    background: #f9f8ec !important;
     border: 1px solid #e2e9e1 !important;
   }
 
   .pill-group button {
-    background: #ffffff !important;
+    background: #f4f8f3 !important;
     border: 1px solid #d8e2d7 !important;
     color: #384c3e !important;
   }
@@ -1367,9 +1367,8 @@ h1 {
   }
 
   .pill-group button.active {
-    background: #2e7d32 !important;
-    border-color: #2e7d32 !important;
-    color: #ffffff !important;
+    background: #cfe3c5 !important;
+    color: #000000 !important;
   }
 
   /* --- 6. Botones Principales --- */
@@ -1398,6 +1397,10 @@ h1 {
   .text-button:hover {
     color: #132219 !important;
     background: #f0f4ef !important;
+  }
+
+  .review-layout .review-list{
+    background-color: #000;
   }
 }
 /* ========================================================

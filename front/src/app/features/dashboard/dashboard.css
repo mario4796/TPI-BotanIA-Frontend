@@ -565,6 +565,9 @@ h1 {
 :host-context([data-theme='light']) .empty-plants a:hover {
   color: #0f687a;
 }
+:host-context([data-theme='light']) .primary-button {
+  background: #2e7d32;
+}
 @media (max-width: 1100px) {
   .summary-grid {
     grid-template-columns: repeat(2, 1fr);

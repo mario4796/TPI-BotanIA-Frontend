@@ -152,7 +152,7 @@
 }
 
 :host-context([data-theme='light']) .new-plant-button {
-  background: #356d3f;
+  background: #2e7d32;
   color: #ffffff;
 }
 
