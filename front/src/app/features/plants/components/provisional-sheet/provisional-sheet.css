@@ -62,7 +62,7 @@
 /* Grilla principal ajustada */
 .ficha-grid {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
   gap: 24px;
   align-items: stretch;
 }
@@ -86,6 +86,7 @@
 
 /* Tarjetas (Cards) */
 .card {
+  min-width: 0;
   background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -110,10 +111,9 @@
 
 /* Elementos de la Planta */
 .card-image-container {
-  flex-grow: 1;
   width: 100%;
-  min-height: 280px; /* Antes era 220px */
-  max-height: 360px; /* Antes era 280px */
+  height: clamp(220px, 22vw, 320px);
+  flex: 0 0 auto;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -124,17 +124,15 @@
   object-fit: cover;
   object-position: center;
 }
-/* 2. Centramos el input en el espacio disponible */
 .card-left .form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: auto 0; /* Magia: reparte el espacio vacío igual arriba y abajo */
+  margin: 0;
 }
 
-/* 3. Evitamos que el botón robe el espacio del input */
-.card-left .mt-auto {
-  margin-top: 0;
+.card-left .action-container.mt-auto {
+  margin-top: auto;
 }
 
 .form-group {
@@ -272,10 +270,7 @@
   padding: 18px;
   border: 1px solid color-mix(in srgb, var(--amber) 42%, var(--line));
   border-radius: 14px;
-  background:
-    linear-gradient(120deg,
-      color-mix(in srgb, var(--amber) 13%, var(--surface)) 0%,
-      color-mix(in srgb, var(--surface-soft) 72%, var(--surface)) 100%);
+  background: color-mix(in srgb, var(--amber) 10%, var(--surface));
   box-shadow: 0 8px 22px color-mix(in srgb, var(--amber) 9%, transparent);
 }
 .photo-guidance-icon {

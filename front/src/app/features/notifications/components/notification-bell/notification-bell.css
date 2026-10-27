@@ -256,8 +256,8 @@
 
 .notification-link {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: start;
   padding: 12px;
   color: inherit;
@@ -290,6 +290,11 @@
 }
 
 .item-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  justify-self: start;
   color: var(--cyan, #47c7da);
   font-size: 22px;
 }
@@ -346,20 +351,11 @@ time {
 
 /* Thumbnail para la foto de la planta en la notificación */
 .notification-thumb {
+  display: block;
   width: 44px;
   height: 44px;
+  justify-self: start;
   border-radius: 10px;
   object-fit: cover;
   border: 1px solid var(--line);
-}
-
-/* Ajustamos la grilla para que la foto o icono encajen bien */
-.notification-link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center; /* Centrado vertical */
-  padding: 12px;
-  color: inherit;
-  text-decoration: none;
 }

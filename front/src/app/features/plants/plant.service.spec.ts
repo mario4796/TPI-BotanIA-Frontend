@@ -97,6 +97,29 @@ describe('PlantService persistence', () => {
     expect(plants[0].nextWatering).toBe('En 1 día');
   });
 
+  it('shows watering due within the next day in hours', () => {
+    let plants: PlantCatalogItem[] = [];
+
+    service.getPlants().subscribe((result) => (plants = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+      {
+        id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
+        name: 'Mi violeta',
+        scientificName: 'Viola spp.',
+        location: 'Balcón',
+        status: 'Saludable',
+        moisture: null,
+        nextWatering: 'En ~3 horas',
+        category: 'Flores',
+        image: 'a1b2c3.jpg',
+        alt: 'Foto de Mi violeta',
+      },
+    ]);
+
+    expect(plants[0].nextWatering).toBe('En 3 hs');
+  });
+
   it('removes a plant from the catalog through the archive endpoint', () => {
     service.deletePlant('plant-1').subscribe();
 

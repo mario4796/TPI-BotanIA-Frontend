@@ -6,18 +6,31 @@
 :host-context([data-theme='light']) .method-card:hover {
   border-color: var(--line-strong);
 }
-:host-context([data-theme='light']) .step-heading > span,
+:host-context([data-theme='light']) .step-heading > span {
+  background: #e2f0e5;
+  color: #286b50;
+  border-color: #c9dfcf;
+}
+
 :host-context([data-theme='light']) .camera-icon-box,
 :host-context([data-theme='light']) .manual-photo-picker > .material-symbols-outlined,
-:host-context([data-theme='light']) .dropzone-tip,
-:host-context([data-theme='light']) .preview-box,
+:host-context([data-theme='light']) .preview-box {
+  background: #e3f2f5;
+  border-color: #c5e1e7;
+}
+
+:host-context([data-theme='light']) .dropzone-tip {
+  background: #fff3dc;
+  border-color: #ead8ac;
+}
+
 :host-context([data-theme='light']) .pills-section {
-  background: var(--accent-surface);
+  background: #f7f6f0;
   border-color: var(--line);
 }
 
 :host-context([data-theme='light']) .manual-photo-picker > .material-symbols-outlined {
-  color: var(--accent-text);
+  color: #147c91;
 }
 
 :host-context([data-theme='light']) .method-title,
@@ -58,9 +71,9 @@
 
 :host-context([data-theme='light']) .manual-photo-picker:hover,
 :host-context([data-theme='light']) .manual-photo-picker:focus-visible {
-  border-color: var(--accent-text);
-  background: var(--accent-surface);
-  box-shadow: 0 0 0 3px rgba(54, 93, 37, 0.12);
+  border-color: #147c91;
+  background: #e3f2f5;
+  box-shadow: 0 0 0 3px rgba(20, 124, 145, 0.12);
 }
 
 :host-context([data-theme='light']) .manual-photo-actions button.remove {
@@ -99,8 +112,8 @@
 }
 :host-context([data-theme='light']) .dropzone-area:hover,
 :host-context([data-theme='light']) .dropzone-area.dragging {
-  background: var(--accent-surface);
-  box-shadow: 0 0 0 3px rgba(54, 93, 37, 0.12);
+  background: #e3f2f5;
+  box-shadow: 0 0 0 3px rgba(20, 124, 145, 0.12);
 }
 :host-context([data-theme='light']) .dropzone-formats,
 :host-context([data-theme='light']) .manual-info-box p {
@@ -117,15 +130,15 @@
   color: var(--text);
 }
 :host-context([data-theme='light']) .manual-info-box {
-  background: var(--accent-surface);
-  border-color: var(--line-strong);
+  background: #fff6e6;
+  border-color: #ead8ac;
 }
 
 :host-context([data-theme='light']) .recommended-badge,
 :host-context([data-theme='light']) .pill-group button.active {
-  background: var(--accent-surface);
-  border-color: var(--line-strong);
-  color: var(--accent-text);
+  background: #e2f0e5;
+  border-color: #c9dfcf;
+  color: #286b50;
 }
 :host-context([data-theme='light']) .expert-badge {
   background: var(--surface-soft);
@@ -190,9 +203,9 @@
   color: var(--text-soft);
 }
 :host-context([data-theme='light']) .pill-group button:hover {
-  background: var(--surface-soft);
-  border-color: var(--line-strong);
-  color: var(--text);
+  background: #e3f2f5;
+  border-color: #a9d2dc;
+  color: #12677a;
 }
 :host-context([data-theme='light'])
   .modern-form-grid
