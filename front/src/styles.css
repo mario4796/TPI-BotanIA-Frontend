@@ -35,26 +35,47 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --page-bg: #f7f8f6;
-  --surface: #ffffff;
-  --surface-soft: #edf3ef;
-  --surface-strong: #f7f6f0;
-  --line: #d5dfd9;
-  --line-strong: #9db4a7;
-  --text: #1b2b24;
-  --text-soft: #40594e;
-  --muted: #5c7067;
-  --lime: #4d762f;
-  --accent-text: #286b50;
-  --accent-surface: #e4f1eb;
+  --page-bg: #f4f7f2;
+  --surface: #e6ede5;
+  --surface-soft: #eaf0e9;
+  --surface-strong: #ffffff;
+  --line: #ccd7cd;
+  --line-strong: #9caf9d;
+  --text: #17231b;
+  --text-soft: #3d5042;
+  --muted: #5d6d61;
+  --lime: #426b2d;
+  --accent-text: #356d3f;
+  --accent-surface: #dcebd3;
   --accent-contrast: #ffffff;
-  --cyan: #147c91;
-  --amber: #946313;
-  --positive: #2d7545;
-  --positive-surface: #e1f1e5;
-  --danger: #a93630;
-  --danger-surface: #ffebe8;
-  --focus-ring: #286b50;
+  --cyan: #167487;
+  --amber: #8a6418;
+  --positive: #275f32;
+  --positive-surface: #dcefdc;
+  --danger: #963d2d;
+  --danger-surface: #ffe1db;
+  --focus-ring: #356d3f;
+}
+
+:root[data-theme='light'] .secondary-button:not(app-device-panel .secondary-button):not(app-landing .secondary-button),
+:root[data-theme='light'] .secondary-btn:not(app-device-panel .secondary-btn):not(app-landing .secondary-btn),
+:root[data-theme='light'] .recreational-button:not(app-device-panel .recreational-button):not(app-landing .recreational-button) {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .page-header .eyebrow,
+:root[data-theme='light'] .profile-header .eyebrow {
+  color: #008e98 !important;
+  font-size: 13px !important;
+  letter-spacing: 1.35px !important;
+}
+
+:root[data-theme='light'] .page-header h1,
+:root[data-theme='light'] .profile-header h1 {
+  color: #0b3a2e !important;
+  font-size: 34px !important;
 }
 
 * {

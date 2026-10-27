@@ -1,18 +1,22 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of, timer } from 'rxjs';
+import { catchError, map, of, switchMap, timer } from 'rxjs';
 import { AuthStore } from '../auth/services/auth.store';
 import { WeatherStore } from '../climate/services/weather.store';
 import { PlantService } from '../plants/services/plant.service';
-import { PlantCatalogItem } from '../plants/models/plant.model';
+import { PlantCatalogItem, PlantHealthStatus } from '../plants/models/plant.model';
+import { PlantSummaryDto } from '../plants/models/plant.dto';
 
 interface PlantCard {
+  id: string;
   name: string;
-  kind: string;
-  status: string;
-  statusClass: 'healthy' | 'attention' | 'critical';
+  speciesCategory: string;
+  location: string;
+  status: PlantHealthStatus;
+  statusClass: 'healthy' | 'attention' | 'critical' | 'unknown';
   nextWatering: string;
+  urgentWatering: boolean;
   image: string;
   imageAlt: string;
 }
@@ -38,6 +42,7 @@ interface RainSummary {
 })
 export class Dashboard implements OnInit {
   readonly weatherStore = inject(WeatherStore);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly authStore = inject(AuthStore);
   private readonly plantService = inject(PlantService);
   private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
@@ -45,7 +50,9 @@ export class Dashboard implements OnInit {
   });
 
   readonly livePlants = signal<PlantCatalogItem[]>([]);
+  readonly livePlantSummaries = signal<PlantSummaryDto[]>([]);
   readonly plantsLoading = signal(true);
+  readonly plantsLoadError = signal(false);
   readonly devicesCount = signal(0);
   readonly devicesConnected = signal(0);
 
@@ -65,7 +72,7 @@ export class Dashboard implements OnInit {
   readonly plantsCount = computed(() => this.livePlants().length);
   readonly plantsHealthy = computed(() => this.livePlants().filter(p => p.status === 'Saludable').length);
   readonly plantsPendingCare = computed(() => this.livePlants().filter(p => p.status !== 'Saludable').length);
-  readonly plantsNeedWatering = computed(() => this.livePlants().filter(p => p.nextWatering === 'Hoy').length);
+  readonly plantsNeedWatering = computed(() => this.livePlants().filter(p => this.isUrgentWatering(p.nextWatering)).length);
 
   readonly rainSummary = computed<RainSummary>(() => {
     const weather = this.weatherStore.weather();
@@ -124,46 +131,21 @@ export class Dashboard implements OnInit {
     };
   });
 
-  readonly plants: PlantCard[] = [
-    {
-      name: 'Philodendron',
-      kind: 'Planta · Maceta',
-      status: 'Saludable',
-      statusClass: 'healthy',
-      nextWatering: 'En 18 hs',
-      image: '/plants/philodendron.webp',
-      imageAlt: 'Philodendron verde en una maceta clara',
-    },
-    {
-      name: 'Poto',
-      kind: 'Planta · Maceta',
-      status: 'Atender',
-      statusClass: 'attention',
-      nextWatering: 'En 4 hs',
-      image: '/plants/poto.webp',
-      imageAlt: 'Poto de hojas verdes y variegadas en una maceta clara',
-    },
-    {
-      name: 'Sansevieria',
-      kind: 'Planta · Maceta',
-      status: 'Crítica',
-      statusClass: 'critical',
-      nextWatering: 'Riego inmediato',
-      image: '/plants/Lengua%20de%20suegra.jpg',
-      imageAlt: 'Sansevieria o lengua de suegra en maceta',
-    },
-  ];
+  readonly plantsByPriority = computed<PlantCard[]>(() => {
+    const summariesById = new Map(this.livePlantSummaries().map((summary) => [summary.id, summary]));
 
-  readonly plantsByPriority = computed(() => {
-    const priority: Record<PlantCard['statusClass'], number> = {
-      critical: 0,
-      attention: 1,
-      healthy: 2,
-    };
+    return this.livePlants()
+      .map((plant) => this.toPlantCard(plant, summariesById.get(plant.id)))
+      .sort((first, second) => {
+        const priorityDifference = this.plantPriority(first) - this.plantPriority(second);
+        if (priorityDifference !== 0) return priorityDifference;
 
-    return [...this.plants].sort(
-      (first, second) => priority[first.statusClass] - priority[second.statusClass],
-    );
+        const urgencyDifference = Number(second.urgentWatering) - Number(first.urgentWatering);
+        if (urgencyDifference !== 0) return urgencyDifference;
+
+        return this.wateringHours(first.nextWatering) - this.wateringHours(second.nextWatering);
+      })
+      .slice(0, 3);
   });
 
   readonly alerts: AlertItem[] = [
@@ -191,12 +173,84 @@ export class Dashboard implements OnInit {
 
   private loadPlants(): void {
     this.plantsLoading.set(true);
-    this.plantService.getPlants().pipe(
-      catchError(() => of([]))
-    ).subscribe(plants => {
-      this.livePlants.set(plants);
-      this.plantsLoading.set(false);
-    });
+    timer(0, 60_000)
+      .pipe(
+        switchMap(() =>
+          this.plantService.getPlants().pipe(
+            switchMap((plants) => {
+              if (plants.length === 0) {
+                return of({ plants, summaries: [] as PlantSummaryDto[] });
+              }
+
+              return this.plantService.getPlantSummaries().pipe(
+                map((summaries) => ({ plants, summaries })),
+              );
+            }),
+            catchError((error: unknown) => {
+              console.error('No se pudieron cargar las plantas del dashboard.', error);
+              this.plantsLoadError.set(true);
+              this.plantsLoading.set(false);
+              return of(null);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((result) => {
+        if (!result) return;
+
+        this.livePlants.set(result.plants);
+        this.livePlantSummaries.set(result.summaries);
+        this.plantsLoadError.set(false);
+        this.plantsLoading.set(false);
+      });
+  }
+
+  private toPlantCard(plant: PlantCatalogItem, summary?: PlantSummaryDto): PlantCard {
+    const statusClass = this.statusClass(plant.status);
+
+    return {
+      id: plant.id,
+      name: summary?.name || plant.name,
+      speciesCategory: summary?.speciesCategory || plant.category,
+      location: summary?.locationName || plant.location || 'Ubicación sin definir',
+      status: plant.status,
+      statusClass,
+      nextWatering: plant.nextWatering,
+      urgentWatering: this.isUrgentWatering(plant.nextWatering),
+      image: plant.image,
+      imageAlt: plant.alt,
+    };
+  }
+
+  private statusClass(status: PlantHealthStatus): PlantCard['statusClass'] {
+    if (status === 'Crítico') return 'critical';
+    if (status === 'Atender' || status === 'Empeorando') return 'attention';
+    if (status === 'Saludable' || status === 'Recuperándose' || status === 'Estable') return 'healthy';
+    return 'unknown';
+  }
+
+  private plantPriority(plant: PlantCard): number {
+    if (plant.statusClass === 'critical') return 0;
+    if (plant.urgentWatering) return 1;
+    if (plant.statusClass === 'attention') return 2;
+    return 3;
+  }
+
+  private isUrgentWatering(nextWatering: string): boolean {
+    return /^(?:riego inmediato|ahora|hoy|vencido)|^en \d+\s*hs?\b/i.test(nextWatering.trim());
+  }
+
+  private wateringHours(nextWatering: string): number {
+    const overdue = nextWatering.match(/^vencido hace (\d+)\s*d[ií]as?/i);
+    if (overdue) return -1000 - Number(overdue[1]);
+    if (/^(?:riego inmediato|ahora)\b/i.test(nextWatering)) return -100;
+    if (/^vencido\b/i.test(nextWatering)) return -99;
+
+    const hours = nextWatering.match(/^en (\d+)\s*hs?\b/i);
+    if (hours) return Number(hours[1]);
+
+    return Number.POSITIVE_INFINITY;
   }
 
   private isPrecipitation(conditionCode: number): boolean {

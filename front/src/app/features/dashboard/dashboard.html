@@ -132,8 +132,11 @@
   </div>
   <a routerLink="/plantas">Ver todas en Mis plantas →</a>
 </div>
+@if (plantsLoadError()) {
+  <p class="plants-load-error" role="alert">No se pudieron cargar las plantas. Reintentaremos automáticamente.</p>
+}
 <section class="plants-grid">
-  @for (plant of plantsByPriority(); track plant.name) {
+  @for (plant of plantsByPriority(); track plant.id) {
     <article class="plant-card">
       <div class="plant-top">
         <img
@@ -148,12 +151,28 @@
       </div>
       <h3>{{ plant.name }}</h3>
       <div class="plant-info">
-        <span>TIPO</span><strong>{{ plant.kind }}</strong>
+        <span>ESPECIE</span><strong>{{ plant.speciesCategory }}</strong>
+        <span class="location-label">UBICACIÓN</span>
+        <strong class="plant-location">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+          {{ plant.location }}
+        </strong>
       </div>
-      <div class="plant-action">
+      <div class="plant-action" [class.urgent]="plant.urgentWatering">
         <span class="material-symbols-outlined" aria-hidden="true">schedule</span
-        ><span class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+        ><span class="watering-label">{{ plant.urgentWatering ? 'RIEGO URGENTE' : 'PRÓXIMO RIEGO' }}</span>
+        <strong>{{ plant.nextWatering }}</strong>
       </div>
     </article>
+  }
+  @if (!plantsLoading() && plantsByPriority().length === 0 && !plantsLoadError()) {
+    <div class="empty-plants">
+      <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
+      <div>
+        <strong>Todavía no tenés plantas cargadas</strong>
+        <p>Agregá tus plantas para empezar a recibir sus cuidados y próximos riegos.</p>
+      </div>
+      <a routerLink="/plantas/crear">Cargar mi primera planta</a>
+    </div>
   }
 </section>
