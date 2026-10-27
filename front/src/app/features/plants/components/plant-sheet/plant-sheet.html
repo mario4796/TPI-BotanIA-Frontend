@@ -275,19 +275,17 @@
                 <p>{{ cuidado.body }}</p>
               </div>
               <!-- Botón para completar la acción -->
-             @if (cuidado.sourceType === 'task') {
-            @if (getTaskForNotification(cuidado.id); as tarea) {
+             @if (cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId); as tarea) {
+            @if (tarea.actionType === 'water' || tarea.actionType === 'diagnosis') {
               <button
-                class="btn-secondary"
+                class="btn-complete-task"
                 type="button"
-                style="margin-top: 12px; width: 100%; border-color: var(--color-lime); color: var(--color-lime);"
-                [disabled]="taskPendingId() !== null"
+                [disabled]="taskPendingId() === tarea.id"
                 (click)="completeTask(tarea)"
               >
                 {{ taskPendingId() === tarea.id ? 'Guardando...' : tarea.actionType === 'water' ? 'Registrar riego' : 'Completar' }}
               </button>
             } @else {
-              <!-- Fallback si la tarea ya no existe en el calendario -->
               <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Descartar aviso">
                 <span class="material-symbols-outlined">check_circle</span>
               </button>

@@ -272,8 +272,11 @@ export class PlantSheet implements OnDestroy, OnInit {
   }
 
   completarCuidado(id: string): void {
+    const notification = this.notificationStore.notifications().find((item) => item.id === id);
+    const task = notification?.sourceType === 'task'
+      ? this.getTaskForNotification(notification.sourceId)
+      : undefined;
     this.notificationStore.markAsResolved(id);
-    const task = this.getTaskForNotification(id);
     if (task) {
       this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     }
@@ -325,8 +328,8 @@ export class PlantSheet implements OnDestroy, OnInit {
       });
   }
 
-  // Busca la tarea pendiente en el calendario usando el sourceId de la notificación
-  getTaskForNotification(taskId: string): CalendarioItemDto | undefined {
-    return this.plantaActual().calendario.find((t) => t.id === taskId);
+  // Busca la tarea pendiente usando el sourceId real de la notificación.
+  getTaskForNotification(sourceId: string): CalendarioItemDto | undefined {
+    return this.plantaActual().calendario.find((t) => t.id === sourceId);
   }
 }

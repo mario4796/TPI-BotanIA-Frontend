@@ -205,8 +205,11 @@ export class SeedlingSheet {
 
   // Resolver cuidados desde las notificaciones
   completarCuidado(id: string): void {
+    const notification = this.notificationStore.notifications().find((item) => item.id === id);
+    const task = notification?.sourceType === 'task'
+      ? this.getTaskForNotification(notification.sourceId)
+      : undefined;
     this.notificationStore.markAsResolved(id);
-    const task = this.getTaskForNotification(id);
     if (task) {
       this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     }
@@ -240,8 +243,8 @@ export class SeedlingSheet {
   }
 
   // Busca la tarea correspondiente a la notificación
-  getTaskForNotification(taskId: string): CalendarioItemDto | undefined {
-    return this.calendario().find((t) => t.id === taskId);
+  getTaskForNotification(sourceId: string): CalendarioItemDto | undefined {
+    return this.calendario().find((t) => t.id === sourceId);
   }
 
   recordWateringTask(task: CalendarioItemDto): void {

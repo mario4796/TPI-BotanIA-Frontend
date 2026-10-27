@@ -123,8 +123,7 @@
                 <h4>{{ cuidado.title }}</h4>
                 <p>{{ cuidado.body }}</p>
               </div>
-                            @if (cuidado.sourceType === 'task') {
-                @if (getTaskForNotification(cuidado.id); as tarea) {
+                            @if (cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId); as tarea) {
                   <button
                     class="btn-complete-task"
                     type="button"
@@ -142,15 +141,6 @@
                     <span class="material-symbols-outlined">check_circle</span>
                   </button>
                 }
-              } @else {
-                <button
-                  class="btn-check"
-                  (click)="completarCuidado(cuidado.id)"
-                  aria-label="Marcar como resuelta"
-                >
-                  <span class="material-symbols-outlined">check_circle</span>
-                </button>
-              }
             </div>
           } @empty {
             <div class="empty-cuidados">
