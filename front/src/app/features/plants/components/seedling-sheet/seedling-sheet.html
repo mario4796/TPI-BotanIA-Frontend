@@ -123,15 +123,18 @@
                 <h4>{{ cuidado.title }}</h4>
                 <p>{{ cuidado.body }}</p>
               </div>
-                            @if (cuidado.sourceType === 'task') {
-                @if (getTaskForNotification(cuidado.id); as tarea) {
+                            @if (cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId); as tarea) {
                   <button
-                    class="btn-complete-task"
+                    class="btn-check"
                     type="button"
                     [disabled]="taskPendingId() === tarea.id"
                     (click)="completeTask(tarea)"
+                    [attr.aria-label]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
+                    [attr.title]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
                   >
-                    {{ taskPendingId() === tarea.id ? 'Guardando...' : tarea.actionType === 'water' ? 'Registrar riego' : 'Completar' }}
+                    <span class="material-symbols-outlined">
+                      {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
+                    </span>
                   </button>
                 } @else {
                   <button
@@ -142,15 +145,6 @@
                     <span class="material-symbols-outlined">check_circle</span>
                   </button>
                 }
-              } @else {
-                <button
-                  class="btn-check"
-                  (click)="completarCuidado(cuidado.id)"
-                  aria-label="Marcar como resuelta"
-                >
-                  <span class="material-symbols-outlined">check_circle</span>
-                </button>
-              }
             </div>
           } @empty {
             <div class="empty-cuidados">
@@ -259,18 +253,9 @@
                   {{ tarea.dia }} @if (tarea.esHoy) { (Hoy) }
                 </span>
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
-                  {{ tarea.tarea }}
+                  {{ calendarTaskLabel(tarea) }}
                 </span>
-                @if (tarea.actionType === 'water' && tarea.status === 'pending') {
-                  <button
-                    class="calendar-action"
-                    type="button"
-                    [disabled]="taskPendingId() !== null"
-                    (click)="recordWateringTask(tarea)"
-                  >
-                    {{ taskPendingId() === tarea.id ? 'Guardando...' : 'Registrar riego' }}
-                  </button>
-                } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+                @if (tarea.status === 'completed' || tarea.status === 'skipped') {
                   <span class="calendar-task-status">Resuelta</span>
                 }
               </div>

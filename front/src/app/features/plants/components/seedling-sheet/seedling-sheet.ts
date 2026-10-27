@@ -60,7 +60,14 @@ export class SeedlingSheet {
   // Computamos las tareas urgentes/diarias para ESTE plantín en específico
   readonly cuidadosDiarios = computed(() => {
     const currentPlantId = this.plant().id;
-    return this.notificationStore.notifications().filter((n) => n.targetId === currentPlantId);
+    let weatherShown = false;
+    return this.notificationStore.notifications().filter((notification) => {
+      if (notification.targetId !== currentPlantId) return false;
+      if (notification.sourceType !== 'weather') return true;
+      if (weatherShown) return false;
+      weatherShown = true;
+      return true;
+    });
   });
 
   readonly acclimationStages: {
@@ -205,8 +212,11 @@ export class SeedlingSheet {
 
   // Resolver cuidados desde las notificaciones
   completarCuidado(id: string): void {
+    const notification = this.notificationStore.notifications().find((item) => item.id === id);
+    const task = notification?.sourceType === 'task'
+      ? this.getTaskForNotification(notification.sourceId)
+      : undefined;
     this.notificationStore.markAsResolved(id);
-    const task = this.getTaskForNotification(id);
     if (task) {
       this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     }
@@ -240,8 +250,14 @@ export class SeedlingSheet {
   }
 
   // Busca la tarea correspondiente a la notificación
-  getTaskForNotification(taskId: string): CalendarioItemDto | undefined {
-    return this.calendario().find((t) => t.id === taskId);
+  getTaskForNotification(sourceId: string): CalendarioItemDto | undefined {
+    return this.calendario().find((t) => t.id === sourceId);
+  }
+
+  calendarTaskLabel(task: CalendarioItemDto): string {
+    if (task.actionType === 'water') return 'Riego';
+    if (task.actionType === 'diagnosis') return 'Diagnóstico';
+    return task.tarea;
   }
 
   recordWateringTask(task: CalendarioItemDto): void {

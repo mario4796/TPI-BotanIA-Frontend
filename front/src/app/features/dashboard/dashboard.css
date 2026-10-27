@@ -379,7 +379,7 @@ h1 {
 }
 .plant-info {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 18px;
   padding: 12px 0;
   border-block: 1px solid var(--line);
@@ -403,7 +403,7 @@ h1 {
 }
 .plant-info strong {
   display: block;
-  margin-top: 7px;
+  margin-top: 0;
   color: var(--text-soft);
   font-size: 15px;
   font-weight: 500;

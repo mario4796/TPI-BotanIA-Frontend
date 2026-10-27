@@ -7,6 +7,7 @@ import { AuthService } from '../auth/services/auth.service';
 import { LocationContextStore } from '../locations/services/location-context.store';
 import { UserProfile } from './models/profile.model';
 import { ProfileService } from './services/profile.service';
+import { PushNotificationService } from '../notifications/services/push-notification.service';
 
 type ProfileSection = 'personal' | 'notifications' | 'account';
 
@@ -23,6 +24,7 @@ export class Profile implements OnInit {
   private readonly locationContext = inject(LocationContextStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  readonly pushService = inject(PushNotificationService);
 
   readonly activeSection = signal<ProfileSection>('personal');
   readonly displayName = signal<string>('');
@@ -46,8 +48,7 @@ export class Profile implements OnInit {
   weeklySummary = true;
   urgentOverride = true;
 
-  readonly channels = [
-    { id: 'push', name: 'Notificaciones push', description: 'Avisos directos en este dispositivo', icon: 'notifications', enabled: true, status: 'Activo' },
+  readonly otherChannels = [
     { id: 'email', name: 'Correo electrónico', description: 'Envíos a tu correo registrado', icon: 'mail', enabled: true, status: 'Activo' },
     { id: 'telegram', name: 'Bot de Telegram', description: 'Recibí alertas y recordatorios en Telegram', icon: 'send', enabled: false, status: 'Sin vincular' },
   ];
@@ -144,8 +145,24 @@ export class Profile implements OnInit {
       });
   }
 
+  async togglePush(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    if (input.checked) {
+      const success = await this.pushService.subscribe();
+      if (!success) {
+        input.checked = false;
+      }
+    } else {
+      await this.pushService.unsubscribe();
+    }
+  }
+
+  async testPushNotification(): Promise<void> {
+    await this.pushService.sendTestNotification();
+  }
+
   connectTelegram(): void {
-    const telegram = this.channels.find((channel) => channel.id === 'telegram');
+    const telegram = this.otherChannels.find((channel) => channel.id === 'telegram');
     if (!telegram) return;
     telegram.enabled = true;
     telegram.status = 'Vinculado (demo)';
@@ -204,7 +221,7 @@ export class Profile implements OnInit {
     this.updateEmailChannelDescription(profile.email);
 
     if (profile.telegramLinked) {
-      const telegram = this.channels.find((channel) => channel.id === 'telegram');
+      const telegram = this.otherChannels.find((channel) => channel.id === 'telegram');
       if (telegram) {
         telegram.enabled = true;
         telegram.status = 'Activo';
@@ -213,7 +230,7 @@ export class Profile implements OnInit {
   }
 
   private updateEmailChannelDescription(email: string): void {
-    const emailChannel = this.channels.find((channel) => channel.id === 'email');
+    const emailChannel = this.otherChannels.find((channel) => channel.id === 'email');
     if (emailChannel && email) {
       emailChannel.description = `Envíos a ${email}`;
     }
