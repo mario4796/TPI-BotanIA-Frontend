@@ -1,7 +1,31 @@
-<div class="demo-banner" role="note">
-  <span class="material-symbols-outlined" aria-hidden="true">science</span
-  ><span><strong>Modo demostración.</strong> Los dispositivos y mediciones son simulados.</span>
+<div class="demo-banner" role="status">
+  <span class="material-symbols-outlined" aria-hidden="true">{{
+    store.realtime.state() === 'connected' ? 'sync' : 'sync_problem'
+  }}</span>
+  <span>{{
+    store.realtime.state() === 'connected'
+      ? 'Actualizaciones en vivo activas'
+      : store.realtime.state() === 'connecting' || store.realtime.state() === 'reconnecting'
+        ? 'Conectando las actualizaciones en vivo…'
+        : 'Actualizaciones en vivo pausadas. Mostramos la última información recibida.'
+  }}</span>
+  <button
+    type="button"
+    class="refresh-button"
+    (click)="store.refresh()"
+    [disabled]="store.loading()"
+  >
+    Actualizar
+  </button>
 </div>
+@if (store.error()) {
+  <div class="demo-banner api-error" role="alert">
+    {{ store.error() }} <button type="button" (click)="store.refresh()">Reintentar</button>
+  </div>
+}
+@if (store.loading() && !devices().length) {
+  <p role="status">Cargando tus dispositivos…</p>
+}
 <header class="page-header page-header--actions">
   <div>
     <p class="eyebrow">Monitoreo inteligente</p>
@@ -13,13 +37,26 @@
   >
 </header>
 
+<p>
+  <a class="refresh-button" routerLink="/ayuda/dispositivos"
+    >Ayuda del equipo: Wi-Fi y colores LED</a
+  >
+</p>
+
 <section class="garden-overview" aria-label="Resumen de dispositivos">
   <div class="overview-copy">
     <span class="pulse-icon">
       <img src="/illustrations/devices/garden-status.svg" alt="" aria-hidden="true" />
     </span>
     <div>
-      <small>ESTADO DEL JARDÍN</small><strong>Hay dos puntos por revisar</strong>
+      <small>ESTADO DEL JARDÍN</small
+      ><strong>{{
+        attentionCount()
+          ? attentionCount() + ' equipo(s) por revisar'
+          : devices().length
+            ? 'Tu monitoreo, en un solo lugar'
+            : 'Conectá tu primer BotanIA'
+      }}</strong>
       <p>Tocá una tarjeta para ver su detalle.</p>
     </div>
   </div>
@@ -85,7 +122,7 @@
     <span>Planta y equipo</span>
     <span>Estado</span>
     <span>Humedad del suelo</span>
-    <span>Riego</span>
+    <span>Función</span>
     <span>Actualización</span>
     <span>Acción</span>
   </div>
@@ -103,14 +140,14 @@
         </div>
         <div class="device-identity-copy">
           <h3>{{ device.plant ?? device.name }}</h3>
-          <p>{{ device.id }} <span aria-hidden="true">·</span> {{ device.location }}</p>
+          <p>{{ device.externalId }} <span aria-hidden="true">·</span> {{ device.location }}</p>
           <span class="identity-connection" [class.offline]="device.status === 'offline'">
             <span class="connection-dot" aria-hidden="true"></span>
             <span class="material-symbols-outlined" aria-hidden="true">{{
               device.status === 'online' ? 'wifi' : 'wifi_off'
             }}</span>
             <span class="connection-label">
-              {{ device.status === 'online' ? 'En línea' : 'Sin conexión' }}
+              {{ statusLabel(device.status) }}
             </span>
           </span>
         </div>
@@ -121,14 +158,16 @@
           class="device-state"
           [class.is-offline]="device.status === 'offline'"
           [class.is-attention]="needsAttention(device) && device.status !== 'offline'"
-          [class.is-healthy]="!needsAttention(device)"
+          [class.is-healthy]="device.status === 'online' && !needsAttention(device)"
         >
           <span class="material-symbols-outlined" aria-hidden="true">{{
             device.status === 'offline'
               ? 'cloud_off'
               : needsAttention(device)
                 ? 'water_drop'
-                : 'check_circle'
+                : device.status === 'provisioning'
+                  ? 'hourglass_empty'
+                  : 'check_circle'
           }}</span>
           <span class="state-label">
             {{
@@ -136,7 +175,9 @@
                 ? 'Sin datos nuevos'
                 : needsAttention(device)
                   ? 'Necesita atención'
-                  : 'Sin alertas'
+                  : device.status === 'provisioning'
+                    ? 'Esperando lectura'
+                    : 'Sin alertas'
             }}
           </span>
         </span>
@@ -154,23 +195,18 @@
         </div>
       </div>
 
-      <div class="device-cell irrigation-cell" data-label="Riego">
-        <span class="material-symbols-outlined" aria-hidden="true">{{
-          device.irrigationMode === 'automatic' ? 'autorenew' : 'touch_app'
-        }}</span>
-        <span class="irrigation-label">
-          {{ device.irrigationMode === 'automatic' ? 'Automático' : 'Manual' }}
-        </span>
+      <div class="device-cell irrigation-cell" data-label="Funcion">
+        <span class="material-symbols-outlined" aria-hidden="true">sensors</span
+        ><span class="irrigation-label">Monitoreo</span>
       </div>
-
       <div class="device-cell updated-cell" data-label="Última actualización">
-        {{ device.lastSeen }}
+        {{ device.lastSeenAt ? (device.lastSeenAt | date: 'dd/MM HH:mm') : 'Sin lecturas' }}
       </div>
 
       <span class="device-row-action">
         {{
           device.status === 'offline'
-            ? 'Reconectar'
+            ? 'Ver conexión'
             : needsAttention(device)
               ? 'Revisar ahora'
               : 'Ver detalle'
@@ -180,10 +216,16 @@
     </a>
   }
 </section>
-@if (visibleDevices().length === 0) {
+@if (!store.loading() && !store.error() && visibleDevices().length === 0) {
   <div class="empty-results">
     <span class="material-symbols-outlined">search_off</span
     ><strong>No encontramos dispositivos</strong>
-    <p>Probá con otro nombre, ubicación o filtro.</p>
+    <p>
+      {{
+        devices().length
+          ? 'Probá con otro nombre, ubicación o filtro.'
+          : 'Agregá el equipo con el ID de su etiqueta para recibir tus primeras mediciones.'
+      }}
+    </p>
   </div>
 }

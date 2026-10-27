@@ -1,13 +1,28 @@
-import { Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  OnDestroy,
+  signal,
+  untracked,
+  ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { DeviceMockStore } from './device-mock.store';
-
-type BarcodeDetectorInstance = {
-  detect(source: CanvasImageSource): Promise<Array<{ rawValue: string }>>;
-};
-
-type BarcodeDetectorConstructor = new (options: { formats: string[] }) => BarcodeDetectorInstance;
+import type { IScannerControls } from '@zxing/browser';
+import { Subscription } from 'rxjs';
+import { DeviceApiService, deviceError } from './services/device-api.service';
+import { DeviceStore } from './services/device.store';
+import { PlantApiService } from '../plants/services/plant-api.service';
+import { PlantCatalogItem } from '../plants/models/plant.model';
+import { LocationContextStore } from '../locations/services/location-context.store';
+import { PROTOTYPE_DEVICE_ID } from './models/device.model';
 
 @Component({
   selector: 'app-device-setup',
@@ -16,152 +31,264 @@ type BarcodeDetectorConstructor = new (options: { formats: string[] }) => Barcod
   styleUrl: './device-setup.css',
 })
 export class DeviceSetup implements OnDestroy {
-  private readonly store = inject(DeviceMockStore);
+  readonly store = inject(DeviceStore);
+  private readonly api = inject(DeviceApiService);
+  private readonly plantApi = inject(PlantApiService);
+  private readonly context = inject(LocationContextStore);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   readonly step = signal(1);
   readonly checking = signal(false);
-  readonly helpOpen = signal(false);
-  readonly helpKind = signal<'process' | 'code'>('process');
+  readonly saving = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly help = signal<'code' | 'wifi' | null>(null);
   readonly scannerOpen = signal(false);
-  readonly scannerState = signal<'requesting' | 'scanning' | 'success' | 'error'>('requesting');
   readonly scannerMessage = signal('Preparando la cámara…');
+  readonly scannerFailed = signal(false);
+  readonly plants = signal<PlantCatalogItem[]>([]);
+  readonly loadingPlants = signal(false);
+  readonly plantsError = signal<string | null>(null);
+  readonly prototypeId = PROTOTYPE_DEVICE_ID;
+  readonly canFinish = computed(() => !this.saving() && !this.loadingPlants());
   @ViewChild('scannerVideo') private scannerVideo?: ElementRef<HTMLVideoElement>;
-  private cameraStream?: MediaStream;
-  private scanFrame?: number;
-  code = 'M4PL-82QX';
-  name = 'Sensor de la cocina';
-  plant = 'Albahaca dulce';
-  location = 'Cocina';
+  @ViewChild('modal') private modal?: ElementRef<HTMLElement>;
+  private stream?: MediaStream;
+  private scanner?: IScannerControls;
+  private cameraGeneration = 0;
+  private destroyed = false;
+  private focusReturn?: HTMLElement;
+  private plantsRequest?: Subscription;
+  code = '';
+  name = '';
+  locationId = '';
+  plantId = '';
 
-  openHelp(kind: 'process' | 'code'): void {
-    this.helpKind.set(kind);
-    this.helpOpen.set(true);
+  constructor() {
+    effect(() => {
+      const locations = this.store.locations();
+      untracked(() => {
+        if (!this.locationId && locations.length) {
+          const location =
+            locations.find((l) => l.id === this.context.activeLocationId()) ??
+            locations.find((l) => l.isDefault) ??
+            locations[0];
+          this.changeLocation(location.id);
+        }
+      });
+    });
   }
-
-  openScanner(): void {
-    this.helpOpen.set(false);
-    this.scannerState.set('requesting');
-    this.scannerMessage.set('Preparando la cámara…');
-    this.scannerOpen.set(true);
-    window.setTimeout(() => void this.startCamera());
-  }
-
-  closeScanner(): void {
-    if (this.scanFrame !== undefined) {
-      cancelAnimationFrame(this.scanFrame);
-      this.scanFrame = undefined;
-    }
-    this.cameraStream?.getTracks().forEach((track) => track.stop());
-    this.cameraStream = undefined;
-    this.scannerOpen.set(false);
-  }
-
-  ngOnDestroy(): void {
-    this.closeScanner();
-  }
-
-  private async startCamera(): Promise<void> {
-    const Detector = (window as unknown as { BarcodeDetector?: BarcodeDetectorConstructor })
-      .BarcodeDetector;
-    if (!Detector) {
-      this.scannerState.set('error');
-      this.scannerMessage.set(
-        'Este navegador no permite leer QR desde la cámara. Probá con Chrome en Android o ingresá el código manualmente.',
-      );
+  changeLocation(id: string): void {
+    this.locationId = id;
+    this.plantId = '';
+    this.plants.set([]);
+    this.plantsError.set(null);
+    this.plantsRequest?.unsubscribe();
+    if (!id) {
+      this.loadingPlants.set(false);
       return;
     }
-
+    this.loadingPlants.set(true);
+    this.plantsRequest = this.plantApi
+      .getPlants(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (plants) => {
+          this.plants.set(plants);
+          this.loadingPlants.set(false);
+        },
+        error: () => {
+          this.loadingPlants.set(false);
+          this.plantsError.set(
+            'No pudimos cargar las plantas de este domicilio. Podés agregarlas después.',
+          );
+        },
+      });
+  }
+  next(): void {
+    this.error.set(null);
+    if (this.step() === 2) {
+      this.step.set(3);
+      return;
+    }
+    if (this.checking()) return;
+    if (!this.code.trim()) {
+      this.error.set('Ingresá el ID de la etiqueta o escaneá su QR.');
+      return;
+    }
+    this.checking.set(true);
+    this.api
+      .lookup(this.code)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.code = result.externalId;
+          this.checking.set(false);
+          this.step.set(2);
+        },
+        error: (error) => {
+          this.checking.set(false);
+          this.error.set(deviceError(error));
+        },
+      });
+  }
+  back(): void {
+    this.error.set(null);
+    this.step.update((s) => Math.max(1, s - 1));
+  }
+  finish(): void {
+    if (!this.canFinish()) return;
+    if (!this.name.trim()) {
+      this.error.set('Elegí un nombre para tu dispositivo.');
+      return;
+    }
+    if (!this.locationId) {
+      this.error.set('Elegí un domicilio antes de continuar.');
+      return;
+    }
+    this.error.set(null);
+    this.saving.set(true);
+    this.api
+      .register({
+        externalId: this.code.trim(),
+        name: this.name.trim(),
+        locationId: this.locationId,
+        locationAreaId: null,
+        plantId: this.plantId || null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (device) => {
+          this.store.upsert(device);
+          this.saving.set(false);
+          void this.router.navigate(['/dispositivos', device.id]);
+        },
+        error: (error) => {
+          this.saving.set(false);
+          this.error.set(deviceError(error));
+        },
+      });
+  }
+  openHelp(kind: 'code' | 'wifi'): void {
+    this.rememberFocus();
+    this.help.set(kind);
+    this.focusDialog();
+  }
+  closeHelp(): void {
+    this.help.set(null);
+    this.restoreFocus();
+  }
+  openScanner(): void {
+    this.rememberFocus();
+    this.help.set(null);
+    this.scannerFailed.set(false);
+    this.scannerMessage.set('Preparando la cámara…');
+    this.scannerOpen.set(true);
+    const generation = ++this.cameraGeneration;
+    afterNextRender(
+      () => {
+        this.modal?.nativeElement.querySelector<HTMLButtonElement>('button')?.focus();
+        void this.startCamera(generation);
+      },
+      { injector: this.injector },
+    );
+  }
+  closeScanner(): void {
+    ++this.cameraGeneration;
+    this.scanner?.stop();
+    this.scanner = undefined;
+    this.stream?.getTracks().forEach((track) => track.stop());
+    this.stream = undefined;
+    this.scannerOpen.set(false);
+    this.restoreFocus();
+  }
+  private async startCamera(generation: number): Promise<void> {
     try {
-      this.cameraStream = await navigator.mediaDevices.getUserMedia({
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('camera-unavailable');
+      const { BrowserQRCodeReader } = await import('@zxing/browser');
+      if (generation !== this.cameraGeneration || this.destroyed) return;
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' } },
         audio: false,
       });
+      if (generation !== this.cameraGeneration || this.destroyed) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      this.stream = stream;
       const video = this.scannerVideo?.nativeElement;
-      if (!video || !this.scannerOpen()) {
+      if (!video) {
         this.closeScanner();
         return;
       }
-      video.srcObject = this.cameraStream;
-      await video.play();
-      this.scannerState.set('scanning');
-      this.scannerMessage.set('Apuntá al QR y mantenelo dentro del recuadro.');
-      this.detectQr(new Detector({ formats: ['qr_code'] }), video);
+      this.scannerMessage.set('Apuntá al QR de la etiqueta.');
+      const controls = await new BrowserQRCodeReader().decodeFromStream(
+        stream,
+        video,
+        (result, _error, scanner) => {
+          if (!result || generation !== this.cameraGeneration || !this.scannerOpen()) return;
+          const value = result.getText().trim();
+          if (value.toLowerCase() !== PROTOTYPE_DEVICE_ID) {
+            this.scannerMessage.set(
+              'Ese QR no corresponde al ID de este equipo. Probá con su etiqueta o escribilo manualmente.',
+            );
+            return;
+          }
+          this.code = value.toLowerCase();
+          scanner.stop();
+          this.closeScanner();
+        },
+      );
+      if (generation !== this.cameraGeneration || this.destroyed) controls.stop();
+      else this.scanner = controls;
     } catch (error) {
-      this.scannerState.set('error');
+      if (generation !== this.cameraGeneration || this.destroyed) return;
+      this.stream?.getTracks().forEach((t) => t.stop());
+      this.stream = undefined;
+      this.scannerFailed.set(true);
       this.scannerMessage.set(
         error instanceof DOMException && error.name === 'NotAllowedError'
-          ? 'No pudimos acceder a la cámara. Habilitá el permiso en el navegador e intentá nuevamente.'
-          : 'No encontramos una cámara disponible. Podés ingresar el código manualmente.',
+          ? 'Habilitá el permiso de cámara o ingresá el ID manualmente.'
+          : 'No pudimos abrir la cámara. Usá HTTPS o localhost, o ingresá el ID manualmente.',
       );
     }
   }
-
-  private detectQr(detector: BarcodeDetectorInstance, video: HTMLVideoElement): void {
-    let detecting = false;
-    const scan = async (): Promise<void> => {
-      if (!this.scannerOpen() || this.scannerState() !== 'scanning') return;
-      if (!detecting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        detecting = true;
-        try {
-          const [result] = await detector.detect(video);
-          if (result?.rawValue) {
-            this.code = this.extractPairingCode(result.rawValue);
-            this.scannerState.set('success');
-            this.scannerMessage.set(`Código ${this.code} detectado correctamente.`);
-            window.setTimeout(() => this.closeScanner(), 900);
-            return;
-          }
-        } catch {
-          // Algunos cuadros pueden no ser procesables mientras la cámara ajusta el enfoque.
-        } finally {
-          detecting = false;
-        }
-      }
-      this.scanFrame = requestAnimationFrame(() => void scan());
-    };
-    void scan();
+  private rememberFocus(): void {
+    this.focusReturn =
+      document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
   }
-
-  private extractPairingCode(value: string): string {
-    const match = value.toUpperCase().match(/[A-Z0-9]{4}-[A-Z0-9]{4}/);
-    return match?.[0] ?? value.trim();
+  private restoreFocus(): void {
+    if (!this.destroyed) this.focusReturn?.focus();
   }
-
-  next(): void {
-    if (this.step() === 3) {
-      this.checking.set(true);
-      window.setTimeout(() => {
-        this.checking.set(false);
-        this.step.set(4);
-      }, 1200);
-      return;
+  private focusDialog(): void {
+    afterNextRender(
+      () => this.modal?.nativeElement.querySelector<HTMLButtonElement>('button')?.focus(),
+      { injector: this.injector },
+    );
+  }
+  dialogKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.scannerOpen() ? this.closeScanner() : this.closeHelp();
     }
-    this.step.update((value) => Math.min(value + 1, 4));
+    if (event.key !== 'Tab') return;
+    const buttons = this.modal?.nativeElement.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), a[href], input, select',
+    );
+    if (!buttons?.length) return;
+    const first = buttons[0],
+      last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
-
-  back(): void {
-    this.step.update((value) => Math.max(value - 1, 1));
-  }
-
-  finish(): void {
-    const id = 'BT-M4PL';
-    this.store.add({
-      id,
-      name: this.name,
-      plant: this.plant,
-      location: this.location,
-      image: '/plants/Albahaca%20Dulce.jpg',
-      status: 'online',
-      irrigationMode: 'manual',
-      soilMoisture: 64,
-      luminosity: 67,
-      temperature: 23.6,
-      reservoir: 90,
-      lastSeen: 'Ahora',
-      wifiQuality: 'Buena',
-      firmware: '1.0.0-demo',
-      automaticThreshold: 35,
-    });
-    void this.router.navigate(['/dispositivos', id]);
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.closeScanner();
+    this.plantsRequest?.unsubscribe();
   }
 }

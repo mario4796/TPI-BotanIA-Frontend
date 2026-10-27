@@ -61,8 +61,9 @@ Estado tecnico actual:
 - El perfil minimo del usuario se conserva en `localStorage` al elegir “Recordarme” o en `sessionStorage` para una sesion temporal. Nunca guardar el JWT en Web Storage.
 - Plantas integra catalogo, alta, fichas, semillas e identificacion por foto con endpoints del backend. Historial, plan de rescate, observaciones y algunos flujos siguen siendo demostrativos.
 - Clima y su impacto sobre plantas consumen datos reales del backend/OpenWeather. El backend aplica la cache del proveedor; Angular mantiene un store de presentacion con refresco controlado.
-- Dispositivos, viveros, tienda, gran parte del dashboard, perfil y otras pantallas todavia contienen datos fijos o simulados.
-- MQTT y SignalR aun no estan integrados en el frontend de producto.
+- Dispositivos integra alta por ID o QR, consultas, historial, configuracion y baja con el backend. Viveros, tienda, gran parte del dashboard, perfil y otras pantallas todavia contienen datos fijos o simulados.
+- Dispositivos recibe cambios por SignalR en `/hubs/devices`, con cookie de sesion, reconexion y resincronizacion HTTP. MQTT permanece exclusivamente entre ESP32 y backend.
+- El prototipo usa el ID fijo `esp32-botania-01`; el QR contiene ese texto literal. El alta no depende del plan Premium. Rele y ultrasonido quedan fuera del alcance actual.
 
 No describir datos simulados como persistidos ni afirmar que existe telemetria en tiempo real. Distinguir cada flujo real, parcial y demo.
 

@@ -642,3 +642,28 @@ h1 {
     transition: none;
   }
 }
+.refresh-button {
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.api-error {
+  color: var(--danger);
+}
+.demo-banner {
+  flex-wrap: wrap;
+}
+.device-identity-copy {
+  min-width: 0;
+}
+.device-identity-copy p {
+  overflow-wrap: anywhere;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

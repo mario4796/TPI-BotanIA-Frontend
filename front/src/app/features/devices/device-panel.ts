@@ -1,19 +1,22 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
-import { DeviceMockStore } from './device-mock.store';
+import { DeviceStore } from './services/device.store';
+import { SOIL_DRY_THRESHOLD, statusLabel } from './models/device.model';
 
 @Component({
-  imports: [RouterLink, FormsModule, InputText, SelectButton],
+  imports: [RouterLink, FormsModule, DatePipe, InputText, SelectButton],
   selector: 'app-device-panel',
   styleUrl: './device-panel.css',
   templateUrl: './device-panel.html',
 })
 export class DevicePanel {
-  private readonly store = inject(DeviceMockStore);
-  readonly devices = this.store.devices;
+  readonly store = inject(DeviceStore);
+  readonly devices = this.store.views;
+  readonly statusLabel = statusLabel;
   readonly search = signal('');
   readonly filter = signal<'all' | 'attention' | 'online' | 'offline'>('all');
   readonly filterOptions = [
@@ -22,43 +25,33 @@ export class DevicePanel {
     { value: 'online', label: 'En línea' },
     { value: 'offline', label: 'Sin conexión' },
   ];
-  readonly onlineCount = computed(
-    () => this.devices().filter((device) => device.status === 'online').length,
-  );
+  readonly onlineCount = computed(() => this.devices().filter((d) => d.status === 'online').length);
   readonly attentionCount = computed(
-    () => this.devices().filter((device) => this.needsAttention(device)).length,
+    () => this.devices().filter((d) => this.needsAttention(d)).length,
   );
   readonly visibleDevices = computed(() => {
     const query = this.search().trim().toLocaleLowerCase();
-    const filter = this.filter();
     return this.devices()
-      .filter((device) => {
-        const needsAttention = this.needsAttention(device);
-        const matchesFilter =
-          filter === 'all' ||
-          (filter === 'attention' && needsAttention) ||
-          (filter === 'online' && device.status === 'online') ||
-          (filter === 'offline' && device.status === 'offline');
-        const matchesSearch =
-          !query ||
-          [device.name, device.plant, device.location, device.id]
-            .filter(Boolean)
-            .some((value) => value?.toLocaleLowerCase().includes(query));
-        return matchesFilter && matchesSearch;
+      .filter((d) => {
+        const filter = this.filter();
+        return (
+          (filter === 'all' ||
+            (filter === 'attention' && this.needsAttention(d)) ||
+            d.status === filter) &&
+          (!query ||
+            [d.name, d.plant, d.location, d.externalId].some((s) =>
+              s?.toLocaleLowerCase().includes(query),
+            ))
+        );
       })
       .sort((a, b) => Number(this.needsAttention(b)) - Number(this.needsAttention(a)));
   });
-
-  needsAttention(device: {
-    status: string;
-    soilMoisture: number | null;
-    automaticThreshold: number;
-  }): boolean {
+  needsAttention(device: { status: string; soilMoisture: number | null }): boolean {
     return (
       device.status === 'offline' ||
-      (device.soilMoisture !== null && device.soilMoisture < device.automaticThreshold)
+      device.status === 'fault' ||
+      (device.soilMoisture !== null && device.soilMoisture < SOIL_DRY_THRESHOLD)
     );
   }
 }
-
 export { DevicePanel as PanelDispositivos };
