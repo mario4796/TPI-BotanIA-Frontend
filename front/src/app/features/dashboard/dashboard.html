@@ -137,6 +137,7 @@
 }
 <section class="plants-grid">
   @for (plant of plantsByPriority(); track plant.id) {
+<<<<<<< HEAD
     <article class="plant-card">
       <div class="plant-top">
         <img
@@ -175,4 +176,30 @@
       <a routerLink="/plantas/crear">Cargar mi primera planta</a>
     </div>
   }
+=======
+  <article class="plant-card">
+    <div class="plant-top">
+      <img
+        class="plant-photo"
+        [src]="plant.image"
+        [alt]="plant.alt" 
+        width="900"
+        height="900"
+        loading="lazy"
+      />
+      <!-- Usamos una función para determinar la clase CSS según el status real -->
+      <span class="status" [class]="getStatusClass(plant.status)">{{ plant.status }}</span>
+    </div>
+    <h3>{{ plant.name }}</h3>
+    <div class="plant-info">
+      <!-- Armamos el "kind" concatenando la categoría y la ubicación que vienen de la BD -->
+      <span>TIPO</span><strong>{{ plant.category }} &middot; {{ plant.location }}</strong>
+    </div>
+    <div class="plant-action">
+      <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+      <span class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+    </div>
+  </article>
+}
+>>>>>>> ea049bf494c9399a6f121783213e68510f56d62a
 </section>
