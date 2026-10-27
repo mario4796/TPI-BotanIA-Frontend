@@ -224,10 +224,10 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
-/* Paso 2: Color de la tarjeta en modo claro: Verde Botania #70A83B */
+/* Paso 2: Color de la tarjeta en modo claro: Verde fresco y agradable */
 :host-context([data-theme='light']) .plant-card {
-  background-color: #70A83B;
-  border-color: #5d9230;
+  background-color: #4e8b3f;
+  border-color: #3d7030;
   box-shadow: 0 4px 18px rgba(11, 58, 46, 0.12);
 }
 
@@ -368,7 +368,7 @@
 .plant-title-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -378,6 +378,7 @@
   font-size: 20px;
   line-height: 1.25;
   font-weight: 600;
+  text-align: center;
 }
 
 :host-context([data-theme='light']) .plant-title-row h2 {
@@ -473,8 +474,9 @@
 
 .plant-readings > div:last-child strong {
   color: var(--text-soft);
-  font-size: 14px;
-  margin-top: 8px;
+  font-size: 22px;
+  margin-top: 4px;
+  font-weight: 600;
 }
 
 :host-context([data-theme='light']) .plant-readings > div:last-child strong {
@@ -543,6 +545,127 @@
   color: var(--muted);
   text-align: center;
   font-size: 13px;
+}
+
+/* Dark mode: botón Ver detalles en lime */
+:host-context([data-theme='dark']) .details-action,
+:host-context(:root:not([data-theme='light'])) .details-action {
+  background: var(--accent-surface);
+  color: var(--lime);
+  border-color: var(--line-strong);
+}
+
+:host-context([data-theme='dark']) .details-action:hover,
+:host-context(:root:not([data-theme='light'])) .details-action:hover {
+  background: var(--surface-soft);
+  color: var(--lime);
+}
+
+/* Modal de eliminación */
+.delete-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 12, 7, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.delete-modal {
+  position: fixed;
+  z-index: 51;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 32px));
+  padding: 32px 28px 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.delete-modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
+.delete-modal-icon .material-symbols-outlined {
+  font-size: 28px;
+}
+
+.delete-modal h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.delete-modal p {
+  margin: 0 0 6px;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.delete-modal-note {
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  margin-top: 4px !important;
+}
+
+.delete-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  justify-content: center;
+}
+
+.delete-modal-cancel {
+  flex: 1;
+  max-width: 160px;
+  padding: 11px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.delete-modal-cancel:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.delete-modal-confirm {
+  flex: 1;
+  max-width: 160px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+:host-context([data-theme='light']) .delete-modal-confirm {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.delete-modal-confirm:hover {
+  opacity: 0.88;
 }
 
 @media (max-width: 1050px) {
