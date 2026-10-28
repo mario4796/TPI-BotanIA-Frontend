@@ -591,29 +591,41 @@ h1 {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  border-radius: 12px !important;
-  padding: 13px 42px 13px 15px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 16px !important;
+  padding: 12px 48px 12px 16px;
   background-color: #0b1510;
   border: 1px solid var(--line);
   color: #edf2e9;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.2;
   cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
     linear-gradient(135deg, var(--text-soft) 50%, transparent 50%);
-  background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
+  background-position: calc(100% - 21px) 50%, calc(100% - 15px) 50%;
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
 }
 
 /* Redondeado también para los p-inputgroup */
 :host ::ng-deep .env-input-group .p-inputgroupaddon:first-child {
-  border-top-left-radius: 12px !important;
-  border-bottom-left-radius: 12px !important;
+  border-top-left-radius: 10px !important;
+  border-bottom-left-radius: 10px !important;
 }
 
 :host ::ng-deep .env-input-group .p-inputtext,
 :host ::ng-deep .env-input-group .area-select {
-  border-top-right-radius: 12px !important;
-  border-bottom-right-radius: 12px !important;
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
 }
 
 .area-select:hover:not(:disabled) {
@@ -621,9 +633,23 @@ h1 {
   background-color: var(--surface-soft);
 }
 
+.area-select:focus-visible {
+  border-color: var(--lime);
+  box-shadow:
+    0 0 0 3px rgba(195, 236, 136, 0.18),
+    0 8px 18px rgba(0, 0, 0, 0.14);
+}
+
 .area-select option {
+  padding: 10px 12px;
   background: var(--surface);
   color: var(--text);
+}
+
+.area-select option:checked {
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-weight: 650;
 }
 
 .area-select:disabled {
@@ -649,12 +675,8 @@ h1 {
 .area-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  background: rgba(3, 10, 6, 0.55);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
-  mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
+  z-index: 2147483646;
+  background: rgba(5, 16, 10, 0.58);
   pointer-events: auto;
 }
 
@@ -662,16 +684,19 @@ h1 {
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: 1001;
+  z-index: 2147483647;
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   overflow: auto;
   transform: translate(-50%, -50%);
   border: 1px solid var(--line-strong);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 28px 80px rgba(0, 0, 0, 0.42),
+    0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 .area-modal-header,
@@ -1297,10 +1322,12 @@ h1 {
 
 :host ::ng-deep .env-input-group {
   width: 100%;
+  align-items: stretch;
 }
 
 :host ::ng-deep .env-input-group .p-inputgroupaddon {
   min-width: 48px;
+  min-height: 48px;
   border-color: var(--line) !important;
   background: var(--accent-surface) !important;
   color: var(--accent-text) !important;
@@ -1316,6 +1343,49 @@ h1 {
   border-color: var(--line);
   background: #0b1510;
   color: var(--text);
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select {
+  min-width: 0;
+  min-height: 48px;
+  flex: 1 1 auto;
+  align-self: stretch;
+  border: 1px solid var(--line) !important;
+  border-left: 0 !important;
+  border-radius: 0 10px 10px 0 !important;
+  background: #0b1510 !important;
+  box-shadow: none !important;
+  color: var(--text);
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select .p-select-label {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select .p-select-label {
+  min-width: 0;
+  padding: 13px 15px !important;
+  color: var(--text) !important;
+  font-size: 13.5px !important;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select .p-select-dropdown {
+  width: 40px;
+  color: var(--muted);
+}
+
+:host ::ng-deep .env-input-group:focus-within .custom-optimus-select {
+  border-color: var(--lime) !important;
+  box-shadow: 0 0 0 2px rgba(195, 236, 136, 0.2) !important;
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select.p-disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 :host ::ng-deep .env-input-group:focus-within .p-inputgroupaddon,
@@ -1741,7 +1811,83 @@ h1 {
   .review-layout .review-list {
     background-color: #000;
   }
+
+  :host ::ng-deep .custom-optimus-select {
+  width: 100% !important;
+  border: none !important;
+  background: transparent !important;
 }
+
+:host ::ng-deep .custom-optimus-select .p-select-label {
+  padding: 13px 15px !important;
+  font-size: 13.5px !important;
+  color: #edf2e9 !important;
+}
+
+::ng-deep .p-select-overlay,
+::ng-deep .p-select-panel {
+  border-radius: 14px !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7) !important;
+  background: #0d1812 !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+}
+
+::ng-deep .p-select-option {
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  color: #edf2e9 !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+::ng-deep .p-select-option:hover,
+::ng-deep .p-select-option.p-focus {
+  background: rgba(195, 236, 136, 0.15) !important;
+  color: var(--lime) !important;
+}
+
+::ng-deep .p-select-option.p-select-option-selected {
+  background: var(--lime) !important;
+  color: var(--accent-contrast) !important;
+  font-weight: 600 !important;
+}
+
+:host ::ng-deep .area-select-panel.p-select-overlay {
+  min-width: 0;
+  margin-top: 5px;
+  border-radius: 14px !important;
+  border: 1px solid var(--line-strong) !important;
+  background: #0d1812 !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7) !important;
+}
+
+:host ::ng-deep .area-select-panel .p-select-list {
+  gap: 2px;
+  padding: 6px;
+  background: #0d1812 !important;
+}
+
+:host ::ng-deep .area-select-panel .p-select-option {
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  color: #edf2e9 !important;
+}
+
+:host ::ng-deep .area-select-panel .p-select-option:hover,
+:host ::ng-deep .area-select-panel .p-select-option.p-focus {
+  background: rgba(195, 236, 136, 0.15) !important;
+  color: var(--lime) !important;
+}
+
+:host ::ng-deep .area-select-panel .p-select-option.p-select-option-selected {
+  background: var(--lime) !important;
+  color: var(--accent-contrast) !important;
+  font-weight: 650 !important;
+}
+}
+
+
 
 /* ========================================================
    RESPONSIVIDAD (MEDIA QUERIES)

@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 /* Impresiones UI Optimus */
+import { SelectModule } from '@openng/optimus-ui/select';
 import { InputGroup } from '@openng/optimus-ui/inputgroup';
 import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -45,6 +46,7 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
 @Component({
   selector: 'app-create-plant',
   imports: [
+    SelectModule,
     FormsModule,
     RouterLink,
     StepperModule,

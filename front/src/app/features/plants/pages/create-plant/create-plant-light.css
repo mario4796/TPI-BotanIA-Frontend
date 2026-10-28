@@ -163,12 +163,14 @@
 }
 
 :host-context([data-theme='light']) .area-select {
-  border-radius: 12px !important;
-  background-color: #f4f8f3 !important;
-  border-color: #9ebcc2 !important;
+  color-scheme: light;
+  border-radius: 16px !important;
+  background-color: #f7faf6 !important;
+  border-color: #a7c3b0 !important;
   color: var(--text) !important;
-  background-image: linear-gradient(45deg, transparent 50%, #2e7d32 50%),
-                    linear-gradient(135deg, #2e7d32 50%, transparent 50%);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #2e7d32 50%),
+    linear-gradient(135deg, #2e7d32 50%, transparent 50%);
 }
 
 :host-context([data-theme='light']) .area-select:hover:not(:disabled) {
@@ -176,22 +178,36 @@
   background-color: #ffffff !important;
 }
 
+:host-context([data-theme='light']) .area-select:focus-visible {
+  border-color: #167487 !important;
+  background-color: #ffffff !important;
+  box-shadow:
+    0 0 0 3px rgba(22, 116, 135, 0.16),
+    0 8px 18px rgba(34, 72, 48, 0.1) !important;
+}
+
 :host-context([data-theme='light']) .area-select option {
+  padding: 10px 12px;
   background: #ffffff !important;
   color: #132219 !important;
 }
+
+:host-context([data-theme='light']) .area-select option:checked {
+  background: #d7eef1 !important;
+  color: #12677a !important;
+  font-weight: 650;
+}
 :host-context([data-theme='light']) .area-modal-backdrop {
-  background: rgba(18, 38, 24, 0.34);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
-  mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
+  background: rgba(24, 44, 30, 0.32) !important;
 }
 
 :host-context([data-theme='light']) .area-modal {
-  border-color: #b7c9bd;
-  background: #ffffff;
-  box-shadow: 0 22px 60px rgba(34, 72, 48, 0.22);
+  border-color: #b7c9bd !important;
+  background: #ffffff !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.82),
+    0 24px 60px rgba(34, 72, 48, 0.3),
+    0 8px 24px rgba(34, 72, 48, 0.14) !important;
 }
 
 :host-context([data-theme='light']) .area-modal-close {
@@ -309,6 +325,7 @@
 }
 
 :host-context([data-theme='light']) ::ng-deep .env-input-group .p-inputgroupaddon {
+  min-height: 48px;
   border-color: var(--line) !important;
   background: var(--accent-surface) !important;
   color: var(--accent-text) !important;
@@ -318,6 +335,57 @@
   border-color: var(--line);
   background: var(--surface-strong);
   color: var(--text);
+}
+
+:host-context([data-theme='light'])
+  ::ng-deep .env-input-group .custom-optimus-select {
+  border-color: var(--line) !important;
+  background: var(--surface-strong) !important;
+  color: var(--text) !important;
+}
+
+:host-context([data-theme='light'])
+  ::ng-deep .env-input-group .custom-optimus-select .p-select-label {
+  color: var(--text) !important;
+}
+
+:host-context([data-theme='light'])
+  ::ng-deep .env-input-group .custom-optimus-select .p-select-dropdown {
+  color: var(--muted) !important;
+}
+
+:host-context([data-theme='light'])
+  ::ng-deep .env-input-group:focus-within .custom-optimus-select {
+  border-color: #167487 !important;
+  box-shadow: 0 0 0 2px rgba(22, 116, 135, 0.16) !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .area-select-panel.p-select-overlay {
+  margin-top: 5px;
+  border-color: #b7c9bd !important;
+  background: #f9f8ec !important;
+  box-shadow: 0 14px 36px rgba(34, 72, 48, 0.2) !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .area-select-panel .p-select-list {
+  background: #f9f8ec !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .area-select-panel .p-select-option {
+  color: #1d2b20 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .area-select-panel .p-select-option:hover,
+:host-context([data-theme='light']) ::ng-deep .area-select-panel .p-select-option.p-focus,
+:host-context([data-theme='light'])
+  ::ng-deep .area-select-panel .p-select-option.p-select-option-selected {
+  background: #cfe3c5 !important;
+  color: #19351e !important;
+}
+
+:host-context([data-theme='light'])
+  ::ng-deep .area-select-panel .p-select-option.p-select-option-selected {
+  font-weight: 700 !important;
 }
 
 :host-context([data-theme='light']) .secondary-button {
@@ -609,4 +677,31 @@
   /* Se elimina el mask-image para que el difuminado cubra toda la pantalla uniformemente */
   -webkit-mask-image: none;
   mask-image: none;
+}
+
+:host-context([data-theme='light']) ::ng-deep .custom-optimus-select .p-select-label {
+  color: #132219 !important;
+}
+
+::ng-deep [data-theme='light'] .p-select-overlay,
+::ng-deep [data-theme='light'] .p-select-panel {
+  border-color: #b7c9bd !important;
+  background: #ffffff !important;
+  box-shadow: 0 10px 30px rgba(34, 72, 48, 0.15) !important;
+}
+
+::ng-deep [data-theme='light'] .p-select-option {
+  color: #132219 !important;
+}
+
+::ng-deep [data-theme='light'] .p-select-option:hover,
+::ng-deep [data-theme='light'] .p-select-option.p-focus {
+  background: #e8f5e9 !important;
+  color: #2e7d32 !important;
+}
+
+::ng-deep [data-theme='light'] .p-select-option.p-select-option-selected {
+  background: #d5e8ca !important;
+  color: #1f4a23 !important;
+  font-weight: 600 !important;
 }
