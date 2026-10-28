@@ -59,11 +59,14 @@ export class PlantCompatibility implements OnInit, OnChanges {
     }
     if (
       (changes['scientificName'] && !changes['scientificName'].firstChange) ||
-      (changes['commonName'] && !changes['commonName'].firstChange)
+      (changes['commonName'] && !changes['commonName'].firstChange) ||
+      (changes['locationId'] && !changes['locationId'].firstChange)
     ) {
       const query = this.scientificName.trim() || this.commonName.trim();
       this.evaluatedSpecies.set(query);
-      this.loadCompatibility(query);
+      if (query && this.locationId) {
+        this.loadCompatibility(query);
+      }
     }
   }
 
@@ -78,6 +81,12 @@ export class PlantCompatibility implements OnInit, OnChanges {
     if (!query) {
       this.loading.set(false);
       this.areas.set([]);
+      return;
+    }
+    if (!this.locationId) {
+      this.loading.set(false);
+      this.areas.set([]);
+      this.error.set(true);
       return;
     }
 
