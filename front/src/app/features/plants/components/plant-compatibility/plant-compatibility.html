@@ -197,17 +197,14 @@
 
     <!-- Si no hay zonas en absoluto -->
     @if (areas().length === 0) {
-      <div class="empty-zones-notice">
-        <span class="material-symbols-outlined">yard</span>
-        <div>
-          <strong>No se encontraron registros de compatibilidad para esta especie</strong>
-          <p>
-            Podés continuar ubicándola en el espacio que prefieras, o ajustar el nombre botánico
-            arriba para consultar nuevamente.
-          </p>
-        </div>
-      </div>
-    }
+  <div class="empty-zones-notice">
+    <span class="material-symbols-outlined notice-icon" aria-hidden="true">yard</span>
+    <div class="empty-zones-content">
+      <strong>No se encontraron registros de compatibilidad para esta especie</strong>
+      <p>Podés continuar ubicándola en el espacio que prefieras, o ajustar el nombre botánico arriba para consultar nuevamente.</p>
+    </div>
+  </div>
+}
 
     <!-- Tarjeta informativa fija de zonas neutrales -->
     <aside class="neutral-info-card">

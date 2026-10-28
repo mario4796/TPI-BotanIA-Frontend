@@ -1,18 +1,36 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {Component,ElementRef,OnDestroy,computed,effect,inject,signal,untracked,} from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+
+/* Impresiones UI Optimus */
 import { InputGroup } from '@openng/optimus-ui/inputgroup';
 import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { StepperModule } from '@openng/optimus-ui/stepper';
+import { DatePickerModule } from '@openng/optimus-ui/datepicker';
+
 import { Subscription } from 'rxjs';
 import gsap from 'gsap';
+
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import { PlantCompatibility } from '../../components/plant-compatibility/plant-compatibility';
 import { ProvisionalSheet } from '../../components/provisional-sheet/provisional-sheet';
 import { PlantIdentificationResponse } from '../../models/plant-identification.model';
-import {CreatePlantRequest,CreateSeedRequest,ProvisionalPlantData,} from '../../models/plant.model';
+import {
+  CreatePlantRequest,
+  CreateSeedRequest,
+  ProvisionalPlantData,
+} from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
 import { PlantIdentificationService } from '../../services/plant-identification.service';
 import { PageTransitionService } from '../../../../utils/animations/page-transition.service';
@@ -33,6 +51,7 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
     InputGroup,
     InputGroupAddon,
     InputText,
+    DatePickerModule,
     AnalysisLoadingModal,
     ProvisionalSheet,
     PlantCompatibility,
@@ -48,7 +67,9 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
 export class CreatePlant implements OnDestroy {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly plantService = inject(PlantService);
-  private readonly plantIdentificationService = inject(PlantIdentificationService,);
+  private readonly plantIdentificationService = inject(
+    PlantIdentificationService,
+  );
   private readonly pageTransitionService = inject(PageTransitionService);
   private readonly locationContext = inject(LocationContextStore);
   private readonly locationAreaService = inject(LocationAreaService);
@@ -61,6 +82,7 @@ export class CreatePlant implements OnDestroy {
   readonly newAreaName = signal('');
   readonly savingArea = signal(false);
   readonly newAreaError = signal('');
+
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
   readonly revision = signal(false);
@@ -69,6 +91,7 @@ export class CreatePlant implements OnDestroy {
   readonly created = signal(false);
   readonly saving = signal(false);
   readonly saveError = signal(false);
+
   readonly provisionalPlant = signal<ProvisionalPlantData | null>(null);
   readonly provisionalLoading = signal(false);
   readonly provisionalError = signal(false);
@@ -80,6 +103,7 @@ export class CreatePlant implements OnDestroy {
   readonly analysisDurationSeconds = signal<number | null>(null);
   readonly analysisError = signal<string | null>(null);
   readonly analysisResult = signal<PlantIdentificationResponse | null>(null);
+
   readonly speciesConfirmed = signal(false);
   readonly identificationHint = signal('');
 
@@ -92,6 +116,7 @@ export class CreatePlant implements OnDestroy {
   private analysisStartedAt: number | null = null;
   private analysisTimer: ReturnType<typeof setInterval> | null = null;
   private analysisSubscription?: Subscription;
+
   private isStepAnimating = false;
   private activeStepTimeline?: gsap.core.Timeline;
 
@@ -100,7 +125,6 @@ export class CreatePlant implements OnDestroy {
   customName = '';
   room = '';
   location = 'Living / Luz indirecta';
-
   readonly light = signal('Luz indirecta');
   readonly cultivation = signal('Maceta');
   date = '';
@@ -156,9 +180,7 @@ export class CreatePlant implements OnDestroy {
   }
 
   areaDisplayName(name: string): string {
-    return name
-      .replace(/\s*[-–—]\s*(sinergia|conflicto|neutral)\s*$/i, '')
-      .trim();
+    return name.replace(/\s*[-–—]\s*(sinergia|conflicto|neutral)\s*$/i, '').trim();
   }
 
   openNewAreaModal(): void {
@@ -231,18 +253,25 @@ export class CreatePlant implements OnDestroy {
 
   selectCultivation(type: string): void {
     this.cultivation.set(type);
-    if ((type === 'Almácigo' || type === 'Tierra directa') &&
-      this.light() === 'Sombra') {
+
+    if (
+      (type === 'Almácigo' || type === 'Tierra directa') &&
+      this.light() === 'Sombra'
+    ) {
       this.light.set('Luz indirecta');
     }
-    if (type === 'Tierra directa' &&
-      this.light() === 'Luz indirecta') {
+
+    if (
+      type === 'Tierra directa' &&
+      this.light() === 'Luz indirecta'
+    ) {
       this.light.set('Sol parcial');
     }
   }
 
   readonly environmentIllustration = computed(() => {
     const cultivation = this.cultivation().toLowerCase();
+
     if (cultivation.includes('almácigo')) {
       return {
         img: '/plants/planta-almacigo.jpg',
@@ -250,6 +279,7 @@ export class CreatePlant implements OnDestroy {
         desc: 'Espacio protegido y cálido para la germinación inicial de semillas.',
       };
     }
+
     if (cultivation.includes('tierra')) {
       return {
         img: '/plants/planta-tierra-directa.jpg',
@@ -257,6 +287,7 @@ export class CreatePlant implements OnDestroy {
         desc: 'Suelo abierto a la intemperie para desarrollo libre de raíces.',
       };
     }
+
     if (cultivation.includes('jardinera')) {
       return {
         img: '/plants/planta-jardinera.jpg',
@@ -264,6 +295,7 @@ export class CreatePlant implements OnDestroy {
         desc: 'Contenedor alargado ideal para galerías, ventanas y balcones.',
       };
     }
+
     return {
       img: '/plants/planta-maceta.jpg',
       title: 'Planta en Maceta',
@@ -358,14 +390,16 @@ export class CreatePlant implements OnDestroy {
     this.goTo(step);
   }
 
-  /*** Al avanzar:* - El paso actual sale hacia la izquierda.* - El siguiente entra desde la derecha.** Al retroceder:* - El paso actual sale hacia la derecha.* - El anterior entra desde la izquierda.*/
   goTo(step: number): void {
     const currentStep = this.activeStep();
     if (step === currentStep || this.isStepAnimating) {
       return;
     }
 
-    const shell = this.elementRef.nativeElement.querySelector('.stepper-shell',) as HTMLElement | null;
+    const shell = this.elementRef.nativeElement.querySelector(
+      '.stepper-shell',
+    ) as HTMLElement | null;
+
     if (!shell) {
       this.activeStep.set(step);
       return;
@@ -373,7 +407,11 @@ export class CreatePlant implements OnDestroy {
 
     const getVisibleStep = (): HTMLElement | null => {
       const elements = shell.querySelectorAll('.step-content');
-      return ((Array.from(elements).find((element) => element.getClientRects().length > 0,) as HTMLElement | undefined) ?? null);
+      return (
+        (Array.from(elements).find(
+          (element) => element.getClientRects().length > 0,
+        ) as HTMLElement | undefined) ?? null
+      );
     };
 
     const currentContent = getVisibleStep();
@@ -393,8 +431,6 @@ export class CreatePlant implements OnDestroy {
     this.activeStepTimeline = gsap.timeline({
       onComplete: () => {
         this.activeStep.set(step);
-
-        // Sube suavemente al principio del stepper al cambiar de paso
         const stepperShellTop = shell.getBoundingClientRect().top + window.pageYOffset - 20;
         window.scrollTo({
           top: Math.max(0, stepperShellTop),
@@ -455,9 +491,11 @@ export class CreatePlant implements OnDestroy {
       this.provisionalError.set(false);
       return;
     }
+
     this.provisionalLoading.set(true);
     this.provisionalError.set(false);
     this.provisionalPlant.set(null);
+
     this.plantService.getProvisionalPlant(query).subscribe({
       next: (plant) => {
         if (!plant) {
@@ -490,6 +528,7 @@ export class CreatePlant implements OnDestroy {
     event.preventDefault();
     event.stopPropagation();
     this.isDragging.set(false);
+
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
       this.handleAiFile(files[0]);
@@ -507,10 +546,12 @@ export class CreatePlant implements OnDestroy {
     if (this.isAnalyzing()) {
       return;
     }
+
     if (this.analysisResult()) {
       this.commonName = '';
       this.scientificName = '';
     }
+
     this.analysisError.set(null);
     this.analysisResult.set(null);
     this.identificationHint.set('');
@@ -524,6 +565,7 @@ export class CreatePlant implements OnDestroy {
       this.analysisError.set('El formato debe ser JPG, PNG o WEBP.');
       return;
     }
+
     if (file.size > 12 * 1024 * 1024) {
       this.aiSelectedFile.set(null);
       this.aiPreviewUrl.set(null);
@@ -533,6 +575,7 @@ export class CreatePlant implements OnDestroy {
 
     this.aiSelectedFile.set(file);
     this.aiPhotoName = file.name;
+
     const reader = new FileReader();
     reader.onload = () => {
       this.aiPreviewUrl.set(reader.result as string);
@@ -571,11 +614,13 @@ export class CreatePlant implements OnDestroy {
       this.manualPreviewUrl.set(null);
       return;
     }
+
     if (file.size > 12 * 1024 * 1024) {
       this.manualSelectedFile.set(null);
       this.manualPreviewUrl.set(null);
       return;
     }
+
     this.manualSelectedFile.set(file);
     const reader = new FileReader();
     reader.onload = () => {
@@ -606,6 +651,7 @@ export class CreatePlant implements OnDestroy {
     if (!photo || this.isAnalyzing()) {
       return;
     }
+
     this.isAnalyzing.set(true);
     this.analysisIsRegenerating.set(detailed);
     this.analysisError.set(null);
@@ -614,10 +660,11 @@ export class CreatePlant implements OnDestroy {
 
     const analysisStartedAt = performance.now();
     this.analysisStartedAt = analysisStartedAt;
+
     this.analysisTimer = setInterval(() => {
       if (this.analysisStartedAt !== null) {
         this.analysisElapsedSeconds.set(
-          Math.floor((performance.now() - this.analysisStartedAt) / 1000,),
+          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
         );
       }
     }, 1000);
@@ -630,12 +677,14 @@ export class CreatePlant implements OnDestroy {
       next: (result) => {
         this.analysisSubscription = undefined;
         this.analysisDurationSeconds.set(
-          Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1),),
+          Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1)),
         );
         this.stopAnalysisTimer();
+
         const displayedResult = detailed
           ? this.mergePlantNetResult(this.analysisResult(), result)
           : result;
+
         this.analysisResult.set(displayedResult);
         this.speciesConfirmed.set(false);
         this.revision.set(true);
@@ -645,6 +694,7 @@ export class CreatePlant implements OnDestroy {
           displayedResult.fichaPlanta.nombreCientifico ?? '';
         this.identificationHint.set(displayedResult.planta ?? '');
         this.isAnalyzing.set(false);
+
         this.goTo(this.stepConfig().values.review);
       },
       error: (error: unknown) => {
@@ -666,6 +716,7 @@ export class CreatePlant implements OnDestroy {
     }
 
     const didNotIdentify = plantNet.planta?.toLocaleLowerCase() === 'indeterminada';
+
     return {
       ...plantNet,
       planta: didNotIdentify ? previous.planta : plantNet.planta,
@@ -698,7 +749,6 @@ export class CreatePlant implements OnDestroy {
     ) {
       this.speciesConfirmed.set(false);
     }
-
     this.analysisResult.set(result);
     this.commonName = result.planta ?? '';
     this.scientificName = result.fichaPlanta.nombreCientifico ?? '';
@@ -727,12 +777,15 @@ export class CreatePlant implements OnDestroy {
     this.identificationMethod.set('manual');
     this.revision.set(true);
     this.loadProvisionalPlant();
+
     if (this.location && !this.room) {
       this.room = this.location;
     }
+
     if (this.registerType() === 'plant') {
       this.revision.set(true);
     }
+
     this.goTo(
       this.registerType() === 'seed'
         ? this.stepConfig().values.env
@@ -743,9 +796,11 @@ export class CreatePlant implements OnDestroy {
   savePlant(): void {
     const environment = this.environment();
     const locationId = this.locationContext.activeLocationId();
+
     if (!environment || !locationId || this.saving()) {
       return;
     }
+
     this.saving.set(true);
     this.saveError.set(false);
 
@@ -766,6 +821,7 @@ export class CreatePlant implements OnDestroy {
         quantity: Math.max(1, Number(this.quantity) || 1),
         locationAreaId: this.locationAreas().find((area) => area.name === this.room)?.id,
       };
+
       this.plantService.createSeed(request).subscribe({
         next: (seed) => this.completeCreate(seed.id),
         error: () => this.failCreate(),
@@ -801,6 +857,7 @@ export class CreatePlant implements OnDestroy {
           ? this.analysisResult() ?? undefined
           : undefined,
     };
+
     this.plantService.createPlant(request).subscribe({
       next: (plant) => this.completeCreate(plant.id),
       error: () => this.failCreate(),
@@ -814,6 +871,7 @@ export class CreatePlant implements OnDestroy {
     this.activeStepTimeline?.kill();
     this.activeStepTimeline = undefined;
     this.isStepAnimating = false;
+
     this.activeStep.set(1);
     this.registerType.set(null);
     this.revision.set(false);
@@ -822,9 +880,11 @@ export class CreatePlant implements OnDestroy {
     this.created.set(false);
     this.saving.set(false);
     this.saveError.set(false);
+
     this.provisionalPlant.set(null);
     this.provisionalLoading.set(false);
     this.provisionalError.set(false);
+
     this.commonName = '';
     this.scientificName = '';
     this.customName = '';
@@ -836,11 +896,13 @@ export class CreatePlant implements OnDestroy {
     this.quantity = 1;
     this.notes = '';
     this.aiPhotoName = '';
+
     this.aiSelectedFile.set(null);
     this.aiPreviewUrl.set(null);
     this.manualSelectedFile.set(null);
     this.manualPreviewUrl.set(null);
     this.createdId.set(null);
+
     this.analysisResult.set(null);
     this.speciesConfirmed.set(false);
     this.identificationHint.set('');
@@ -903,6 +965,7 @@ export class CreatePlant implements OnDestroy {
     if (error instanceof HttpErrorResponse) {
       const detail = error.error?.detail;
       const title = error.error?.title;
+
       if (typeof detail === 'string') {
         return detail;
       }

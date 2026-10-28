@@ -69,7 +69,13 @@ h1 {
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(180deg, rgba(7, 15, 10, 0.03) 0%, rgba(7, 15, 10, 0.08) 42%, rgba(7, 15, 10, 0.68) 74%, rgba(7, 15, 10, 0.96) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(7, 15, 10, 0.03) 0%,
+    rgba(7, 15, 10, 0.08) 42%,
+    rgba(7, 15, 10, 0.68) 74%,
+    rgba(7, 15, 10, 0.96) 100%
+  );
 }
 
 .plant-option:hover img {
@@ -320,9 +326,17 @@ h1 {
   align-items: center;
   justify-content: center;
   padding: 34px 20px;
-  background: radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--lime) 12%, transparent), transparent 28%),
-              radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 27%),
-              #0b1510;
+  background: radial-gradient(
+      circle at 18% 20%,
+      color-mix(in srgb, var(--lime) 12%, transparent),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      color-mix(in srgb, var(--cyan) 10%, transparent),
+      transparent 27%
+    ),
+    #0b1510;
   border: 1.5px dashed #2d4232;
   border-radius: 16px;
   overflow: hidden;
@@ -377,7 +391,7 @@ h1 {
   width: 72px;
   height: 72px;
   border-radius: 20px;
-  margin: 0 auto 22px auto; /* Centrado perfecto y espacio de 22px con el título */
+  margin: 0 auto 22px auto;
   transition: transform 0.25s ease;
 }
 
@@ -575,13 +589,31 @@ h1 {
 
 .area-select {
   appearance: none;
-  padding-right: 42px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border-radius: 12px !important;
+  padding: 13px 42px 13px 15px;
+  background-color: #0b1510;
+  border: 1px solid var(--line);
+  color: #edf2e9;
+  cursor: pointer;
   background-image: linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
     linear-gradient(135deg, var(--text-soft) 50%, transparent 50%);
   background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
-  cursor: pointer;
+}
+
+/* Redondeado también para los p-inputgroup */
+:host ::ng-deep .env-input-group .p-inputgroupaddon:first-child {
+  border-top-left-radius: 12px !important;
+  border-bottom-left-radius: 12px !important;
+}
+
+:host ::ng-deep .env-input-group .p-inputtext,
+:host ::ng-deep .env-input-group .area-select {
+  border-top-right-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
 }
 
 .area-select:hover:not(:disabled) {
@@ -729,7 +761,6 @@ h1 {
     align-items: stretch;
     flex-direction: column-reverse;
   }
-
   .area-modal-actions .primary-action-btn,
   .area-modal-actions .text-button {
     width: 100%;
@@ -757,9 +788,17 @@ h1 {
   width: 100%;
   min-height: 92px;
   padding: 16px;
-  background: radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--lime) 12%, transparent), transparent 28%),
-              radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 27%),
-              #0b1510;
+  background: radial-gradient(
+      circle at 18% 20%,
+      color-mix(in srgb, var(--lime) 12%, transparent),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      color-mix(in srgb, var(--cyan) 10%, transparent),
+      transparent 27%
+    ),
+    #0b1510;
   border: 1.5px dashed #2d4232;
   border-radius: 14px;
   overflow: hidden;
@@ -1038,12 +1077,22 @@ h1 {
 .env-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(8, 16, 11, 0.95) 0%, rgba(8, 16, 11, 0.6) 40%, rgba(8, 16, 11, 0.2) 100%);
+  background: linear-gradient(
+    to top,
+    rgba(8, 16, 11, 0.95) 0%,
+    rgba(8, 16, 11, 0.6) 40%,
+    rgba(8, 16, 11, 0.2) 100%
+  );
   z-index: 1;
 }
 
 .env-card.selected .env-overlay {
-  background: linear-gradient(to top, rgba(16, 31, 20, 0.95) 0%, rgba(16, 31, 20, 0.7) 50%, rgba(16, 31, 20, 0.3) 100%);
+  background: linear-gradient(
+    to top,
+    rgba(16, 31, 20, 0.95) 0%,
+    rgba(16, 31, 20, 0.7) 50%,
+    rgba(16, 31, 20, 0.3) 100%
+  );
 }
 
 .env-content {
@@ -1179,7 +1228,12 @@ h1 {
 .env-preview-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(8, 16, 11, 0.95) 0%, rgba(8, 16, 11, 0.65) 50%, rgba(8, 16, 11, 0.3) 100%);
+  background: linear-gradient(
+    to top,
+    rgba(8, 16, 11, 0.95) 0%,
+    rgba(8, 16, 11, 0.65) 50%,
+    rgba(8, 16, 11, 0.3) 100%
+  );
   z-index: 1;
 }
 
@@ -1267,33 +1321,6 @@ h1 {
 :host ::ng-deep .env-input-group:focus-within .p-inputgroupaddon,
 :host ::ng-deep .env-input-group:focus-within .p-inputtext {
   border-color: var(--lime);
-}
-
-.modern-form-grid input[type='date']::-webkit-calendar-picker-indicator {
-  opacity: 0.9;
-  filter: none;
-  cursor: pointer;
-}
-
-
-.modern-form-grid input[type='date'] {
-  color-scheme: dark; 
-  accent-color: var(--lime); 
-  border-radius: 10px;
-}
-
-/* Modifica el ícono del calendario que aparece dentro del input */
-.modern-form-grid input[type='date']::-webkit-calendar-picker-indicator {
-  opacity: 0.8;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
-  transition: opacity 0.2s ease, background 0.2s ease;
-}
-
-.modern-form-grid input[type='date']::-webkit-calendar-picker-indicator:hover {
-  opacity: 1;
-  background: rgba(195, 236, 136, 0.15); /* Fondo sutil verde al pasar el mouse */
 }
 
 /* Navegación general entre pasos */
@@ -1398,16 +1425,144 @@ h1 {
   font-weight: 600;
 }
 
-:host-context([data-theme='light']) {
+/* ========================================================
+   INTEGRACIÓN DATEPICKER CON INPUTGROUP Y LIMPIEZA VISUAL
+   ======================================================== */
+:host ::ng-deep .optimus-datepicker-wrapper {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+}
 
-  /* --- 1. Stepper / Shell Principal --- */
+/* Limpieza absoluta de bordes, outlines y sombras internas */
+:host ::ng-deep .optimus-datepicker-wrapper,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input,
+:host ::ng-deep .optimus-datepicker-wrapper .p-inputtext,
+:host ::ng-deep .optimus-datepicker-wrapper input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Forzar color de texto e integración de fondo en Modo Claro */
+:host-context([data-theme='light']) ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input,
+:host-context([data-theme='light']) ::ng-deep .optimus-datepicker-wrapper .p-inputtext,
+:host-context([data-theme='light']) ::ng-deep .optimus-datepicker-wrapper input {
+  background: transparent !important;
+  color: #132219 !important;
+}
+
+/* Evitar bordes en estado de foco o selección activa */
+:host ::ng-deep .optimus-datepicker-wrapper input:focus,
+:host ::ng-deep .optimus-datepicker-wrapper input:focus-visible,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input:focus,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input:focus-visible {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Panel Flotante Popover (Modo Oscuro) */
+:host ::ng-deep .p-datepicker-panel,
+:host ::ng-deep .p-datepicker {
+  z-index: 9999 !important;
+  background-color: #0d1812 !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7) !important;
+  color: #edf2e9 !important;
+  padding: 12px !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar-container,
+:host ::ng-deep .p-datepicker-calendar {
+  background-color: inherit !important;
+}
+
+:host ::ng-deep .p-datepicker-header {
+  background: transparent !important;
+  color: #edf2e9 !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding-bottom: 8px !important;
+}
+
+:host ::ng-deep .p-datepicker-title button {
+  color: #edf2e9 !important;
+  font-weight: 600 !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td > span {
+  border-radius: 8px !important;
+  color: #edf2e9 !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td > span:hover {
+  background: var(--surface-soft) !important;
+  color: var(--lime) !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td.p-datepicker-today > span {
+  background: rgba(195, 236, 136, 0.15) !important;
+  color: var(--lime) !important;
+  font-weight: 700 !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td .p-datepicker-day-selected {
+  background: var(--lime) !important;
+  color: var(--accent-contrast) !important;
+  font-weight: 700 !important;
+}
+
+/* Panel Flotante Popover (Modo Claro) */
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-panel,
+:host-context([data-theme='light']) ::ng-deep .p-datepicker {
+  z-index: 9999 !important;
+  background-color: #ffffff !important;
+  border-color: #b7c9bd !important;
+  box-shadow: 0 12px 32px rgba(34, 72, 48, 0.22) !important;
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-header {
+  border-bottom-color: #e2e9e1 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-title button {
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td > span {
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td > span:hover {
+  background: #e8f5e9 !important;
+  color: #2e7d32 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td.p-datepicker-today > span {
+  background: #e5f3f5 !important;
+  color: #167487 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td .p-datepicker-day-selected {
+  background: #2e7d32 !important;
+  color: #ffffff !important;
+}
+
+/* ========================================================
+   MODO CLARO (LIGHT THEME GENERAL)
+   ======================================================== */
+:host-context([data-theme='light']) {
+  /* Stepper / Shell Principal */
   .stepper-shell {
     background: #ffffff !important;
     border: 1px solid #e2e9e1 !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
   }
 
-  /* Rediseño completo de la barra de pasos (p-stepper) */
   ::ng-deep .p-steplist {
     border-bottom: 1px solid #e2e9e1 !important;
     background: #fafcf9 !important;
@@ -1436,7 +1591,6 @@ h1 {
     color: #ffffff !important;
   }
 
-  /* Indicador del paso del encabezado (01, 02, etc.) */
   .step-heading > span {
     background: #e8f5e9 !important;
     color: #2e7d32 !important;
@@ -1447,7 +1601,7 @@ h1 {
     color: #132219 !important;
   }
 
-  /* --- 2. Tarjetas de Métodos (IA / Carga Manual) --- */
+  /* Tarjetas de Métodos */
   .method-card {
     background-color: #000 !important;
     border: 1px solid #e2e9e1 !important;
@@ -1466,7 +1620,7 @@ h1 {
     color: #627566 !important;
   }
 
-  /* --- 3. Dropzone (Área de foto con IA) --- */
+  /* Dropzone */
   .dropzone-area,
   .manual-photo-picker {
     background: #f8faf7 !important;
@@ -1496,7 +1650,7 @@ h1 {
     color: #2e7d32 !important;
   }
 
-  /* --- 4. Inputs y Sub-bloques del Formulario --- */
+  /* Inputs y Sub-bloques */
   .custom-input,
   ::ng-deep .env-input-group .p-inputtext {
     background-color: #f8faf7 !important;
@@ -1521,7 +1675,6 @@ h1 {
     color: #2e7d32 !important;
   }
 
-  /* Cajas informativas */
   .manual-info-box {
     background: #e5f3f5 !important;
     border: 1px dashed #5da9b4 !important;
@@ -1535,7 +1688,7 @@ h1 {
     color: #384c3e !important;
   }
 
-  /* --- 5. Píldoras y Opciones de Entorno --- */
+  /* Píldoras y Opciones */
   .pills-section {
     background: #f9f8ec !important;
     border: 1px solid #e2e9e1 !important;
@@ -1557,7 +1710,7 @@ h1 {
     color: #000000 !important;
   }
 
-  /* --- 6. Botones Principales --- */
+  /* Botones Principales */
   .primary-action-btn,
   .primary-button {
     background: #2e7d32 !important;
@@ -1585,10 +1738,11 @@ h1 {
     background: #f0f4ef !important;
   }
 
-  .review-layout .review-list{
+  .review-layout .review-list {
     background-color: #000;
   }
 }
+
 /* ========================================================
    RESPONSIVIDAD (MEDIA QUERIES)
    ======================================================== */
