@@ -1134,11 +1134,31 @@
 }
 
 :host-context([data-theme='light']) .daily-care-card {
-  background-color: #eef7ec;
-  border-color: #c9dfc5;
+  background-color: #DDE9DA;
+  border-color: #c2d8be;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item,
+:host-context([data-theme='light']) .daily-care-card .empty-cuidados {
+  background-color: #f9f8ec;
+  border-color: #e4dfc6;
 }
 
 :host-context([data-theme='light']) .calendar-card {
-  background-color: #f1eff8;
-  border-color: #d7d0e8;
+  background-color: #F2EEF9;
+  border-color: #dacfe8;
+}
+
+:host-context([data-theme='light']) .calendar-history-button {
+  border-color: #167487;
+  background-color: #167487;
+  color: #ffffff;
+}
+
+.progress-bar-bg.no-data {
+  background-color: #c9ced0;
+}
+
+.progress-bar-bg.no-data .progress-bar-fill {
+  width: 0 !important;
 }

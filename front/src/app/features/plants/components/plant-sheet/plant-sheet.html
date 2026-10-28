@@ -238,7 +238,7 @@
               >Óptimo recomendado: {{ this.plantaActual().humedad.rangoOptimo }}</span
             >
           </div>
-          <div class="progress-bar-bg">
+          <div class="progress-bar-bg" [class.no-data]="plantaActual().humedad.actual === null">
             <div
               class="progress-bar-fill bg-lime"
               [style]="{ width: (plantaActual().humedad.actual ?? 0) + '%' }"
@@ -358,7 +358,7 @@
         
 
         <a
-          class="btn-secondary w-full mt-auto text-lime"
+          class="btn-secondary calendar-history-button w-full mt-auto"
           [routerLink]="['/plantas', plantaActual().id, 'historial']"
         >
           <span class="material-symbols-outlined">history</span>

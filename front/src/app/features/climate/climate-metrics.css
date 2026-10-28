@@ -19,23 +19,30 @@
   background: var(--surface);
 }
 :host-context([data-theme='light']) .metric-grid .humidity-card {
-  --metric-color: #3b9a9d;
-  --metric-surface: #e0f1ee;
+  --metric-color: #167487;
+  --metric-surface: #E5F3F5;
+  border-color: #BADFE5;
 }
 :host-context([data-theme='light']) .metric-grid .wind-card {
-  --metric-color: #438899;
-  --metric-surface: #dceef0;
+  --metric-color: #2E7D32;
+  --metric-surface: #EBF3EC;
+  border-color: #CBE0CE;
 }
 :host-context([data-theme='light']) .metric-grid .rain-card {
-  --metric-color: #3b82a0;
-  --metric-surface: #dcecf4;
+  --metric-color: #6D28D9;
+  --metric-surface: #F2EEF9;
+  border-color: #DACFE8;
 }
 :host-context([data-theme='light']) .metric-grid .pressure-card {
-  --metric-color: #857145;
-  --metric-surface: #f0ead8;
+  --metric-color: #D97706;
+  --metric-surface: #FFF9ED;
+  border-color: #FCE7C2;
 }
 .metric-grid article {
-  background: linear-gradient(145deg, var(--surface), var(--metric-surface));
+  background: var(--surface);
+}
+:host-context([data-theme='light']) .metric-grid article {
+  background: var(--metric-surface);
 }
 .metric-grid article > span {
   color: var(--metric-color);
@@ -80,8 +87,8 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border-radius: 11px;
-  background: var(--metric-surface);
+  border-radius: 0;
+  background: transparent;
   color: var(--metric-color);
   font-size: 22px;
 }
@@ -163,7 +170,15 @@
 
 .pressure-scale {
   overflow: visible;
-  background: linear-gradient(90deg, var(--metric-color), var(--metric-surface), var(--metric-color));
+  background: var(--metric-surface);
+}
+
+.pressure-scale::after {
+  position: absolute;
+  inset: 0;
+  background: var(--metric-color);
+  opacity: 0.25;
+  content: '';
 }
 
 .pressure-scale i {

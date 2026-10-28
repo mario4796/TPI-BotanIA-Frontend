@@ -8,9 +8,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background:
-    radial-gradient(circle at 8% 0%, var(--surface-soft), transparent 42%),
-    linear-gradient(125deg, var(--surface), var(--accent-surface));
+  background: var(--surface);
 }
 
 :host-context([data-theme='light']) .weather-hero.weather-sunny {
@@ -43,9 +41,11 @@
 }
 
 .weather-hero {
-  background:
-    radial-gradient(circle at 8% 0%, var(--weather-surface), transparent 42%),
-    linear-gradient(125deg, var(--surface), color-mix(in srgb, var(--weather-surface) 70%, var(--surface)));
+  background: var(--surface);
+}
+
+:host-context([data-theme='light']) .weather-hero {
+  background: var(--weather-surface);
 }
 
 .weather-title {
@@ -58,8 +58,8 @@
   width: 58px;
   height: 58px;
   place-items: center;
-  border-radius: 17px;
-  background: var(--weather-surface);
+  border-radius: 0;
+  background: transparent;
   color: var(--weather-color);
   font-size: 35px;
 }
@@ -130,8 +130,8 @@
   width: 52px;
   height: 52px;
   place-items: center;
-  border-radius: 14px;
-  background: var(--weather-surface);
+  border-radius: 0;
+  background: transparent;
   color: var(--weather-color);
   font-size: 30px;
 }
@@ -197,7 +197,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--weather-color), var(--weather-color));
+  background: var(--weather-color);
   content: '';
   opacity: 0.75;
 }
