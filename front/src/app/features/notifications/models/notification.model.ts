@@ -6,6 +6,7 @@ export interface AppNotification {
   icon: string;
   targetId: string | null;
   sourceType: string;
+  sourceId: string;
   createdAt: string;
   isRead: boolean;
   route: string;

@@ -133,27 +133,39 @@
   <a routerLink="/plantas">Ver todas en Mis plantas →</a>
 </div>
 <section class="plants-grid">
-  @for (plant of plantsByPriority(); track plant.name) {
-    <article class="plant-card">
-      <div class="plant-top">
-        <img
-          class="plant-photo"
-          [src]="plant.image"
-          [alt]="plant.imageAlt"
-          width="900"
-          height="900"
-          loading="lazy"
-        />
-        <span class="status" [class]="plant.statusClass">{{ plant.status }}</span>
+  @if (!plantsLoading() && livePlants().length === 0) {
+    <article class="empty-plants">
+      <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+      <div>
+        <strong>Todavía no tenés plantas registradas</strong>
+        <p>Agregá tu primera planta para empezar a recibir cuidados y recomendaciones.</p>
       </div>
-      <h3>{{ plant.name }}</h3>
-      <div class="plant-info">
-        <span>TIPO</span><strong>{{ plant.kind }}</strong>
-      </div>
-      <div class="plant-action">
-        <span class="material-symbols-outlined" aria-hidden="true">schedule</span
-        ><span class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
-      </div>
+      <a routerLink="/plantas/crear">Agregar una planta <span aria-hidden="true">→</span></a>
     </article>
   }
+  @for (plant of plantsByPriority(); track plant.id) {
+  <article class="plant-card">
+    <div class="plant-top">
+      <img
+        class="plant-photo"
+        [src]="plant.image"
+        [alt]="plant.imageAlt"
+        width="900"
+        height="900"
+        loading="lazy"
+      />
+      <!-- Usamos una función para determinar la clase CSS según el status real -->
+      <span class="status" [class]="plant.statusClass">{{ plant.status }}</span>
+    </div>
+    <h3>{{ plant.name }}</h3>
+    <div class="plant-info">
+      <!-- Armamos el "kind" concatenando la categoría y la ubicación que vienen de la BD -->
+      <span>TIPO</span><strong>{{ plant.speciesCategory }} &middot; {{ plant.location }}</strong>
+    </div>
+    <div class="plant-action">
+      <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+      <span class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+    </div>
+  </article>
+}
 </section>

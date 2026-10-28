@@ -73,6 +73,12 @@
   color: var(--lime);
 }
 
+:host-context([data-theme='light']) .back-btn {
+  border-color: #167487;
+  background: #167487;
+  color: #ffffff;
+}
+
 .back-btn span {
   font-size: 15px;
 }
@@ -278,12 +284,21 @@ h1 {
   padding: 10px;
   border: none;
   border-radius: 10px;
-  background: var(--lime);
+  background: #2e7d32;
   color: #121f14;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+:host-context([data-theme='light']) .product-card-detail {
+  background: #dde9da;
+}
+
+:host-context([data-theme='light']) .add-cart-btn {
+  background: #2e7d32;
+  color: #ffffff;
 }
 
 .guarantee-footer {

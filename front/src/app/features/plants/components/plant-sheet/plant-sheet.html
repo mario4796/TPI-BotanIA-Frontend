@@ -205,7 +205,7 @@
       <!-- Métricas en 2 columnas -->
       <div class="metrics-grid">
         <!-- Métrica 1 -->
-        <div class="card metric-card">
+        <div class="card metric-card solar-metric">
           <div class="metric-header">
             <span class="metric-label">LUZ SOLAR REQUERIDA</span>
             <span class="material-symbols-outlined text-amber">wb_sunny</span>
@@ -223,7 +223,7 @@
         </div>
 
         <!-- Métrica 2 -->
-        <div class="card metric-card">
+        <div class="card metric-card humidity-metric">
           <div class="metric-header">
             <span class="metric-label">HUMEDAD ACTUAL</span>
             <span class="material-symbols-outlined text-lime">water_drop</span>
@@ -251,7 +251,7 @@
     <!-- COLUMNA DERECHA: Recomendaciones y Calendario -->
     <div class="right-col">
       <!-- Cuidados Diarios (Antes Recomendaciones Automatizadas) -->
-      <div class="card section-card">
+      <div class="card section-card daily-care-card">
         <div class="card-header">
           <h3>Cuidados diarios</h3>
           <span class="material-symbols-outlined text-lime">spa</span>
@@ -275,19 +275,21 @@
                 <p>{{ cuidado.body }}</p>
               </div>
               <!-- Botón para completar la acción -->
-             @if (cuidado.sourceType === 'task') {
-            @if (getTaskForNotification(cuidado.id); as tarea) {
+             @if (cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId); as tarea) {
+            @if (tarea.actionType === 'water' || tarea.actionType === 'diagnosis') {
               <button
-                class="btn-secondary"
+                class="btn-check"
                 type="button"
-                style="margin-top: 12px; width: 100%; border-color: var(--color-lime); color: var(--color-lime);"
-                [disabled]="taskPendingId() !== null"
+                [disabled]="taskPendingId() === tarea.id"
                 (click)="completeTask(tarea)"
+                [attr.aria-label]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
+                [attr.title]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
               >
-                {{ taskPendingId() === tarea.id ? 'Guardando...' : tarea.actionType === 'water' ? 'Registrar riego' : 'Completar' }}
+                <span class="material-symbols-outlined">
+                  {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
+                </span>
               </button>
             } @else {
-              <!-- Fallback si la tarea ya no existe en el calendario -->
               <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Descartar aviso">
                 <span class="material-symbols-outlined">check_circle</span>
               </button>
@@ -312,7 +314,7 @@
       </div>
 
       <!-- Calendario de Cuidado Semanal -->
-      <div class="card section-card">
+      <div class="card section-card calendar-card">
         <div class="card-header">
           <h3>Calendario de Cuidado Semanal</h3>
           <span class="material-symbols-outlined text-muted">calendar_month</span>
@@ -337,7 +339,7 @@
                 </span>
 
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
-                  {{ tarea.tarea }}
+                  {{ calendarTaskLabel(tarea) }}
                 </span>
                 @if (tarea.status === 'pending') {
               <span class="calendar-task-status text-amber" style="font-size: 0.85rem;">Pendiente</span>

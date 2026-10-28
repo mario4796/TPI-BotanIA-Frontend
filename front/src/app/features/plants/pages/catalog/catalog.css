@@ -16,7 +16,7 @@
 }
 
 :host-context([data-theme='light']) .page-header .eyebrow {
-  color: #008e98;
+  color: #356d3f;
 }
 
 .page-header h1 {
@@ -152,12 +152,16 @@
 }
 
 :host-context([data-theme='light']) .new-plant-button {
-  background: #008E98;
+  background: #2e7d32;
   color: #ffffff;
 }
 
 .new-plant-button:hover {
   opacity: 0.92;
+}
+
+:host-context([data-theme='light']) .new-plant-button:hover {
+  background: #285a33;
 }
 
 .new-plant-button .material-symbols-outlined {
@@ -201,15 +205,13 @@
   border-color: var(--line-strong);
 }
 
-/* Paso 2: Color de la tarjeta en modo claro: Verde fresco y agradable */
 :host-context([data-theme='light']) .plant-card {
-  background-color: #4e8b3f;
-  border-color: #3d7030;
-  box-shadow: 0 4px 18px rgba(11, 58, 46, 0.12);
+  background-color: #DDE9DA;
+  border-color: #d3e1cf;
 }
 
 :host-context([data-theme='light']) .plant-card:hover {
-  border-color: #a9c7aa;
+  border-color: #9dbb98;
 }
 
 .plant-photo {
@@ -314,16 +316,28 @@
   color: #0B3A2E;
 }
 
+:host-context([data-theme='light']) .plant-status.healthy {
+  background: #dcefdc;
+  border-color: #9bc89e;
+  color: #256334;
+}
+
 :host-context([data-theme='light']) .plant-status.attention {
-  background: #fef3c7;
-  border-color: #fde68a;
-  color: #92400e;
+  background: #fff1c9;
+  border-color: #e8c66b;
+  color: #805500;
+}
+
+:host-context([data-theme='light']) .plant-status.worsening {
+  background: #fff1c9;
+  border-color: #e8c66b;
+  color: #805500;
 }
 
 :host-context([data-theme='light']) .plant-status.critical {
-  background: #fee2e2;
-  border-color: #fca5a5;
-  color: #991b1b;
+  background: #ffebe8;
+  border-color: #e3a19a;
+  color: #a12e28;
 }
 
 /* Cuerpo de la tarjeta debajo de la foto */
@@ -332,15 +346,13 @@
   flex: 1;
   min-width: 0;
   flex-direction: column;
-  padding: 16px;
-  gap: 11px;
+  padding: 15px;
+  gap: 9px;
 }
 
 .plant-title-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  align-items: flex-start;
 }
 
 .plant-title-row h2 {
@@ -350,7 +362,7 @@
   font-size: 19px;
   line-height: 1.25;
   font-weight: 600;
-  text-align: center;
+  text-align: left;
 }
 
 :host-context([data-theme='light']) .plant-title-row h2 {
@@ -358,57 +370,26 @@
 }
 
 .plant-location {
-  margin: -7px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin: -4px 0 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.4;
+}
+
+.plant-location svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  fill: currentColor;
 }
 
 :host-context([data-theme='light']) .plant-location {
-  color: #5d6d61;
-  font-weight: 450;
-}
-
-.climate-impact {
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-  gap: 7px;
-  margin: 0;
-  padding: 7px 9px;
-  border-radius: 8px;
-  color: var(--muted);
-  background: transparent;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.climate-impact .material-symbols-outlined {
-  flex: 0 0 auto;
-  font-size: 17px;
-}
-
-.climate-impact.attention {
-  color: var(--amber);
-}
-
-.climate-impact.critical {
-  color: var(--danger);
-}
-
-:host-context([data-theme='light']) .climate-impact {
-  color: #526457;
-  background: #f0f5ef;
-}
-
-:host-context([data-theme='light']) .climate-impact.attention {
-  color: #775a1b;
-  background: #faf4e5;
-}
-
-:host-context([data-theme='light']) .climate-impact.critical {
-  color: #8e3d31;
-  background: #fbefec;
+  color: #49624d;
+  font-weight: 500;
 }
 
 .plant-readings {
@@ -416,13 +397,13 @@
   grid-template-columns: 1fr 1fr;
   align-items: start;
   gap: 14px;
-  margin-top: auto;
+  margin-top: 2px;
   padding: 12px 0 0;
   border-top: 1px solid var(--line);
 }
 
 :host-context([data-theme='light']) .plant-readings {
-  border-top-color: #e5ebe5;
+  border-top-color: #d4e0d1;
 }
 
 .plant-readings > .next-watering {
@@ -437,7 +418,7 @@
 }
 
 :host-context([data-theme='light']) .plant-readings span {
-  color: #66776a;
+  color: #526954;
   font-weight: 500;
 }
 
@@ -451,7 +432,7 @@
 }
 
 :host-context([data-theme='light']) .plant-readings strong {
-  color: #1d4230;
+  color: #203d2a;
   font-weight: 600;
 }
 
@@ -463,7 +444,7 @@
 }
 
 :host-context([data-theme='light']) .plant-readings > .next-watering strong {
-  color: #173c2b;
+  color: #203d2a;
 }
 
 .plant-readings strong.no-reading {
@@ -473,7 +454,7 @@
 }
 
 :host-context([data-theme='light']) .plant-readings strong.no-reading {
-  color: #718074;
+  color: #526954;
 }
 
 /* Paso 2: Botón Ver detalles en cyan / turquesa #008E98 */
@@ -511,13 +492,13 @@
 }
 
 :host-context([data-theme='light']) .details-action {
-  background-color: #008E98;
+  background-color: #2e7d32;
   color: #ffffff;
   border: none;
 }
 
 :host-context([data-theme='light']) .details-action:hover {
-  background-color: #007780;
+  background-color: #285a33;
 }
 
 .catalog-action-error {

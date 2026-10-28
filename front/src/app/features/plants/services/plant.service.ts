@@ -4,6 +4,7 @@ import {
   CreatePlantTaskRequest,
   PlantTaskDto,
   RecordWateringRequest,
+  PlantSummaryDto,
   WateringResultDto,
 } from '../models/plant.dto';
 import {
@@ -30,6 +31,10 @@ export class PlantService {
 
   getPlants(locationId?: string): Observable<PlantCatalogItem[]> {
     return this.api.getPlants(locationId);
+  }
+
+  getPlantSummaries(): Observable<PlantSummaryDto[]> {
+    return this.api.getPlantSummaries();
   }
 
   deletePlant(id: string): Observable<void> {

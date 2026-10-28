@@ -382,7 +382,7 @@
 }
 .success-card .seed-info-box {
   width: 100%;
-  margin: 20px 0 0;
+  margin: 20px 0 28px;
   text-align: left;
 }
 .success-actions {
@@ -390,6 +390,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  margin-top: 4px;
 }
 /* ========================================================
    PREVISUALIZACIÓN DE IA PROFESIONAL Y AMPLIA
