@@ -1,11 +1,23 @@
 <div class="ficha-botanica-container">
   <!-- Encabezado de la página -->
   <div class="page-header">
-    <h1 class="page-title">Ficha Botánica Inteligente (IA)</h1>
-    <p class="page-subtitle">
-      Diagnóstico fitosanitario avanzado y plan de cultivo personalizado generado por nuestro
-      guardián botánico.
-    </p>
+    <div class="page-header-row">
+      <div class="page-header-text">
+        <h1 class="page-title">Ficha Botánica Inteligente (IA)</h1>
+        <p class="page-subtitle">
+          Diagnóstico fitosanitario avanzado y plan de cultivo personalizado generado por nuestro
+          guardián botánico.
+        </p>
+      </div>
+      <button class="btn-secondary btn-archive-plant" type="button"
+        [disabled]="archiving()" (click)="archiveRequested.emit()">
+        <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+        {{ archiving() ? 'Archivando...' : 'Archivar planta' }}
+      </button>
+    </div>
+    @if (archiveError()) {
+      <p class="comparison-error" role="alert">No se pudo archivar la planta. Intentá de nuevo.</p>
+    }
   </div>
 
   <!-- Grilla principal (7 columnas izq / 5 columnas der) -->

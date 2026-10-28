@@ -72,6 +72,10 @@ export class PlantApiService {
     return this.http.delete<void>(`${this.baseUrl}/${encodeURIComponent(id)}`);
   }
 
+  archivePlant(id: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/archive`, null);
+  }
+
   getSheetById(id: string): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
     return this.http
       .get<PlantOrSeedSheetDto>(`${this.baseUrl}/${encodeURIComponent(id)}`)

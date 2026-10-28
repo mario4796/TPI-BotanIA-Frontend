@@ -36,6 +36,10 @@ export class PlantService {
     return this.api.deletePlant(id);
   }
 
+  archivePlant(id: string): Observable<void> {
+    return this.api.archivePlant(id);
+  }
+
   getSheetById(id: string): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
     return this.api.getSheetById(id);
   }

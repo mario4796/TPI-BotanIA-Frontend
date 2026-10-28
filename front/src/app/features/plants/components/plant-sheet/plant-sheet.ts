@@ -30,7 +30,10 @@ export type { PlantSheetData };
 export class PlantSheet implements OnDestroy, OnInit {
   private readonly plantApi = inject(PlantApiService);
   readonly plantaActual = input.required<PlantSheetData>();
+  readonly archiving = input(false);
+  readonly archiveError = input(false);
   readonly tasksChanged = output<void>();
+  readonly archiveRequested = output<void>();
 
   readonly diagnosis = signal<PlantComparisonDiagnosis | null>(null);
   readonly diagnosisLoading = signal(false);
