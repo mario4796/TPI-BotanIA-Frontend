@@ -1194,3 +1194,33 @@
   .result-actions {align-items: stretch;flex-direction: column;}
   .result-actions .primary-action-btn {width: 100%;}
 }
+
+:host-context([data-theme='light']) {
+  --surface: #dde9da;
+}
+
+:host-context([data-theme='light']) .diagnosis-card,
+:host-context([data-theme='light']) .mode-panel {
+  border-color: #b7c9bd;
+  background: #dde9da;
+}
+
+:host-context([data-theme='light']) .file-details,
+:host-context([data-theme='light']) .change-photo-btn,
+:host-context([data-theme='light']) .camera-stream-container,
+:host-context([data-theme='light']) .inspiration-card,
+:host-context([data-theme='light']) .result-card {
+  background: #ffffff;
+}
+
+:host-context([data-theme='light']) .dropzone-area,
+:host-context([data-theme='light']) .garden-callout {
+  background: #f4f8f3;
+}
+
+:host-context([data-theme='light']) .dropzone-area,
+:host-context([data-theme='light']) input,
+:host-context([data-theme='light']) textarea,
+:host-context([data-theme='light']) select {
+  border-color: #9ebcc2;
+}

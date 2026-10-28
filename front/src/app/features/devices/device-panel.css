@@ -1,3 +1,33 @@
+/* =========================================
+   1. CLASES BASE HEREDADAS
+   ========================================= */
+:host-context([data-theme='light']) {
+  --page-bg: #f4f7f2;
+  --surface: #ffffff;
+  --surface-soft: #eaf0e9;
+  --surface-strong: #e6ede5;
+  --line: #ccd7cd;
+  --line-strong: #9caf9d;
+  --text: #17231b;
+  --text-soft: #3d5042;
+  --muted: #5d6d61;
+  --lime: #426b2d;
+  --accent-text: #365d25;
+  --accent-surface: #dcebd3;
+  --accent-contrast: #ffffff;
+  --cyan: #167487;
+  --amber: #8a6418;
+  --positive: #275f32;
+  --positive-surface: #dcefdc;
+  --danger: #963d2d;
+  --danger-surface: #ffe1db;
+  --focus-ring: #365d25;
+}
+
+:host-context([data-theme='light']) .eyebrow {
+  color: #008e98 !important;
+}
+
 .page-header {
   margin: 12px 0 27px;
 }
@@ -34,6 +64,14 @@ h1 {
   align-items: flex-end;
   gap: 24px;
 }
+
+.device-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: -8px 0 20px;
+}
 .primary-button {
   display: inline-flex;
   align-items: center;
@@ -47,6 +85,27 @@ h1 {
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.add-device-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #2e7d32;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(46, 125, 50, 0.2);
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.add-device-button:hover {
+  background: #256b2a;
+  box-shadow: 0 7px 18px rgba(46, 125, 50, 0.25);
+  transform: translateY(-1px);
+}
+
+.add-device-button:focus-visible {
+  outline: 2px solid #2e7d32;
+  outline-offset: 3px;
 }
 .garden-overview {
   display: flex;
@@ -534,6 +593,7 @@ h1 {
 }
 @media (max-width: 768px) {
   .page-header--actions,
+  .device-header-actions,
   .device-tools {
     align-items: stretch;
     flex-direction: column;
@@ -643,13 +703,30 @@ h1 {
   }
 }
 .refresh-button {
-  margin-left: auto;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #167487;
+  border-radius: 10px;
+  background: #167487;
+  color: #ffffff;
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.refresh-button:hover {
+  background: #0f687a;
+  box-shadow: 0 6px 16px rgba(22, 116, 135, 0.2);
+  transform: translateY(-1px);
+}
+
+.refresh-button:focus-visible {
+  outline: 2px solid #167487;
+  outline-offset: 3px;
 }
 .api-error {
   color: var(--danger);

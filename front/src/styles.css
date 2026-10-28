@@ -17,7 +17,7 @@
   --accent-surface: #213321;
   --accent-contrast: #192617;
   --cyan: #47c7da;
-  --amber: #e8bd57;
+  --amber: #8a6418;
   --positive: #aee28e;
   --positive-surface: #1f3b27;
   --danger: #efaa8f;
@@ -35,17 +35,17 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --page-bg: #f4f7f2;
-  --surface: #ffffff;
+  --page-bg: #ffffff;
+  --surface: #dde9da;
   --surface-soft: #eaf0e9;
-  --surface-strong: #e6ede5;
+ --surface-strong: #e5ece3;
   --line: #ccd7cd;
   --line-strong: #9caf9d;
   --text: #17231b;
   --text-soft: #3d5042;
   --muted: #5d6d61;
   --lime: #426b2d;
-  --accent-text: #365d25;
+  --accent-text: #2e7d32;
   --accent-surface: #dcebd3;
   --accent-contrast: #ffffff;
   --cyan: #167487;
@@ -54,7 +54,49 @@
   --positive-surface: #dcefdc;
   --danger: #963d2d;
   --danger-surface: #ffe1db;
-  --focus-ring: #365d25;
+  --focus-ring: #356d3f;
+}
+
+:root[data-theme='light'] .secondary-button:not(app-device-panel .secondary-button):not(app-landing .secondary-button),
+:root[data-theme='light'] .secondary-btn:not(app-device-panel .secondary-btn):not(app-landing .secondary-btn),
+:root[data-theme='light'] .recreational-button:not(app-device-panel .recreational-button):not(app-landing .recreational-button) {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .page-header .eyebrow,
+:root[data-theme='light'] .profile-header .eyebrow {
+  color: #008e98 !important;
+  font-size: 13px !important;
+  letter-spacing: 1.35px !important;
+}
+
+:root[data-theme='light'] .page-header h1,
+:root[data-theme='light'] .profile-header h1 {
+  color: #0b3a2e !important;
+}
+
+:root[data-theme='light']
+  :is(
+    app-recreational-diagnosis,
+    app-create-plant,
+    app-emergency-plan,
+    app-photo-reevaluation,
+    app-seed-sheet,
+    app-seedling-sheet
+  )
+  :is(.primary-action-btn, .primary-button, .btn-primary, .btn-primary-action, .plan-cta) {
+  background: #2e7d32 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme='light']
+  :is(app-recreational-diagnosis, app-create-plant)
+  :is(.secondary-button, .secondary-btn) {
+  border-color: #167487 !important;
+  background: #167487 !important;
+  color: #ffffff !important;
 }
 
 * {
@@ -117,7 +159,7 @@ html.theme-changing *::after {
 }
 
 :root[data-theme='light'] .eyebrow {
-  color: #008E98 !important;
+  color: #356d3f !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

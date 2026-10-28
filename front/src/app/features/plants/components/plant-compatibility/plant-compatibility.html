@@ -1,0 +1,278 @@
+<div class="step-content">
+  <div class="step-heading">
+    <span>0{{ stepNumber }}</span>
+    <div>
+      <h2>Compatibilidad en tus zonas</h2>
+      <p>
+        Evaluamos la convivencia con las plantas que ya tenés en cada ambiente para ayudarte a
+        elegir el mejor lugar para tu nueva especie.
+      </p>
+    </div>
+  </div>
+
+  <!-- Resumen de selección actual con posibilidad de editar la especie evaluada -->
+  <div class="current-selection-bar">
+    <div class="selection-info-group">
+      <div class="selection-info">
+        <span class="material-symbols-outlined species-icon" aria-hidden="true">psychiatry</span>
+        <div>
+          <small>ESPECIE A EVALUAR</small>
+          <strong>{{ evaluatedSpecies() || 'Sin especie definida' }}</strong>
+        </div>
+      </div>
+
+      <div class="selection-info">
+        <span class="material-symbols-outlined room-icon" aria-hidden="true">location_on</span>
+        <div>
+          <small>UBICACIÓN SELECCIONADA</small>
+          <strong>{{ currentRoom() || 'Sin ubicación definida' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="edit-species-btn"
+      (click)="toggleEditSpecies()"
+      title="Cambiar o escribir nombre de la especie"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ isEditingSpecies() ? 'close' : 'edit' }}
+      </span>
+      <span>{{ isEditingSpecies() ? 'Cerrar' : 'Ajustar especie' }}</span>
+    </button>
+  </div>
+
+  <!-- Formulario rápido para reevaluar especie si hace falta -->
+  @if (isEditingSpecies() || !evaluatedSpecies()) {
+    <div class="species-input-panel">
+      <label for="speciesSearchInput">Escribí el nombre botánico o común:</label>
+      <div class="species-input-row">
+        <input
+          id="speciesSearchInput"
+          type="text"
+          class="custom-species-input"
+          placeholder="Ej: Solanum lycopersicum"
+          [value]="evaluatedSpecies()"
+          (keydown.enter)="loadCompatibility(specInput.value)"
+          #specInput
+        />
+        <button
+          type="button"
+          class="eval-btn"
+          [disabled]="!specInput.value.trim()"
+          (click)="loadCompatibility(specInput.value)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          Consultar
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="compat-loading-state">
+      <span class="material-symbols-outlined loading-spinner" aria-hidden="true"
+        >progress_activity</span
+      >
+      <p>Analizando compatibilidad vegetal en tus zonas...</p>
+      <small>Consultando sinergias y posibles conflictos en tu hogar</small>
+    </div>
+  } @else if (error()) {
+    <div class="compat-error-state">
+      <span class="material-symbols-outlined error-icon" aria-hidden="true">error</span>
+      <div>
+        <strong>No pudimos evaluar la compatibilidad en este momento</strong>
+        <p>Podés reintentar el análisis o continuar con la zona que elegiste previamente.</p>
+      </div>
+      <button type="button" class="retry-btn" (click)="loadCompatibility()">Reintentar</button>
+    </div>
+  } @else {
+    <!-- Lista de zonas analizadas -->
+    <div class="compat-zones-grid">
+      @for (area of areas(); track area.locationId || area.locationName) {
+        <article
+          class="zone-card"
+          [class.selected]="isSelected(area.locationName)"
+          [class.has-synergy]="hasSynergy(area) && !hasIncompatibility(area)"
+          [class.has-conflict]="hasIncompatibility(area)"
+          [class.is-neutral]="isNeutral(area)"
+          (click)="selectArea(area.locationName)"
+        >
+          <header class="zone-card-header">
+            <div class="zone-title-wrap">
+              <span class="material-symbols-outlined zone-icon" aria-hidden="true">
+                @if (hasIncompatibility(area)) {
+                  warning
+                } @else if (hasSynergy(area)) {
+                  eco
+                } @else {
+                  home_pin
+                }
+              </span>
+              <div>
+                <h3>{{ areaDisplayName(area.locationName) }}</h3>
+                <span class="zone-plants-count">
+                  @if (area.details.length === 0) {
+                    Zona neutral · Sin interferencias
+                  } @else {
+                    {{ area.details.length }} {{ area.details.length === 1 ? 'relación detectada' : 'relaciones detectadas' }}
+                  }
+                </span>
+              </div>
+            </div>
+
+            <!-- Badges de estado accesibles -->
+            <div class="zone-badge-wrap">
+              @if (hasIncompatibility(area)) {
+                <span class="compat-badge badge-conflict">
+                  <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                  Incompatible
+                </span>
+              } @else if (hasSynergy(area)) {
+                <span class="compat-badge badge-synergy">
+                  <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                  Sinergia positiva
+                </span>
+              } @else {
+                <span class="compat-badge badge-neutral">
+                  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                  Neutral
+                </span>
+              }
+            </div>
+          </header>
+
+          <!-- Detalles de plantas compañeras o conflictos -->
+          @if (area.details.length > 0) {
+            <ul class="zone-details-list">
+              @for (detail of area.details; track detail.companionPlantName) {
+                <li
+                  class="zone-detail-item"
+                  [class.detail-synergy]="isSynergy(detail.relationshipType)"
+                  [class.detail-conflict]="isIncompatible(detail.relationshipType)"
+                >
+                  <div class="detail-header">
+                    <span class="material-symbols-outlined detail-icon" aria-hidden="true">
+                      {{ isSynergy(detail.relationshipType) ? 'spa' : 'dangerous' }}
+                    </span>
+                    <strong>{{ detail.companionPlantName }}</strong>
+                    <span class="detail-type-pill">
+                      {{ isSynergy(detail.relationshipType) ? 'Planta compañera' : 'Conflicto' }}
+                    </span>
+                  </div>
+                  <p class="detail-reason">{{ detail.reason }}</p>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="zone-neutral-body">
+              <span class="material-symbols-outlined" aria-hidden="true">sentiment_satisfied</span>
+              <p>
+                No se detectaron especies con conflicto ni sinergia en este espacio. Convivencia
+                segura y estable.
+              </p>
+            </div>
+          }
+
+          <footer class="zone-card-footer">
+            @if (isSelected(area.locationName)) {
+              <span class="selected-indicator">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                Zona elegida para esta planta
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="select-zone-btn"
+                (click)="selectArea(area.locationName); $event.stopPropagation()"
+              >
+                Elegir esta zona
+              </button>
+            }
+          </footer>
+        </article>
+      }
+    </div>
+
+    <!-- Si no hay zonas en absoluto -->
+    @if (areas().length === 0) {
+  <div class="empty-zones-notice">
+    <span class="material-symbols-outlined notice-icon" aria-hidden="true">yard</span>
+    <div class="empty-zones-content">
+      <strong>No se encontraron registros de compatibilidad para esta especie</strong>
+      <p>Podés continuar ubicándola en el espacio que prefieras, o ajustar el nombre botánico arriba para consultar nuevamente.</p>
+    </div>
+  </div>
+}
+
+    <!-- Tarjeta informativa fija de zonas neutrales -->
+    <aside class="neutral-info-card">
+      <span class="material-symbols-outlined info-icon" aria-hidden="true">info</span>
+      <div class="info-content">
+        <strong>¿Cómo interpretar la compatibilidad?</strong>
+        <p>
+          Las zonas con <em>Sinergia positiva</em> potencian el crecimiento y control biológico de plagas.
+          Las zonas marcadas como <em>Neutrales</em> no presentan interferencias y son completamente aptas.
+          Te recomendamos evitar las zonas con <em>Incompatibilidades</em> directas para evitar competencia
+          de nutrientes o inhibición alelopática.
+        </p>
+      </div>
+    </aside>
+  }
+</div>
+
+<!-- Acciones del paso -->
+<div class="step-actions">
+  <button class="text-button" type="button" (click)="onAtras()">Atrás</button>
+  <button
+    class="primary-action-btn"
+    type="button"
+    [disabled]="loading() || !currentRoom()"
+    (click)="onContinuar()"
+  >
+    <span>Continuar a confirmación</span>
+    <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
+  </button>
+</div>
+
+<!-- Modal de confirmación si selecciona zona incompatible -->
+@if (showIncompatibleModal()) {
+  <div class="modal-backdrop" (click)="closeModal()"></div>
+  <dialog class="incompatible-dialog" open aria-modal="true" role="alertdialog">
+    <div class="dialog-icon-wrap">
+      <span class="material-symbols-outlined dialog-warning-icon" aria-hidden="true">warning</span>
+    </div>
+
+    <h3>Advertencia de compatibilidad</h3>
+    <p class="dialog-intro">
+      En <strong>{{ currentRoom() }}</strong> tenés plantas que pueden perjudicar el desarrollo de tu
+      nueva especie:
+    </p>
+
+    <ul class="dialog-conflicts-list">
+      @for (conflict of conflictingDetails(); track conflict.companionPlantName) {
+        <li>
+          <strong>{{ conflict.companionPlantName }}</strong>: {{ conflict.reason }}
+        </li>
+      }
+    </ul>
+
+    <p class="dialog-question">
+      ¿Querés ubicarla acá de todas formas o preferís seleccionar otra zona recomendada?
+    </p>
+
+    <div class="dialog-actions">
+      <button type="button" class="dialog-btn-cancel" (click)="closeModal()">
+        Elegir otra zona
+      </button>
+      <button
+        type="button"
+        class="dialog-btn-confirm"
+        (click)="confirmIncompatibleAndContinue()"
+      >
+        Continuar de todos modos
+      </button>
+    </div>
+  </dialog>
+}

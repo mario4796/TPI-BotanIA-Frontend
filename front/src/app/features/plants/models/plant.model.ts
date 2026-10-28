@@ -38,6 +38,7 @@ export interface Plant {
   ownerUserId: string;
   speciesId?: string;
   locationId?: string;
+  locationAreaId?: string;
   locationName?: string;
   name: string;
   lifecycleStage: LifecycleStage;
@@ -59,6 +60,7 @@ export type CreatePlantRequest = Omit<
   scientificName: string;
   category?: string;
   locationName: string;
+  locationAreaId?: string;
   imageUrl?: string;
   imageFile?: File;
   identificationResult?: PlantIdentificationResponse;
@@ -70,6 +72,7 @@ export interface CreateSeedRequest {
   commonName: string;
   scientificName: string;
   locationId: string;
+  locationAreaId?: string;
   locationName: string;
   environment?: PlantEnvironment;
   potType?: string;

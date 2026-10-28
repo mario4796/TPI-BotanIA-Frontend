@@ -14,6 +14,22 @@ export interface PlantCatalogItemDto {
   lifecycleStage: LifecycleStage;
 }
 
+export interface PlantSummaryDto {
+  id: string;
+  name: string;
+  speciesCommonName: string | null;
+  speciesScientificName: string | null;
+  speciesCategory: string | null;
+  locationName: string | null;
+  lifecycleStage: LifecycleStage;
+  environment: string | null;
+  potType: string | null;
+  potVolumeLiters: number | null;
+  photoStorageKey: string | null;
+  acquiredAt: string | null;
+  createdAt: string;
+}
+
 export interface PlantSheetDto {
   id: string;
   nombre: string;

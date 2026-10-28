@@ -332,6 +332,20 @@ export class Climate implements OnInit {
     return 'cloud';
   }
 
+  weatherTone(
+    conditionCode: number,
+    providerIcon: string,
+    windSpeedKmh: number,
+  ): 'sunny' | 'cloudy' | 'windy' | 'rainy' | 'stormy' | 'snowy' | 'foggy' {
+    if (conditionCode >= 200 && conditionCode < 300) return 'stormy';
+    if (conditionCode >= 300 && conditionCode < 600) return 'rainy';
+    if (conditionCode >= 600 && conditionCode < 700) return 'snowy';
+    if (conditionCode >= 700 && conditionCode < 800) return 'foggy';
+    if (windSpeedKmh >= 35) return 'windy';
+    if (conditionCode === 800) return providerIcon.endsWith('n') ? 'cloudy' : 'sunny';
+    return conditionCode < 803 ? 'cloudy' : 'cloudy';
+  }
+
   plantImage(name: string): string {
     const images: Record<string, string> = {
       albahaca: '/plants/Albahaca%20Dulce.jpg',

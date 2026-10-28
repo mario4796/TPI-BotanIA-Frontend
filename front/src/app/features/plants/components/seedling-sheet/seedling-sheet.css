@@ -76,15 +76,7 @@
 }
 
 .image-container::after {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 30%;
-  background: linear-gradient(to top, var(--surface), transparent);
-  content: '';
-  pointer-events: none;
+  content: none;
 }
 
 .acclimation-badge,
@@ -554,6 +546,11 @@
   background-color: var(--positive-surface);
 }
 
+.btn-check:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .empty-cuidados {
   display: flex;
   align-items: center;
@@ -626,13 +623,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.9rem 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
   gap: 1.25rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .cal-row:hover {
-  background-color: var(--surface-soft);
-  border-radius: 0.5rem;
+  background-color: var(--accent-surface);
+  border-color: var(--line);
+  transform: translateX(2px);
 }
 
 .cal-day {
@@ -729,6 +730,48 @@
   }
 }
 
-.btn-complete-task { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; margin-left: auto; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--accent-text); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
-.btn-complete-task:hover:not(:disabled) { background: var(--accent-surface); border-color: var(--accent-text); }
-.btn-complete-task:disabled { opacity: 0.6; cursor: wait; }
+:host-context([data-theme='light']) .plant-card,
+:host-context([data-theme='light']) .plant-card .plant-info {
+  background-color: #DDE9DA;
+}
+
+:host-context([data-theme='light']) .solar-metric {
+  background-color: #FFFAF0;
+  border-color: #eadfca;
+}
+
+:host-context([data-theme='light']) .humidity-metric {
+  background-color: #e0f1ee;
+  border-color: #b8dcd5;
+}
+
+:host-context([data-theme='light']) .humidity-metric .text-cyan,
+:host-context([data-theme='light']) .humidity-metric .progress-bar-fill {
+  color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .humidity-metric .progress-bar-fill,
+:host-context([data-theme='light']) .humidity-metric .progress-bar {
+  background-color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .daily-care-card {
+  background-color: #DDE9DA;
+  border-color: #c2d8be;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item,
+:host-context([data-theme='light']) .daily-care-card .empty-cuidados {
+  background-color: #eaf3e7;
+  border-color: #c9dfc5;
+}
+
+:host-context([data-theme='light']) .calendar-card {
+  background-color: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .calendar-card .cal-row:hover {
+  background-color: #e5f3f5;
+  border-color: #8eb6bf;
+}

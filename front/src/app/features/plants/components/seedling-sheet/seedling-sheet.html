@@ -57,7 +57,7 @@
 
       <div class="metrics-grid">
         <!-- Métrica Luz -->
-        <section class="card metric-card">
+        <section class="card metric-card solar-metric">
           <header class="metric-header">
             <span class="metric-label">GUÍA DE LUZ</span>
             <span class="material-symbols-outlined text-amber">light_mode</span>
@@ -71,7 +71,7 @@
         </section>
 
         <!-- Métrica Humedad -->
-        <section class="card metric-card">
+        <section class="card metric-card humidity-metric">
           <header class="metric-header">
             <span class="metric-label">HUMEDAD DEL SUSTRATO</span>
             <span class="material-symbols-outlined text-cyan">water_drop</span>
@@ -92,11 +92,9 @@
               }
             </span>
           </div>
-          @if (plant().moisture !== null) {
-            <div class="progress-bar-bg">
-              <div class="progress-bar-fill bg-cyan" [style.width.%]="moistureProgress()"></div>
-            </div>
-          }
+          <div class="progress-bar-bg" [class.no-data]="plant().moisture === null">
+            <div class="progress-bar-fill bg-cyan" [style.width.%]="moistureProgress()"></div>
+          </div>
         </section>
       </div>
     </div>
@@ -105,7 +103,7 @@
     <aside class="side-column">
       
       <!-- NUEVA SECCIÓN: Cuidados Diarios (Remplaza Guía Aclimatación) -->
-      <section class="card">
+      <section class="card daily-care-card">
         <header class="panel-header">
           <h3>Cuidados diarios</h3>
           <span class="material-symbols-outlined icon-emerald">spa</span>
@@ -123,15 +121,18 @@
                 <h4>{{ cuidado.title }}</h4>
                 <p>{{ cuidado.body }}</p>
               </div>
-                            @if (cuidado.sourceType === 'task') {
-                @if (getTaskForNotification(cuidado.id); as tarea) {
+                            @if (cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId); as tarea) {
                   <button
-                    class="btn-complete-task"
+                    class="btn-check"
                     type="button"
                     [disabled]="taskPendingId() === tarea.id"
                     (click)="completeTask(tarea)"
+                    [attr.aria-label]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
+                    [attr.title]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
                   >
-                    {{ taskPendingId() === tarea.id ? 'Guardando...' : tarea.actionType === 'water' ? 'Registrar riego' : 'Completar' }}
+                    <span class="material-symbols-outlined">
+                      {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
+                    </span>
                   </button>
                 } @else {
                   <button
@@ -142,15 +143,6 @@
                     <span class="material-symbols-outlined">check_circle</span>
                   </button>
                 }
-              } @else {
-                <button
-                  class="btn-check"
-                  (click)="completarCuidado(cuidado.id)"
-                  aria-label="Marcar como resuelta"
-                >
-                  <span class="material-symbols-outlined">check_circle</span>
-                </button>
-              }
             </div>
           } @empty {
             <div class="empty-cuidados">
@@ -165,7 +157,7 @@
       </section>
 
       <!-- SECCIÓN: Hitos de Desarrollo (Con checks más limpios) -->
-      <section class="card">
+      <section class="card milestones-card">
         <header class="panel-header">
           <h3>Hitos de Desarrollo</h3>
           <span class="material-symbols-outlined icon-gray">trending_up</span>
@@ -238,7 +230,7 @@
       </section>
 
       <!-- NUEVA SECCIÓN: Calendario Semanal -->
-      <section class="card">
+      <section class="card calendar-card">
         <header class="panel-header">
           <h3>Calendario de Cuidados</h3>
           <span class="material-symbols-outlined icon-gray">calendar_month</span>
@@ -259,18 +251,9 @@
                   {{ tarea.dia }} @if (tarea.esHoy) { (Hoy) }
                 </span>
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
-                  {{ tarea.tarea }}
+                  {{ calendarTaskLabel(tarea) }}
                 </span>
-                @if (tarea.actionType === 'water' && tarea.status === 'pending') {
-                  <button
-                    class="calendar-action"
-                    type="button"
-                    [disabled]="taskPendingId() !== null"
-                    (click)="recordWateringTask(tarea)"
-                  >
-                    {{ taskPendingId() === tarea.id ? 'Guardando...' : 'Registrar riego' }}
-                  </button>
-                } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+                @if (tarea.status === 'completed' || tarea.status === 'skipped') {
                   <span class="calendar-task-status">Resuelta</span>
                 }
               </div>

@@ -53,6 +53,16 @@ h1 {
   border-color: var(--accent-text);
   background: var(--accent-surface);
 }
+
+:host-context([data-theme='light']) .location-button {
+  border-color: #DDE9DA;
+  background: #DDE9DA;
+  color: #3d5042;
+}
+
+:host-context([data-theme='light']) .location-button small {
+  color: #2e7d32;
+}
 .location-button > span:first-child {
   color: var(--accent-text);
 }
@@ -102,9 +112,14 @@ h1 {
   padding: 8px 15px;
   border: 0;
   border-radius: 9px;
-  background: var(--accent-text);
+  background: #2e7d32;
   color: var(--accent-contrast);
   font-weight: 600;
+}
+
+:host-context([data-theme='light']) .weather-status button {
+  background: #2e7d32;
+  color: #ffffff;
 }
 .weather-error {
   border-color: color-mix(in srgb, var(--amber) 55%, var(--line));

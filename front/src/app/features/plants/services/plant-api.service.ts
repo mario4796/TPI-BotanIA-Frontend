@@ -17,6 +17,7 @@ import {
   PlantTaskDto,
   PlantCatalogItemDto,
   PlantOrSeedSheetDto,
+  PlantSummaryDto,
   RecordWateringRequest,
   SeedSheetDto,
   SeedlingSheetDto,
@@ -66,6 +67,10 @@ export class PlantApiService {
     return this.http
       .get<PlantCatalogItemDto[]>(url)
       .pipe(map((items) => items.map(toCatalogItem)));
+  }
+
+  getPlantSummaries(): Observable<PlantSummaryDto[]> {
+    return this.http.get<PlantSummaryDto[]>(`${this.baseUrl}/summaries`);
   }
 
   deletePlant(id: string): Observable<void> {
@@ -129,6 +134,7 @@ export class PlantApiService {
       acquiredAt: request.acquiredAt,
       notes: request.notes,
       locationId: request.locationId,
+      locationAreaId: request.locationAreaId,
       locationName: request.locationName,
     };
 

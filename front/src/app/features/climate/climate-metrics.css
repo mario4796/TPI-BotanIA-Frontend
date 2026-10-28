@@ -5,23 +5,53 @@
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 10px;
   margin: 16px 0;
 }
 .metric-grid article {
+  --metric-color: var(--accent-text);
+  --metric-surface: var(--surface);
+  height: 100%;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--metric-radius);
   background: var(--surface);
 }
+:host-context([data-theme='light']) .metric-grid .humidity-card {
+  --metric-color: #167487;
+  --metric-surface: #E5F3F5;
+  border-color: #BADFE5;
+}
+:host-context([data-theme='light']) .metric-grid .wind-card {
+  --metric-color: #2E7D32;
+  --metric-surface: #EBF3EC;
+  border-color: #CBE0CE;
+}
+:host-context([data-theme='light']) .metric-grid .rain-card {
+  --metric-color: #6D28D9;
+  --metric-surface: #F2EEF9;
+  border-color: #DACFE8;
+}
+:host-context([data-theme='light']) .metric-grid .pressure-card {
+  --metric-color: #D97706;
+  --metric-surface: #FFF9ED;
+  border-color: #FCE7C2;
+}
+.metric-grid article {
+  background: var(--surface);
+}
+:host-context([data-theme='light']) .metric-grid article {
+  background: var(--metric-surface);
+}
 .metric-grid article > span {
-  color: var(--muted);
+  color: var(--metric-color);
 }
 .metric-grid .humidity {
-  color: var(--cyan);
+  color: var(--metric-color);
 }
 .metric-grid .pressure {
-  color: var(--text-soft);
+  color: var(--metric-color);
 }
 .metric-grid small {
   display: block;
@@ -45,8 +75,8 @@
 .metric-grid .metric-card {
   position: relative;
   display: block;
-  min-height: 184px;
-  padding: 17px;
+  min-height: 196px;
+  padding: 19px;
 }
 
 .metric-card > .material-symbols-outlined {
@@ -57,8 +87,9 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border-radius: 11px;
-  background: var(--surface-soft);
+  border-radius: 0;
+  background: transparent;
+  color: var(--metric-color);
   font-size: 22px;
 }
 
@@ -111,7 +142,12 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--cyan);
+  background: var(--metric-color);
+}
+
+.metric-track {
+  border: 1px solid color-mix(in srgb, var(--metric-color) 38%, var(--surface-soft));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metric-color) 18%, transparent);
 }
 
 .wind-direction {
@@ -124,7 +160,7 @@
 
 .wind-direction .material-symbols-outlined {
   grid-row: 1 / 3;
-  color: var(--text-soft);
+  color: var(--metric-color);
   font-size: 28px;
 }
 
@@ -139,7 +175,9 @@
 
 .pressure-scale {
   overflow: visible;
-  background: linear-gradient(90deg, var(--cyan), var(--accent-surface), var(--amber));
+  border: 1px solid color-mix(in srgb, var(--metric-color) 45%, var(--metric-surface));
+  background: linear-gradient(90deg, #167487, #dcebd3 48%, #d97706);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metric-color) 18%, transparent);
 }
 
 .pressure-scale i {

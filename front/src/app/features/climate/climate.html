@@ -43,7 +43,14 @@
 }
 
 @if (current(); as weather) {
-  <section class="weather-hero" aria-label="Clima actual">
+  <section
+    class="weather-hero"
+    [class]="
+      'weather-hero weather-' +
+      weatherTone(weather.conditionCode, weather.icon, weather.windSpeedKmh)
+    "
+    aria-label="Clima actual"
+  >
     <span class="hero-ambient-icon material-symbols-outlined" aria-hidden="true">
       {{ weatherIcon(weather.conditionCode, weather.icon) }}
     </span>
@@ -174,7 +181,7 @@
         >
           <i [style.width.%]="rainProbability()"></i>
         </div>
-        <span class="metric-detail">Próximo intervalo de tres horas</span>
+        <span class="metric-detail">Próximas 3 horas</span>
       </div>
     </article>
     <article class="metric-card pressure-card">
@@ -196,7 +203,7 @@
         <span class="summary-icon material-symbols-outlined" aria-hidden="true">schedule</span>
         <span
           ><strong>Próximos intervalos</strong
-          ><small>Pronóstico cada tres horas · próximas 24 horas</small></span
+          ><small>Próximas 24 horas</small></span
         >
         <span class="disclosure-action" aria-hidden="true"
           ><span class="show-label">Mostrar</span><span class="hide-label">Ocultar</span
@@ -225,7 +232,7 @@
         >
         <span
           ><strong>Pronóstico de cinco días</strong
-          ><small>Resumen calculado desde intervalos de tres horas</small></span
+          ><small>Resumen de 5 días</small></span
         >
         <span class="disclosure-action" aria-hidden="true"
           ><span class="show-label">Mostrar</span><span class="hide-label">Ocultar</span

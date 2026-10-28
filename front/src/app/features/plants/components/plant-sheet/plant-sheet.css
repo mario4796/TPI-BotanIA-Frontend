@@ -81,26 +81,7 @@
 }
 
 .image-wrapper::after {
-  content: '';
-  /* Obligatorio para que ::after exista */
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 24%;
-
-  /* El color inicial (0%) DEBE ser el mismo color de fondo que tiene tu tarjeta (.card) */
-  background: linear-gradient(
-    to top,
-    var(--surface) 0%,
-    color-mix(in srgb, var(--surface) 78%, transparent) 30%,
-    transparent 100%
-  );
-
-  pointer-events: none;
-  /* Evita que el difuminado bloquee clics en la imagen */
-  z-index: 1;
-  /* Lo pone por encima de la imagen */
+  content: none;
 }
 
 .plant-hero-card img {
@@ -111,13 +92,7 @@
 }
 
 :host-context([data-theme='light']) .image-wrapper::after {
-  height: 22%;
-  background: linear-gradient(
-    to top,
-    var(--surface) 0%,
-    rgba(255, 255, 255, 0.68) 28%,
-    transparent 100%
-  );
+  content: none;
 }
 
 .plant-hero-card .image-wrapper:hover img {
@@ -761,13 +736,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.9rem 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
   gap: 1.25rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .cal-row:hover {
-  background-color: var(--surface-soft);
-  border-radius: 0.5rem;
+  background-color: var(--accent-surface);
+  border-color: var(--line);
+  transform: translateX(2px);
 }
 
 .cal-day {
@@ -1124,6 +1103,11 @@
   background-color: var(--positive-surface);
 }
 
+.btn-check:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 /* Estado vacío de Cuidados Diarios */
 .empty-cuidados {
   display: flex;
@@ -1152,6 +1136,70 @@
   font-size: 13px;
   color: var(--muted);
 }
-.btn-complete-task { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; margin-left: auto; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--accent-text); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
-.btn-complete-task:hover:not(:disabled) { background: var(--accent-surface); border-color: var(--accent-text); }
-.btn-complete-task:disabled { opacity: 0.6; cursor: wait; }
+
+:host-context([data-theme='light']) .plant-hero-card,
+:host-context([data-theme='light']) .plant-hero-card .plant-info {
+  background-color: #DDE9DA;
+}
+
+:host-context([data-theme='light']) .solar-metric {
+  background-color: #FFFAF0;
+  border-color: #eadfca;
+}
+
+:host-context([data-theme='light']) .humidity-metric {
+  background-color: #e0f1ee;
+  border-color: #b8dcd5;
+}
+
+:host-context([data-theme='light']) .humidity-metric .text-lime,
+:host-context([data-theme='light']) .humidity-metric .text-cyan {
+  color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .humidity-metric .progress-bar-fill {
+  background-color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .daily-care-card {
+  background-color: #DDE9DA;
+  border-color: #c2d8be;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item,
+:host-context([data-theme='light']) .daily-care-card .empty-cuidados {
+  background-color: #eaf3e7;
+  border-color: #c9dfc5;
+}
+
+:host-context([data-theme='light']) .calendar-card {
+  background-color: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .calendar-card .cal-row:hover {
+  background-color: #e5f3f5;
+  border-color: #8eb6bf;
+}
+
+:host-context([data-theme='light']) .calendar-card .cal-day {
+  color: #167487;
+}
+
+:host-context([data-theme='light']) .calendar-card .cal-task {
+  color: #355342;
+}
+
+:host-context([data-theme='light']) .calendar-history-button {
+  border-color: #167487;
+  background-color: #167487;
+  color: #ffffff;
+}
+
+.progress-bar-bg.no-data {
+  background-color: #c9ced0;
+}
+
+.progress-bar-bg.no-data .progress-bar-fill {
+  width: 0 !important;
+}

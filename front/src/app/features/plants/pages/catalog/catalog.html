@@ -67,7 +67,9 @@
 
           <span
             class="plant-status"
+            [class.healthy]="plant.status === 'Saludable' || plant.status === 'Recuperándose'"
             [class.attention]="plant.status === 'Atender'"
+            [class.worsening]="plant.status === 'Empeorando'"
             [class.critical]="plant.status === 'Crítico'"
             [attr.aria-label]="'Estado: ' + plant.status"
             >{{ plant.status }}</span
@@ -77,18 +79,12 @@
           <div class="plant-title-row">
             <h2>{{ plant.name }}</h2>
           </div>
-          <p class="plant-location">{{ plant.location }}</p>
-          @if (climateImpactFor(plant); as climateImpact) {
-            <p
-              class="climate-impact"
-              [class.attention]="climateImpact.priority === 'attention'"
-              [class.critical]="climateImpact.priority === 'urgent'"
-              [attr.title]="climateImpact.reason"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">partly_cloudy_day</span>
-              {{ climatePriorityLabel(climateImpact.priority) }} · {{ climateImpact.title }}
-            </p>
-          }
+          <p class="plant-location">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M3.5 10.6 12 3.8l8.5 6.8v9a.9.9 0 0 1-.9.9h-5.2v-6.1H9.6v6.1H4.4a.9.9 0 0 1-.9-.9z" />
+            </svg>
+            <span>{{ plant.location }}</span>
+          </p>
           <div class="plant-readings">
             <div>
               <span>Humedad del suelo</span>

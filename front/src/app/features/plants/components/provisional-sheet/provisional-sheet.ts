@@ -107,9 +107,22 @@ export class ProvisionalSheet {
   private updateResult(
     update: (result: PlantIdentificationResponse) => PlantIdentificationResponse,
   ): void {
-    if (this.analysisResult) {
-      this.resultChanged.emit(update(this.analysisResult));
-    }
+    const current: PlantIdentificationResponse = this.analysisResult ?? {
+      planta: this.plantName || null,
+      confianza: 'alta',
+      advertencias: [],
+      habito: null,
+      diagnosticoVisual: null,
+      fichaPlanta: {
+        nombreCientifico: null,
+        tipoPlanta: null,
+        demandaAgua: 'media',
+        luzRecomendada: null,
+        sustratoRecomendado: null,
+        criterioRiego: null,
+      },
+    };
+    this.resultChanged.emit(update(current));
   }
 }
 
