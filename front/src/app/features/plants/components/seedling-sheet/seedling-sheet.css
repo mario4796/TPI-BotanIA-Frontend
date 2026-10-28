@@ -758,8 +758,8 @@
 
 :host-context([data-theme='light']) .daily-care-card .reco-item,
 :host-context([data-theme='light']) .daily-care-card .empty-cuidados {
-  background-color: #f9f8ec;
-  border-color: #e4dfc6;
+  background-color: #eaf3e7;
+  border-color: #c9dfc5;
 }
 
 :host-context([data-theme='light']) .calendar-card {

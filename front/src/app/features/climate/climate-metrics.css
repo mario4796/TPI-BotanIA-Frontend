@@ -145,6 +145,11 @@
   background: var(--metric-color);
 }
 
+.metric-track {
+  border: 1px solid color-mix(in srgb, var(--metric-color) 38%, var(--surface-soft));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metric-color) 18%, transparent);
+}
+
 .wind-direction {
   display: grid;
   grid-template-columns: 30px auto;
@@ -170,15 +175,9 @@
 
 .pressure-scale {
   overflow: visible;
-  background: var(--metric-surface);
-}
-
-.pressure-scale::after {
-  position: absolute;
-  inset: 0;
-  background: var(--metric-color);
-  opacity: 0.25;
-  content: '';
+  border: 1px solid color-mix(in srgb, var(--metric-color) 45%, var(--metric-surface));
+  background: linear-gradient(90deg, #167487, #dcebd3 48%, #d97706);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metric-color) 18%, transparent);
 }
 
 .pressure-scale i {
