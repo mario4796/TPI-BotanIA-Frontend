@@ -3,6 +3,12 @@
   --field: var(--surface-strong);
 }
 
+.ai-submit-btn,
+.manual-submit-btn {
+  background: var(--lime);
+  color: var(--accent-contrast);
+}
+
 /* ========================================================
    CABECERA Y OPCIONES DE INICIO
    ======================================================== */
@@ -567,6 +573,169 @@ h1 {
   box-shadow: 0 0 0 2px rgba(195, 236, 136, 0.2);
 }
 
+.area-select {
+  appearance: none;
+  padding-right: 42px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
+    linear-gradient(135deg, var(--text-soft) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.area-select:hover:not(:disabled) {
+  border-color: var(--lime);
+  background-color: var(--surface-soft);
+}
+
+.area-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.area-select:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.field-error,
+.field-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.field-error {
+  color: var(--danger);
+}
+
+.field-hint {
+  color: var(--muted);
+}
+
+.area-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(3, 10, 6, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
+  mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
+  pointer-events: auto;
+}
+
+.area-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1001;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+.area-modal-header,
+.area-modal-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.area-modal-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.area-modal-header h2 {
+  margin: 2px 0 5px;
+  color: var(--text);
+  font-size: 22px;
+}
+
+.area-modal-header p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.area-modal-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.area-modal-close:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.area-modal-body {
+  display: grid;
+  gap: 14px;
+  padding: 4px 22px 20px;
+}
+
+.area-suggestion-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.area-suggestion-list button {
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.area-suggestion-list button:hover,
+.area-suggestion-list button.active {
+  border-color: var(--lime);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+
+.area-modal-actions {
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+
+.area-modal-actions .primary-action-btn {
+  min-height: 42px;
+}
+
+@media (max-width: 560px) {
+  .area-modal-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .area-modal-actions .primary-action-btn,
+  .area-modal-actions .text-button {
+    width: 100%;
+  }
+}
+
 .manual-photo-field {
   gap: 0;
 }
@@ -1106,8 +1275,25 @@ h1 {
   cursor: pointer;
 }
 
+
 .modern-form-grid input[type='date'] {
-  color-scheme: dark;
+  color-scheme: dark; 
+  accent-color: var(--lime); 
+  border-radius: 10px;
+}
+
+/* Modifica el ícono del calendario que aparece dentro del input */
+.modern-form-grid input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0.8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.modern-form-grid input[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background: rgba(195, 236, 136, 0.15); /* Fondo sutil verde al pasar el mouse */
 }
 
 /* Navegación general entre pasos */

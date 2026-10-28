@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {Component,ElementRef,OnDestroy,computed,inject,signal,} from '@angular/core';
+import {Component,ElementRef,OnDestroy,computed,effect,inject,signal,untracked,} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { InputGroup } from '@openng/optimus-ui/inputgroup';
@@ -17,6 +17,8 @@ import { PlantService } from '../../services/plant.service';
 import { PlantIdentificationService } from '../../services/plant-identification.service';
 import { PageTransitionService } from '../../../../utils/animations/page-transition.service';
 import { LocationContextStore } from '../../../locations/services/location-context.store';
+import { LocationArea } from '../../../locations/models/location-area.model';
+import { LocationAreaService } from '../../../locations/services/location-area.service';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -49,8 +51,16 @@ export class CreatePlant implements OnDestroy {
   private readonly plantIdentificationService = inject(PlantIdentificationService,);
   private readonly pageTransitionService = inject(PageTransitionService);
   private readonly locationContext = inject(LocationContextStore);
+  private readonly locationAreaService = inject(LocationAreaService);
 
   readonly activeLocationId = this.locationContext.activeLocationId;
+  readonly locationAreas = signal<LocationArea[]>([]);
+  readonly locationAreasLoading = signal(false);
+  readonly locationAreasError = signal(false);
+  readonly showNewAreaModal = signal(false);
+  readonly newAreaName = signal('');
+  readonly savingArea = signal(false);
+  readonly newAreaError = signal('');
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
   readonly revision = signal(false);
@@ -98,14 +108,93 @@ export class CreatePlant implements OnDestroy {
   notes = '';
   aiPhotoName = '';
 
-  readonly locationOptions = [
-    'Living / Luz indirecta',
-    'Balcón / Sol pleno',
-    'Dormitorio / Luz media',
-    'Jardín / Exterior',
-    'Cocina / Ventana este',
-    'Galería / Sombra exterior',
-  ];
+  constructor() {
+    effect(() => {
+      const locationId = this.activeLocationId();
+      if (!locationId) {
+        this.locationAreas.set([]);
+        return;
+      }
+      untracked(() => this.loadLocationAreas(locationId));
+    });
+  }
+
+  private loadLocationAreas(locationId: string): void {
+    this.locationAreasLoading.set(true);
+    this.locationAreasError.set(false);
+    this.locationAreaService.getByLocation(locationId).subscribe({
+      next: (areas) => {
+        this.locationAreas.set(areas);
+        this.locationAreasLoading.set(false);
+        if (areas.length === 0) {
+          this.room = '__new__';
+        } else if (!areas.some((area) => area.name === this.room)) {
+          this.room = areas[0].name;
+        }
+      },
+      error: () => {
+        this.locationAreas.set([]);
+        this.locationAreasLoading.set(false);
+        this.locationAreasError.set(true);
+      },
+    });
+  }
+
+  onAreaSelectionChange(value: string): void {
+    if (value === '__new__') {
+      this.room = '__new__';
+      this.openNewAreaModal();
+      return;
+    }
+    this.room = value;
+  }
+
+  onAreaSelectClick(): void {
+    if (this.room === '__new__' && this.locationAreas().length === 0) {
+      this.openNewAreaModal();
+    }
+  }
+
+  areaDisplayName(name: string): string {
+    return name
+      .replace(/\s*[-–—]\s*(sinergia|conflicto|neutral)\s*$/i, '')
+      .trim();
+  }
+
+  openNewAreaModal(): void {
+    this.newAreaName.set('');
+    this.newAreaError.set('');
+    this.showNewAreaModal.set(true);
+  }
+
+  closeNewAreaModal(): void {
+    if (!this.savingArea()) this.showNewAreaModal.set(false);
+  }
+
+  createLocationArea(): void {
+    const locationId = this.activeLocationId();
+    const name = this.newAreaName().trim();
+    if (!locationId || !name || this.savingArea()) return;
+
+    this.savingArea.set(true);
+    this.newAreaError.set('');
+    this.locationAreaService.create(locationId, {
+      name,
+    }).subscribe({
+      next: (area) => {
+        this.locationAreas.update((areas) => [...areas, area].sort((a, b) => a.name.localeCompare(b.name)));
+        this.room = area.name;
+        this.savingArea.set(false);
+        this.showNewAreaModal.set(false);
+      },
+      error: (error) => {
+        this.savingArea.set(false);
+        this.newAreaError.set(
+          error?.error?.detail ?? 'No se pudo crear el ambiente. Intentá nuevamente.',
+        );
+      },
+    });
+  }
 
   readonly typeLabel = computed(() =>
     this.registerType() === 'seed' ? 'Semilla' : 'Planta',
@@ -675,6 +764,7 @@ export class CreatePlant implements OnDestroy {
         acquiredAt: this.date || undefined,
         notes: this.notes.trim() || undefined,
         quantity: Math.max(1, Number(this.quantity) || 1),
+        locationAreaId: this.locationAreas().find((area) => area.name === this.room)?.id,
       };
       this.plantService.createSeed(request).subscribe({
         next: (seed) => this.completeCreate(seed.id),
@@ -700,6 +790,7 @@ export class CreatePlant implements OnDestroy {
         'Planta sin identificar',
       scientificName: this.scientificName.trim(),
       locationId,
+      locationAreaId: this.locationAreas().find((area) => area.name === this.room)?.id,
       locationName: this.room,
       imageFile:
         this.aiSelectedFile() ??

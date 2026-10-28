@@ -626,12 +626,13 @@ h1 {
 /* Tarjeta principal de plantas */
 :host-context([data-theme='light']) .plant-card {
   border-color: #b7c9bd;
-  background: #ffffff;
+  background: #dde9da;
   box-shadow: 0 6px 18px rgba(34, 72, 48, 0.06);
 }
 
 :host-context([data-theme='light']) .plant-card:hover {
   border-color: #79aebb;
+  background: #dde9da;
   box-shadow: 0 8px 22px rgba(22, 116, 135, 0.12);
 }
 

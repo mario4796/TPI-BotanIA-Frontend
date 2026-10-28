@@ -130,6 +130,7 @@ export class PlantApiService {
       acquiredAt: request.acquiredAt,
       notes: request.notes,
       locationId: request.locationId,
+      locationAreaId: request.locationAreaId,
       locationName: request.locationName,
     };
 

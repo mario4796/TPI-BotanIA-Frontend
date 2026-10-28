@@ -1,4 +1,4 @@
-export type RelationshipType = 'sinergia' | 'incompatible' | 'synergy' | 'conflict' | string;
+export type RelationshipType = 'sinergia' | 'incompatible' | string;
 
 export interface CompatibilityDetailDto {
   relationshipType: RelationshipType;
@@ -15,16 +15,13 @@ export interface LocationAreaCompatibilityDto {
 export function isSynergyRelationship(type: string | undefined | null): boolean {
   if (!type) return false;
   const normalized = type.trim().toLowerCase();
-  return normalized === 'sinergia' || normalized === 'synergy' || normalized === 'beneficial';
+  return normalized === 'sinergia';
 }
 
 export function isIncompatibleRelationship(type: string | undefined | null): boolean {
   if (!type) return false;
   const normalized = type.trim().toLowerCase();
   return (
-    normalized === 'incompatible' ||
-    normalized === 'conflict' ||
-    normalized === 'antagonistic' ||
-    normalized === 'harmful'
+    normalized === 'incompatible'
   );
 }

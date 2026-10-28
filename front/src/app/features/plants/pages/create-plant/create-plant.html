@@ -481,9 +481,27 @@
                   <p-inputgroup-addon>
                     <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
                   </p-inputgroup-addon>
-                  <input pInputText [(ngModel)]="room" class="custom-input"
-                    placeholder="Ej. Cocina, balcón delantero" />
+                  <select
+                    class="custom-input custom-select area-select"
+                    [ngModel]="room"
+                    (ngModelChange)="onAreaSelectionChange($event)"
+                    (click)="onAreaSelectClick()"
+                    [disabled]="locationAreasLoading() || !activeLocationId()"
+                  >
+                    <option value="" disabled>
+                      {{ locationAreasLoading() ? 'Cargando ambientes...' : 'Elegí un ambiente' }}
+                    </option>
+                    @for (area of locationAreas(); track area.id) {
+                      <option [value]="area.name">{{ areaDisplayName(area.name) }}</option>
+                    }
+                    <option value="__new__">+ Agregar nuevo ambiente</option>
+                  </select>
                 </p-inputgroup>
+                @if (locationAreasError()) {
+                  <small class="field-error">No se pudieron cargar los ambientes de este domicilio.</small>
+                } @else if (!activeLocationId()) {
+                  <small class="field-hint">Seleccioná un domicilio desde el menú superior.</small>
+                }
               </label>
 
               <label class="env-form-field">
@@ -510,6 +528,51 @@
                   placeholder="Algo que quieras recordar (sustrato usado, procedencia...)"></textarea>
               </label>
             </div>
+
+            @if (showNewAreaModal()) {
+              <div class="area-modal-backdrop" role="presentation" (click)="closeNewAreaModal()"></div>
+              <section class="area-modal" role="dialog" aria-modal="true" aria-labelledby="new-area-title">
+                <header class="area-modal-header">
+                  <div>
+                    <span class="field-label">NUEVO AMBIENTE</span>
+                    <h2 id="new-area-title">¿Dónde va a vivir?</h2>
+                    <p>Guardalo en este domicilio para volver a usarlo con futuras plantas.</p>
+                  </div>
+                  <button type="button" class="area-modal-close" aria-label="Cerrar" (click)="closeNewAreaModal()">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </header>
+                <div class="area-modal-body">
+                  <div class="area-suggestion-list">
+                    @for (suggestion of ['Balcón', 'Patio', 'Living', 'Cocina', 'Galería']; track suggestion) {
+                      <button type="button" [class.active]="newAreaName() === suggestion" (click)="newAreaName.set(suggestion)">
+                        {{ suggestion }}
+                      </button>
+                    }
+                  </div>
+                  <label class="env-form-field">
+                    <span class="field-label">NOMBRE DEL AMBIENTE</span>
+                    <input
+                      class="custom-input"
+                      [value]="newAreaName()"
+                      (input)="newAreaName.set($any($event.target).value)"
+                      placeholder="Ej. Huerta del patio"
+                      maxlength="80"
+                    />
+                  </label>
+                  @if (newAreaError()) {
+                    <p class="field-error" role="alert">{{ newAreaError() }}</p>
+                  }
+                </div>
+                <footer class="area-modal-actions">
+                  <button type="button" class="text-button" (click)="closeNewAreaModal()">Cancelar</button>
+                  <button type="button" class="primary-action-btn" [disabled]="!newAreaName().trim() || savingArea()" (click)="createLocationArea()">
+                    <span class="material-symbols-outlined">{{ savingArea() ? 'progress_activity' : 'add' }}</span>
+                    {{ savingArea() ? 'Guardando...' : 'Guardar ambiente' }}
+                  </button>
+                </footer>
+              </section>
+            }
           </div>
 
           <div class="step-actions">
@@ -517,7 +580,7 @@
               (click)="goTo(registerType() === 'seed' ? stepConfig().values.ident : stepConfig().values.review)">
               Atrás
             </button>
-            <button class="primary-action-btn" type="button" [disabled]="!environment() || !customName || !room"
+            <button class="primary-action-btn" type="button" [disabled]="!environment() || !customName || !room || room === '__new__'"
               (click)="goTo(stepConfig().values.compat)">
               <span>Evaluar compatibilidad</span>
               <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>

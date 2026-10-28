@@ -131,6 +131,12 @@ export class PlantCompatibility implements OnInit, OnChanges {
     return area.details.length === 0;
   }
 
+  areaDisplayName(name: string): string {
+    return name
+      .replace(/\s*[-–—]\s*(sinergia|conflicto|neutral)\s*$/i, '')
+      .trim();
+  }
+
   isSelected(areaName: string): boolean {
     return this.currentRoom().trim().toLowerCase() === areaName.trim().toLowerCase();
   }

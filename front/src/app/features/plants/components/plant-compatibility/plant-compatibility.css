@@ -13,7 +13,7 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  margin-bottom: 4px;
+  margin-bottom: 23px;
 }
 
 .step-heading > span {
@@ -133,10 +133,19 @@
   background: var(--surface);
 }
 
+.selection-info-group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+  flex: 1;
+}
+
 .selection-info {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .selection-info .material-symbols-outlined {
@@ -155,6 +164,82 @@
 .selection-info strong {
   font-size: 15px;
   color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.species-input-panel {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  animation: speciesPanelIn 0.18s ease-out;
+}
+
+.species-input-panel label {
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.species-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.custom-species-input {
+  min-width: 0;
+  flex: 1;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.custom-species-input:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 18%, transparent);
+}
+
+.eval-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eval-btn:hover:not(:disabled) {
+  background: #d6f7ac;
+}
+
+.eval-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes speciesPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .selection-hint {
@@ -180,6 +265,15 @@
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   position: relative;
+}
+
+:host-context([data-theme='light']) .zone-card {
+  background: #f9f8ec;
+}
+
+:host-context([data-theme='light']) .zone-card:hover,
+:host-context([data-theme='light']) .zone-card.selected {
+  background: #f9f8ec;
 }
 
 .zone-card:hover {
@@ -274,7 +368,7 @@
 }
 
 .badge-conflict {
-  background: color-mix(in srgb, var(--amber) 16%, var(--surface));
+  background: color-mix(in srgb, var(--amber) 24%, var(--surface));
   color: var(--amber);
   border: 1px solid color-mix(in srgb, var(--amber) 55%, var(--line));
 }
@@ -415,17 +509,35 @@
   border-color: var(--lime);
 }
 
+:host-context([data-theme='light']) .select-zone-btn {
+  border-color: #b7c9bd;
+  background: #cfe3c5;
+  color: #17321d;
+}
+
+:host-context([data-theme='light']) .select-zone-btn:hover {
+  border-color: #9fbd96;
+  background: #b9d7ad;
+  color: #17321d;
+}
+
 /* Tarjeta informativa de zonas neutrales */
 .neutral-info-card {
   display: flex;
   align-items: flex-start;
   gap: 14px;
   padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--cyan);
+  border: 1px dashed var(--line-strong);
+  border-left: 4px dashed var(--cyan);
   border-radius: 14px;
   background: var(--surface-soft);
   margin-top: 8px;
+}
+
+:host-context([data-theme='light']) .neutral-info-card {
+  background: #e5f3f5;
+  border-color: #8eb6bf;
+  border-left-color: #167487;
 }
 
 .neutral-info-card .info-icon {
@@ -499,6 +611,40 @@
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
+.edit-species-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid var(--lime);
+  border-radius: 9px;
+  background: var(--lime);
+  color: var(--accent-contrast);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.edit-species-btn:hover {
+  background: #d6f7ac;
+  border-color: #d6f7ac;
+  transform: translateY(-1px);
+}
+
+:host-context([data-theme='light']) .edit-species-btn {
+  background: #167487;
+  color: #ffffff;
+  border-color: #167487;
+}
+
+:host-context([data-theme='light']) .primary-action-btn {
+  background: #2e7d32;
+  color: #ffffff;
+}
+
 .primary-action-btn:hover:not(:disabled) {
   opacity: 0.92;
   transform: translateY(-1px);
@@ -519,8 +665,11 @@
   position: fixed;
   inset: 0;
   z-index: 998;
-  background: rgba(4, 12, 7, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(4, 12, 7, 0.52);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
+  mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
 }
 
 .incompatible-dialog {
@@ -640,18 +789,51 @@
 
 /* Modo claro */
 :host-context([data-theme='light']) .zone-card {
-  background: #ffffff;
+  background: #f9f8ec;
   border-color: #ccd7cd;
 }
 
 :host-context([data-theme='light']) .zone-card:hover {
+  background: #f9f8ec;
   border-color: #9caf9d;
   box-shadow: 0 4px 18px rgba(11, 58, 46, 0.08);
 }
 
 :host-context([data-theme='light']) .current-selection-bar {
-  background: #ffffff;
+  background: #f9f8ec;
   border-color: #ccd7cd;
+}
+
+:host-context([data-theme='light']) .species-input-panel {
+  background: #f9f8ec;
+  border-color: #ccd7cd;
+}
+
+:host-context([data-theme='light']) .custom-species-input {
+  background: #ffffff;
+  border-color: #b7c9bd;
+}
+
+:host-context([data-theme='light']) .edit-species-btn {
+  background: #2e7d32;
+  color: #ffffff;
+  border-color: #2e7d32;
+}
+
+:host-context([data-theme='light']) .edit-species-btn:hover {
+  background: #126173;
+  border-color: #126173;
+}
+
+:host-context([data-theme='light']) .primary-action-btn,
+:host-context([data-theme='light']) .eval-btn {
+  background: #2e7d32;
+  color: #ffffff;
+}
+
+:host-context([data-theme='light']) .primary-action-btn:hover:not(:disabled),
+:host-context([data-theme='light']) .eval-btn:hover:not(:disabled) {
+  background: #1b5e20;
 }
 
 :host-context([data-theme='light']) .neutral-info-card {
@@ -687,6 +869,13 @@
     align-items: flex-start;
   }
 
+  .selection-info-group {
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
   .selection-hint {
     text-align: left;
   }
@@ -700,5 +889,8 @@
   .dialog-btn-confirm {
     width: 100%;
   }
-}
 
+  .species-input-row {
+    flex-direction: column;
+  }
+}

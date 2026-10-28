@@ -444,14 +444,15 @@
 }
 
 .btn-primary {
-  background-color: #2e7d32;
-  color: var(--accent-contrast);
+  background-color: #c3ec88;
+  color: #17321d;
   box-shadow: 0 4px 16px color-mix(in srgb, var(--lime) 22%, transparent);
   width: 100%;
 }
 
 .btn-primary:hover {
-  filter: brightness(1.08);
+  background-color: #d6f7ac;
+  filter: none;
   transform: translateY(-1px);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--lime) 32%, transparent);
 }

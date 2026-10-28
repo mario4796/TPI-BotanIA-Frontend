@@ -623,13 +623,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.9rem 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
   gap: 1.25rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .cal-row:hover {
-  background-color: var(--surface-soft);
-  border-radius: 0.5rem;
+  background-color: var(--accent-surface);
+  border-color: var(--line);
+  transform: translateX(2px);
 }
 
 .cal-day {
@@ -763,6 +767,11 @@
 }
 
 :host-context([data-theme='light']) .calendar-card {
-  background-color: #F2EEF9;
-  border-color: #dacfe8;
+  background-color: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .calendar-card .cal-row:hover {
+  background-color: #e5f3f5;
+  border-color: #8eb6bf;
 }

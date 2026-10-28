@@ -156,6 +156,61 @@
   background: var(--surface);
   color: var(--text);
 }
+
+:host-context([data-theme='light']) .modern-form-grid input[type='date'] {
+  color-scheme: light;
+  accent-color: #167487;
+}
+
+:host-context([data-theme='light']) .area-select:hover:not(:disabled) {
+  border-color: #2e7d32;
+  background-color: #ffffff;
+}
+
+:host-context([data-theme='light']) .area-select {
+  background-image: linear-gradient(45deg, transparent 50%, #2e7d32 50%),
+    linear-gradient(135deg, #2e7d32 50%, transparent 50%);
+}
+
+:host-context([data-theme='light']) .area-modal-backdrop {
+  background: rgba(18, 38, 24, 0.34);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
+  mask-image: linear-gradient(to right, transparent 0 250px, #000 250px);
+}
+
+:host-context([data-theme='light']) .area-modal {
+  border-color: #b7c9bd;
+  background: #ffffff;
+  box-shadow: 0 22px 60px rgba(34, 72, 48, 0.22);
+}
+
+:host-context([data-theme='light']) .area-modal-close {
+  background: #f3f7f2;
+}
+
+:host-context([data-theme='light']) .area-suggestion-list button:hover,
+:host-context([data-theme='light']) .area-suggestion-list button.active {
+  background: #d7eef1;
+  border-color: #167487;
+  color: #12677a;
+}
+
+:host-context([data-theme='light']) .area-modal-actions .primary-action-btn {
+  background: #2e7d32;
+  color: #ffffff;
+}
+
+:host-context([data-theme='light']) .area-modal-actions .primary-action-btn:hover:not(:disabled) {
+  background: #1b5e20;
+}
+
+:host-context([data-theme='light']) .ai-submit-btn,
+:host-context([data-theme='light']) .manual-submit-btn {
+  background: #2e7d32 !important;
+  color: #ffffff !important;
+}
 :host-context([data-theme='light']) .manual-info-box {
   background: #fff6e6;
   border-color: #ead8ac;
@@ -493,4 +548,57 @@
 :host-context([data-theme='light']) ::ng-deep .env-input-group .p-inputtext {
   border-color: #9ebcc2 !important;
   background: #f4f8f3 !important;
+}
+
+/* ========================================================================= */
+/* AJUSTES SOLICITADOS - MODO CLARO (Light Theme)                            */
+/* ========================================================================= */
+
+/* --- 1. Título "Compatibilidad en tus zonas" (Separación igual a los demás pasos) --- */
+/* Aseguramos que el encabezado del paso de compatibilidad tenga el mismo padding/margen que el resto */
+:host-context([data-theme='light']) .step-heading {
+  margin-bottom: 24px;
+}
+
+/* --- 4. Botón "Ajustar especie" --- */
+:host-context([data-theme='light']) .edit-species-btn {
+  background-color: #167487;
+  border-color: #167487;
+  color: #ffffff;
+}
+
+:host-context([data-theme='light']) .edit-species-btn:hover {
+  background-color: #125e6e; /* Un tono un poco más oscuro para el hover */
+  border-color: #125e6e;
+}
+
+/* --- 5. Caja Informativa "¿Cómo interpretar la compatibilidad?" --- */
+:host-context([data-theme='light']) .neutral-info-card {
+  background-color: #e5f3f5;
+  border: 1px dashed #5da9b4; /* Borde punteado más oscuro, similar al paso 2 */
+  border-left: 4px dashed #167487; /* Detalle de acento más fuerte a la izquierda */
+  box-shadow: 0 4px 12px rgba(22, 116, 135, 0.08);
+}
+
+:host-context([data-theme='light']) .neutral-info-card .info-icon {
+  color: #0f687a;
+}
+
+:host-context([data-theme='light']) .neutral-info-card strong {
+  color: #000000;
+}
+
+:host-context([data-theme='light']) .neutral-info-card p {
+  color: #384c3e;
+}
+
+/* --- 3. Corrección del Modal Difuminado (Incompatible Dialog) --- */
+/* El backdrop del modal de incompatibilidad estaba sobreescribiendo el difuminado incorrectamente */
+:host-context([data-theme='light']) .modal-backdrop {
+  background: rgba(18, 38, 24, 0.34);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  /* Se elimina el mask-image para que el difuminado cubra toda la pantalla uniformemente */
+  -webkit-mask-image: none;
+  mask-image: none;
 }
