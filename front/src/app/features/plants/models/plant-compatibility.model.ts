@@ -21,6 +21,10 @@ export function isSynergyRelationship(type: string | undefined | null): boolean 
 export function isIncompatibleRelationship(type: string | undefined | null): boolean {
   if (!type) return false;
   const normalized = type.trim().toLowerCase();
-  return normalized === 'incompatible' || normalized === 'conflict' || normalized === 'antagonistic';
+  return (
+    normalized === 'incompatible' ||
+    normalized === 'conflict' ||
+    normalized === 'antagonistic' ||
+    normalized === 'harmful'
+  );
 }
-

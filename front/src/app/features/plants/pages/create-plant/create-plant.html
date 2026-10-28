@@ -533,6 +533,7 @@
             [scientificName]="scientificName"
             [commonName]="commonName || customName"
             [selectedRoom]="room"
+            [locationId]="activeLocationId() ?? ''"
             [stepNumber]="registerType() === 'seed' ? 4 : 5"
             (roomSelected)="onCompatibilityRoomSelected($event)"
             (continuar)="onCompatibilityConfirm($event)"

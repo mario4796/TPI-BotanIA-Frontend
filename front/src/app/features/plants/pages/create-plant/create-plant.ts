@@ -50,6 +50,7 @@ export class CreatePlant implements OnDestroy {
   private readonly pageTransitionService = inject(PageTransitionService);
   private readonly locationContext = inject(LocationContextStore);
 
+  readonly activeLocationId = this.locationContext.activeLocationId;
   readonly activeStep = signal(1);
   readonly registerType = signal<RegisterType>(null);
   readonly revision = signal(false);
