@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -54,10 +55,18 @@ export class Login {
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         void this.router.navigateByUrl(this.safeReturnUrl(returnUrl));
       },
-      error: (err: Error) => {
-        console.error(err);
-        this.errorMessage = 'Credenciales incorrectas. Verificá tu email y contraseña.';
+      error: (err: unknown) => {
         this.isLoading = false;
+        if (err instanceof HttpErrorResponse && err.status === 401) {
+          this.errorMessage = 'Credenciales incorrectas. Verificá tu email y contraseña.';
+          return;
+        }
+        if (err instanceof HttpErrorResponse && err.status === 0) {
+          this.errorMessage =
+            'No pudimos conectar con el servidor. Revisá que el backend esté en marcha.';
+          return;
+        }
+        this.errorMessage = 'No pudimos iniciar sesión. Reintentá.';
       },
     });
   }

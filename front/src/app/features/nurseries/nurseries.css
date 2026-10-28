@@ -1,104 +1,134 @@
-/* =========================================
-   1. CLASES BASE (Traídas para encapsulación)
-   ========================================= */
-.page-header {
+.nurseries-page {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  margin-bottom: 27px;
-  margin-top: 12px;
+  flex-direction: column;
+  min-height: calc(100vh - 116px);
 }
-h1 {
+
+.page-header {
+  margin: 12px 0 18px;
+}
+
+.page-header h1 {
   margin: 0 0 8px;
   font-size: 34px;
-  line-height: 1.1;
   font-weight: 500;
   letter-spacing: -1.2px;
+  line-height: 1.1;
 }
+
 .page-header p {
+  max-width: 720px;
   margin: 0;
   color: var(--muted);
   font-size: 16px;
+  line-height: 1.45;
 }
-.summary-card {
-  position: relative;
-  padding: 20px;
+
+.status-banner,
+.location-banner,
+.nursery-card,
+.map-callout {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
 }
 
-.tag {
-  display: inline-flex;
-  padding: 6px 9px;
-  border: 1px solid var(--line-strong);
-  border-radius: 20px;
-  color: var(--accent-text);
-  font-size: 12px;
-  letter-spacing: 0.2px;
-  font-weight: 600;
+.status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
 }
 
-/* =========================================
-   2. LAYOUT Y TARJETAS DE VIVEROS
-   ========================================= */
-.viveros-layout {
+.status-banner p,
+.review-status {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.status-banner button,
+.close-panel {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-banner button {
+  padding: 8px 12px;
+}
+
+.close-panel {
+  margin-top: 16px;
+  padding: 8px 12px;
+}
+
+.close-panel:focus-visible,
+.status-banner button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.nurseries-layout {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 24px;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+}
+
+.nurseries-page.compressed .nurseries-layout {
+  grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.25fr);
+}
+
+.nursery-panel {
+  min-width: 0;
 }
 
 .location-banner {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 18px;
-  margin-bottom: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  margin: 0 0 14px;
+  padding: 14px 16px;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.45;
 }
 
 .location-banner strong {
   color: var(--text);
-  font-weight: 500;
-}
-
-.vivero-card {
-  min-height: auto;
-  margin-bottom: 16px;
-  padding: 22px;
-  transition: border-color 0.3s ease;
-  cursor: pointer;
-}
-
-.vivero-card:hover {
-  border-color: var(--line-strong);
-}
-
-.vivero-card.selected {
-  border-color: var(--lime);
-  background: radial-gradient(circle at top right, var(--accent-surface), var(--surface) 70%);
-}
-
-.vivero-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-
-.vivero-header h3 {
-  margin: 0 0 4px;
-  font-size: 19px;
   font-weight: 600;
+}
+
+.nursery-card,
+.map-callout {
+  padding: 20px;
+}
+
+.nurseries-page.compressed .nursery-card {
+  border-color: var(--lime);
+  background: radial-gradient(circle at top right, var(--accent-surface), var(--surface) 72%);
+}
+
+.nursery-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nursery-card-top h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
   line-height: 1.3;
 }
-.vivero-header p {
+
+.nursery-card-top p {
   margin: 0;
   color: var(--muted);
   font-size: 14px;
@@ -107,262 +137,217 @@ h1 {
 
 .distance {
   flex: 0 0 auto;
-  font-size: 14px;
-  font-weight: 600;
   color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
 }
-.text-lime {
+
+.distance.is-near {
   color: var(--accent-text);
 }
-.text-cyan {
-  color: var(--cyan);
-}
 
-.vivero-tags {
+.tags {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
-}
-.vivero-tags .tag {
-  border-color: var(--line);
-  color: var(--muted);
+  margin-top: 14px;
 }
 
-.vivero-reviews {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  font-size: 14px;
+.tag {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
+
 .rating {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin: 14px 0 0;
+  font-size: 14px;
 }
-.rating .star {
+
+.rating .material-symbols-outlined {
   color: var(--amber);
-  font-size: 19px;
+  font-size: 20px;
 }
+
 .rating small {
   color: var(--muted);
-  font-size: 13px;
 }
 
-.verified {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.verified .material-symbols-outlined {
-  font-size: 14px;
-}
-
-.review-quote {
+.review-highlight {
   margin: 16px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  color: var(--text-soft);
-  font-size: 14px;
-  font-style: italic;
-  line-height: 1.6;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--amber) 24%, var(--surface));
+  color: var(--text);
 }
-.review-quote footer {
+
+.review-highlight p,
+.other-reviews p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.review-highlight footer,
+.other-reviews small {
+  display: block;
   margin-top: 8px;
-  color: var(--muted);
+  color: var(--text-soft);
   text-align: right;
 }
 
-/* =========================================
-   3. ESTILO DEL MAPA (CUADRÍCULA FICTICIA CSS)
-   ========================================= */
-.map-placeholder {
+.other-reviews {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other-reviews li {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.review-status {
+  margin-top: 14px;
+}
+
+.map-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 640px;
+}
+
+.map-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 640px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--surface);
-  height: 100%;
-  min-height: 600px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  background: #d5ddd6;
 }
 
-.map-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  background: var(--surface-strong);
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  letter-spacing: 0.5px;
-  color: var(--muted);
-}
-
-/* Magia CSS: Dibuja las manzanas y calles rectas sin usar imágenes */
-.map-image-wrapper {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  background-color: #dce3df; /* Color de las manzanas (verde grisáceo claro) */
-  background-image:
-    linear-gradient(#ffffff 12px, transparent 12px),
-    /* Calles horizontales */ linear-gradient(90deg, #ffffff 12px, transparent 12px); /* Calles verticales */
-  background-size: 100px 100px; /* Tamaño exacto de las manzanas cuadradas */
-  background-position: -6px -6px; /* Centra las intersecciones */
-  display: block;
-}
-
-/* =========================================
-   4. CONTROLES Y PINES GRANDES
-   ========================================= */
-.map-controls-top.dark-controls {
+.map-banner,
+.map-status,
+.map-callout {
   position: absolute;
-  top: 20px;
-  left: 20px;
-  display: flex;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  z-index: 10;
+  z-index: 500;
+  max-width: min(420px, calc(100% - 32px));
 }
 
-.map-controls-top.dark-controls button {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  padding: 8px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+.map-banner {
+  top: 16px;
+  left: 16px;
+  margin: 0;
 }
 
-.map-controls-top.dark-controls button.active {
-  background: var(--accent-surface);
-  color: var(--accent-text);
-}
-
-/* Contenedor del Pin */
-.map-pin {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -100%);
-  cursor: pointer;
-  z-index: 5;
-  transition: transform 0.2s ease;
-}
-
-.map-pin:hover {
-  z-index: 20;
-  transform: translate(-50%, -105%) scale(1.05);
-}
-
-/* Burbuja de texto */
-.pin-label {
-  border: 1px solid var(--line);
-  background: var(--surface);
+.map-status {
+  top: 72px;
+  left: 16px;
+  margin: 0;
+  padding: 12px 14px;
   border-radius: 12px;
-  padding: 8px 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.map-callout {
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  max-width: 460px;
+}
+
+:host ::ng-deep .nursery-pin-icon {
+  background: transparent;
+  border: 0;
+}
+
+:host ::ng-deep .nursery-pin,
+:host ::ng-deep .home-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+:host ::ng-deep .nursery-pin-label {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  min-width: 116px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
   text-align: center;
-  font-size: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  margin-bottom: 8px;
+  transform: translateX(-50%);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
   pointer-events: none;
 }
 
-.pin-label strong {
-  color: var(--text);
-  font-weight: 600;
+:host ::ng-deep .nursery-pin-label strong,
+:host ::ng-deep .nursery-pin-label small {
   display: block;
 }
-.pin-label span {
+
+:host ::ng-deep .nursery-pin-label small {
   color: var(--muted);
   font-size: 11px;
 }
 
-/* PUNTO DEL MAPA (TAMAÑO GRANDE) */
-.pin-dot {
-  width: 38px; /* Tamaño grande */
-  height: 38px;
-  background: var(--accent-surface);
-  border: 4px solid var(--positive);
+:host ::ng-deep .nursery-pin-dot,
+:host ::ng-deep .home-pin {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--positive);
   border-radius: 50%;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  display: grid;
-  place-items: center;
+  background: var(--accent-surface);
   color: var(--positive);
-  transition: all 0.2s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
 }
 
-.pin-dot .material-symbols-outlined {
-  font-size: 22px;
-} /* Ícono visible de lejos */
-
-/* Estado Activo (EcoSemilla) */
-.map-pin.pin-active {
-  z-index: 15;
+:host ::ng-deep .home-pin {
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
-.map-pin.pin-active .pin-label {
+
+:host ::ng-deep .nursery-pin.is-nearest .nursery-pin-dot {
+  border-color: var(--lime);
+}
+
+:host ::ng-deep .nursery-pin.is-active .nursery-pin-label {
   border: 2px solid var(--lime);
-  box-shadow: 0 4px 15px rgba(195, 236, 136, 0.4);
-}
-.map-pin.pin-active .pin-label strong {
-  color: var(--positive);
-  font-size: 13px;
 }
 
-.map-pin.pin-active .pin-dot {
-  width: 46px; /* Gigante para el seleccionado */
+:host ::ng-deep .nursery-pin.is-active .nursery-pin-dot {
+  width: 46px;
   height: 46px;
   background: var(--positive);
-  border-color: var(--lime);
   color: var(--accent-contrast);
 }
-.map-pin.pin-active .pin-dot .material-symbols-outlined {
-  font-size: 26px;
+
+:host ::ng-deep .nursery-pin-dot .material-symbols-outlined,
+:host ::ng-deep .home-pin .material-symbols-outlined {
+  font-size: 20px;
 }
 
 @media (max-width: 900px) {
-  .viveros-layout {
+  .nurseries-page.compressed .nurseries-layout {
     grid-template-columns: 1fr;
   }
-  .viveros-map-container {
-    min-width: 0;
-  }
-  .map-placeholder {
-    min-height: 480px;
-  }
-}
 
-@media (max-width: 520px) {
-  .location-banner {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-  .vivero-card {
-    padding: 17px;
-  }
-  .vivero-header {
-    gap: 12px;
-  }
-  .vivero-tags,
-  .vivero-reviews {
-    flex-wrap: wrap;
-  }
-  .map-placeholder {
-    min-height: 420px;
-  }
-  .map-pin {
-    max-width: 150px;
-  }
-  .pin-label {
-    max-width: 145px;
-    padding-inline: 10px;
+  .map-panel,
+  .map-canvas {
+    min-height: 460px;
   }
 }
