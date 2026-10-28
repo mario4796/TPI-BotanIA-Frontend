@@ -23,6 +23,7 @@ export interface DeviceDto {
   lastSeenAt: string | null;
   rssi: number | null;
   sensors: DeviceSensor[];
+  ledBrightness?: number | null;
 }
 export interface RegisterDeviceRequest {
   externalId: string;
@@ -91,4 +92,21 @@ export function statusLabel(status: DeviceStatus): string {
     fault: 'Revisar equipo',
     retired: 'Retirado',
   }[status];
+}
+
+export function sensorIssues(device: DeviceDto, now: number): string[] {
+  if (displayStatus(device, now) !== 'online') return [];
+  const names: Record<string, string> = {
+    temperature: 'Temperatura',
+    air_humidity: 'Humedad ambiente',
+    soil_moisture: 'Humedad del suelo',
+    light: 'Luminosidad',
+  };
+  return device.sensors
+    .filter(
+      (s) =>
+        s.enabled &&
+        (!s.available || s.quality !== 'valid' || s.value === null || !Number.isFinite(s.value)),
+    )
+    .map((s) => names[s.sensorKey] ?? s.sensorKey);
 }

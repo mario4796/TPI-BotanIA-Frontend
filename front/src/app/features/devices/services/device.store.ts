@@ -5,7 +5,13 @@ import { LocationService } from '../../locations/services/location.service';
 import { UserLocation } from '../../locations/models/location.model';
 import { PlantApiService } from '../../plants/services/plant-api.service';
 import { PlantCatalogItem } from '../../plants/models/plant.model';
-import { DeviceDto, DeviceUpdate, displayStatus, sensorValue } from '../models/device.model';
+import {
+  DeviceDto,
+  DeviceUpdate,
+  displayStatus,
+  sensorValue,
+  sensorIssues,
+} from '../models/device.model';
 import { DeviceApiService, deviceError } from './device-api.service';
 import { DeviceRealtimeService } from './device-realtime.service';
 
@@ -183,6 +189,7 @@ export class DeviceStore implements OnDestroy {
       plant: plant?.name ?? (device.plantId ? 'Planta asignada' : null),
       location: location ? `${location.name} · ${location.city}` : 'Domicilio registrado',
       image: plant?.image ?? '/plants/potted-plant.png',
+      sensorIssues: sensorIssues(device, this.now()),
       soilMoisture: sensorValue(device, 'soil_moisture'),
     };
   }

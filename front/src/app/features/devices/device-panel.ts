@@ -46,10 +46,15 @@ export class DevicePanel {
       })
       .sort((a, b) => Number(this.needsAttention(b)) - Number(this.needsAttention(a)));
   });
-  needsAttention(device: { status: string; soilMoisture: number | null }): boolean {
+  needsAttention(device: {
+    status: string;
+    soilMoisture: number | null;
+    sensorIssues?: string[];
+  }): boolean {
     return (
       device.status === 'offline' ||
       device.status === 'fault' ||
+      !!device.sensorIssues?.length ||
       (device.soilMoisture !== null && device.soilMoisture < SOIL_DRY_THRESHOLD)
     );
   }

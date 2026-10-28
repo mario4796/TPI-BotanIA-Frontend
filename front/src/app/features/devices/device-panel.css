@@ -667,3 +667,10 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.sensor-issue-note {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--amber);
+  margin: 6px 0;
+}

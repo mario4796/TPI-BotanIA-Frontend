@@ -39,6 +39,13 @@ export class DeviceApiService {
       withCredentials: true,
     });
   }
+  setBrightness(id: string, brightness: number) {
+    return this.http.put<{ brightness: number }>(
+      this.url + '/' + encodeURIComponent(id) + '/lighting',
+      { brightness },
+      { withCredentials: true },
+    );
+  }
   assign(id: string, plantId: string | null) {
     return this.http.put<void>(
       `${this.url}/${encodeURIComponent(id)}/plant`,

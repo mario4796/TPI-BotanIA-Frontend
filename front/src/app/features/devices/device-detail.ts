@@ -1,12 +1,14 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { UIChart } from '@openng/optimus-ui/chart';
+import type { ChartData, ChartOptions } from 'chart.js';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { ProgressBar } from '@openng/optimus-ui/progressbar';
 import { TableModule } from '@openng/optimus-ui/table';
-import { map, Subscription, switchMap } from 'rxjs';
+import { debounceTime, filter, map, merge, Subscription, switchMap } from 'rxjs';
 import { DeviceApiService, deviceError } from './services/device-api.service';
 import { DeviceStore } from './services/device.store';
 import { DeviceReading, sensorValue, statusLabel } from './models/device.model';
@@ -16,7 +18,16 @@ import { PlantCatalogItem } from '../plants/models/plant.model';
 
 @Component({
   selector: 'app-device-detail',
-  imports: [FormsModule, RouterLink, DatePipe, DecimalPipe, Dialog, ProgressBar, TableModule],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DatePipe,
+    DecimalPipe,
+    Dialog,
+    ProgressBar,
+    TableModule,
+    UIChart,
+  ],
   templateUrl: './device-detail.html',
   styleUrl: './device-detail.css',
 })
@@ -27,6 +38,8 @@ export class DeviceDetail {
     { key: 'air_humidity', unit: '%', image: '' },
     { key: 'light', unit: '%', image: '/illustrations/devices/light-level.svg' },
   ];
+  private readonly document = inject(DOCUMENT);
+  private readonly themeRevision = signal(0);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(DeviceApiService);
@@ -64,16 +77,111 @@ export class DeviceDetail {
   readonly chart = computed(() =>
     historySeries(this.history(), this.selectedSensor()?.unit ?? '%'),
   );
+  readonly chartData = computed<ChartData<'line'>>(() => ({
+    datasets: this.chart().segments.map((points) => ({
+      label: this.sensorName(this.selectedSensor()?.sensorKey ?? ''),
+      data: points,
+      borderColor: this.chartColors().line,
+      backgroundColor: this.chartColors().line,
+      borderWidth: 2,
+      pointRadius: points.length === 1 ? 3 : 1,
+      pointHoverRadius: 4,
+      pointHitRadius: 8,
+      tension: 0,
+      spanGaps: false,
+      fill: false,
+    })),
+  }));
+  private readonly chartColors = computed(() => {
+    this.themeRevision();
+    const style = this.document.defaultView?.getComputedStyle(this.document.documentElement);
+    return {
+      line: style?.getPropertyValue('--cyan').trim() || '#167487',
+      text: style?.getPropertyValue('--text-soft').trim() || '#3d5042',
+      grid: style?.getPropertyValue('--line').trim() || '#ccd7cd',
+    };
+  });
+  readonly chartOptions = computed<ChartOptions<'line'>>(() => {
+    const colors = this.chartColors();
+    const unit = this.selectedSensor()?.unit ?? '%';
+    const time = new Intl.DateTimeFormat('es-AR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      parsing: false,
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: {
+        legend: { display: false },
+        decimation: { enabled: true, algorithm: 'min-max', threshold: 500 },
+        tooltip: {
+          callbacks: {
+            title: (items) =>
+              items.length && items[0].parsed.x !== null
+                ? new Date(items[0].parsed.x).toLocaleString('es-AR')
+                : '',
+            label: (item) =>
+              item.parsed.y === null
+                ? 'Sin lectura'
+                : item.parsed.y.toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' ' + unit,
+          },
+        },
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          grid: { display: false },
+          ticks: {
+            color: colors.text,
+            maxTicksLimit: 6,
+            maxRotation: 0,
+            callback: (value) => time.format(Number(value)),
+          },
+        },
+        y: {
+          min: this.chart().low,
+          max: this.chart().high,
+          grid: { color: colors.grid },
+          ticks: { color: colors.text, maxTicksLimit: 6, callback: (value) => value + ' ' + unit },
+        },
+      },
+    };
+  });
   private historyRequest?: Subscription;
   private plantsRequest?: Subscription;
   private historyGeneration = 0;
+  private pendingHistoryRefresh = false;
   private initializedId = '';
   private range = { from: '', to: '' };
+  readonly brightnessSaving = signal(false);
+  readonly brightnessResult = signal<string | null>(null);
+  editBrightness = 20;
   editName = '';
   editLocationId = '';
   editPlantId = '';
 
   constructor() {
+    const observer = new MutationObserver(() => this.themeRevision.update((value) => value + 1));
+    observer.observe(this.document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'class'],
+    });
+    this.destroyRef.onDestroy(() => observer.disconnect());
+    merge(
+      this.store.realtime.updates.pipe(
+        filter((change) => change.deviceId === this.id() && change.kind === 'telemetry'),
+      ),
+      this.store.realtime.synchronized,
+    )
+      .pipe(debounceTime(350), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.activeTab() === 'history') this.loadHistory(false, true);
+      });
     effect(() => {
       const id = this.id();
       untracked(() => {
@@ -86,6 +194,7 @@ export class DeviceDetail {
         this.historyLoading.set(false);
         this.activeTab.set('overview');
         this.saved.set(null);
+        this.brightnessResult.set(null);
         this.actionError.set(null);
         this.store.loadDetail(id);
       });
@@ -96,6 +205,7 @@ export class DeviceDetail {
         if (current && this.initializedId !== current.id) {
           this.initializedId = current.id;
           this.editName = current.name;
+          this.editBrightness = Math.max(15, current.ledBrightness ?? 20);
           this.editLocationId = current.locationId;
           this.editPlantId = current.plantId ?? '';
         }
@@ -136,7 +246,7 @@ export class DeviceDetail {
     this.activeTab.set(value);
     this.saved.set(null);
     this.actionError.set(null);
-    if (value === 'history' && !this.history().length) this.loadHistory();
+    if (value === 'history') this.loadHistory(false, this.history().length > 0);
     if (value === 'settings') this.loadPlants();
   }
   changeLocation(id: string): void {
@@ -160,6 +270,29 @@ export class DeviceDetail {
         error: () => {
           this.plantsLoading.set(false);
           this.plantsError.set('No pudimos cargar tus plantas. Intentá nuevamente.');
+        },
+      });
+  }
+  saveBrightness(): void {
+    const current = this.device();
+    if (!current || this.brightnessSaving() || current.status !== 'online') return;
+    const id = current.id;
+    this.brightnessSaving.set(true);
+    this.brightnessResult.set(null);
+    this.api
+      .setBrightness(id, Number(this.editBrightness))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.brightnessSaving.set(false);
+          if (this.id() !== id) return;
+          this.editBrightness = result.brightness;
+          this.brightnessResult.set('El equipo confirmó el brillo de ' + result.brightness + ' %.');
+          this.store.loadDetail(id);
+        },
+        error: (error) => {
+          this.brightnessSaving.set(false);
+          if (this.id() === id) this.brightnessResult.set(deviceError(error));
         },
       });
   }
@@ -241,8 +374,13 @@ export class DeviceDetail {
         },
       });
   }
-  loadHistory(more = false): void {
+  loadHistory(more = false, refresh = false): void {
     if (!this.selectedSensorId()) return;
+    if (refresh && this.historyLoading()) {
+      this.pendingHistoryRefresh = true;
+      return;
+    }
+    if (!refresh) this.pendingHistoryRefresh = false;
     this.historyRequest?.unsubscribe();
     const generation = ++this.historyGeneration;
     if (!more) {
@@ -251,9 +389,11 @@ export class DeviceDetail {
         from: new Date(end.getTime() - this.period() * 86400000).toISOString(),
         to: end.toISOString(),
       };
-      this.history.set([]);
-      this.historyFirst.set(0);
-      this.nextBeforeId.set(null);
+      if (!refresh) {
+        this.history.set([]);
+        this.historyFirst.set(0);
+        this.nextBeforeId.set(null);
+      }
     }
     this.historyLoading.set(true);
     this.historyError.set(null);
@@ -270,14 +410,35 @@ export class DeviceDetail {
         next: (page) => {
           if (generation !== this.historyGeneration) return;
           this.history.update((previous) => [
-            ...new Map([...previous, ...page.items].map((r) => [r.id, r])).values(),
+            ...new Map(
+              [...previous, ...page.items]
+                .filter(
+                  (r) =>
+                    Date.parse(r.observedAt) >= Date.parse(this.range.from) &&
+                    Date.parse(r.observedAt) < Date.parse(this.range.to),
+                )
+                .map((r) => [r.id, r]),
+            ).values(),
           ]);
-          this.nextBeforeId.set(page.nextBeforeId);
+          if (!refresh || this.history().length === page.items.length)
+            this.nextBeforeId.set(page.nextBeforeId);
           this.historyLoading.set(false);
+          if (this.pendingHistoryRefresh) {
+            this.pendingHistoryRefresh = false;
+            queueMicrotask(() => {
+              if (
+                !this.destroyRef.destroyed &&
+                generation === this.historyGeneration &&
+                this.activeTab() === 'history'
+              )
+                this.loadHistory(false, true);
+            });
+          }
         },
         error: (error) => {
           if (generation === this.historyGeneration) {
             this.historyLoading.set(false);
+            this.pendingHistoryRefresh = false;
             this.historyError.set(deviceError(error));
           }
         },

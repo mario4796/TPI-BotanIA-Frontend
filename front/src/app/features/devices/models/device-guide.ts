@@ -1,6 +1,7 @@
-// Estados del firmware BotanIA 1.1.0. JSON conservado para generar la guía PDF.
+// Estados del firmware BotanIA 1.2.1. JSON conservado para generar la guía PDF.
 // prettier-ignore
 export const DEVICE_LED_GUIDE = [
+  { "color": "#16803b", "pattern": "Dos ondas verdes del centro a los extremos", "meaning": "El ESP32 acaba de conectar con MQTT.", "action": "La conexión está lista; las lecturas aparecen cuando BotanIA las recibe." },
   {
     "color": "#777777",
     "pattern": "Blanco progresivo",
@@ -27,14 +28,14 @@ export const DEVICE_LED_GUIDE = [
   },
   {
     "color": "#16803b",
-    "pattern": "Verde fijo",
+    "pattern": "Toda la barra verde fija",
     "meaning": "Wi-Fi y MQTT conectados, sin falla del AHT y sin alerta de suelo seco.",
     "action": "El equipo está monitoreando. No garantiza que la planta esté saludable."
   },
   {
     "color": "#16803b",
-    "pattern": "Verde con un destello que recorre la barra",
-    "meaning": "El ESP32 acaba de enviar una publicación al broker.",
+    "pattern": "Verde con un pulso breve de brillo",
+    "meaning": "El ESP32 acaba de enviar una publicación al broker: el verde aumenta suavemente y vuelve en 240 ms.",
     "action": "La app se actualiza cuando el backend recibe y guarda la medición."
   },
   {
@@ -45,15 +46,15 @@ export const DEVICE_LED_GUIDE = [
   },
   {
     "color": "#ad6500",
-    "pattern": "Barra de humedad: amarillo a verde",
+    "pattern": "Barra de humedad: ámbar o verde",
     "meaning": "Al pulsar el botón de humedad, entre 1 y 8 LEDs muestran el porcentaje durante 5 segundos.",
-    "action": "Más LEDs indican mayor humedad. Si es menor al 30 %, se muestra ámbar pulsante."
+    "action": "Más LEDs indican mayor humedad. Si es menor al 30 %, el nivel se muestra en ámbar. La consulta funciona también sin conexión."
   },
   {
     "color": "#dc2626",
     "pattern": "Rojo: dos destellos cortos repetidos",
     "meaning": "El sensor AHT de temperatura y humedad no está respondiendo.",
-    "action": "Revisá alimentación, GND, SDA y SCL. Esta alerta tiene prioridad sobre Wi-Fi y portal."
+    "action": "Revisá alimentación, GND, SDA y SCL. La consulta por botón y el portal Wi-Fi tienen prioridad temporal."
   },
   {
     "color": "#dc2626",
