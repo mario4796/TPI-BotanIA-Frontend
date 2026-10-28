@@ -4,6 +4,10 @@
   border-radius: 17px;
   background: var(--surface);
 }
+
+:host-context([data-theme='light']) .climate-forecast {
+  background: #DDE9DA;
+}
 .climate-forecast .forecast-disclosure {
   margin: 0;
   padding: 0 19px;

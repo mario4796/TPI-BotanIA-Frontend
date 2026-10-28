@@ -437,3 +437,42 @@
 .text-healthy { color: var(--positive); }
 .text-right { text-align: right; }
 .w-full { width: 100%; }
+
+:host-context([data-theme='light']) .plant-hero-card,
+:host-context([data-theme='light']) .plant-hero-card .plant-info {
+  background-color: #DDE9DA;
+}
+
+:host-context([data-theme='light']) .solar-metric {
+  background-color: #FFFAF0;
+  border-color: #eadfca;
+}
+
+:host-context([data-theme='light']) .humidity-metric {
+  background-color: #e0f1ee;
+  border-color: #b8dcd5;
+}
+
+:host-context([data-theme='light']) .humidity-metric .text-cyan {
+  color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .humidity-metric .progress-bar-fill {
+  background-color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .daily-care-card {
+  background-color: #eef7ec;
+  border-color: #c9dfc5;
+}
+
+:host-context([data-theme='light']) .calendar-card {
+  background-color: #f1eff8;
+  border-color: #d7d0e8;
+}
+
+:host-context([data-theme='light']) .btn-primary-action:not(.btn-disabled) {
+  background-color: #167487;
+  border-color: #167487;
+  color: #ffffff;
+}

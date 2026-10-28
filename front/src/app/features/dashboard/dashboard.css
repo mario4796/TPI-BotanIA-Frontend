@@ -599,7 +599,7 @@ h1 {
 
 /* --- TARJETAS MÉTRICAS CON COLORES DIVERSIFICADOS EN MODO CLARO --- */
 :host-context([data-theme='light']) .summary-card:nth-child(1) {
-  background: #cfe3c5 !important; /* Verde pastel pedido */
+  background: #DDE9DA !important; /* Verde pastel pedido */
   border-color: #bcd4b7 !important;
 }
 

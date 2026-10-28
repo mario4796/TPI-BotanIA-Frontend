@@ -77,6 +77,28 @@
   color: #0b3a2e !important;
 }
 
+:root[data-theme='light']
+  :is(
+    app-recreational-diagnosis,
+    app-create-plant,
+    app-emergency-plan,
+    app-photo-reevaluation,
+    app-seed-sheet,
+    app-seedling-sheet
+  )
+  :is(.primary-action-btn, .primary-button, .btn-primary, .btn-primary-action, .plan-cta) {
+  background: #2e7d32 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme='light']
+  :is(app-recreational-diagnosis, app-create-plant)
+  :is(.secondary-button, .secondary-btn) {
+  border-color: #167487 !important;
+  background: #167487 !important;
+  color: #ffffff !important;
+}
+
 * {
   box-sizing: border-box;
 }
