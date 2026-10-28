@@ -879,6 +879,30 @@
   background-color: var(--accent-surface);
 }
 
+.page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-archive-plant {
+  flex-shrink: 0;
+  color: var(--b-text-muted);
+}
+
+.btn-archive-plant:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .btn-redo-diagnosis .material-symbols-outlined {
   font-size: 1rem;
 }

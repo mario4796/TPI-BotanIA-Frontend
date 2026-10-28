@@ -197,6 +197,17 @@
   font-size: 12px;
 }
 
+/* Modo claro: workspace y topbar blancos, sin saltos de layout */
+:host-context([data-theme='light']) .workspace {
+  background-color: #ffffff;
+}
+
+:host-context([data-theme='light']) .topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e8eee8;
+  margin: 0 -38px;
+  padding: 0 38px;
+}
 .topbar p-breadcrumb {
   min-width: 0;
 }

@@ -128,6 +128,14 @@ describe('PlantService persistence', () => {
     request.flush(null);
   });
 
+  it('archives a plant from its sheet through the archive endpoint', () => {
+    service.archivePlant('plant-1').subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/plant-1/archive`);
+    expect(request.request.method).toBe('POST');
+    request.flush(null);
+  });
+
   it('sends saved plant details and the chosen image as multipart form data', () => {
     const ownerUserId = 'ec4ef4be-459d-4c44-b506-9e6037c32e6b';
     authStore.setSession(

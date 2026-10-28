@@ -1,167 +1,132 @@
-<header class="page-header">
-  <div>
+<section class="nurseries-page" [class.compressed]="showPanel()">
+  <header class="page-header">
     <p class="eyebrow">Red de comercios</p>
     <h1>Viveros cercanos</h1>
-    <p>Encontrá viveros cerca tuyo con plantas, macetas e insumos para cuidar tu jardín.</p>
-  </div>
-</header>
+    <p>
+      @if (nearby(); as data) {
+        Encontrá viveros a {{ formatKm(data.radiusKm) }} de tu domicilio, con plantas, macetas e
+        insumos.
+      } @else {
+        Encontrá viveros cerca de tu domicilio, con plantas, macetas e insumos.
+      }
+    </p>
+  </header>
 
-<div class="viveros-layout">
-  <!-- Columna Izquierda: Lista de Viveros -->
-  <div class="viveros-list">
-    <div class="location-banner">
-      <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-      Ubicación detectada: <strong>Av. Santa Fe 4145, Palermo, CABA</strong>
+  @if (error(); as message) {
+    <div class="status-banner" role="alert">
+      <p>{{ message }}</p>
+      @if (canRetry()) {
+        <button type="button" (click)="retry()">Reintentar</button>
+      }
     </div>
+  }
 
-    <!-- Vivero 1: EcoSemilla (Seleccionado) -->
-    <article class="summary-card vivero-card selected">
-      <div class="vivero-header">
-        <div>
-          <h3>Vivero orgánico “EcoSemilla”</h3>
-          <p>Av. Santa Fe 3421 · Abierto · cierra 19:30</p>
-        </div>
-        <span class="distance text-lime">0,8 km</span>
-      </div>
+  <div class="nurseries-layout">
+    @if (showPanel()) {
+      @if (selected(); as nursery) {
+        <aside class="nursery-panel">
+          @if (origin(); as origin) {
+            <p class="location-banner">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              Ubicación: <strong>{{ origin.name }}, {{ origin.city }}</strong>
+            </p>
+          }
 
-      <div class="vivero-tags">
-        <span class="tag">Plantas de interior</span>
-        <span class="tag">Sustratos y abonos</span>
-      </div>
+          <article class="nursery-card">
+            <div class="nursery-card-top">
+              <div>
+                <h2>{{ nursery.name }}</h2>
+                <p>{{ nursery.address }} · {{ nursery.hoursLabel }}</p>
+              </div>
+              <span class="distance" [class.is-near]="nursery.isNearest">{{
+                formatKm(nursery.distanceKm)
+              }}</span>
+            </div>
 
-      <div class="vivero-reviews">
-        <div class="rating">
-          <span class="material-symbols-outlined star" aria-hidden="true">star</span>
-          <strong>4.8</strong> <small>(142 reseñas de Google)</small>
-        </div>
-      </div>
+            @if (nursery.categories.length > 0) {
+              <div class="tags">
+                @for (category of nursery.categories; track category) {
+                  <span class="tag">{{ category }}</span>
+                }
+              </div>
+            }
 
-      <blockquote class="review-quote">
-        "Buena variedad de plantas de interior y sustratos. Me ayudaron a elegir una planta para un
-        ambiente con poca luz."
-        <footer>— Mariana R.</footer>
-      </blockquote>
-    </article>
+            @if (nursery.rating !== null) {
+              <p class="rating">
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <strong>{{ formatRating(nursery.rating) }}</strong>
+                <small>({{ reviewLabel(nursery.reviewCount) }})</small>
+              </p>
+            }
 
-    <!-- Vivero 2: Jardín Botánico -->
-    <article class="summary-card vivero-card">
-      <div class="vivero-header">
-        <div>
-          <h3>Jardín botánico de suministros</h3>
-          <p>Gorriti 5120 · Abierto · cierra 20:00</p>
-        </div>
-        <span class="distance">2,1 km</span>
-      </div>
+            @if (reviewsLoading()) {
+              <p class="review-status">Cargando la opinión...</p>
+            } @else if (reviewsError(); as reviewMessage) {
+              <p class="review-status">{{ reviewMessage }}</p>
+            } @else if (highlightedReview(); as review) {
+              <blockquote class="review-highlight">
+                <p>“{{ review.comment }}”</p>
+                <footer>— {{ review.authorName }}</footer>
+              </blockquote>
+            }
 
-      <div class="vivero-tags">
-        <span class="tag">Plantines de huerta</span>
-        <span class="tag">Semillas y tierra</span>
-      </div>
+            @if (otherReviews().length > 0) {
+              <ul class="other-reviews">
+                @for (review of otherReviews(); track review.id) {
+                  <li>
+                    <p>“{{ review.comment }}”</p>
+                    <small>— {{ review.authorName }}</small>
+                  </li>
+                }
+              </ul>
+            }
 
-      <div class="vivero-reviews">
-        <div class="rating">
-          <span class="material-symbols-outlined star" aria-hidden="true">star</span>
-          <strong>4.6</strong> <small>(89 reseñas de Google)</small>
-        </div>
-      </div>
+            <button type="button" class="close-panel" (click)="close()">Volver al mapa</button>
+          </article>
+        </aside>
+      }
+    }
 
-      <blockquote class="review-quote">
-        "Compré plantines de albahaca y tomate, además de tierra para la huerta. Las plantas estaban
-        sanas y me explicaron cómo trasplantarlas."
-        <footer>— Lucas M.</footer>
-      </blockquote>
-    </article>
+    <div class="map-panel">
+      @if (!showPanel() && origin(); as origin) {
+        <p class="location-banner map-banner">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+          Ubicación: <strong>{{ origin.name }}, {{ origin.city }}</strong>
+        </p>
+      }
 
-    <!-- Vivero 3: Palermo Verde -->
-    <article class="summary-card vivero-card">
-      <div class="vivero-header">
-        <div>
-          <h3>Vivero botánico Palermo Verde</h3>
-          <p>Honduras 4890 · Abierto · cierra 20:00</p>
-        </div>
-        <span class="distance">2,9 km</span>
-      </div>
+      @if (loading()) {
+        <p class="map-status">Buscando viveros cerca de tu domicilio...</p>
+      } @else if (empty()) {
+        <p class="map-status">
+          No hay viveros dentro de {{ formatKm(nearby()!.radiusKm) }} de este domicilio.
+        </p>
+      }
 
-      <div class="vivero-tags">
-        <span class="tag">Plantas de exterior</span>
-        <span class="tag">Macetas y jardineras</span>
-      </div>
-
-      <div class="vivero-reviews">
-        <div class="rating">
-          <span class="material-symbols-outlined star" aria-hidden="true">star</span>
-          <strong>4.9</strong> <small>(215 reseñas)</small>
-        </div>
-      </div>
-
-      <blockquote class="review-quote">
-        "Tienen lindas plantas con flores y macetas de varios tamaños. Me asesoraron para elegir las
-        más adecuadas para mi balcón."
-        <footer>— Sofía C.</footer>
-      </blockquote>
-    </article>
-  </div>
-
-  <!-- Columna Derecha: Mapa Ficticio (Cuadrícula CSS) -->
-  <div class="viveros-map-container">
-    <div class="map-placeholder">
-      <div class="map-header">
-        <strong>Mapa interactivo</strong>
-        <span class="material-symbols-outlined" aria-hidden="true">search</span>
-      </div>
-
-      <!-- Acá se dibuja la ciudad automáticamente con CSS -->
-      <div class="map-image-wrapper">
-        <!-- Controles Superiores Oscuros (Solo etiqueta Mapa) -->
-        <div class="map-controls-top dark-controls">
-          <button class="active">Mapa</button>
-        </div>
-
-        <!-- PIN 1: EcoSemilla (Activo) -->
-        <div class="map-pin pin-active" style="top: 35%; left: 75%">
-          <div class="pin-label">
-            <strong>Vivero orgánico<br />“EcoSemilla”</strong>
-            <span>(0,8 km)</span>
+      @if (selectedWithoutReviews(); as nursery) {
+        <article class="map-callout">
+          <div class="nursery-card-top">
+            <div>
+              <h2>{{ nursery.name }}</h2>
+              <p>{{ nursery.address }} · {{ nursery.hoursLabel }}</p>
+            </div>
+            <span class="distance" [class.is-near]="nursery.isNearest">{{
+              formatKm(nursery.distanceKm)
+            }}</span>
           </div>
-          <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
-        </div>
+          @if (nursery.categories.length > 0) {
+            <div class="tags">
+              @for (category of nursery.categories; track category) {
+                <span class="tag">{{ category }}</span>
+              }
+            </div>
+          }
+          <p class="review-status">Todavía no hay opiniones.</p>
+          <button type="button" class="close-panel" (click)="close()">Cerrar</button>
+        </article>
+      }
 
-        <!-- PIN 2: Jardín Botánico de Suministros -->
-        <div class="map-pin" style="top: 55%; left: 55%">
-          <div class="pin-label">
-            <strong>Jardín botánico<br />de suministros</strong>
-            <span>(2,1 km)</span>
-          </div>
-          <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
-        </div>
-
-        <!-- PIN 3: Palermo Verde -->
-        <div class="map-pin" style="top: 75%; left: 35%">
-          <div class="pin-label">
-            <strong>Vivero botánico<br />Palermo Verde</strong>
-            <span>(2,9 km)</span>
-          </div>
-          <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
-        </div>
-
-        <!-- PIN 4: Genérico 1 -->
-        <div class="map-pin" style="top: 25%; left: 25%">
-          <div class="pin-label">
-            <strong>Vivero<br />"La Raíz"</strong>
-            <span>(1,5 km)</span>
-          </div>
-          <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
-        </div>
-
-        <!-- PIN 5: Genérico 2 -->
-        <div class="map-pin" style="top: 85%; left: 75%">
-          <div class="pin-label">
-            <strong>Vivero<br />"El Brote"</strong>
-            <span>(3,2 km)</span>
-          </div>
-          <div class="pin-dot"><span class="material-symbols-outlined">local_florist</span></div>
-        </div>
-      </div>
+      <div #mapHost class="map-canvas" role="region" aria-label="Mapa de viveros cercanos"></div>
     </div>
   </div>
-</div>
+</section>

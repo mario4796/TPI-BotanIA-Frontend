@@ -1,0 +1,534 @@
+<a class="back-link" routerLink="/dispositivos">← Volver a dispositivos</a>
+@if (store.detailError()) {
+  <div class="alert" role="alert">
+    {{ store.detailError() }}
+    <button class="secondary" type="button" (click)="store.loadDetail(id())">Reintentar</button>
+  </div>
+}
+@if (device(); as current) {
+  <header class="device-header">
+    <div>
+      <p class="eyebrow">{{ current.externalId }}</p>
+      <h1>{{ current.name }}</h1>
+      <p>{{ current.plant ?? 'Sin planta asignada' }} · {{ current.location }}</p>
+    </div>
+    <span
+      class="status"
+      [class.offline]="current.status === 'offline' || current.status === 'fault'"
+      ><i></i>{{ statusLabel(current.status) }}</span
+    >
+  </header>
+  @if (current.status === 'provisioning') {
+    <div class="alert" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+      <div>
+        <strong>Equipo registrado. Esperamos su primera medición.</strong>
+        <p>Encendé el ESP32 y conectalo a tu Wi-Fi. Las lecturas aparecerán automáticamente.</p>
+        <button class="secondary" type="button" (click)="wifiGuideOpen.set(true)">
+          Ver ayuda de conexión
+        </button>
+      </div>
+    </div>
+  } @else if (current.status === 'offline') {
+    <div class="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">wifi_off</span>
+      <div>
+        <strong>Este equipo no está enviando datos nuevos</strong>
+        <p>
+          Última comunicación:
+          {{
+            current.lastSeenAt
+              ? (current.lastSeenAt | date: 'dd/MM/yyyy HH:mm:ss')
+              : 'Sin lecturas'
+          }}. Los valores mostrados corresponden al último registro recibido.
+        </p>
+      </div>
+    </div>
+  }
+  @if (current.sensorIssues.length) {
+    <div class="alert sensor-alert" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">sensors_off</span>
+      <div>
+        <strong>El equipo está conectado, pero hay sensores por revisar</strong>
+        <p>Sin lectura válida: {{ current.sensorIssues.join(', ') }}.</p>
+        <p>
+          Revisá la alimentación y las conexiones. Si temperatura y humedad ambiente fallan juntas,
+          revisá el sensor AHT y sus cables SDA y SCL. El aviso se retira al recibir lecturas
+          válidas.
+        </p>
+      </div>
+    </div>
+  }
+  @if (current.status === 'online' && current.soilMoisture !== null && current.soilMoisture < 30) {
+    <div class="alert" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">humidity_low</span>
+      <div>
+        <strong>Humedad del suelo baja: {{ current.soilMoisture }} %</strong>
+        <p>
+          Comprobá el sustrato antes de regar. El umbral del 30 % es provisional y depende de la
+          calibración.
+        </p>
+      </div>
+    </div>
+  }
+  <nav class="tabs" aria-label="Secciones del dispositivo">
+    <button
+      type="button"
+      [class.active]="activeTab() === 'overview'"
+      [attr.aria-current]="activeTab() === 'overview' ? 'page' : null"
+      (click)="tab('overview')"
+    >
+      Estado actual
+    </button>
+    <button
+      type="button"
+      [class.active]="activeTab() === 'history'"
+      [attr.aria-current]="activeTab() === 'history' ? 'page' : null"
+      (click)="tab('history')"
+    >
+      Historial
+    </button>
+    <button
+      type="button"
+      [class.active]="activeTab() === 'settings'"
+      [attr.aria-current]="activeTab() === 'settings' ? 'page' : null"
+      (click)="tab('settings')"
+    >
+      Configuración
+    </button>
+  </nav>
+  @if (actionError()) {
+    <p class="alert" role="alert">{{ actionError() }}</p>
+  }
+  @if (saved()) {
+    <p class="saved-message" role="status">{{ saved() }}</p>
+  }
+  @if (activeTab() === 'overview') {
+    <section class="sensor-board" aria-label="Últimas lecturas de los sensores">
+      @for (sensor of sensorCards; track sensor.key) {
+        @let reading = value(sensor.key);
+        <article
+          class="sensor-reading"
+          [class.sensor-unavailable]="current.status === 'online' && reading === null"
+          [class.featured-reading]="sensor.key === 'soil_moisture'"
+        >
+          @if (sensor.image) {
+            <img [src]="sensor.image" alt="" aria-hidden="true" />
+          } @else {
+            <span class="sensor-symbol material-symbols-outlined" aria-hidden="true"
+              >humidity_percentage</span
+            >
+          }
+          <div>
+            <small>{{ sensorName(sensor.key) }}</small
+            ><strong
+              >{{ reading !== null ? (reading | number: '1.0-1') : '—'
+              }}<span class="reading-unit">{{ reading !== null ? sensor.unit : '' }}</span></strong
+            >
+            <p>
+              {{ reading === null ? 'Sin lectura válida · revisar sensor' : 'Última lectura' }}
+              @if (observedAt(sensor.key); as at) {
+                <br />{{ at | date: 'dd/MM HH:mm:ss' }}
+              }
+            </p>
+          </div>
+          @if (sensor.unit === '%' && reading !== null) {
+            <p-progressBar class="sensor-progress" [value]="reading" [showValue]="false" />
+          }
+        </article>
+      }
+    </section>
+    <section class="panel monitor-note">
+      <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+      <div>
+        <h2>Monitoreo de tu planta</h2>
+        <p>
+          El equipo mide humedad del suelo, temperatura, humedad ambiente y luz relativa. El riego y
+          el depósito quedan para una próxima etapa.
+        </p>
+        <p class="muted">
+          Los porcentajes de suelo y luz requieren calibración; una lectura baja es una señal para
+          revisar la planta.
+        </p>
+      </div>
+    </section>
+    <section class="connection-strip" aria-label="Conectividad del equipo">
+      <div class="connection-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+        <div>
+          <small>Equipo</small><strong>{{ statusLabel(current.status) }}</strong>
+        </div>
+      </div>
+      <span
+        ><small>Señal Wi-Fi registrada</small
+        ><strong>{{ current.rssi !== null ? current.rssi + ' dBm' : 'Sin registro' }}</strong></span
+      >
+      <span
+        ><small>Última comunicación</small
+        ><strong>{{
+          current.lastSeenAt ? (current.lastSeenAt | date: 'dd/MM HH:mm:ss') : 'Sin registro'
+        }}</strong></span
+      >
+      <span
+        ><small>Firmware</small
+        ><strong>{{ current.firmwareVersion ?? 'Sin registro' }}</strong></span
+      >
+    </section>
+    <section class="panel">
+      <h2>¿Qué indica la barra LED?</h2>
+      <p><a routerLink="/ayuda/dispositivos">Ver guía completa de colores, botones y Wi-Fi</a></p>
+      <ul class="led-guide">
+        <li><strong>Azul en movimiento:</strong> buscando Wi-Fi.</li>
+        <li><strong>Azul pulsante:</strong> portal de configuración abierto.</li>
+        <li><strong>Violeta:</strong> intentando conectar con BotanIA.</li>
+        <li><strong>Verde:</strong> conexión normal.</li>
+        <li><strong>Ámbar pulsante:</strong> humedad del suelo baja.</li>
+        <li><strong>Rojo:</strong> revisar un sensor o restablecimiento de Wi-Fi.</li>
+      </ul>
+    </section>
+  }
+  @if (activeTab() === 'history') {
+    <section class="panel chart-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Mediciones guardadas</p>
+          <h2>Historial del equipo</h2>
+        </div>
+        <div class="history-controls">
+          <label for="history-sensor"
+            >Medición<select
+              id="history-sensor"
+              [ngModel]="selectedSensorId()"
+              (ngModelChange)="selectedSensorId.set($event); loadHistory()"
+            >
+              @for (sensor of current.sensors; track sensor.id) {
+                <option [value]="sensor.id">{{ sensorName(sensor.sensorKey) }}</option>
+              }
+            </select></label
+          >
+          <label for="history-period"
+            >Período<select
+              id="history-period"
+              [ngModel]="period()"
+              (ngModelChange)="period.set($event); loadHistory()"
+            >
+              <option [ngValue]="1">24 horas</option>
+              <option [ngValue]="7">7 días</option>
+              <option [ngValue]="30">30 días</option>
+            </select></label
+          >
+        </div>
+      </div>
+      @if (historyError()) {
+        <p class="alert" role="alert">
+          {{ historyError() }}
+          <button class="secondary" type="button" (click)="loadHistory()">Reintentar</button>
+        </p>
+      }
+      @if (historyLoading()) {
+        <p role="status">Cargando mediciones…</p>
+      }
+      @if (history().length) {
+        <div class="history-summary">
+          <span
+            ><small>Lecturas cargadas</small><strong>{{ history().length }}</strong></span
+          ><span
+            ><small>Mínima válida</small
+            ><strong
+              >{{ chart().min !== null ? (chart().min | number: '1.0-2') : '—' }}
+              {{ selectedSensor()?.unit }}</strong
+            ></span
+          ><span
+            ><small>Máxima válida</small
+            ><strong
+              >{{ chart().max !== null ? (chart().max | number: '1.0-2') : '—' }}
+              {{ selectedSensor()?.unit }}</strong
+            ></span
+          >
+        </div>
+        @if (chart().marks.length) {
+          <figure class="history-chart">
+            <p-chart
+              type="line"
+              [data]="chartData()"
+              [options]="chartOptions()"
+              height="320px"
+              [ariaLabel]="'Historial de ' + sensorName(selectedSensor()?.sensorKey ?? '')"
+            />
+            <figcaption>
+              Lecturas válidas de la selección cargada. Los intervalos sin datos no se completan.
+            </figcaption>
+          </figure>
+        }
+        <div class="readings-table">
+          <p-table
+            [value]="history()"
+            dataKey="id"
+            [paginator]="true"
+            [rows]="historyRows()"
+            [first]="historyFirst()"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords} cargadas"
+            [pageLinks]="3"
+            [scrollable]="true"
+            scrollHeight="420px"
+            [tableStyle]="{ 'min-width': '34rem' }"
+            sortField="observedAt"
+            [sortOrder]="-1"
+            (onPage)="historyFirst.set($event.first); historyRows.set($event.rows)"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col" pSortableColumn="observedAt">
+                  Fecha de lectura <p-sortIcon field="observedAt" />
+                </th>
+                <th scope="col" pSortableColumn="value">Valor <p-sortIcon field="value" /></th>
+                <th scope="col">Calidad</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-reading>
+              <tr>
+                <td>{{ reading.observedAt | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+                <td>{{ reading.value | number: '1.0-2' }} {{ reading.unit }}</td>
+                <td>
+                  {{
+                    reading.quality === 'valid'
+                      ? 'Válida'
+                      : reading.quality === 'invalid'
+                        ? 'Inválida'
+                        : 'Por revisar'
+                  }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        @if (nextBeforeId() !== null) {
+          <div class="history-more">
+            <p>
+              Hay más mediciones en este período. Cargalas para incluirlas en el paginador y el
+              gráfico.
+            </p>
+            <button
+              class="secondary"
+              type="button"
+              (click)="loadHistory(true)"
+              [disabled]="historyLoading()"
+            >
+              Cargar más
+            </button>
+          </div>
+        }
+      } @else if (!historyLoading() && !historyError()) {
+        <p class="empty-readings">Todavía no hay mediciones guardadas para esta selección.</p>
+      }
+    </section>
+  }
+  @if (activeTab() === 'settings') {
+    @if (store.optionsError()) {
+      <p class="alert" role="alert">
+        {{ store.optionsError() }}
+        <button class="secondary" type="button" (click)="store.loadOptions()">Reintentar</button>
+      </p>
+    }
+    <section class="settings-layout">
+      <form class="panel" (ngSubmit)="saveDetails()">
+        <p class="eyebrow">Identificación</p>
+        <h2>Información general</h2>
+        <label for="edit-device-name"
+          >Nombre<input
+            id="edit-device-name"
+            name="deviceName"
+            [(ngModel)]="editName"
+            maxlength="100"
+            required
+            [disabled]="saving() !== null"
+        /></label>
+        <label for="edit-device-location"
+          >Domicilio<select
+            id="edit-device-location"
+            name="deviceLocation"
+            [ngModel]="editLocationId"
+            (ngModelChange)="changeLocation($event)"
+            [disabled]="saving() !== null || !!current.plantId"
+          >
+            @for (location of store.locations(); track location.id) {
+              <option [value]="location.id">{{ location.name }} · {{ location.city }}</option>
+            }
+          </select></label
+        >
+        @if (current.plantId) {
+          <p class="muted field-note">Para trasladar el equipo, desvinculá primero la planta.</p>
+        }
+        <button
+          class="primary form-submit"
+          type="submit"
+          [disabled]="saving() !== null || !editName.trim() || !editLocationId"
+        >
+          {{ saving() === 'details' ? 'Guardando…' : 'Guardar datos' }}
+        </button>
+      </form>
+      <form class="panel" (ngSubmit)="savePlant()">
+        <p class="eyebrow">Tu planta</p>
+        <h2>Asignación</h2>
+        <p class="muted">Elegí una planta del domicilio guardado para el equipo.</p>
+        <label for="edit-device-plant"
+          >Planta<select
+            id="edit-device-plant"
+            name="devicePlant"
+            [(ngModel)]="editPlantId"
+            [disabled]="saving() !== null || plantsLoading()"
+          >
+            <option value="">Sin planta asignada</option>
+            @for (plant of plantChoices(); track plant.id) {
+              <option [value]="plant.id">{{ plant.name }}</option>
+            }
+          </select></label
+        >
+        @if (plantsLoading()) {
+          <p role="status">Cargando plantas…</p>
+        }
+        @if (plantsError()) {
+          <p class="field-error" role="alert">
+            {{ plantsError() }}
+            <button class="secondary" type="button" (click)="loadPlants()">Reintentar</button>
+          </p>
+        }
+        <button
+          class="primary form-submit"
+          type="submit"
+          [disabled]="
+            saving() !== null ||
+            plantsLoading() ||
+            !!plantsError() ||
+            editLocationId !== current.locationId
+          "
+        >
+          {{ saving() === 'plant' ? 'Guardando…' : 'Guardar asignación' }}
+        </button>
+      </form>
+      <form class="panel" (ngSubmit)="saveBrightness()">
+        <p class="eyebrow">Barra de luces</p>
+        <h2>Brillo del equipo</h2>
+        <p class="muted">Ajustá la intensidad entre 15 % y 50 %. Las señales permanecen activas.</p>
+        <p>
+          Último brillo informado:
+          {{
+            current.ledBrightness !== null && current.ledBrightness !== undefined
+              ? current.ledBrightness + ' %'
+              : 'Sin registro; requiere firmware actualizado'
+          }}.
+        </p>
+        <label for="led-brightness">Brillo solicitado: {{ editBrightness }} %</label>
+        <input
+          id="led-brightness"
+          name="brightness"
+          type="range"
+          min="15"
+          max="50"
+          step="1"
+          [(ngModel)]="editBrightness"
+          [disabled]="brightnessSaving() || current.status !== 'online'"
+        />
+        <button
+          class="primary form-submit"
+          type="submit"
+          [disabled]="brightnessSaving() || current.status !== 'online'"
+        >
+          {{ brightnessSaving() ? 'Esperando confirmación…' : 'Aplicar brillo' }}
+        </button>
+        @if (current.status !== 'online') {
+          <p class="muted">Conectá el equipo para cambiar el brillo.</p>
+        }
+        @if (brightnessResult()) {
+          <p role="status">{{ brightnessResult() }}</p>
+        }
+      </form>
+      <article class="panel equipment-settings">
+        <section class="wifi-settings" aria-labelledby="wifi-settings-title">
+          <div>
+            <h2 id="wifi-settings-title">Conexión Wi-Fi</h2>
+            <p class="muted">La red se cambia desde el portal local del ESP32.</p>
+          </div>
+          <button class="secondary" type="button" (click)="wifiGuideOpen.set(true)">
+            Ver instrucciones
+          </button>
+        </section>
+        <section class="retirement-settings" aria-labelledby="retirement-settings-title">
+          <h2 id="retirement-settings-title">Dar de baja el equipo</h2>
+          <p class="muted">
+            El equipo dejará de aparecer en tu lista. Conservamos sus mediciones y podés volver a
+            agregar el mismo ID en tu cuenta.
+          </p>
+          <button class="danger-action form-submit" type="button" (click)="retireOpen.set(true)">
+            Dar de baja
+          </button>
+        </section>
+      </article>
+    </section>
+  }
+  <p-dialog
+    header="Cambiar la red Wi-Fi"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [visible]="wifiGuideOpen()"
+    (visibleChange)="wifiGuideOpen.set($event)"
+    [style]="{ width: 'min(600px, calc(100vw - 32px))' }"
+  >
+    <ol class="wifi-instructions">
+      <li>Mantené el botón Wi-Fi durante cinco segundos. El ESP32 reiniciará su configuración.</li>
+      <li>
+        Conectate a <code>BotanIA-Config</code>, clave <code>botania123</code>. El portal se indica
+        con azul pulsante.
+      </li>
+      <li>
+        Abrí <a href="http://192.168.4.1" target="_blank" rel="noopener noreferrer">192.168.4.1</a>,
+        elegí tu red de 2,4 GHz y guardá su contraseña.
+      </li>
+      <li>Volvé a tu red habitual para ver las nuevas mediciones en BotanIA.</li>
+    </ol>
+    <p>El cambio de Wi-Fi conserva la vinculación con tu cuenta.</p>
+    <button class="primary" type="button" (click)="wifiGuideOpen.set(false)">Entendido</button>
+  </p-dialog>
+  <p-dialog
+    header="¿Dar de baja este dispositivo?"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="saving() !== 'retire'"
+    [visible]="retireOpen()"
+    (visibleChange)="retireOpen.set($event)"
+    [style]="{ width: 'min(500px, calc(100vw - 32px))' }"
+  >
+    <p>
+      {{ current.name }} dejará de aparecer en tus dispositivos. Sus lecturas se conservan y podrás
+      volver a agregar este mismo ID en tu cuenta cuando quieras.
+    </p>
+    <div class="dialog-actions">
+      <button
+        class="secondary"
+        type="button"
+        (click)="retireOpen.set(false)"
+        [disabled]="saving() !== null"
+      >
+        Cancelar</button
+      ><button
+        class="danger-action"
+        type="button"
+        (click)="retire()"
+        [disabled]="saving() !== null"
+      >
+        {{ saving() === 'retire' ? 'Dando de baja…' : 'Confirmar baja' }}
+      </button>
+    </div>
+  </p-dialog>
+} @else if (store.detailLoading()) {
+  <section class="panel" role="status"><h1>Cargando dispositivo…</h1></section>
+} @else if (!store.detailError()) {
+  <section class="panel">
+    <h1>Dispositivo no encontrado</h1>
+    <a routerLink="/dispositivos">Volver al listado</a>
+  </section>
+}

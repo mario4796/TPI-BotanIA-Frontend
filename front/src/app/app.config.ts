@@ -11,6 +11,11 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideRouter(routes, withInMemoryScrolling({ anchorScrolling: 'enabled' })),
-    provideOptimus({ theme: { preset: Aura } }),
+    provideOptimus({
+      theme: {
+        preset: Aura,
+        options: { darkModeSelector: '[data-theme="dark"]' },
+      },
+    }),
   ],
 };

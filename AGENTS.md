@@ -61,8 +61,11 @@ Estado tecnico actual:
 - El perfil minimo del usuario se conserva en `localStorage` al elegir “Recordarme” o en `sessionStorage` para una sesion temporal. Nunca guardar el JWT en Web Storage.
 - Plantas integra catalogo, alta, fichas, semillas e identificacion por foto con endpoints del backend. Historial, plan de rescate, observaciones y algunos flujos siguen siendo demostrativos.
 - Clima y su impacto sobre plantas consumen datos reales del backend/OpenWeather. El backend aplica la cache del proveedor; Angular mantiene un store de presentacion con refresco controlado.
-- Dispositivos, viveros, tienda, gran parte del dashboard, perfil y otras pantallas todavia contienen datos fijos o simulados.
-- MQTT y SignalR aun no estan integrados en el frontend de producto.
+- Dispositivos integra alta por ID o QR, consultas, historial, configuracion y baja con el backend. Viveros, tienda, gran parte del dashboard, perfil y otras pantallas todavia contienen datos fijos o simulados.
+- El firmware 1.2.1 permite brillo LED de 15 a 50 % (20 % inicial), guardado en el ESP32. La web envia PUT /api/devices/{id}/lighting y espera confirmacion real; MQTT usa lighting/set y lighting/ack con correlacion y vencimiento. Las alertas de sensores son independientes del estado de conexion y se retiran con lecturas validas.
+- El historial de dispositivos usa Chart de Optimus UI con Chart.js y eje temporal numerico. Se refresca al recibir telemetria por SignalR y al reconectar, conservando paginas cargadas y cortes sin mediciones. No mostrar el banner permanente de actualizaciones activas ni botones de actualizacion manual.
+- Dispositivos recibe cambios por SignalR en `/hubs/devices`, con cookie de sesion, reconexion y resincronizacion HTTP. MQTT permanece exclusivamente entre ESP32 y backend.
+- El prototipo usa el ID fijo `esp32-botania-01`; el QR contiene ese texto literal. El alta no depende del plan Premium. Rele y ultrasonido quedan fuera del alcance actual.
 
 No describir datos simulados como persistidos ni afirmar que existe telemetria en tiempo real. Distinguir cada flujo real, parcial y demo.
 

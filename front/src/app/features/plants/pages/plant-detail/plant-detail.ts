@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SeedSheet } from '../../components/seed-sheet/seed-sheet';
 import { SeedlingSheet } from '../../components/seedling-sheet/seedling-sheet';
 import { PlantSheet } from '../../components/plant-sheet/plant-sheet';
@@ -21,6 +21,7 @@ import { NotificationStore } from '../../../notifications/services/notification.
 })
 export class PlantDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly plantService = inject(PlantService);
   private readonly notificationStore = inject(NotificationStore);
 
@@ -39,6 +40,8 @@ export class PlantDetail implements OnInit {
   readonly seedlingProgressSaveError = signal(false);
   readonly transplantingSeedling = signal(false);
   readonly seedlingTransplantError = signal(false);
+  readonly archivingPlant = signal(false);
+  readonly archivePlantError = signal(false);
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -118,6 +121,24 @@ export class PlantDetail implements OnInit {
       error: () => {
         this.savingSeedlingProgress.set(false);
         this.seedlingProgressSaveError.set(true);
+      },
+    });
+  }
+
+  archivePlant(): void {
+    const plantId = this.plant()?.id;
+    if (!plantId || this.archivingPlant()) return;
+
+    this.archivingPlant.set(true);
+    this.archivePlantError.set(false);
+    this.plantService.archivePlant(plantId).subscribe({
+      next: () => {
+        this.archivingPlant.set(false);
+        void this.router.navigate(['/plantas']);
+      },
+      error: () => {
+        this.archivingPlant.set(false);
+        this.archivePlantError.set(true);
       },
     });
   }

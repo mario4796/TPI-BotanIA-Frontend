@@ -37,6 +37,12 @@
       (tasksChanged)="refreshRegistrationSilently()"
     />
   } @else if (plant(); as plantData) {
-    <app-plant-sheet [plantaActual]="plantData" (tasksChanged)="refreshRegistrationSilently()" />
+    <app-plant-sheet
+      [plantaActual]="plantData"
+      [archiving]="archivingPlant()"
+      [archiveError]="archivePlantError()"
+      (tasksChanged)="refreshRegistrationSilently()"
+      (archiveRequested)="archivePlant()"
+    />
   }
 </main>
