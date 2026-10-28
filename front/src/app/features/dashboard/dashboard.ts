@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, timer } from 'rxjs';
@@ -6,6 +6,7 @@ import { AuthStore } from '../auth/services/auth.store';
 import { WeatherStore } from '../climate/services/weather.store';
 import { PlantService } from '../plants/services/plant.service';
 import { PlantCatalogItem } from '../plants/models/plant.model';
+import { DeviceStore } from '../devices/services/device.store';
 
 interface PlantCard {
   name: string;
@@ -40,14 +41,18 @@ export class Dashboard implements OnInit {
   readonly weatherStore = inject(WeatherStore);
   private readonly authStore = inject(AuthStore);
   private readonly plantService = inject(PlantService);
+  readonly deviceStore = inject(DeviceStore);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
     initialValue: new Date(),
   });
 
   readonly livePlants = signal<PlantCatalogItem[]>([]);
   readonly plantsLoading = signal(true);
-  readonly devicesCount = signal(0);
-  readonly devicesConnected = signal(0);
+  readonly devicesCount = computed(() => this.deviceStore.views().length);
+  readonly devicesConnected = computed(
+    () => this.deviceStore.views().filter((device) => device.status === 'online').length,
+  );
 
   readonly userFirstName = computed(() => {
     const displayName = this.authStore.currentUser()?.displayName?.trim();
@@ -63,9 +68,15 @@ export class Dashboard implements OnInit {
   });
 
   readonly plantsCount = computed(() => this.livePlants().length);
-  readonly plantsHealthy = computed(() => this.livePlants().filter(p => p.status === 'Saludable').length);
-  readonly plantsPendingCare = computed(() => this.livePlants().filter(p => p.status !== 'Saludable').length);
-  readonly plantsNeedWatering = computed(() => this.livePlants().filter(p => p.nextWatering === 'Hoy').length);
+  readonly plantsHealthy = computed(
+    () => this.livePlants().filter((p) => p.status === 'Saludable').length,
+  );
+  readonly plantsPendingCare = computed(
+    () => this.livePlants().filter((p) => p.status !== 'Saludable').length,
+  );
+  readonly plantsNeedWatering = computed(
+    () => this.livePlants().filter((p) => p.nextWatering === 'Hoy').length,
+  );
 
   readonly rainSummary = computed<RainSummary>(() => {
     const weather = this.weatherStore.weather();
@@ -184,6 +195,7 @@ export class Dashboard implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(this.deviceStore.acquire());
     this.weatherStore.startAutoRefresh();
     this.weatherStore.load();
     this.loadPlants();
@@ -191,12 +203,13 @@ export class Dashboard implements OnInit {
 
   private loadPlants(): void {
     this.plantsLoading.set(true);
-    this.plantService.getPlants().pipe(
-      catchError(() => of([]))
-    ).subscribe(plants => {
-      this.livePlants.set(plants);
-      this.plantsLoading.set(false);
-    });
+    this.plantService
+      .getPlants()
+      .pipe(catchError(() => of([])))
+      .subscribe((plants) => {
+        this.livePlants.set(plants);
+        this.plantsLoading.set(false);
+      });
   }
 
   private isPrecipitation(conditionCode: number): boolean {

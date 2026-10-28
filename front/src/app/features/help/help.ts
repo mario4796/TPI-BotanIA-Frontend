@@ -1,6 +1,7 @@
 import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 interface FAQItem {
   question: string;
@@ -17,7 +18,7 @@ interface FAQCategory {
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './help.html',
   styleUrl: './help.css',
 })

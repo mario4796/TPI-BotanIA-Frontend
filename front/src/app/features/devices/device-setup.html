@@ -1,0 +1,233 @@
+<a class="back-link" routerLink="/dispositivos">← Volver a dispositivos</a>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Nuevo dispositivo</p>
+    <h1>Sumá un BotanIA</h1>
+    <p>Vinculá tu equipo y empezá a recibir las mediciones de tu planta.</p>
+  </div>
+  <button class="help-button" type="button" (click)="openHelp('wifi')">
+    <span class="material-symbols-outlined" aria-hidden="true">help</span>¿Cómo funciona?
+  </button>
+</header>
+<ol class="steps" aria-label="Progreso">
+  @for (label of ['Identificar', 'Conectar', 'Personalizar']; track $index) {
+    <li
+      [class.active]="$index + 1 <= step()"
+      [attr.aria-current]="$index + 1 === step() ? 'step' : null"
+    >
+      <span>{{ $index + 1 }}</span
+      ><small>{{ label }}</small>
+    </li>
+  }
+</ol>
+<section class="setup-stage">
+  <div class="device-scene" aria-hidden="true">
+    <div class="signal signal-one"></div>
+    <div class="signal signal-two"></div>
+    <div class="device"><span class="device-leaf">⌁</span><i></i><b></b></div>
+    <div class="pot"><span></span></div>
+  </div>
+  <div class="setup-content">
+    @switch (step()) {
+      @case (1) {
+        <p class="step-label">Paso 1 de 3</p>
+        <h2>Identificá tu equipo</h2>
+        <p>Escaneá el QR o escribí el ID impreso debajo.</p>
+        <label for="device-code">ID del dispositivo</label
+        ><input
+          id="device-code"
+          [(ngModel)]="code"
+          [placeholder]="prototypeId"
+          maxlength="64"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          [disabled]="checking()"
+          (keydown.enter)="next()"
+        />
+        <button class="scan-button" type="button" (click)="openScanner()" [disabled]="checking()">
+          <span class="material-symbols-outlined" aria-hidden="true">qr_code_scanner</span>Escanear
+          QR con la cámara
+        </button>
+        <button class="text-button" type="button" (click)="openHelp('code')">
+          ¿Dónde encuentro el ID?
+        </button>
+      }
+      @case (2) {
+        <p class="step-label">Paso 2 de 3</p>
+        <h2>Conectá el equipo a tu Wi-Fi</h2>
+        <p>Si ya configuraste la red del ESP32, podés continuar.</p>
+        <ol class="instruction-list">
+          <li>
+            <b>1</b
+            ><span
+              >Encendé el equipo. Para cambiar su red, mantené el botón Wi-Fi durante 5
+              segundos.</span
+            >
+          </li>
+          <li>
+            <b>2</b
+            ><span
+              >Conectate a <code>BotanIA-Config</code>, clave <code>botania123</code>. La barra azul
+              pulsante indica que el portal está abierto.</span
+            >
+          </li>
+          <li>
+            <b>3</b
+            ><span
+              >Abrí
+              <a href="http://192.168.4.1" target="_blank" rel="noopener noreferrer">192.168.4.1</a
+              >, elegí tu red de 2,4 GHz e ingresá su contraseña.</span
+            >
+          </li>
+        </ol>
+        <div class="privacy-note">
+          <span class="material-symbols-outlined" aria-hidden="true">wifi</span
+          ><span
+            >Volvé a tu red habitual antes de finalizar el alta. Tu contraseña Wi-Fi queda en el
+            equipo.</span
+          >
+        </div>
+      }
+      @case (3) {
+        <p class="step-label">Paso 3 de 3</p>
+        <h2>Dale un lugar a tu BotanIA</h2>
+        <p>La conexión se confirmará cuando recibamos su primera medición.</p>
+        @if (store.optionsError()) {
+          <div class="form-message" role="alert">
+            {{ store.optionsError() }}
+            <button type="button" class="text-button" (click)="store.loadOptions()">
+              Reintentar
+            </button>
+          </div>
+        }
+        <div class="form-grid">
+          <label for="device-name"
+            >Nombre<input
+              id="device-name"
+              [(ngModel)]="name"
+              placeholder="Ej. Maceta del balcón"
+              maxlength="100"
+              [disabled]="saving()"
+          /></label>
+          <label for="device-location"
+            >Domicilio<select
+              id="device-location"
+              [ngModel]="locationId"
+              (ngModelChange)="changeLocation($event)"
+              [disabled]="saving()"
+            >
+              <option value="" disabled>Elegí un domicilio</option>
+              @for (location of store.locations(); track location.id) {
+                <option [value]="location.id">{{ location.name }} · {{ location.city }}</option>
+              }
+            </select></label
+          >
+          <label for="device-plant"
+            >Planta (opcional)<select
+              id="device-plant"
+              [(ngModel)]="plantId"
+              [disabled]="saving() || loadingPlants()"
+            >
+              <option value="">Sin asignar por ahora</option>
+              @for (plant of plants(); track plant.id) {
+                <option [value]="plant.id">{{ plant.name }}</option>
+              }
+            </select></label
+          >
+        </div>
+        @if (loadingPlants()) {
+          <p role="status">Cargando tus plantas…</p>
+        }
+        @if (plantsError()) {
+          <p class="form-message" role="alert">{{ plantsError() }}</p>
+        }
+        @if (!store.locations().length) {
+          <p class="form-message">
+            Necesitás un domicilio registrado. Podés agregarlo desde tu perfil.
+          </p>
+        }
+      }
+    }
+    @if (error()) {
+      <p class="form-message" role="alert">{{ error() }}</p>
+    }
+    <div class="actions">
+      @if (step() > 1) {
+        <button class="secondary" type="button" (click)="back()" [disabled]="saving()">
+          Atrás
+        </button>
+      }
+      @if (step() < 3) {
+        <button class="primary" type="button" (click)="next()" [disabled]="checking()">
+          {{ checking() ? 'Verificando ID…' : 'Continuar' }}
+        </button>
+      } @else {
+        <button
+          class="primary"
+          type="button"
+          (click)="finish()"
+          [disabled]="!canFinish() || !locationId"
+        >
+          {{ saving() ? 'Agregando…' : 'Agregar dispositivo' }}
+        </button>
+      }
+    </div>
+  </div>
+</section>
+@if (scannerOpen() || help()) {
+  <div class="modal-backdrop" (click)="scannerOpen() ? closeScanner() : closeHelp()">
+    <section
+      #modal
+      [class]="scannerOpen() ? 'scanner-modal' : 'help-modal'"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="device-modal-title"
+      tabindex="-1"
+      (keydown)="dialogKeydown($event)"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        class="close-button"
+        type="button"
+        aria-label="Cerrar"
+        (click)="scannerOpen() ? closeScanner() : closeHelp()"
+      >
+        ×
+      </button>
+      @if (scannerOpen()) {
+        <p class="eyebrow">Escáner QR</p>
+        <h2 id="device-modal-title">Enfocá la etiqueta</h2>
+        <div class="camera-view">
+          <video #scannerVideo muted playsinline></video>
+          @if (!scannerFailed()) {
+            <div class="scan-frame" aria-hidden="true"><i></i></div>
+          }
+        </div>
+        <p class="scanner-status" role="status">{{ scannerMessage() }}</p>
+        <button class="secondary" type="button" (click)="closeScanner()">
+          Ingresar ID manualmente
+        </button>
+      } @else if (help() === 'code') {
+        <p class="eyebrow">Etiqueta del equipo</p>
+        <h2 id="device-modal-title">El QR y el texto dicen lo mismo</h2>
+        <p>Escaneá la etiqueta que acompaña al ESP32 o escribí su ID completo:</p>
+        <p class="example-code">
+          <code>{{ prototypeId }}</code>
+        </p>
+        <p>No necesitás un código de activación ni datos de la base.</p>
+        <button class="primary" type="button" (click)="closeHelp()">Entendido</button>
+      } @else {
+        <p class="eyebrow">Ayuda rápida</p>
+        <h2 id="device-modal-title">Tres pasos para empezar</h2>
+        <ol>
+          <li>Ingresá el ID de la etiqueta o escaneá el QR.</li>
+          <li>Configurá el Wi-Fi desde el portal del equipo, si hace falta.</li>
+          <li>Elegí un nombre y domicilio. Las lecturas aparecerán cuando el equipo se conecte.</li>
+        </ol>
+        <p>BotanIA no necesita que ingreses la contraseña de tu Wi-Fi en esta página.</p>
+        <button class="primary" type="button" (click)="closeHelp()">Entendido</button>
+      }
+    </section>
+  </div>
+}

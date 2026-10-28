@@ -37,7 +37,8 @@
     } @else {
       <strong class="summary-value">{{ plantsCount() }}</strong>
       <small class="summary-detail">
-        {{ plantsHealthy() }} saludable{{ plantsHealthy() !== 1 ? 's' : '' }} · {{ plantsPendingCare() }} por revisar
+        {{ plantsHealthy() }} saludable{{ plantsHealthy() !== 1 ? 's' : '' }} ·
+        {{ plantsPendingCare() }} por revisar
       </small>
     }
   </article>
@@ -59,7 +60,14 @@
     } @else {
       <strong class="summary-value">{{ plantsNeedWatering() }}</strong>
       <small class="summary-detail">
-        {{ plantsNeedWatering() === 0 ? 'Sin riegos pendientes hoy' : '' }}{{ plantsNeedWatering() > 0 ? (plantsNeedWatering() + (plantsNeedWatering() !== 1 ? ' riegos' : ' riego') + ' pendiente') : '' }}
+        {{ plantsNeedWatering() === 0 ? 'Sin riegos pendientes hoy' : ''
+        }}{{
+          plantsNeedWatering() > 0
+            ? plantsNeedWatering() +
+              (plantsNeedWatering() !== 1 ? ' riegos' : ' riego') +
+              ' pendiente'
+            : ''
+        }}
       </small>
     }
   </article>
@@ -90,8 +98,18 @@
       aria-hidden="true"
     />
     <p class="summary-label">Dispositivos</p>
-    <strong class="summary-value">5</strong>
-    <small class="summary-detail">4 activos · 1 desconectado</small>
+    <strong class="summary-value">{{
+      !devicesCount() && (deviceStore.loading() || deviceStore.error()) ? '—' : devicesCount()
+    }}</strong>
+    <small class="summary-detail">
+      @if (deviceStore.loading() && !devicesCount()) {
+        Consultando dispositivos…
+      } @else if (deviceStore.error()) {
+        No se pudo actualizar
+      } @else {
+        {{ devicesConnected() }} en línea · {{ devicesCount() - devicesConnected() }} sin conexión
+      }
+    </small>
   </article>
 </section>
 
