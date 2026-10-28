@@ -518,11 +518,26 @@
               Atrás
             </button>
             <button class="primary-action-btn" type="button" [disabled]="!environment() || !customName || !room"
-              (click)="goTo(stepConfig().values.conf)">
-              <span>Revisar ficha</span>
+              (click)="goTo(stepConfig().values.compat)">
+              <span>Evaluar compatibilidad</span>
               <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
             </button>
           </div>
+        </ng-template>
+      </p-step-panel>
+
+      <!-- PANEL: COMPATIBILIDAD -->
+      <p-step-panel [value]="stepConfig().values.compat">
+        <ng-template #content>
+          <app-plant-compatibility
+            [scientificName]="scientificName"
+            [commonName]="commonName || customName"
+            [selectedRoom]="room"
+            [stepNumber]="registerType() === 'seed' ? 4 : 5"
+            (roomSelected)="onCompatibilityRoomSelected($event)"
+            (continuar)="onCompatibilityConfirm($event)"
+            (atras)="goTo(stepConfig().values.env)"
+          />
         </ng-template>
       </p-step-panel>
 
@@ -531,7 +546,7 @@
         <ng-template #content>
           <div class="step-content">
             <div class="step-heading">
-              <span>{{ registerType() === 'seed' ? '04' : '05' }}</span>
+              <span>{{ registerType() === 'seed' ? '05' : '06' }}</span>
               <div>
                 <h2>Todo listo para empezar</h2>
                 <p>Revisá la información final antes de dar de alta la ficha en BotanIA.</p>
@@ -608,7 +623,7 @@
             </div>
 
             <div class="step-actions">
-              <button class="text-button" type="button" (click)="goTo(stepConfig().values.env)">Editar
+              <button class="text-button" type="button" (click)="goTo(stepConfig().values.compat)">Volver a compatibilidad
                 información</button>
               @if (saveError()) {
               <p role="alert">No se pudo guardar la ficha. Probá de nuevo.</p>
