@@ -91,6 +91,7 @@ export class CreatePlant implements OnDestroy {
   readonly created = signal(false);
   readonly saving = signal(false);
   readonly saveError = signal(false);
+  readonly saveErrorMessage = signal('');
 
   readonly provisionalPlant = signal<ProvisionalPlantData | null>(null);
   readonly provisionalLoading = signal(false);
@@ -127,7 +128,7 @@ export class CreatePlant implements OnDestroy {
   location = 'Living / Luz indirecta';
   readonly light = signal('Luz indirecta');
   readonly cultivation = signal('Maceta');
-  date = '';
+  date: Date | string = '';
   quantity = 1;
   notes = '';
   aiPhotoName = '';
@@ -796,6 +797,7 @@ export class CreatePlant implements OnDestroy {
   savePlant(): void {
     const environment = this.environment();
     const locationId = this.locationContext.activeLocationId();
+    const acquiredAt = this.formatDateOnly(this.date);
 
     if (!environment || !locationId || this.saving()) {
       return;
@@ -803,6 +805,7 @@ export class CreatePlant implements OnDestroy {
 
     this.saving.set(true);
     this.saveError.set(false);
+    this.saveErrorMessage.set('');
 
     if (this.registerType() === 'seed') {
       const request: CreateSeedRequest = {
@@ -816,7 +819,7 @@ export class CreatePlant implements OnDestroy {
         environment,
         potType: this.cultivation(),
         imageUrl: '/plants/seedling.png',
-        acquiredAt: this.date || undefined,
+        acquiredAt,
         notes: this.notes.trim() || undefined,
         quantity: Math.max(1, Number(this.quantity) || 1),
         locationAreaId: this.locationAreas().find((area) => area.name === this.room)?.id,
@@ -824,7 +827,7 @@ export class CreatePlant implements OnDestroy {
 
       this.plantService.createSeed(request).subscribe({
         next: (seed) => this.completeCreate(seed.id),
-        error: () => this.failCreate(),
+        error: (error: HttpErrorResponse) => this.failCreate(error),
       });
       return;
     }
@@ -837,7 +840,7 @@ export class CreatePlant implements OnDestroy {
       lifecycleStage: 'juvenile',
       environment,
       potType: this.cultivation(),
-      acquiredAt: this.date || undefined,
+      acquiredAt,
       notes: this.notes.trim() || undefined,
       category: this.analysisResult()?.fichaPlanta.tipoPlanta ?? undefined,
       commonName:
@@ -860,7 +863,7 @@ export class CreatePlant implements OnDestroy {
 
     this.plantService.createPlant(request).subscribe({
       next: (plant) => this.completeCreate(plant.id),
-      error: () => this.failCreate(),
+      error: (error: HttpErrorResponse) => this.failCreate(error),
     });
   }
 
@@ -880,6 +883,7 @@ export class CreatePlant implements OnDestroy {
     this.created.set(false);
     this.saving.set(false);
     this.saveError.set(false);
+    this.saveErrorMessage.set('');
 
     this.provisionalPlant.set(null);
     this.provisionalLoading.set(false);
@@ -941,9 +945,67 @@ export class CreatePlant implements OnDestroy {
     }, 50);
   }
 
-  private failCreate(): void {
+  private failCreate(error?: HttpErrorResponse): void {
     this.saving.set(false);
     this.saveError.set(true);
+    const validationErrors = error?.error?.errors as
+      | Record<string, string[] | string>
+      | undefined;
+    const validationDetail = validationErrors
+      ? Object.entries(validationErrors)
+          .flatMap(([field, messages]) => {
+            const values = Array.isArray(messages) ? messages : [messages];
+            return values.map((message) => `${field}: ${message}`);
+          })
+          .join(' ')
+      : '';
+    const detail =
+      validationDetail ||
+      error?.error?.detail ||
+      error?.error?.title;
+    this.saveErrorMessage.set(
+      typeof detail === 'string'
+        ? detail
+        : 'No se pudo guardar la ficha. Probá de nuevo.',
+    );
+    console.error('No se pudo guardar la ficha.', error);
+  }
+
+  private formatDateOnly(value: Date | string): string | undefined {
+    if (!value) {
+      return undefined;
+    }
+
+    if (value instanceof Date) {
+      if (Number.isNaN(value.getTime())) {
+        return undefined;
+      }
+
+      const year = value.getFullYear();
+      const month = String(value.getMonth() + 1).padStart(2, '0');
+      const day = String(value.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return undefined;
+    }
+
+    const isoDate = trimmed.match(/^\d{4}-\d{2}-\d{2}$/);
+    if (isoDate) {
+      return trimmed;
+    }
+
+    const parsed = new Date(trimmed);
+    if (Number.isNaN(parsed.getTime())) {
+      return undefined;
+    }
+
+    const year = parsed.getFullYear();
+    const month = String(parsed.getMonth() + 1).padStart(2, '0');
+    const day = String(parsed.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   private stopAnalysisTimer(): void {

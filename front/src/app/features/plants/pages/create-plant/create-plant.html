@@ -580,7 +580,7 @@
               <div class="step-actions">
                 <button class="text-button" type="button" (click)="goTo(stepConfig().values.compat)">Volver a compatibilidad información</button>
                 @if (saveError()) {
-                  <p role="alert">No se pudo guardar la ficha. Probá de nuevo.</p>
+                  <p role="alert">{{ saveErrorMessage() }}</p>
                 }
                 <button class="primary-button" type="button" [disabled]="saving()" (click)="savePlant()">
                   {{ saving() ? 'Guardando...' : 'Guardar en mi jardín' }}

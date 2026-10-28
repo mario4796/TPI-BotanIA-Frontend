@@ -16,6 +16,7 @@ import {
   isIncompatibleRelationship,
   isSynergyRelationship,
 } from '../../models/plant-compatibility.model';
+import { HttpErrorResponse } from '@angular/common/http';
 import { PlantCompatibilityService } from '../../services/plant-compatibility.service';
 
 @Component({
@@ -48,9 +49,14 @@ export class PlantCompatibility implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.currentRoom.set(this.selectedRoom);
-    const initialQuery = this.scientificName.trim() || this.commonName.trim();
+    const initialQuery = this.scientificName.trim();
     this.evaluatedSpecies.set(initialQuery);
-    this.loadCompatibility(initialQuery);
+    if (initialQuery) {
+      this.loadCompatibility(initialQuery);
+    } else {
+      this.loading.set(false);
+      this.areas.set([]);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -62,21 +68,20 @@ export class PlantCompatibility implements OnInit, OnChanges {
       (changes['commonName'] && !changes['commonName'].firstChange) ||
       (changes['locationId'] && !changes['locationId'].firstChange)
     ) {
-      const query = this.scientificName.trim() || this.commonName.trim();
+      const query = this.scientificName.trim();
       this.evaluatedSpecies.set(query);
       if (query && this.locationId) {
         this.loadCompatibility(query);
+      } else if (!query) {
+        this.loading.set(false);
+        this.areas.set([]);
+        this.error.set(false);
       }
     }
   }
 
   loadCompatibility(queryOverride?: string): void {
-    const query = (
-      queryOverride ??
-      this.evaluatedSpecies() ??
-      this.scientificName ??
-      this.commonName
-    ).trim();
+    const query = (queryOverride ?? this.evaluatedSpecies() ?? this.scientificName).trim();
 
     if (!query) {
       this.loading.set(false);
@@ -100,7 +105,15 @@ export class PlantCompatibility implements OnInit, OnChanges {
         this.areas.set(result);
         this.loading.set(false);
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
+        // Una especie aún no cargada en la tabla no impide guardar la ficha.
+        if (error.status === 404) {
+          this.areas.set([]);
+          this.error.set(false);
+          this.loading.set(false);
+          return;
+        }
+
         this.error.set(true);
         this.loading.set(false);
       },
