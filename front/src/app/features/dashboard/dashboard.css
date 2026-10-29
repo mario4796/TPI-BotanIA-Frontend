@@ -81,6 +81,8 @@ h1 {
 }
 
 .summary-card {
+  color: inherit;
+  text-decoration: none;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -92,6 +94,11 @@ h1 {
   background: var(--surface);
   overflow: hidden;
   transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.summary-card:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 4px;
 }
 
 .summary-card:hover {
@@ -566,6 +573,75 @@ h1 {
   .plant-action.urgent strong {
     animation: none;
   }
+}
+
+/* ========================================================
+   MODO OSCURO
+   ======================================================== */
+:host-context([data-theme='dark']) {
+  --amber: #e8bd57;
+}
+
+:host-context([data-theme='dark']) .summary-card {
+  background: var(--summary-bg);
+  border-color: var(--summary-line);
+}
+
+:host-context([data-theme='dark']) .summary-card:nth-child(1) {
+  --summary-bg: #192c21;
+  --summary-line: #355540;
+  --summary-accent: #b7df9b;
+}
+
+:host-context([data-theme='dark']) .summary-card:nth-child(2) {
+  --summary-bg: #152c32;
+  --summary-line: #2e535d;
+  --summary-accent: #83d5e2;
+}
+
+:host-context([data-theme='dark']) .summary-card:nth-child(3) {
+  --summary-bg: #30291b;
+  --summary-line: #5b4b2b;
+  --summary-accent: #e8c77d;
+}
+
+:host-context([data-theme='dark']) .summary-card:nth-child(4) {
+  --summary-bg: #282238;
+  --summary-line: #4d4066;
+  --summary-accent: #c9b3ed;
+}
+
+:host-context([data-theme='dark']) .summary-value {
+  color: var(--summary-accent);
+}
+
+:host-context([data-theme='dark']) .summary-card:hover {
+  border-color: var(--summary-accent);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+}
+
+:host-context([data-theme='dark']) .recreational-button {
+  border-color: #2e535d;
+  background: #152c32;
+  color: #83d5e2;
+}
+
+:host-context([data-theme='dark']) .plant-card {
+  border-color: #355540;
+  background: #192c21;
+}
+
+:host-context([data-theme='dark']) .plant-card:hover {
+  border-color: #548b96;
+}
+
+:host-context([data-theme='dark']) .empty-plants {
+  border-color: #2e535d;
+  background: #152c32;
+}
+
+:host-context([data-theme='dark']) .empty-plants a {
+  color: #83d5e2;
 }
 
 /* ========================================================

@@ -10,6 +10,7 @@ interface FAQItem {
 
 interface FAQCategory {
   title: string;
+  tone: 'green' | 'sky' | 'beige' | 'violet' | 'terracotta';
   illustration: string;
   description: string;
   items: FAQItem[];
@@ -31,6 +32,7 @@ export class Help {
   readonly categories: FAQCategory[] = [
     {
       title: 'Primeros pasos',
+      tone: 'green',
       illustration: '/illustrations/help/getting-started.svg',
       description: 'Creación de cuenta, registro y gestión inicial de tus plantas.',
       items: [
@@ -68,6 +70,7 @@ export class Help {
     },
     {
       title: 'Identificación y cuidado',
+      tone: 'sky',
       illustration: '/illustrations/help/identification-care.svg',
       description: 'Fotos, inteligencia artificial, requerimientos de agua y riego.',
       items: [
@@ -95,6 +98,7 @@ export class Help {
     },
     {
       title: 'Clima y viveros',
+      tone: 'beige',
       illustration: '/illustrations/help/weather-nurseries.svg',
       description: 'Información meteorológica y ubicación de establecimientos cercanos.',
       items: [
@@ -112,6 +116,7 @@ export class Help {
     },
     {
       title: 'Problemas frecuentes',
+      tone: 'violet',
       illustration: '/illustrations/help/common-problems.svg',
       description: 'Soluciones a errores de acceso, subida de imágenes y consultas.',
       items: [
@@ -129,6 +134,7 @@ export class Help {
     },
     {
       title: 'Cuenta y privacidad',
+      tone: 'terracotta',
       illustration: '/illustrations/help/account-privacy.svg',
       description: 'Tratamiento de datos personales, términos y canales de contacto.',
       items: [

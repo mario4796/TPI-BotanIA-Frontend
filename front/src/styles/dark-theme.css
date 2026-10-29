@@ -1,0 +1,199 @@
+/* Shared dark equivalents of the light palette; page backgrounds stay neutral. */
+:root[data-theme='dark'] {
+  --green: #192c21;
+  --sky: #152c32;
+  --beige: #30291b;
+  --violet: #282238;
+  --green-line: #355540;
+  --sky-line: #2e535d;
+  --beige-line: #5b4b2b;
+  --violet-line: #4d4066;
+  --green-text: #b7df9b;
+  --sky-text: #83d5e2;
+  --beige-text: #e8c77d;
+  --violet-text: #c9b3ed;
+  --input: #111f19;
+  --amber: #e8bd57;
+  --red: #ff9b9b;
+  --red-light: #40251f;
+}
+
+/* Plants: collection, sheets, creation and care history. */
+:root[data-theme='dark'] app-plant-catalog .plant-card,
+:root[data-theme='dark'] :is(app-plant-sheet, app-seed-sheet) .plant-hero-card,
+:root[data-theme='dark'] app-seedling-sheet .plant-card,
+:root[data-theme='dark'] :is(app-plant-sheet, app-seed-sheet, app-seedling-sheet) .plant-info,
+:root[data-theme='dark'] :is(app-plant-sheet, app-seed-sheet, app-seedling-sheet) .daily-care-card,
+:root[data-theme='dark'] app-provisional-sheet .card-left,
+:root[data-theme='dark'] app-plant-timeline .timeline-panel,
+:root[data-theme='dark']
+  app-create-plant
+  :is(.method-card:not(.selected), .review-list, .success-card) {
+  background: var(--green);
+  border-color: var(--green-line);
+}
+
+:root[data-theme='dark'] :is(app-plant-sheet, app-seed-sheet, app-seedling-sheet) .humidity-metric,
+:root[data-theme='dark'] app-create-plant :is(.manual-info-box, .neutral-info-card),
+:root[data-theme='dark'] app-provisional-sheet .card-right,
+:root[data-theme='dark'] app-photo-reevaluation .reeval {
+  background: var(--sky);
+  border-color: var(--sky-line);
+}
+
+:root[data-theme='dark']
+  :is(app-plant-sheet, app-seed-sheet, app-seedling-sheet)
+  :is(.solar-metric, .calendar-card),
+:root[data-theme='dark'] app-emergency-plan .save-card {
+  background: var(--beige);
+  border-color: var(--beige-line);
+}
+
+:root[data-theme='dark'] app-create-plant .step-heading {
+  background: var(--sky);
+  border-color: var(--sky-line);
+}
+
+/* Diagnosis: green workspace, blue camera and violet contextual guidance. */
+:root[data-theme='dark'] app-recreational-diagnosis :is(.diagnosis-card, .garden-callout) {
+  background: var(--green);
+  border-color: var(--green-line);
+}
+
+:root[data-theme='dark'] app-recreational-diagnosis :is(.dropzone-area, .camera-stream-container) {
+  background: var(--sky);
+  border-color: var(--sky-line);
+}
+
+:root[data-theme='dark'] app-recreational-diagnosis .mode-panel {
+  background: var(--violet);
+  border-color: var(--violet-line);
+}
+
+/* Climate: colors retain the same meaning as their light counterparts. */
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .weather-hero {
+  --weather-color: var(--sky-text);
+  background: var(--sky);
+  border-color: var(--sky-line);
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .weather-hero.weather-cloudy {
+  --weather-color: #afbdc8;
+  background: #252e35;
+  border-color: #46545f;
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .weather-hero.weather-sunny {
+  --weather-color: var(--beige-text);
+  background: var(--beige);
+  border-color: var(--beige-line);
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .weather-hero.weather-stormy {
+  --weather-color: var(--violet-text);
+  background: var(--violet);
+  border-color: var(--violet-line);
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .metric-grid .humidity-card {
+  --metric-color: var(--sky-text);
+  --metric-surface: var(--sky);
+  background: var(--metric-surface);
+  border-color: var(--sky-line);
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .metric-grid .wind-card {
+  --metric-color: #e8b1a4;
+  --metric-surface: #35252a;
+  background: var(--metric-surface);
+  border-color: #68454f;
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .metric-grid .rain-card {
+  --metric-color: var(--violet-text);
+  --metric-surface: var(--violet);
+  background: var(--metric-surface);
+  border-color: var(--violet-line);
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .metric-grid .pressure-card {
+  --metric-color: var(--beige-text);
+  --metric-surface: var(--beige);
+  background: var(--metric-surface);
+  border-color: var(--beige-line);
+}
+
+:root[data-theme='dark']
+  :is(app-climate, app-climate-demo)
+  :is(.climate-forecast, .plant-impact-grid article) {
+  background: var(--green);
+  border-color: var(--green-line);
+}
+
+:root[data-theme='dark'] :is(app-climate, app-climate-demo) .season-card {
+  background: var(--season-surface);
+}
+
+/* Devices: existing green/sky/beige surfaces now resolve in both themes. */
+:root[data-theme='dark'] app-device-setup .setup-stage {
+  background: var(--violet);
+  border-color: var(--violet-line);
+}
+
+:root[data-theme='dark'] app-device-panel .device-row:not(.needs-attention):not(.is-offline) {
+  background: var(--violet);
+  border-color: var(--violet-line);
+}
+
+:root[data-theme='dark'] app-device-panel .device-row:hover {
+  border-color: var(--cyan);
+}
+
+:root[data-theme='dark'] app-device-panel .garden-overview {
+  border-color: var(--green-line);
+}
+
+:root[data-theme='dark'] app-device-setup .privacy-note {
+  background: var(--sky);
+  border-color: var(--sky-line);
+}
+
+/* Nurseries: distinguish location, nursery details and map notices. */
+:root[data-theme='dark'] app-nurseries .location-banner {
+  background: var(--sky);
+  border-color: var(--sky-line);
+}
+
+:root[data-theme='dark'] app-nurseries :is(.nursery-card, .map-callout) {
+  background: var(--green);
+  border-color: var(--green-line);
+}
+
+:root[data-theme='dark'] app-nurseries .map-status {
+  background: var(--beige);
+}
+
+/* Store and profile: technical information in blue, preferences in violet. */
+:root[data-theme='dark'] app-store .product-card,
+:root[data-theme='dark'] app-product-detail .product-card-detail,
+:root[data-theme='dark'] app-profile .form-card {
+  background: var(--green);
+  border-color: var(--green-line);
+}
+
+:root[data-theme='dark'] app-store .banner-card,
+:root[data-theme='dark'] app-product-detail :is(.spec-item, .feature-card),
+:root[data-theme='dark'] app-profile .form-card:nth-child(2) {
+  background: var(--sky);
+  border-color: var(--sky-line);
+}
+
+:root[data-theme='dark'] app-profile :is(.preference-card, .quiet-card, .test-push-card) {
+  background: var(--violet);
+  border-color: var(--violet-line);
+}
+
+:root[data-theme='dark'] app-device-help article {
+  background: var(--sky);
+  border-color: var(--sky-line);
+}

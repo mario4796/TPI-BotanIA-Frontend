@@ -235,23 +235,27 @@
   background: #d5ddd6;
 }
 
-.map-banner,
-.map-status,
+.map-notices,
 .map-callout {
   position: absolute;
   z-index: 500;
   max-width: min(420px, calc(100% - 32px));
 }
 
-.map-banner {
+.map-notices {
   top: 16px;
   left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.map-banner {
   margin: 0;
 }
 
 .map-status {
-  top: 72px;
-  left: 16px;
   margin: 0;
   padding: 12px 14px;
   border-radius: 12px;

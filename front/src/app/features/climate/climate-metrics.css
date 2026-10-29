@@ -24,9 +24,9 @@
   border-color: #BADFE5;
 }
 :host-context([data-theme='light']) .metric-grid .wind-card {
-  --metric-color: #2E7D32;
-  --metric-surface: #EBF3EC;
-  border-color: #CBE0CE;
+  --metric-color: #995548;
+  --metric-surface: #f6e5df;
+  border-color: #dfbeb4;
 }
 :host-context([data-theme='light']) .metric-grid .rain-card {
   --metric-color: #6D28D9;

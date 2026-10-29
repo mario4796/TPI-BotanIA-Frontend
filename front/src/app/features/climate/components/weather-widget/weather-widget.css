@@ -55,7 +55,12 @@
   color: var(--muted);
   font-size: 18px;
 }
-.condition,
+.condition {
+  color: #afb8c1;
+}
+:host-context([data-theme='light']) .condition {
+  color: #65717b;
+}
 .humidity {
   color: var(--cyan);
 }

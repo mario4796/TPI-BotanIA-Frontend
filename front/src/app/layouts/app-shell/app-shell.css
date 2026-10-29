@@ -1,5 +1,6 @@
 :host {
   display: block;
+  --workspace-padding: 38px;
   --nav-hover-bg: #192a1d;
   --nav-hover-border: #38523b;
   --nav-active-bg: #263e29;
@@ -184,7 +185,7 @@
 .workspace {
   min-height: 100vh;
   margin-left: 250px;
-  padding: 0 38px 42px;
+  padding: 0 var(--workspace-padding) 42px;
 }
 
 .topbar {
@@ -205,8 +206,8 @@
 :host-context([data-theme='light']) .topbar {
   background-color: #ffffff;
   border-bottom: 1px solid #e8eee8;
-  margin: 0 -38px;
-  padding: 0 38px;
+  margin: 0 calc(-1 * var(--workspace-padding));
+  padding-inline: var(--workspace-padding);
 }
 .topbar p-breadcrumb {
   min-width: 0;
@@ -448,13 +449,16 @@
 }
 
 @media (max-width: 900px) {
+  :host {
+    --workspace-padding: 22px;
+  }
   .sidebar {
     width: 210px;
     padding-inline: 14px;
   }
   .workspace {
     margin-left: 210px;
-    padding-inline: 22px;
+    padding-inline: var(--workspace-padding);
   }
   .profile-link {
     left: 14px;
@@ -463,6 +467,12 @@
 }
 
 @media (max-width: 700px) {
+  :host {
+    --workspace-padding: 16px;
+  }
+  .skip-link {
+    left: 16px;
+  }
   .sidebar-shelf {
     display: none;
   }
@@ -507,7 +517,7 @@
   }
   .workspace {
     margin-left: 0;
-    padding: 0 16px calc(96px + env(safe-area-inset-bottom));
+    padding: 0 var(--workspace-padding) calc(96px + env(safe-area-inset-bottom));
   }
   .topbar {
     min-height: auto;

@@ -88,21 +88,22 @@
     }
 
     <div class="map-panel">
-      @if (!showPanel() && origin(); as origin) {
-        <p class="location-banner map-banner">
-          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-          Ubicación: <strong>{{ origin.name }}, {{ origin.city }}</strong>
-        </p>
-      }
+      <div class="map-notices">
+        @if (!showPanel() && origin(); as origin) {
+          <p class="location-banner map-banner">
+            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+            Ubicación: <strong>{{ origin.name }}, {{ origin.city }}</strong>
+          </p>
+        }
 
-      @if (loading()) {
-        <p class="map-status">Buscando viveros cerca de tu domicilio...</p>
-      } @else if (empty()) {
-        <p class="map-status">
-          No hay viveros dentro de {{ formatKm(nearby()!.radiusKm) }} de este domicilio.
-        </p>
-      }
-
+        @if (loading()) {
+          <p class="map-status">Buscando viveros cerca de tu domicilio...</p>
+        } @else if (empty()) {
+          <p class="map-status">
+            No hay viveros dentro de {{ formatKm(nearby()!.radiusKm) }} de este domicilio.
+          </p>
+        }
+      </div>
       @if (selectedWithoutReviews(); as nursery) {
         <article class="map-callout">
           <div class="nursery-card-top">

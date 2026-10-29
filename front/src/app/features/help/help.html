@@ -63,7 +63,7 @@
           ← Volver a todas las categorías
         </button>
 
-        <div class="section-banner active-banner">
+        <div class="section-banner active-banner" [attr.data-tone]="currentCat.tone">
           <img
             class="category-illustration detail-illustration"
             [src]="currentCat.illustration"
@@ -98,7 +98,7 @@
       <!-- Vista de Cuadrícula de Tarjetas Principal (Estilo Dashboard) -->
       <div class="categories-grid">
         @for (category of categories; track category.title; let idx = $index) {
-          <div class="category-card" (click)="selectCategory(idx)">
+          <div class="category-card" [attr.data-tone]="category.tone" (click)="selectCategory(idx)">
             <div class="card-top">
               <img
                 class="category-illustration"
