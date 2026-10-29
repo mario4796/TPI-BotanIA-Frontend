@@ -153,7 +153,7 @@ export class DeviceSetup implements OnDestroy {
         externalId: this.code.trim(),
         name: this.name.trim(),
         locationId: this.locationId,
-        locationAreaId: null,
+        locationAreaId: this.plants().find((plant) => plant.id === this.plantId)?.locationAreaId ?? null,
         plantId: this.plantId || null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))

@@ -88,6 +88,22 @@ describe('DeviceSetup real onboarding', () => {
     expect(component.saving()).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
   });
+  it.each(['area-1', null])('registers in the selected plant sector (%s)', (locationAreaId) => {
+    component.code = PROTOTYPE_DEVICE_ID;
+    component.name = 'Mi maceta';
+    component.plants.set([{
+      id: 'plant-1', name: 'Albahaca', scientificName: 'Ocimum basilicum',
+      location: 'Casa', locationId: 'location-1', locationAreaId,
+      status: 'Saludable', moisture: null, nextWatering: '', category: 'Aromáticas',
+      image: '', alt: 'Albahaca', lifecycleStage: 'mature',
+    }]);
+    component.plantId = 'plant-1';
+    component.finish();
+    expect(api.register).toHaveBeenCalledWith({
+      externalId: PROTOTYPE_DEVICE_ID, name: 'Mi maceta',
+      locationId: 'location-1', locationAreaId, plantId: 'plant-1',
+    });
+  });
   it('requires an ID and placement before sending data', () => {
     component.next();
     expect(api.lookup).not.toHaveBeenCalled();

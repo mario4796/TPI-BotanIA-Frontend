@@ -2,6 +2,8 @@ import { CalendarioItemDto, LifecycleStage } from "./plant.model";
 
 export interface PlantCatalogItemDto {
   id: string;
+  locationId?: string | null;
+  locationAreaId?: string | null;
   name: string;
   scientificName: string;
   location: string;

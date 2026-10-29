@@ -93,6 +93,8 @@ export interface PlantCareTask {
 
 export interface PlantCatalogItem {
   id: string;
+  locationId?: string | null;
+  locationAreaId?: string | null;
   name: string;
   scientificName: string;
   location: string;
