@@ -220,11 +220,17 @@ export class Nurseries {
     if (!host || this.map) return;
 
     this.zone.runOutsideAngular(() => {
-      const map = L.map(host, { zoomControl: true }).setView([-34.6037, -58.3816], 12);
+      // 1. Desactivamos el zoom control por defecto (zoomControl: false)
+      const map = L.map(host, { zoomControl: false }).setView([-34.6037, -58.3816], 12);
+
+      // 2. Agregamos el control de zoom en la esquina superior derecha
+      L.control.zoom({ position: 'topright' }).addTo(map);
+
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
+
       this.map = map;
     });
 
@@ -232,7 +238,6 @@ export class Nurseries {
     if (data) this.renderMarkers(data);
     else this.queueResize(false);
   }
-
   private renderMarkers(data: NearbyNurseries): void {
     const map = this.map;
     if (!map) return;

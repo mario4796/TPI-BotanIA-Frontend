@@ -21,9 +21,11 @@
   @if (current.status === 'provisioning') {
     <div class="alert" role="status">
       <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
-      <div>
+      <div class="alert-2">
+        <div>
         <strong>Equipo registrado. Esperamos su primera medición.</strong>
         <p>Encendé el ESP32 y conectalo a tu Wi-Fi. Las lecturas aparecerán automáticamente.</p>
+        </div>
         <button class="secondary" type="button" (click)="wifiGuideOpen.set(true)">
           Ver ayuda de conexión
         </button>
@@ -174,7 +176,7 @@
         ><strong>{{ current.firmwareVersion ?? 'Sin registro' }}</strong></span
       >
     </section>
-    <section class="panel">
+    <section class="panel-2">
       <h2>¿Qué indica la barra LED?</h2>
       <p><a routerLink="/ayuda/dispositivos">Ver guía completa de colores, botones y Wi-Fi</a></p>
       <ul class="led-guide">
@@ -476,6 +478,7 @@
     [visible]="wifiGuideOpen()"
     (visibleChange)="wifiGuideOpen.set($event)"
     [style]="{ width: 'min(600px, calc(100vw - 32px))' }"
+    styleClass="custom-wifi-dialog"
   >
     <ol class="wifi-instructions">
       <li>Mantené el botón Wi-Fi durante cinco segundos. El ESP32 reiniciará su configuración.</li>
@@ -501,6 +504,7 @@
     [visible]="retireOpen()"
     (visibleChange)="retireOpen.set($event)"
     [style]="{ width: 'min(500px, calc(100vw - 32px))' }"
+    styleClass="custom-wifi-dialog"
   >
     <p>
       {{ current.name }} dejará de aparecer en tus dispositivos. Sus lecturas se conservan y podrás

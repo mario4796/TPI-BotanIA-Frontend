@@ -1553,7 +1553,7 @@ h1 {
 
 :host ::ng-deep .p-datepicker-header {
   background: transparent !important;
-  color: #edf2e9 !important;
+  color: #fff !important;
   border-bottom: 1px solid var(--line) !important;
   padding-bottom: 8px !important;
 }
@@ -1589,7 +1589,7 @@ h1 {
 :host-context([data-theme='light']) ::ng-deep .p-datepicker-panel,
 :host-context([data-theme='light']) ::ng-deep .p-datepicker {
   z-index: 9999 !important;
-  background-color: #ffffff !important;
+  background-color: var(--input) !important;
   border-color: #b7c9bd !important;
   box-shadow: 0 12px 32px rgba(34, 72, 48, 0.22) !important;
   color: #132219 !important;

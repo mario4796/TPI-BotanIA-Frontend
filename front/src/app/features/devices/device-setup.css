@@ -297,7 +297,7 @@ select {
 }
 .primary {
   border: 0;
-  background: var(--lime);
+  background: var(--accent-text);
   color: var(--accent-contrast);
 }
 .secondary {

@@ -1148,7 +1148,7 @@
 }
 
 :host-context([data-theme='light']) .humidity-metric {
-  background-color: #e0f1ee;
+  background-color: var(--sky);
   border-color: #b8dcd5;
 }
 

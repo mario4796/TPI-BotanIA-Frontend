@@ -412,6 +412,7 @@
   gap: 12px;
   padding: 14px 12px;
   border-radius: 10px;
+  border: 1px solid ;
   background: var(--surface-soft);
   margin-bottom: 16px;
   flex: 1;
@@ -452,7 +453,7 @@
   padding: 8px 14px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: transparent;
+  background: var(--green);
   color: var(--text-soft);
   font-size: 13px;
   font-weight: 600;

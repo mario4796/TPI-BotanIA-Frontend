@@ -247,18 +247,21 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid #ef4444;
   border-radius: 50%;
-  background: rgba(16, 28, 23, 0.82);
-  color: var(--danger);
+  background: #3b1212; /* Fondo rojo oscuro sólido pero muy contrastado */
+  color: #fca5a5; /* Ícono rojo brillante */
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
 }
 
 .delete-plant-button:hover:not(:disabled) {
-  background: var(--danger-surface);
-  color: #ff8b7b;
+  background: #dc2626;
+  border-color: #f87171;
+  color: #ffffff;
   transform: scale(1.08);
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.5);
 }
 
 .delete-plant-button:disabled {
@@ -272,15 +275,16 @@
 }
 
 :host-context([data-theme='light']) .delete-plant-button {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(11, 58, 46, 0.18);
-  color: #0B3A2E;
+background: #fee2e2;
+  border-color: #fca5a5;
+  color: #dc2626;
 }
 
 :host-context([data-theme='light']) .delete-plant-button:hover:not(:disabled) {
-  background: #fee2e2;
-  border-color: #fca5a5;
-  color: #dc2626;
+  background: #fca5a5;
+  border-color: #f87171;
+  color: #991b1b;
+  transform: scale(1.08);
 }
 
 /* Paso 4: Estado de la planta del lado derecho de la foto */

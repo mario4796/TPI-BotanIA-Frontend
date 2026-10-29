@@ -347,6 +347,7 @@
 :host-context([data-theme='light'])
   ::ng-deep .env-input-group .custom-optimus-select .p-select-label {
   color: var(--text) !important;
+  background: var(--input);
 }
 
 :host-context([data-theme='light'])

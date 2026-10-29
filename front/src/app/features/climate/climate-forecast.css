@@ -94,6 +94,9 @@
 .hourly-list {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
+  background: var(--beige);
+  border-radius: 12px;
+
 }
 .hourly-list article,
 .forecast-grid article {
@@ -135,6 +138,8 @@
 .forecast-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  background: var(--beige);
+  border-radius: 12px;
 }
 .forecast-grid article {
   padding: 11px 7px;
