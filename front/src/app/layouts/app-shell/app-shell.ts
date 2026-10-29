@@ -1,4 +1,4 @@
-import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { filter, map, startWith } from 'rxjs';
 import {
@@ -30,6 +30,19 @@ import { ProfileService } from '../../features/profile/services/profile.service'
   styleUrl: './app-shell.css',
 })
 export class AppShell implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  readonly shelfBlooming = signal(false);
+  private shelfTimer?: ReturnType<typeof setTimeout>;
+  readonly snailActive = signal(false);
+  readonly ladybugFlying = signal(false);
+  readonly firefliesActive = signal(false);
+  readonly logoCelebrating = signal(false);
+  private wateringCount = 0;
+  private secretBuffer = '';
+  private lastSecretKeyAt = 0;
+  private holdTimer?: ReturnType<typeof setTimeout>;
+  private shelfHeld = false;
+  private readonly surpriseTimers = new Set<ReturnType<typeof setTimeout>>();
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   readonly themeService = inject(ThemeService);
@@ -54,8 +67,87 @@ export class AppShell implements OnInit {
   );
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.shelfTimer);
+      clearTimeout(this.holdTimer);
+      this.surpriseTimers.forEach((timer) => clearTimeout(timer));
+    });
     this.locationContext.load();
     this.profileService.getMe().subscribe({ error: () => undefined });
+  }
+
+  waterShelf(): void {
+    if (this.shelfHeld) {
+      this.shelfHeld = false;
+      return;
+    }
+    if (this.shelfBlooming()) return;
+    this.shelfBlooming.set(true);
+    this.wateringCount += 1;
+    if (this.wateringCount % 3 === 0) {
+      this.snailActive.set(true);
+      this.afterSurprise(8000, () => this.snailActive.set(false));
+    }
+    this.shelfTimer = setTimeout(() => this.shelfBlooming.set(false), 4500);
+  }
+
+  startShelfHold(event: PointerEvent): void {
+    if (!event.isPrimary || event.button !== 0) return;
+    this.cancelShelfHold();
+    this.shelfHeld = false;
+    if (!this.themeService.isDark()) return;
+    this.holdTimer = setTimeout(() => {
+      this.shelfHeld = true;
+      this.showFireflies();
+    }, 850);
+  }
+
+  cancelShelfHold(): void {
+    clearTimeout(this.holdTimer);
+  }
+
+  showFireflies(): void {
+    if (!this.themeService.isDark() || this.firefliesActive()) return;
+    this.firefliesActive.set(true);
+    this.afterSurprise(6500, () => this.firefliesActive.set(false));
+  }
+
+  greetLadybug(): void {
+    if (this.ladybugFlying()) return;
+    this.ladybugFlying.set(true);
+    this.afterSurprise(6000, () => this.ladybugFlying.set(false));
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onSecretKey(event: KeyboardEvent): void {
+    const target = event.target;
+    if (
+      event.ctrlKey || event.altKey || event.metaKey || event.isComposing ||
+      (target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"], [role="combobox"]')))
+    ) {
+      this.secretBuffer = '';
+      return;
+    }
+    if (event.repeat || event.key.length !== 1) return;
+    const now = Date.now();
+    if (now - this.lastSecretKeyAt > 2500) this.secretBuffer = '';
+    this.lastSecretKeyAt = now;
+    this.secretBuffer = (this.secretBuffer + event.key.toLowerCase()).slice(-7);
+    if (this.secretBuffer === 'botania') {
+      this.secretBuffer = '';
+      if (this.logoCelebrating()) return;
+      this.logoCelebrating.set(true);
+      this.afterSurprise(3200, () => this.logoCelebrating.set(false));
+    }
+  }
+
+  private afterSurprise(delay: number, action: () => void): void {
+    const timer = setTimeout(() => {
+      this.surpriseTimers.delete(timer);
+      action();
+    }, delay);
+    this.surpriseTimers.add(timer);
   }
 
   onLocationSelection(value: string): void {
