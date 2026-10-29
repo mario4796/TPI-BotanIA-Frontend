@@ -1010,6 +1010,64 @@ export class CreatePlant implements OnDestroy {
     return `${year}-${month}-${day}`;
   }
 
+  formatDateForDisplay(value: Date | string): string {
+    if (!value) {
+      return 'Sin fecha';
+    }
+
+    let day: number;
+    let month: number;
+    let year: number;
+
+    if (value instanceof Date) {
+      if (Number.isNaN(value.getTime())) {
+        return 'Sin fecha';
+      }
+      day = value.getDate();
+      month = value.getMonth();
+      year = value.getFullYear();
+    } else {
+      const trimmed = value.trim();
+      const isoDate = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const localizedDate = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+      if (isoDate) {
+        year = Number(isoDate[1]);
+        month = Number(isoDate[2]) - 1;
+        day = Number(isoDate[3]);
+      } else if (localizedDate) {
+        day = Number(localizedDate[1]);
+        month = Number(localizedDate[2]) - 1;
+        year = Number(localizedDate[3]);
+      } else {
+        const parsed = new Date(trimmed);
+        if (Number.isNaN(parsed.getTime())) {
+          return 'Sin fecha';
+        }
+        day = parsed.getDate();
+        month = parsed.getMonth();
+        year = parsed.getFullYear();
+      }
+    }
+
+    const months = [
+      'enero',
+      'febrero',
+      'marzo',
+      'abril',
+      'mayo',
+      'junio',
+      'julio',
+      'agosto',
+      'septiembre',
+      'octubre',
+      'noviembre',
+      'diciembre',
+    ];
+
+    return `${day} de ${months[month]} de ${year}`;
+  }
+
   private stopAnalysisTimer(): void {
     if (this.analysisTimer !== null) {
       clearInterval(this.analysisTimer);

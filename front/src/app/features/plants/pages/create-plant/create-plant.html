@@ -961,7 +961,7 @@
                       >
                       <dt>{{ registerType() === 'seed' ? 'Siembra' : 'Incorporación' }}</dt>
                     </span>
-                    <dd>{{ date || 'Sin fecha' }}</dd>
+                    <dd>{{ formatDateForDisplay(date) }}</dd>
                   </div>
                   @if (registerType() === 'seed') {
                     <div class="review-list-item">
