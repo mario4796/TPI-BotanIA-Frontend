@@ -701,6 +701,7 @@
                       placeholder="Elegí un ambiente"
                       styleClass="custom-optimus-select"
                       panelStyleClass="area-select-panel"
+                      (click)="onAreaSelectClick()"
                       (onChange)="onAreaSelectionChange($event.value)"
                       [disabled]="locationAreasLoading() || !activeLocationId()"
                     >
