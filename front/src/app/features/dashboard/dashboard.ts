@@ -177,7 +177,7 @@ export class Dashboard implements OnInit {
 
   readonly gardenPriority = computed<GardenPriority>(() => {
     const devices = this.locationDevices();
-    if (this.deviceStore.loading() || this.plantsLoading())
+    if ((this.deviceStore.loading() && !this.deviceStore.hasLoaded()) || this.plantsLoading())
       return {
         title: 'Un momento para tu jardín',
         description: 'Estamos consultando tus plantas y equipos.',
@@ -268,6 +268,18 @@ export class Dashboard implements OnInit {
       action: 'Explorar mis plantas',
       route: ['/plantas'],
     };
+  });
+
+  readonly gardenWeatherIcon = computed(() => {
+    const weather = this.locationWeather();
+    if (!weather || this.gardenPriority().route[0] !== '/clima') return null;
+    const code = weather.current.conditionCode;
+    if (code >= 200 && code < 300) return 'thunderstorm';
+    if (code >= 300 && code < 600) return 'rainy';
+    if (code >= 600 && code < 700) return 'weather_snowy';
+    if (code >= 700 && code < 800) return 'foggy';
+    if (code === 800) return weather.current.icon.endsWith('n') ? 'bedtime' : 'sunny';
+    return code < 803 ? 'partly_cloudy_day' : 'cloudy';
   });
 
   readonly featuredPlant = computed(() => {

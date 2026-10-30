@@ -66,6 +66,14 @@ describe('DeviceStore snapshots and realtime lifecycle', () => {
     snapshot.next([fixtureDevice({ name: 'Anterior' })]);
     expect(store.devices()[0].name).toBe('Nuevo');
   });
+  it('distinguishes initial loading from background refresh even with no devices', () => {
+    expect(store.hasLoaded()).toBe(false);
+    snapshot.next([]);
+    expect(store.hasLoaded()).toBe(true);
+    store.refresh();
+    expect(store.loading()).toBe(true);
+    expect(store.hasLoaded()).toBe(true);
+  });
   it('does not resurrect a retired device when an earlier snapshot finishes', () => {
     store.upsert(fixtureDevice());
     updates.next({
@@ -83,6 +91,7 @@ describe('DeviceStore snapshots and realtime lifecycle', () => {
     TestBed.tick();
     expect(store.devices()).toEqual([]);
     expect(realtime.stop).toHaveBeenCalled();
+    expect(store.hasLoaded()).toBe(false);
   });
   it('keeps only one live connection while two consumers share the feature', () => {
     const releaseSecond = store.acquire();

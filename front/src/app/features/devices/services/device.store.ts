@@ -26,6 +26,7 @@ export class DeviceStore implements OnDestroy {
   readonly locations = signal<UserLocation[]>([]);
   readonly plants = signal<PlantCatalogItem[]>([]);
   readonly loading = signal(false);
+  readonly hasLoaded = signal(false);
   readonly error = signal<string | null>(null);
   readonly optionsError = signal<string | null>(null);
   readonly detailLoading = signal(false);
@@ -106,6 +107,7 @@ export class DeviceStore implements OnDestroy {
               if ((this.changed.get(id) ?? 0) > since) merged.set(id, device);
             this.devices.set([...merged.values()]);
             this.now.set(Date.now());
+            this.hasLoaded.set(true);
             this.loading.set(false);
             this.error.set(null);
           },
@@ -210,6 +212,7 @@ export class DeviceStore implements OnDestroy {
     this.changed.clear();
     this.revision = 0;
     this.devices.set([]);
+    this.hasLoaded.set(false);
     this.locations.set([]);
     this.plants.set([]);
     this.error.set(null);

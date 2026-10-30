@@ -118,6 +118,11 @@
 
 <section class="garden-hero" aria-labelledby="garden-today-title">
   <div class="garden-today">
+    @if (gardenWeatherIcon(); as icon) {
+      <span class="garden-weather-icon material-symbols-outlined" aria-hidden="true">{{
+        icon
+      }}</span>
+    }
     <div class="garden-eyebrow">
       <span class="material-symbols-outlined" aria-hidden="true">spa</span> HOY EN TU JARDÍN
     </div>

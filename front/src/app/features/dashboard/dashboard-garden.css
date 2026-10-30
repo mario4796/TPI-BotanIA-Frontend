@@ -15,11 +15,26 @@
 }
 
 .garden-today {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   padding: 32px;
+}
+
+.garden-weather-icon {
+  position: absolute;
+  top: -25px;
+  right: -18px;
+  z-index: -1;
+  font-size: 190px;
+  color: var(--text);
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
 }
 
 .garden-eyebrow {

@@ -11,23 +11,33 @@ import { LocationContextStore } from '../locations/services/location-context.sto
 import { PlantCatalogItem } from '../plants/models/plant.model';
 import { Carousel } from '@openng/optimus-ui/carousel';
 import { vi } from 'vitest';
+import { WeatherResponse } from '../climate/models/weather.model';
 
 describe('Dashboard garden priority', () => {
   const devices = signal<(DeviceDto & { sensorIssues: string[] })[]>([]);
   const error = signal<string | null>(null);
+  const loadingDevices = signal(false);
+  const devicesLoaded = signal(true);
+  const weatherState = signal<WeatherResponse | null>(null);
   const activeLocationId = signal<string | null>('location-1');
   let dashboard: Dashboard;
 
   beforeEach(() => {
     devices.set([]);
     error.set(null);
+    loadingDevices.set(false);
+    devicesLoaded.set(true);
+    weatherState.set(null);
     activeLocationId.set('location-1');
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthStore, useValue: { currentUser: signal(null) } },
         { provide: PlantService, useValue: {} },
-        { provide: WeatherStore, useValue: { weather: signal(null), stale: signal(false) } },
-        { provide: DeviceStore, useValue: { views: devices, loading: signal(false), error } },
+        { provide: WeatherStore, useValue: { weather: weatherState, stale: signal(false) } },
+        {
+          provide: DeviceStore,
+          useValue: { views: devices, loading: loadingDevices, hasLoaded: devicesLoaded, error },
+        },
         { provide: LocationContextStore, useValue: { activeLocationId } },
       ],
     });
@@ -38,6 +48,61 @@ describe('Dashboard garden priority', () => {
   it('invites an empty collection to register its first plant', () => {
     expect(dashboard.gardenPriority().route).toEqual(['/plantas/crear']);
     expect(dashboard.featuredPlant()).toBeNull();
+  });
+
+  it('shows the loading message until the first device snapshot completes', () => {
+    devicesLoaded.set(false);
+    loadingDevices.set(true);
+    expect(dashboard.gardenPriority().title).toBe('Un momento para tu jardín');
+    devicesLoaded.set(true);
+    loadingDevices.set(false);
+    expect(dashboard.gardenPriority().route).toEqual(['/plantas/crear']);
+  });
+
+  it('keeps the weather hero and its action during background device refreshes', () => {
+    weatherState.set({
+      location: {
+        id: 'location-1',
+        name: 'Casa',
+        city: null,
+        province: null,
+        countryCode: 'AR',
+        latitude: 0,
+        longitude: 0,
+        timeZone: 'America/Argentina/Buenos_Aires',
+      },
+      current: {
+        observedAt: new Date().toISOString(),
+        temperatureCelsius: 20,
+        feelsLikeCelsius: 20,
+        humidityPercent: 70,
+        pressureHpa: 1000,
+        windSpeedKmh: 10,
+        windDirectionDegrees: null,
+        cloudinessPercent: 80,
+        visibilityMeters: null,
+        rainLastHourMm: 1,
+        conditionCode: 500,
+        condition: 'Rain',
+        description: 'lluvia ligera',
+        icon: '10d',
+      },
+      hourlyForecast: [],
+      dailyForecast: [],
+      updatedAt: new Date().toISOString(),
+      source: 'OpenWeather',
+    });
+    const before = dashboard.gardenPriority();
+    expect(before.route).toEqual(['/clima']);
+    for (let i = 0; i < 3; i++) {
+      loadingDevices.set(true);
+      expect(dashboard.gardenPriority()).toEqual(before);
+      loadingDevices.set(false);
+      expect(dashboard.gardenPriority()).toEqual(before);
+    }
+    // A real change still replaces the weather with the device requiring attention.
+    devices.set([{ ...fixtureDevice({ status: 'offline' }), sensorIssues: [] }]);
+    expect(dashboard.gardenPriority().icon).toBe('wifi_off');
   });
 
   it('reports pending telemetry without inventing measurements', () => {
