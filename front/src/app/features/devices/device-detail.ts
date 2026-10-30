@@ -46,6 +46,18 @@ export class DeviceDetail {
   private readonly plantApi = inject(PlantApiService);
   private readonly destroyRef = inject(DestroyRef);
   readonly store = inject(DeviceStore);
+  readonly occupiedPlantIds = computed(
+    () =>
+      new Set(
+        this.store
+          .devices()
+          .filter(
+            (device) =>
+              device.id !== this.device()?.id && device.status !== 'retired' && device.plantId,
+          )
+          .map((device) => device.plantId),
+      ),
+  );
   readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
     initialValue: this.route.snapshot.paramMap.get('id') ?? '',
   });
@@ -333,6 +345,10 @@ export class DeviceDetail {
   savePlant(): void {
     const current = this.device();
     if (!current || this.saving()) return;
+    if (this.editPlantId && this.occupiedPlantIds().has(this.editPlantId)) {
+      this.actionError.set('Esta planta ya tiene un dispositivo asociado. Elegí otra planta.');
+      return;
+    }
     this.saving.set('plant');
     this.saved.set(null);
     this.actionError.set(null);

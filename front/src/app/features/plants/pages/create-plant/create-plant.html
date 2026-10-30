@@ -667,7 +667,10 @@
               </div>
 
               <!-- Formulario de texto -->
-              <div class="form-grid modern-form-grid">
+              <div
+                class="form-grid modern-form-grid"
+                [class.seed-form-grid]="registerType() === 'seed'"
+              >
                 <label class="env-form-field">
                   <span class="field-label">NOMBRE PARA TU {{ typeLabel().toUpperCase() }}</span>
                   <p-inputgroup styleClass="env-input-group">
@@ -694,16 +697,16 @@
                       <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
                     </p-inputgroup-addon>
                     <p-select
-                      [options]="locationAreas()"
+                      appendTo="body"
+                      [options]="areaOptions()"
                       [(ngModel)]="room"
                       optionLabel="name"
-                      optionValue="name"
+                      optionValue="value"
                       placeholder="Elegí un ambiente"
                       styleClass="custom-optimus-select"
                       panelStyleClass="area-select-panel"
-                      (click)="onAreaSelectClick()"
                       (onChange)="onAreaSelectionChange($event.value)"
-                      [disabled]="locationAreasLoading() || !activeLocationId()"
+                      [disabled]="locationAreasLoading() || savingArea() || !activeLocationId()"
                     >
                       <ng-template #selectedItem let-area>
                         <span>{{ area ? areaDisplayName(area.name) : 'Elegí un ambiente' }}</span>
@@ -714,7 +717,11 @@
                     </p-select>
                   </p-inputgroup>
 
-                  @if (locationAreasError()) {
+                  @if (savingArea()) {
+                    <small class="field-hint" role="status">Guardando ambiente...</small>
+                  } @else if (newAreaError() && !showNewAreaModal()) {
+                    <small class="field-error" role="alert">{{ newAreaError() }}</small>
+                  } @else if (locationAreasError()) {
                     <small class="field-error"
                       >No se pudieron cargar los ambientes de este domicilio.</small
                     >
@@ -725,68 +732,64 @@
                   }
                 </label>
                 <!-- MODAL DE NUEVO AMBIENTE -->
-                @if (showNewAreaModal()) {
-                  <div
-                    class="area-modal-backdrop"
-                    role="presentation"
-                    (click)="closeNewAreaModal()"
-                  ></div>
-                  <section
-                    class="area-modal"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="new-area-title"
-                  >
-                    <header class="area-modal-header">
-                      <div>
-                        <span class="field-label">NUEVO AMBIENTE</span>
-                        <h2 id="new-area-title">¿Dónde va a vivir?</h2>
-                        <p>Guardalo en este domicilio para volver a usarlo con futuras plantas.</p>
-                      </div>
-                      <button
-                        type="button"
-                        class="area-modal-close"
-                        aria-label="Cerrar"
-                        (click)="closeNewAreaModal()"
-                      >
-                        <span class="material-symbols-outlined">close</span>
-                      </button>
-                    </header>
-
-                    <div class="area-modal-body">
-                      <div class="area-suggestion-list">
-                        @for (
-                          suggestion of ['Balcón', 'Patio', 'Living', 'Cocina', 'Galería'];
-                          track suggestion
-                        ) {
-                          <button
-                            type="button"
-                            [class.active]="newAreaName() === suggestion"
-                            (click)="newAreaName.set(suggestion)"
-                          >
-                            {{ suggestion }}
-                          </button>
-                        }
-                      </div>
-
-                      <label class="env-form-field">
-                        <span class="field-label">NOMBRE DEL AMBIENTE</span>
-                        <input
-                          class="custom-input"
-                          [value]="newAreaName()"
-                          (input)="newAreaName.set($any($event.target).value)"
-                          placeholder="Ej. Huerta del patio"
-                          maxlength="80"
-                        />
-                      </label>
-
-                      @if (newAreaError()) {
-                        <p class="field-error" role="alert">{{ newAreaError() }}</p>
+                <p-dialog
+                  appendTo="body"
+                  position="center"
+                  [blockScroll]="true"
+                  header="¿Dónde va a vivir?"
+                  [modal]="true"
+                  [draggable]="false"
+                  [resizable]="false"
+                  [visible]="showNewAreaModal()"
+                  (visibleChange)="closeNewAreaModal()"
+                  [closable]="!savingArea()"
+                  [closeOnEscape]="!savingArea()"
+                  [style]="{ width: 'min(520px, calc(100vw - 32px))' }"
+                  styleClass="new-area-dialog"
+                >
+                  <p class="area-modal-description">
+                    Guardalo en este domicilio para volver a usarlo con futuras plantas.
+                  </p>
+                  <div class="area-modal-body">
+                    <div class="area-suggestion-list">
+                      @for (suggestion of suggestedAreas; track suggestion) {
+                        <button
+                          type="button"
+                          [disabled]="savingArea()"
+                          [class.active]="newAreaName() === suggestion"
+                          (click)="newAreaName.set(suggestion)"
+                        >
+                          {{ suggestion }}
+                        </button>
                       }
                     </div>
 
-                    <footer class="area-modal-actions">
-                      <button type="button" class="text-button" (click)="closeNewAreaModal()">
+                    <label class="env-form-field">
+                      <span class="field-label">NOMBRE DEL AMBIENTE</span>
+                      <input
+                        pInputText
+                        class="custom-input"
+                        [disabled]="savingArea()"
+                        [value]="newAreaName()"
+                        (input)="newAreaName.set($any($event.target).value)"
+                        placeholder="Ej. Huerta del patio"
+                        maxlength="80"
+                      />
+                    </label>
+
+                    @if (newAreaError()) {
+                      <p class="field-error" role="alert">{{ newAreaError() }}</p>
+                    }
+                  </div>
+
+                  <ng-template #footer
+                    ><div class="area-modal-actions">
+                      <button
+                        type="button"
+                        class="text-button"
+                        [disabled]="savingArea()"
+                        (click)="closeNewAreaModal()"
+                      >
                         Cancelar
                       </button>
                       <button
@@ -800,9 +803,9 @@
                         }}</span>
                         {{ savingArea() ? 'Guardando...' : 'Guardar ambiente' }}
                       </button>
-                    </footer>
-                  </section>
-                }
+                    </div></ng-template
+                  >
+                </p-dialog>
 
                 <!-- CAMPO DE FECHA CON OPTIMUS DATEPICKER -->
                 <label class="env-form-field">
@@ -816,6 +819,7 @@
                       >
                     </p-inputgroup-addon>
                     <p-datepicker
+                      appendTo="body"
                       [(ngModel)]="date"
                       dateFormat="dd/mm/yy"
                       [showIcon]="false"
@@ -830,7 +834,19 @@
                 @if (registerType() === 'seed') {
                   <label class="env-form-field">
                     <span class="field-label">CANTIDAD DE SEMILLAS</span>
-                    <input type="number" min="1" [(ngModel)]="quantity" class="custom-input" />
+                    <p-inputgroup styleClass="env-input-group">
+                      <p-inputgroup-addon>
+                        <span class="material-symbols-outlined" aria-hidden="true">numbers</span>
+                      </p-inputgroup-addon>
+                      <input
+                        pInputText
+                        type="number"
+                        min="1"
+                        step="1"
+                        [(ngModel)]="quantity"
+                        class="custom-input"
+                      />
+                    </p-inputgroup>
                   </label>
                 }
 

@@ -19,6 +19,7 @@ import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { StepperModule } from '@openng/optimus-ui/stepper';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
+import { Dialog } from '@openng/optimus-ui/dialog';
 
 import { Subscription } from 'rxjs';
 import gsap from 'gsap';
@@ -54,6 +55,7 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
     InputGroupAddon,
     InputText,
     DatePickerModule,
+    Dialog,
     AnalysisLoadingModal,
     ProvisionalSheet,
     PlantCompatibility,
@@ -64,20 +66,34 @@ type Environment = 'indoor' | 'outdoor' | 'covered' | null;
     './create-plant-review.css',
     './create-plant-light.css',
     './create-plant-responsive.css',
+    './create-plant-areas.css',
   ],
 })
 export class CreatePlant implements OnDestroy {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly plantService = inject(PlantService);
-  private readonly plantIdentificationService = inject(
-    PlantIdentificationService,
-  );
+  private readonly plantIdentificationService = inject(PlantIdentificationService);
   private readonly pageTransitionService = inject(PageTransitionService);
   private readonly locationContext = inject(LocationContextStore);
   private readonly locationAreaService = inject(LocationAreaService);
 
   readonly activeLocationId = this.locationContext.activeLocationId;
   readonly locationAreas = signal<LocationArea[]>([]);
+  readonly suggestedAreas = ['Balcón', 'Patio', 'Living', 'Cocina', 'Galería'];
+  readonly areaOptions = computed(() =>
+    [
+      ...this.locationAreas(),
+      ...this.suggestedAreas
+        .filter(
+          (name) =>
+            !this.locationAreas().some(
+              (area) => area.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase(),
+            ),
+        )
+        .map((name) => ({ name })),
+      { name: 'Agregar ambiente…', value: '__new__' },
+    ].map((area) => ({ ...area, value: 'value' in area ? area.value : area.name })),
+  );
   readonly locationAreasLoading = signal(false);
   readonly locationAreasError = signal(false);
   readonly showNewAreaModal = signal(false);
@@ -138,8 +154,12 @@ export class CreatePlant implements OnDestroy {
   constructor() {
     effect(() => {
       const locationId = this.activeLocationId();
+      this.room = '';
+      this.showNewAreaModal.set(false);
       if (!locationId) {
         this.locationAreas.set([]);
+        this.locationAreasLoading.set(false);
+        this.locationAreasError.set(false);
         return;
       }
       untracked(() => this.loadLocationAreas(locationId));
@@ -151,15 +171,17 @@ export class CreatePlant implements OnDestroy {
     this.locationAreasError.set(false);
     this.locationAreaService.getByLocation(locationId).subscribe({
       next: (areas) => {
+        if (this.activeLocationId() !== locationId) return;
         this.locationAreas.set(areas);
         this.locationAreasLoading.set(false);
         if (areas.length === 0) {
-          this.room = '__new__';
+          this.room = '';
         } else if (!areas.some((area) => area.name === this.room)) {
           this.room = areas[0].name;
         }
       },
       error: () => {
+        if (this.activeLocationId() !== locationId) return;
         this.locationAreas.set([]);
         this.locationAreasLoading.set(false);
         this.locationAreasError.set(true);
@@ -169,16 +191,16 @@ export class CreatePlant implements OnDestroy {
 
   onAreaSelectionChange(value: string): void {
     if (value === '__new__') {
-      this.room = '__new__';
+      this.room = '';
       this.openNewAreaModal();
       return;
     }
-    this.room = value;
-  }
-
-  onAreaSelectClick(): void {
-    if (this.room === '__new__' && this.locationAreas().length === 0) {
-      this.openNewAreaModal();
+    if (this.locationAreas().some((area) => area.name === value)) {
+      this.room = value;
+    } else {
+      this.room = '';
+      this.newAreaName.set(value);
+      this.createLocationArea();
     }
   }
 
@@ -203,17 +225,22 @@ export class CreatePlant implements OnDestroy {
 
     this.savingArea.set(true);
     this.newAreaError.set('');
-    this.locationAreaService.create(locationId, {
-      name,
-    }).subscribe({
+    this.locationAreaService.ensure(locationId, name).subscribe({
       next: (area) => {
-        this.locationAreas.update((areas) => [...areas, area].sort((a, b) => a.name.localeCompare(b.name)));
+        this.savingArea.set(false);
+        if (this.activeLocationId() !== locationId) return;
+        this.locationAreas.update((areas) =>
+          [...areas.filter((item) => item.id !== area.id), area].sort((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+        );
         this.room = area.name;
         this.savingArea.set(false);
         this.showNewAreaModal.set(false);
       },
       error: (error) => {
         this.savingArea.set(false);
+        if (this.activeLocationId() !== locationId) return;
         this.newAreaError.set(
           error?.error?.detail ?? 'No se pudo crear el ambiente. Intentá nuevamente.',
         );
@@ -221,9 +248,7 @@ export class CreatePlant implements OnDestroy {
     });
   }
 
-  readonly typeLabel = computed(() =>
-    this.registerType() === 'seed' ? 'Semilla' : 'Planta',
-  );
+  readonly typeLabel = computed(() => (this.registerType() === 'seed' ? 'Semilla' : 'Planta'));
 
   readonly methodLabel = computed(() =>
     this.registerType() === 'seed'
@@ -243,10 +268,7 @@ export class CreatePlant implements OnDestroy {
 
   readonly showShadowOption = computed(() => {
     const cultivation = this.cultivation().toLowerCase();
-    return (
-      !cultivation.includes('almácigo') &&
-      !cultivation.includes('tierra')
-    );
+    return !cultivation.includes('almácigo') && !cultivation.includes('tierra');
   });
 
   readonly showIndirectOption = computed(() => {
@@ -257,17 +279,11 @@ export class CreatePlant implements OnDestroy {
   selectCultivation(type: string): void {
     this.cultivation.set(type);
 
-    if (
-      (type === 'Almácigo' || type === 'Tierra directa') &&
-      this.light() === 'Sombra'
-    ) {
+    if ((type === 'Almácigo' || type === 'Tierra directa') && this.light() === 'Sombra') {
       this.light.set('Luz indirecta');
     }
 
-    if (
-      type === 'Tierra directa' &&
-      this.light() === 'Luz indirecta'
-    ) {
+    if (type === 'Tierra directa' && this.light() === 'Luz indirecta') {
       this.light.set('Sol parcial');
     }
   }
@@ -352,13 +368,13 @@ export class CreatePlant implements OnDestroy {
           id: 'compat',
           label: 'Compatibilidad',
           value: isSeed ? 4 : 5,
-          disabled: !this.environment() || !this.room,
+          disabled: !this.environment() || !this.room || this.savingArea(),
         },
         {
           id: 'conf',
           label: 'Confirmación',
           value: isSeed ? 5 : 6,
-          disabled: !this.environment() || !this.room,
+          disabled: !this.environment() || !this.room || this.savingArea(),
         },
       ],
       values: {
@@ -411,9 +427,8 @@ export class CreatePlant implements OnDestroy {
     const getVisibleStep = (): HTMLElement | null => {
       const elements = shell.querySelectorAll('.step-content');
       return (
-        (Array.from(elements).find(
-          (element) => element.getClientRects().length > 0,
-        ) as HTMLElement | undefined) ?? null
+        (Array.from(elements).find((element) => element.getClientRects().length > 0) as
+          HTMLElement | undefined) ?? null
       );
     };
 
@@ -437,7 +452,7 @@ export class CreatePlant implements OnDestroy {
         const stepperShellTop = shell.getBoundingClientRect().top + window.pageYOffset - 20;
         window.scrollTo({
           top: Math.max(0, stepperShellTop),
-          behavior: 'smooth'
+          behavior: 'smooth',
         });
 
         requestAnimationFrame(() => {
@@ -486,9 +501,7 @@ export class CreatePlant implements OnDestroy {
     });
   }
 
-  loadProvisionalPlant(
-    query = this.scientificName || this.commonName,
-  ): void {
+  loadProvisionalPlant(query = this.scientificName || this.commonName): void {
     if (!query.trim()) {
       this.provisionalPlant.set(null);
       this.provisionalError.set(false);
@@ -646,10 +659,7 @@ export class CreatePlant implements OnDestroy {
     this.runPlantAnalysis(suggestedName, true);
   }
 
-  private runPlantAnalysis(
-    suggestedName: string,
-    detailed: boolean,
-  ): void {
+  private runPlantAnalysis(suggestedName: string, detailed: boolean): void {
     const photo = this.aiSelectedFile();
     if (!photo || this.isAnalyzing()) {
       return;
@@ -693,8 +703,7 @@ export class CreatePlant implements OnDestroy {
         this.revision.set(true);
         this.identificationMethod.set('ai');
         this.commonName = displayedResult.planta ?? '';
-        this.scientificName =
-          displayedResult.fichaPlanta.nombreCientifico ?? '';
+        this.scientificName = displayedResult.fichaPlanta.nombreCientifico ?? '';
         this.identificationHint.set(displayedResult.planta ?? '');
         this.isAnalyzing.set(false);
 
@@ -732,13 +741,15 @@ export class CreatePlant implements OnDestroy {
         ...plantNet.fichaPlanta,
         nombreCientifico: didNotIdentify
           ? previous.fichaPlanta.nombreCientifico
-          : plantNet.fichaPlanta.nombreCientifico ?? previous.fichaPlanta.nombreCientifico,
+          : (plantNet.fichaPlanta.nombreCientifico ?? previous.fichaPlanta.nombreCientifico),
         tipoPlanta: plantNet.fichaPlanta.tipoPlanta ?? previous.fichaPlanta.tipoPlanta,
-        demandaAgua: plantNet.fichaPlanta.demandaAgua === 'desconocida'
-          ? previous.fichaPlanta.demandaAgua
-          : plantNet.fichaPlanta.demandaAgua,
+        demandaAgua:
+          plantNet.fichaPlanta.demandaAgua === 'desconocida'
+            ? previous.fichaPlanta.demandaAgua
+            : plantNet.fichaPlanta.demandaAgua,
         luzRecomendada: plantNet.fichaPlanta.luzRecomendada ?? previous.fichaPlanta.luzRecomendada,
-        sustratoRecomendado: plantNet.fichaPlanta.sustratoRecomendado ?? previous.fichaPlanta.sustratoRecomendado,
+        sustratoRecomendado:
+          plantNet.fichaPlanta.sustratoRecomendado ?? previous.fichaPlanta.sustratoRecomendado,
         criterioRiego: plantNet.fichaPlanta.criterioRiego ?? previous.fichaPlanta.criterioRiego,
       },
     };
@@ -801,7 +812,13 @@ export class CreatePlant implements OnDestroy {
     const locationId = this.locationContext.activeLocationId();
     const acquiredAt = this.formatDateOnly(this.date);
 
-    if (!environment || !locationId || this.saving()) {
+    if (
+      !environment ||
+      !locationId ||
+      this.saving() ||
+      this.savingArea() ||
+      !this.locationAreas().some((area) => area.name === this.room)
+    ) {
       return;
     }
 
@@ -811,10 +828,7 @@ export class CreatePlant implements OnDestroy {
 
     if (this.registerType() === 'seed') {
       const request: CreateSeedRequest = {
-        commonName:
-          this.customName.trim() ||
-          this.commonName.trim() ||
-          'Semilla sin identificar',
+        commonName: this.customName.trim() || this.commonName.trim() || 'Semilla sin identificar',
         scientificName: this.scientificName.trim() || 'Sin identificar',
         locationId,
         locationName: this.room,
@@ -835,32 +849,21 @@ export class CreatePlant implements OnDestroy {
     }
 
     const request: CreatePlantRequest = {
-      name:
-        this.customName.trim() ||
-        this.commonName.trim() ||
-        'Planta sin nombre',
+      name: this.customName.trim() || this.commonName.trim() || 'Planta sin nombre',
       lifecycleStage: 'juvenile',
       environment,
       potType: this.cultivation(),
       acquiredAt,
       notes: this.notes.trim() || undefined,
       category: this.analysisResult()?.fichaPlanta.tipoPlanta ?? undefined,
-      commonName:
-        this.commonName.trim() ||
-        this.customName.trim() ||
-        'Planta sin identificar',
+      commonName: this.commonName.trim() || this.customName.trim() || 'Planta sin identificar',
       scientificName: this.scientificName.trim(),
       locationId,
       locationAreaId: this.locationAreas().find((area) => area.name === this.room)?.id,
       locationName: this.room,
-      imageFile:
-        this.aiSelectedFile() ??
-        this.manualSelectedFile() ??
-        undefined,
+      imageFile: this.aiSelectedFile() ?? this.manualSelectedFile() ?? undefined,
       identificationResult:
-        this.identificationMethod() === 'ai'
-          ? this.analysisResult() ?? undefined
-          : undefined,
+        this.identificationMethod() === 'ai' ? (this.analysisResult() ?? undefined) : undefined,
     };
 
     this.plantService.createPlant(request).subscribe({
@@ -925,8 +928,7 @@ export class CreatePlant implements OnDestroy {
     this.created.set(true);
 
     setTimeout(() => {
-      const successCard =
-        document.querySelector<HTMLElement>('.success-card');
+      const successCard = document.querySelector<HTMLElement>('.success-card');
       if (successCard) {
         gsap.fromTo(
           successCard,
@@ -950,9 +952,7 @@ export class CreatePlant implements OnDestroy {
   private failCreate(error?: HttpErrorResponse): void {
     this.saving.set(false);
     this.saveError.set(true);
-    const validationErrors = error?.error?.errors as
-      | Record<string, string[] | string>
-      | undefined;
+    const validationErrors = error?.error?.errors as Record<string, string[] | string> | undefined;
     const validationDetail = validationErrors
       ? Object.entries(validationErrors)
           .flatMap(([field, messages]) => {
@@ -961,14 +961,9 @@ export class CreatePlant implements OnDestroy {
           })
           .join(' ')
       : '';
-    const detail =
-      validationDetail ||
-      error?.error?.detail ||
-      error?.error?.title;
+    const detail = validationDetail || error?.error?.detail || error?.error?.title;
     this.saveErrorMessage.set(
-      typeof detail === 'string'
-        ? detail
-        : 'No se pudo guardar la ficha. Probá de nuevo.',
+      typeof detail === 'string' ? detail : 'No se pudo guardar la ficha. Probá de nuevo.',
     );
     console.error('No se pudo guardar la ficha.', error);
   }

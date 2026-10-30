@@ -1,7 +1,18 @@
 /* =========================================
    1. CLASES BASE HEREDADAS
    ========================================= */
+:host {
+  --device-card-bg: #1d2227;
+  --device-card-line: #363e45;
+  --device-card-hover: #262d33;
+  --moisture-track: #46515b;
+}
+
 :host-context([data-theme='light']) {
+  --device-card-bg: #f1f3f4;
+  --device-card-line: #d4d9dd;
+  --device-card-hover: #e8ecef;
+  --moisture-track: #aab3bb;
   --page-bg: #f4f7f2;
   --surface: #ffffff;
   --surface-soft: #eaf0e9;
@@ -94,7 +105,10 @@ h1 {
   background: #2e7d32;
   color: #ffffff;
   box-shadow: 0 4px 14px rgba(46, 125, 50, 0.2);
-  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .add-device-button:hover {
@@ -116,7 +130,7 @@ h1 {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--lime) 25%, var(--line));
   border-radius: 20px;
-  background:var(--green)
+  background: var(--green);
 }
 .overview-copy {
   display: flex;
@@ -208,9 +222,13 @@ h1 {
   color: var(--positive);
 }
 
-.overview-stats .attention i,
-.overview-stats .attention strong {
-  color: var(--red);
+.overview-stats .attention i {
+  background: color-mix(in srgb, var(--amber) 14%, var(--surface));
+  color: var(--amber);
+}
+
+.overview-stats .attention.has-attention strong {
+  color: var(--amber);
 }
 .device-tools {
   display: flex;
@@ -321,16 +339,17 @@ h1 {
 .device-row {
   min-height: 142px;
   padding: 18px 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--device-card-line);
   color: var(--text);
   text-decoration: none;
-   transition: transform 0.5s ease; 
-  background: var(--green);
+  transition: transform 0.5s ease;
+  background: var(--device-card-bg);
 }
 .device-row:hover {
+  background: var(--device-card-hover);
   border: 1px solid var(--accent-text);
   border-radius: 12px;
-  transform: scale(1.01); 
+  transform: scale(1.01);
 }
 .device-row:focus-visible {
   position: relative;
@@ -483,10 +502,10 @@ h1 {
 .mini-gauge {
   width: 100%;
   max-width: 155px;
-  height: 5px;
+  height: 6px;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--surface-soft);
+  background: var(--moisture-track);
 }
 .mini-gauge i {
   display: block;
@@ -709,7 +728,10 @@ h1 {
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .refresh-button:hover {

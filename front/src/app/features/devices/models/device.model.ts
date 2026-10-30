@@ -40,6 +40,7 @@ export interface UpdateDeviceRequest {
 export interface DeviceLookup {
   externalId: string;
   model: string;
+  alreadyRegistered?: boolean;
 }
 export interface DeviceReading {
   id: number;
@@ -62,6 +63,11 @@ export interface DeviceUpdate {
   device: DeviceDto | null;
 }
 export const PROTOTYPE_DEVICE_ID = 'esp32-botania-01';
+
+export function normalizeDeviceId(value: string): string | null {
+  const normalized = value.trim().toLowerCase();
+  return /^esp32-botania-(?!00)[0-9]{2}$/.test(normalized) ? normalized : null;
+}
 export const SOIL_DRY_THRESHOLD = 30;
 
 export function sensorValue(device: DeviceDto, key: string): number | null {

@@ -14,6 +14,7 @@ import { fixtureDevice } from './models/device.fixture';
 
 describe('DeviceSetup real onboarding', () => {
   const store = {
+    devices: signal<DeviceDto[]>([]),
     locations: signal([{ id: 'location-1', name: 'Casa', city: 'Buenos Aires', isDefault: true }]),
     optionsError: signal(null),
     loadOptions: vi.fn(),
@@ -25,6 +26,7 @@ describe('DeviceSetup real onboarding', () => {
   let navigate: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
     vi.clearAllMocks();
+    store.devices.set([]);
     lookup = new Subject<DeviceLookup>();
     registered = new Subject<DeviceDto>();
     api.lookup.mockReturnValue(lookup);
@@ -52,6 +54,63 @@ describe('DeviceSetup real onboarding', () => {
     lookup.next({ externalId: PROTOTYPE_DEVICE_ID, model: 'ESP32-S3' });
     expect(component.step()).toBe(2);
     expect(component.checking()).toBe(false);
+  });
+  it('blocks an occupied plant and releases it after reassignment or retirement', () => {
+    const device = fixtureDevice({ plantId: 'plant-1' });
+    store.devices.set([device]);
+    expect(component.occupiedPlantIds().has('plant-1')).toBe(true);
+    component.name = 'Otro equipo';
+    component.locationId = 'location-1';
+    component.plantId = 'plant-1';
+    component.finish();
+    expect(api.register).not.toHaveBeenCalled();
+    expect(component.error()).toContain('ya tiene un dispositivo');
+    store.devices.set([{ ...device, plantId: 'plant-2' }]);
+    expect(component.occupiedPlantIds().has('plant-1')).toBe(false);
+    expect(component.occupiedPlantIds().has('plant-2')).toBe(true);
+    store.devices.set([]);
+    expect(component.occupiedPlantIds().size).toBe(0);
+  });
+  it('accepts a second device and keeps it waiting for its own telemetry', () => {
+    component.code = ' ESP32-BOTANIA-02 ';
+    component.next();
+    expect(api.lookup).toHaveBeenCalledWith('esp32-botania-02');
+    lookup.next({ externalId: 'esp32-botania-02', model: 'ESP32-S3' });
+    expect(component.step()).toBe(2);
+    component.name = 'Otra maceta';
+    component.locationId = 'location-1';
+    component.finish();
+    expect(api.register.mock.calls[0][0].externalId).toBe('esp32-botania-02');
+    const device = fixtureDevice({
+      externalId: 'esp32-botania-02',
+      status: 'provisioning',
+      lastSeenAt: null,
+    });
+    registered.next(device);
+    expect(store.upsert).toHaveBeenCalledWith(device);
+  });
+
+  it.each(['esp32-botania-00', 'esp32-botania-2', 'esp32-botania-100', 'otro-id'])(
+    'rejects invalid ID %s in the page',
+    (code) => {
+      component.code = code;
+      component.next();
+      expect(api.lookup).not.toHaveBeenCalled();
+      expect(component.error()).toContain('formato');
+      expect(component.checking()).toBe(false);
+    },
+  );
+  it('keeps an already registered device on the identification step with reassignment guidance', () => {
+    component.code = PROTOTYPE_DEVICE_ID;
+    component.next();
+    lookup.next({ externalId: PROTOTYPE_DEVICE_ID, model: 'ESP32-S3', alreadyRegistered: true });
+    expect(component.step()).toBe(1);
+    expect(component.checking()).toBe(false);
+    expect(component.error()).toBe('Este dispositivo ya esta registrado');
+    expect(component.registeredDeviceHelp).toContain('configuración');
+    expect(component.registeredDeviceHelp).toContain('baja');
+    expect(api.register).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
   it('waits for registration and keeps the provisioning state until telemetry arrives', () => {
     component.code = PROTOTYPE_DEVICE_ID;
@@ -91,17 +150,31 @@ describe('DeviceSetup real onboarding', () => {
   it.each(['area-1', null])('registers in the selected plant sector (%s)', (locationAreaId) => {
     component.code = PROTOTYPE_DEVICE_ID;
     component.name = 'Mi maceta';
-    component.plants.set([{
-      id: 'plant-1', name: 'Albahaca', scientificName: 'Ocimum basilicum',
-      location: 'Casa', locationId: 'location-1', locationAreaId,
-      status: 'Saludable', moisture: null, nextWatering: '', category: 'Aromáticas',
-      image: '', alt: 'Albahaca', lifecycleStage: 'mature',
-    }]);
+    component.plants.set([
+      {
+        id: 'plant-1',
+        name: 'Albahaca',
+        scientificName: 'Ocimum basilicum',
+        location: 'Casa',
+        locationId: 'location-1',
+        locationAreaId,
+        status: 'Saludable',
+        moisture: null,
+        nextWatering: '',
+        category: 'Aromáticas',
+        image: '',
+        alt: 'Albahaca',
+        lifecycleStage: 'mature',
+      },
+    ]);
     component.plantId = 'plant-1';
     component.finish();
     expect(api.register).toHaveBeenCalledWith({
-      externalId: PROTOTYPE_DEVICE_ID, name: 'Mi maceta',
-      locationId: 'location-1', locationAreaId, plantId: 'plant-1',
+      externalId: PROTOTYPE_DEVICE_ID,
+      name: 'Mi maceta',
+      locationId: 'location-1',
+      locationAreaId,
+      plantId: 'plant-1',
     });
   });
   it('requires an ID and placement before sending data', () => {

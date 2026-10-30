@@ -1,0 +1,61 @@
+/* These Optimus overlays are attached to body, outside the animated plant form. */
+body .area-select-panel.p-select-overlay {
+  overflow: hidden;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 14px !important;
+  background: var(--surface) !important;
+  color: var(--text);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 25%) !important;
+}
+
+body .area-select-panel .p-select-list {
+  gap: 2px;
+  padding: 6px;
+  background: var(--surface) !important;
+}
+
+body .area-select-panel .p-select-option {
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text) !important;
+}
+
+body .area-select-panel .p-select-option:hover,
+body .area-select-panel .p-select-option.p-focus,
+body .area-select-panel .p-select-option.p-select-option-selected {
+  background: var(--accent-surface) !important;
+  color: var(--accent-text) !important;
+}
+
+body .new-area-dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+body .new-area-dialog .p-dialog-header,
+body .new-area-dialog .p-dialog-content,
+body .new-area-dialog .p-dialog-footer {
+  background: var(--surface);
+  color: var(--text);
+  padding: 20px 24px;
+}
+
+body .new-area-dialog .p-dialog-header {
+  padding-bottom: 12px;
+}
+
+body .new-area-dialog .p-dialog-close-button {
+  color: var(--text-soft);
+}
+
+body .new-area-dialog .primary-action-btn {
+  background: var(--accent-text);
+  color: var(--accent-contrast);
+}
+
+body .new-area-dialog .primary-action-btn:hover:not(:disabled) {
+  filter: brightness(0.92);
+}

@@ -15,6 +15,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { MessageModule } from '@openng/optimus-ui/message';
+import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import type { IScannerControls } from '@zxing/browser';
 import { Subscription } from 'rxjs';
 import { DeviceApiService, deviceError } from './services/device-api.service';
@@ -22,11 +24,11 @@ import { DeviceStore } from './services/device.store';
 import { PlantApiService } from '../plants/services/plant-api.service';
 import { PlantCatalogItem } from '../plants/models/plant.model';
 import { LocationContextStore } from '../locations/services/location-context.store';
-import { PROTOTYPE_DEVICE_ID } from './models/device.model';
+import { normalizeDeviceId, PROTOTYPE_DEVICE_ID } from './models/device.model';
 
 @Component({
   selector: 'app-device-setup',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MessageModule, TooltipModule],
   templateUrl: './device-setup.html',
   styleUrl: './device-setup.css',
 })
@@ -42,11 +44,23 @@ export class DeviceSetup implements OnDestroy {
   readonly checking = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
+  readonly messageSeverity = signal<'warn' | 'error'>('error');
+  readonly registeredDeviceHelp =
+    'entrá a Mis dispositivos para cambiar la planta desde su configuración, o dalo de baja antes de volver a registrarlo.';
   readonly help = signal<'code' | 'wifi' | null>(null);
   readonly scannerOpen = signal(false);
   readonly scannerMessage = signal('Preparando la cámara…');
   readonly scannerFailed = signal(false);
   readonly plants = signal<PlantCatalogItem[]>([]);
+  readonly occupiedPlantIds = computed(
+    () =>
+      new Set(
+        this.store
+          .devices()
+          .filter((device) => device.status !== 'retired' && device.plantId)
+          .map((device) => device.plantId),
+      ),
+  );
   readonly loadingPlants = signal(false);
   readonly plantsError = signal<string | null>(null);
   readonly prototypeId = PROTOTYPE_DEVICE_ID;
@@ -107,6 +121,7 @@ export class DeviceSetup implements OnDestroy {
   }
   next(): void {
     this.error.set(null);
+    this.messageSeverity.set('error');
     if (this.step() === 2) {
       this.step.set(3);
       return;
@@ -116,6 +131,12 @@ export class DeviceSetup implements OnDestroy {
       this.error.set('Ingresá el ID de la etiqueta o escaneá su QR.');
       return;
     }
+    const normalized = normalizeDeviceId(this.code);
+    if (!normalized) {
+      this.error.set('Ingresá un ID con formato esp32-botania-XX, del 01 al 99.');
+      return;
+    }
+    this.code = normalized;
     this.checking.set(true);
     this.api
       .lookup(this.code)
@@ -124,10 +145,16 @@ export class DeviceSetup implements OnDestroy {
         next: (result) => {
           this.code = result.externalId;
           this.checking.set(false);
+          if (result.alreadyRegistered) {
+            this.messageSeverity.set('warn');
+            this.error.set('Este dispositivo ya esta registrado');
+            return;
+          }
           this.step.set(2);
         },
         error: (error) => {
           this.checking.set(false);
+          this.messageSeverity.set('error');
           this.error.set(deviceError(error));
         },
       });
@@ -137,7 +164,14 @@ export class DeviceSetup implements OnDestroy {
     this.step.update((s) => Math.max(1, s - 1));
   }
   finish(): void {
+    this.messageSeverity.set('error');
     if (!this.canFinish()) return;
+    if (this.plantId && this.occupiedPlantIds().has(this.plantId)) {
+      this.error.set(
+        'Esta planta ya tiene un dispositivo asociado. Elegí otra planta o dejalo sin asignar.',
+      );
+      return;
+    }
     if (!this.name.trim()) {
       this.error.set('Elegí un nombre para tu dispositivo.');
       return;
@@ -153,7 +187,8 @@ export class DeviceSetup implements OnDestroy {
         externalId: this.code.trim(),
         name: this.name.trim(),
         locationId: this.locationId,
-        locationAreaId: this.plants().find((plant) => plant.id === this.plantId)?.locationAreaId ?? null,
+        locationAreaId:
+          this.plants().find((plant) => plant.id === this.plantId)?.locationAreaId ?? null,
         plantId: this.plantId || null,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -227,14 +262,14 @@ export class DeviceSetup implements OnDestroy {
         video,
         (result, _error, scanner) => {
           if (!result || generation !== this.cameraGeneration || !this.scannerOpen()) return;
-          const value = result.getText().trim();
-          if (value.toLowerCase() !== PROTOTYPE_DEVICE_ID) {
+          const value = normalizeDeviceId(result.getText());
+          if (!value) {
             this.scannerMessage.set(
-              'Ese QR no corresponde al ID de este equipo. Probá con su etiqueta o escribilo manualmente.',
+              'El QR debe contener un ID con formato esp32-botania-XX, del 01 al 99. También podés escribirlo manualmente.',
             );
             return;
           }
-          this.code = value.toLowerCase();
+          this.code = value;
           scanner.stop();
           this.closeScanner();
         },

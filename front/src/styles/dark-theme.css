@@ -140,11 +140,6 @@
   border-color: var(--violet-line);
 }
 
-:root[data-theme='dark'] app-device-panel .device-row:not(.needs-attention):not(.is-offline) {
-  background: var(--violet);
-  border-color: var(--violet-line);
-}
-
 :root[data-theme='dark'] app-device-panel .device-row:hover {
   border-color: var(--cyan);
 }

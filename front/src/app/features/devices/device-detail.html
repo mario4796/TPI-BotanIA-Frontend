@@ -23,8 +23,8 @@
       <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
       <div class="alert-2">
         <div>
-        <strong>Equipo registrado. Esperamos su primera medición.</strong>
-        <p>Encendé el ESP32 y conectalo a tu Wi-Fi. Las lecturas aparecerán automáticamente.</p>
+          <strong>Equipo registrado. Esperamos su primera medición.</strong>
+          <p>Encendé el ESP32 y conectalo a tu Wi-Fi. Las lecturas aparecerán automáticamente.</p>
         </div>
         <button class="secondary" type="button" (click)="wifiGuideOpen.set(true)">
           Ver ayuda de conexión
@@ -384,7 +384,10 @@
           >
             <option value="">Sin planta asignada</option>
             @for (plant of plantChoices(); track plant.id) {
-              <option [value]="plant.id">{{ plant.name }}</option>
+              <option [value]="plant.id" [disabled]="occupiedPlantIds().has(plant.id)">
+                {{ plant.name
+                }}{{ occupiedPlantIds().has(plant.id) ? ' — Ya tiene dispositivo' : '' }}
+              </option>
             }
           </select></label
         >

@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Material+Symbols+Outlined&display=swap');
 @import './styles/dark-theme.css';
+@import './styles/plant-area-overlays.css';
 
 :root {
   font-family: 'Google Sans', Arial, sans-serif;

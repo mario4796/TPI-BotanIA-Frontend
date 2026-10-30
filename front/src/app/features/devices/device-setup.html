@@ -33,18 +33,20 @@
         <p class="step-label">Paso 1 de 3</p>
         <h2>Identificá tu equipo</h2>
         <p>Escaneá el QR o escribí el ID impreso debajo.</p>
-        <label for="device-code">ID del dispositivo</label
-        ><input
-          id="device-code"
-          [(ngModel)]="code"
-          [placeholder]="prototypeId"
-          maxlength="64"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-          [disabled]="checking()"
-          (keydown.enter)="next()"
-        />
+        <label for="device-code">
+          ID del dispositivo
+          <input
+            id="device-code"
+            [(ngModel)]="code"
+            [placeholder]="prototypeId"
+            maxlength="64"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            [disabled]="checking()"
+            (keydown.enter)="next()"
+          />
+        </label>
         <button class="scan-button" type="button" (click)="openScanner()" [disabled]="checking()">
           <span class="material-symbols-outlined" aria-hidden="true">qr_code_scanner</span>Escanear
           QR con la cámara
@@ -131,7 +133,10 @@
             >
               <option value="">Sin asignar por ahora</option>
               @for (plant of plants(); track plant.id) {
-                <option [value]="plant.id">{{ plant.name }}</option>
+                <option [value]="plant.id" [disabled]="occupiedPlantIds().has(plant.id)">
+                  {{ plant.name
+                  }}{{ occupiedPlantIds().has(plant.id) ? ' — Ya tiene dispositivo' : '' }}
+                </option>
               }
             </select></label
           >
@@ -150,7 +155,24 @@
       }
     }
     @if (error()) {
-      <p class="form-message" role="alert">{{ error() }}</p>
+      <ng-template #registeredDeviceTooltip
+        ><strong>{{ registeredDeviceHelp }}</strong></ng-template
+      >
+      <p-message
+        [severity]="messageSeverity()"
+        styleClass="device-setup-message"
+        [pTooltip]="messageSeverity() === 'warn' ? registeredDeviceTooltip : undefined"
+        tooltipPosition="top"
+        tooltipEvent="both"
+        [attr.tabindex]="messageSeverity() === 'warn' ? 0 : null"
+      >
+        <ng-template #icon>
+          <span class="material-symbols-outlined" aria-hidden="true">{{
+            messageSeverity() === 'warn' ? 'warning' : 'error'
+          }}</span>
+        </ng-template>
+        {{ error() }}
+      </p-message>
     }
     <div class="actions">
       @if (step() > 1) {
@@ -215,7 +237,8 @@
         <p class="example-code">
           <code>{{ prototypeId }}</code>
         </p>
-        <p>No necesitás un código de activación ni datos de la base.</p>
+        <p>El ID tiene formato esp32-botania-XX, del 01 al 99. El QR contiene ese mismo texto.</p>
+        <p>Podés registrarlo antes de conectarlo: quedará esperando su primera lectura.</p>
         <button class="primary" type="button" (click)="closeHelp()">Entendido</button>
       } @else {
         <p class="eyebrow">Ayuda rápida</p>

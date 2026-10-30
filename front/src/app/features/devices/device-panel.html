@@ -59,7 +59,7 @@
         ></span
       >
     </div>
-    <div class="stat-item attention">
+    <div class="stat-item attention" [class.has-attention]="attentionCount() > 0">
       <i class="material-symbols-outlined">error</i
       ><span
         ><small>Atención</small

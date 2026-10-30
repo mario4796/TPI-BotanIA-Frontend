@@ -65,7 +65,7 @@ Estado tecnico actual:
 - El firmware 1.2.1 permite brillo LED de 15 a 50 % (20 % inicial), guardado en el ESP32. La web envia PUT /api/devices/{id}/lighting y espera confirmacion real; MQTT usa lighting/set y lighting/ack con correlacion y vencimiento. Las alertas de sensores son independientes del estado de conexion y se retiran con lecturas validas.
 - El historial de dispositivos usa Chart de Optimus UI con Chart.js y eje temporal numerico. Se refresca al recibir telemetria por SignalR y al reconectar, conservando paginas cargadas y cortes sin mediciones. No mostrar el banner permanente de actualizaciones activas ni botones de actualizacion manual.
 - Dispositivos recibe cambios por SignalR en `/hubs/devices`, con cookie de sesion, reconexion y resincronizacion HTTP. MQTT permanece exclusivamente entre ESP32 y backend.
-- El prototipo usa el ID fijo `esp32-botania-01`; el QR contiene ese texto literal. El alta no depende del plan Premium. Rele y ultrasonido quedan fuera del alcance actual.
+- El prototipo fisico usa `esp32-botania-01`; el alta manual y QR aceptan IDs `esp32-botania-01` a `esp32-botania-99`. El QR contiene el ID literal. Un equipo sin telemetria propia queda esperando su primera lectura, sin datos simulados. El alta no depende del plan Premium. Rele y ultrasonido quedan fuera del alcance actual.
 
 No describir datos simulados como persistidos ni afirmar que existe telemetria en tiempo real. Distinguir cada flujo real, parcial y demo.
 
