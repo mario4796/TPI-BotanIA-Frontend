@@ -6,6 +6,7 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { DeviceStore } from './services/device.store';
 import { SOIL_DRY_THRESHOLD, statusLabel } from './models/device.model';
+import { LocationContextStore } from '../locations/services/location-context.store';
 
 @Component({
   imports: [RouterLink, FormsModule, DatePipe, InputText, SelectButton],
@@ -15,7 +16,12 @@ import { SOIL_DRY_THRESHOLD, statusLabel } from './models/device.model';
 })
 export class DevicePanel {
   readonly store = inject(DeviceStore);
-  readonly devices = this.store.views;
+  readonly locationContext = inject(LocationContextStore);
+  readonly devices = computed(() =>
+    this.store
+      .views()
+      .filter((device) => device.locationId === this.locationContext.activeLocationId()),
+  );
   readonly statusLabel = statusLabel;
   readonly search = signal('');
   readonly filter = signal<'all' | 'attention' | 'online' | 'offline'>('all');

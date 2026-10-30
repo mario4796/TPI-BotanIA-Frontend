@@ -1,8 +1,11 @@
-﻿<header class="page-header">
+<header class="page-header">
   <div>
     <p class="eyebrow">TU ESPACIO VERDE, MÁS CONECTADO</p>
     <h1>{{ greeting() }}{{ userFirstName() ? ', ' + userFirstName() : '' }}.</h1>
-    <p>Hay dos alertas que necesitan tu atención. Empecemos por lo importante.</p>
+    <p>
+      Plantas, clima y equipos de {{ locationContext.activeLocation()?.name || 'tu domicilio' }}, en
+      un mismo lugar.
+    </p>
   </div>
 
   <div class="header-actions">
@@ -113,34 +116,106 @@
   </a>
 </section>
 
-<section class="focus-card">
-  <div class="focus-copy">
-    <span class="tag">ATENCIÓN REQUERIDA</span>
-    <h2>Alertas críticas</h2>
-    <p>Revisá las condiciones de tus plantas y del espacio.</p>
-    <div class="alert-list">
-      @for (alert of alerts; track alert.title) {
-        <article class="alert-item" [class]="alert.severity">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ alert.icon }}</span>
-          <div>
-            <strong>{{ alert.title }}</strong>
-            <p>{{ alert.description }}</p>
+<section class="garden-hero" aria-labelledby="garden-today-title">
+  <div class="garden-today">
+    <div class="garden-eyebrow">
+      <span class="material-symbols-outlined" aria-hidden="true">spa</span> HOY EN TU JARDÍN
+    </div>
+    <h2 id="garden-today-title">{{ gardenPriority().title }}</h2>
+    <p class="garden-description">{{ gardenPriority().description }}</p>
+    <a
+      class="garden-action"
+      [class.garden-action-button]="gardenPriority().route[0] === '/clima'"
+      [routerLink]="gardenPriority().route"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">{{ gardenPriority().icon }}</span>
+      {{ gardenPriority().action }}
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+    </a>
+    <span class="garden-footnote">Un vistazo a lo que importa, para seguir creciendo.</span>
+  </div>
+  @if (collectionPlants().length) {
+    @for (locationId of [locationContext.activeLocationId()]; track locationId) {
+      <div class="garden-carousel-shell" role="region" aria-label="Plantas de este domicilio">
+        <p-carousel
+          #plantCarousel
+          [value]="collectionPlants()"
+          [numVisible]="1"
+          [numScroll]="1"
+          [circular]="collectionPlants().length > 1"
+          [autoplayInterval]="collectionPlants().length > 1 && !carouselPaused() ? 5000 : 0"
+          [showNavigators]="collectionPlants().length > 1"
+          [showIndicators]="collectionPlants().length > 1"
+          styleClass="garden-carousel"
+          [prevButtonProps]="{ ariaLabel: 'Planta anterior' }"
+          [nextButtonProps]="{ ariaLabel: 'Planta siguiente' }"
+        >
+          <ng-template #item let-plant>
+            <a class="garden-featured" [routerLink]="['/ficha', plant.id]">
+              <img
+                [src]="plant.image || '/plants/potted-plant.png'"
+                [alt]="plant.alt || plant.name"
+              />
+              <div class="garden-plant-copy">
+                <span>DE TU COLECCIÓN</span>
+                <h3>{{ plant.name }}</h3>
+                <p>{{ plant.location || 'Tu espacio verde' }}</p>
+                <span class="garden-plant-link"
+                  >Ver ficha
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >arrow_forward</span
+                  ></span
+                >
+              </div>
+            </a>
+          </ng-template>
+        </p-carousel>
+        @if (collectionPlants().length > 1) {
+          <button
+            class="garden-carousel-pause"
+            type="button"
+            (click)="toggleCarousel(plantCarousel)"
+            [attr.aria-label]="carouselPaused() ? 'Reanudar carrusel' : 'Pausar carrusel'"
+            [attr.aria-pressed]="carouselPaused()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">{{
+              carouselPaused() ? 'play_arrow' : 'pause'
+            }}</span>
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <div class="garden-empty">
+      @if (plantsLoading()) {
+        <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
+        <p role="status">Preparando tu colección…</p>
+      } @else if (plantsLoadError()) {
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+        <p role="status">Tu colección no está disponible por el momento</p>
+      } @else {
+        <div class="garden-welcome">
+          <div class="garden-welcome-art" aria-hidden="true">
+            <img src="/illustrations/dashboard/plants.svg" alt="" width="150" height="150" />
+            <span class="garden-welcome-spark material-symbols-outlined">add</span>
           </div>
-          <small>{{ alert.label }}</small>
-        </article>
+          <div class="garden-welcome-copy">
+            <span class="garden-welcome-label">UN NUEVO COMIENZO</span>
+            <h3>Dale vida a este espacio</h3>
+            <p>
+              Sumá tu primera planta en
+              {{ locationContext.activeLocation()?.name || 'este domicilio' }}. Su foto y su
+              historia van a tener un lugar acá.
+            </p>
+            <a class="garden-welcome-action" routerLink="/plantas/crear">
+              Sumar una planta
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
       }
     </div>
-  </div>
-  <div class="focus-metric device-panel">
-    <div class="device-heading">
-      <span>DISPOSITIVO</span><span class="device-status">HUMEDAD BAJA</span>
-    </div>
-    <h3>ESP32 · Ambiente del living</h3>
-    <strong>28<small>%</small></strong>
-    <p>La humedad ambiental está por debajo del nivel recomendado.</p>
-    <div class="meter"><i style="width: 28%"></i></div>
-    <em>Humedad ambiental</em>
-  </div>
+  }
 </section>
 
 <div class="section-heading">
@@ -151,7 +226,7 @@
   <a routerLink="/plantas">Ver todas en Mis plantas →</a>
 </div>
 <section class="plants-grid">
-  @if (!plantsLoading() && livePlants().length === 0) {
+  @if (!plantsLoading() && !plantsLoadError() && locationPlants().length === 0) {
     <article class="empty-plants">
       <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
       <div>
@@ -162,28 +237,28 @@
     </article>
   }
   @for (plant of plantsByPriority(); track plant.id) {
-  <article class="plant-card">
-    <div class="plant-top">
-      <img
-        class="plant-photo"
-        [src]="plant.image"
-        [alt]="plant.imageAlt"
-        width="900"
-        height="900"
-        loading="lazy"
-      />
-      <!-- Usamos una función para determinar la clase CSS según el status real -->
-      <span class="status" [class]="plant.statusClass">{{ plant.status }}</span>
-    </div>
-    <h3>{{ plant.name }}</h3>
-    <div class="plant-info">
-      <!-- Armamos el "kind" concatenando la categoría y la ubicación que vienen de la BD -->
-      <span>TIPO</span><strong>{{ plant.speciesCategory }} &middot; {{ plant.location }}</strong>
-    </div>
-    <div class="plant-action">
-      <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
-      <span class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
-    </div>
-  </article>
-}
+    <article class="plant-card">
+      <div class="plant-top">
+        <img
+          class="plant-photo"
+          [src]="plant.image"
+          [alt]="plant.imageAlt"
+          width="900"
+          height="900"
+          loading="lazy"
+        />
+        <!-- Usamos una función para determinar la clase CSS según el status real -->
+        <span class="status" [class]="plant.statusClass">{{ plant.status }}</span>
+      </div>
+      <h3>{{ plant.name }}</h3>
+      <div class="plant-info">
+        <!-- Armamos el "kind" concatenando la categoría y la ubicación que vienen de la BD -->
+        <span>TIPO</span><strong>{{ plant.speciesCategory }} &middot; {{ plant.location }}</strong>
+      </div>
+      <div class="plant-action">
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        <span class="watering-label">PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+      </div>
+    </article>
+  }
 </section>

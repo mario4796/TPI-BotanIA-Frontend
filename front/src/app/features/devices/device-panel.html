@@ -10,7 +10,10 @@
   <div>
     <p class="eyebrow">Monitoreo inteligente</p>
     <h1>Mis dispositivos</h1>
-    <p>Revisá el estado de tus plantas y administrá sus sensores desde un solo lugar.</p>
+    <p>
+      Revisá el estado de tus plantas y equipos de
+      {{ locationContext.activeLocation()?.name || 'tu domicilio' }}.
+    </p>
   </div>
 </header>
 
@@ -211,7 +214,7 @@
 @if (!store.loading() && !store.error() && visibleDevices().length === 0) {
   <div class="empty-results">
     <span class="material-symbols-outlined">search_off</span
-    ><strong>No encontramos dispositivos</strong>
+    ><strong>No encontramos dispositivos en este domicilio</strong>
     <p>
       {{
         devices().length
