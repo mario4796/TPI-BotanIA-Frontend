@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
 import { PlantIdentificationResponse } from '../../models/plant-identification.model';
 import { PlantIdentificationService } from '../../services/plant-identification.service';
+import { InterestApiService } from '../../services/interest-api.service';
 import { PageTransitionService } from '../../../../utils/animations/page-transition.service';
 
 @Component({
@@ -28,6 +29,7 @@ export class RecreationalDiagnosis implements OnDestroy {
   private readonly plantIdentificationService = inject(
     PlantIdentificationService,
   );
+  private readonly interestApiService = inject(InterestApiService);
 
   private readonly pageTransitionService = inject(PageTransitionService);
 
@@ -42,6 +44,9 @@ export class RecreationalDiagnosis implements OnDestroy {
   readonly analysisError = signal<string | null>(null);
   readonly analysisElapsedSeconds = signal(0);
   readonly analysisDurationSeconds = signal<number | null>(null);
+  readonly savingInterest = signal(false);
+  readonly interestSaved = signal(false);
+  readonly interestSaveError = signal<string | null>(null);
 
   displayPlantName(name: string | null): string {
     return name?.replace(/\s*\(posiblemente\)\s*$/i, '').trim() || 'Planta no identificada';
@@ -315,6 +320,30 @@ export class RecreationalDiagnosis implements OnDestroy {
     this.analysisElapsedSeconds.set(0);
   }
 
+  addToInterests(): void {
+    const result = this.analysisResult();
+    if (!result || this.savingInterest() || this.interestSaved()) {
+      return;
+    }
+
+    this.savingInterest.set(true);
+    this.interestSaveError.set(null);
+    this.interestApiService.create(result, this.selectedFile()).subscribe({
+      next: () => {
+        this.savingInterest.set(false);
+        this.interestSaved.set(true);
+      },
+      error: (error: unknown) => {
+        this.savingInterest.set(false);
+        this.interestSaveError.set(
+          error instanceof HttpErrorResponse
+            ? error.error?.detail ?? error.error?.title ?? 'No se pudo guardar la planta.'
+            : 'No se pudo guardar la planta.',
+        );
+      },
+    });
+  }
+
   reset(): void {
     // Si no estamos viendo el resultado, reiniciamos directamente.
     if (!this.analysisResult()) {
@@ -346,6 +375,9 @@ export class RecreationalDiagnosis implements OnDestroy {
     this.analysisError.set(null);
     this.analysisElapsedSeconds.set(0);
     this.analysisDurationSeconds.set(null);
+    this.savingInterest.set(false);
+    this.interestSaved.set(false);
+    this.interestSaveError.set(null);
   }
 
   get formattedAnalysisDuration(): string {

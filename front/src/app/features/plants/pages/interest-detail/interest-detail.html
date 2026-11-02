@@ -1,0 +1,49 @@
+@if (loading()) {
+  <p class="empty-state" role="status">Cargando ficha...</p>
+} @else if (error() || !item()) {
+  <div class="empty-state" role="alert">
+    <p>No se pudo encontrar esta planta en tu lista de interés.</p>
+    <a class="secondary-button" routerLink="/intereses">Volver a la lista</a>
+  </div>
+} @else if (item(); as plant) {
+  <header class="detail-header">
+    <a class="back-link" routerLink="/intereses">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Lista de interés
+    </a>
+    <h1>{{ plant.commonName }}</h1>
+    @if (plant.scientificName) {
+      <p>{{ plant.scientificName }}</p>
+    }
+  </header>
+
+  <section class="interest-detail-layout">
+    <img class="detail-photo" [src]="photoUrl(plant)" [alt]="'Foto analizada de ' + plant.commonName" />
+    <div class="detail-content">
+      <span class="interest-confidence">Confianza {{ plant.confidence }}</span>
+      @if (plant.visualDiagnosis) {
+        <div class="detail-panel">
+          <h2>Diagnóstico visual</h2>
+          <p>{{ plant.visualDiagnosis }}</p>
+        </div>
+      }
+      <div class="detail-grid">
+        <div><strong>Hábito y porte</strong><span>{{ plant.habit || 'No disponible' }}</span></div>
+        <div><strong>Luz recomendada</strong><span>{{ plant.recommendedLight || 'No disponible' }}</span></div>
+        <div><strong>Demanda de agua</strong><span>{{ plant.waterDemand }}</span></div>
+        <div><strong>Sustrato</strong><span>{{ plant.recommendedSubstrate || 'No disponible' }}</span></div>
+        <div><strong>Criterio de riego</strong><span>{{ plant.wateringCriteria || 'No disponible' }}</span></div>
+      </div>
+      @if (plant.warnings.length) {
+        <div class="detail-panel warnings-panel">
+          <h2>Advertencias</h2>
+          <ul>
+            @for (warning of plant.warnings; track $index) {
+              <li>{{ warning }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+}

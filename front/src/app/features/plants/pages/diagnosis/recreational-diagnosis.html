@@ -267,15 +267,19 @@
           <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
           Consultar otra planta
         </button>
-        <a routerLink="/plantas/crear" class="primary-action-btn">
-          <span>Lista de interés</span>
+        <button type="button" class="primary-action-btn" [disabled]="savingInterest() || interestSaved()"
+          (click)="addToInterests()">
           <span class="material-symbols-outlined" aria-hidden="true">bookmark</span>
-        </a>
+          <span>{{ interestSaved() ? 'Agregada a intereses' : savingInterest() ? 'Guardando...' : 'Agregar a intereses' }}</span>
+        </button>
         <a routerLink="/plantas" class="secondary-btn">
           <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
           <span>Volver a Mis plantas</span>
         </a>
       </div>
+      @if (interestSaveError()) {
+      <p class="error-message" role="alert">{{ interestSaveError() }}</p>
+      }
       } @else {
       <div class="result-actions">
         <button type="button" class="secondary-btn" (click)="reset()">

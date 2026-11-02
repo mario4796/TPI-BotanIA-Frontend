@@ -73,4 +73,22 @@ export const plantsRoutes: Routes = [
     loadComponent: () =>
       import('./pages/diagnosis/recreational-diagnosis').then((m) => m.RecreationalDiagnosis),
   },
+  {
+    path: 'intereses',
+    title: 'BotanIA · Lista de interés',
+    data: { breadcrumb: [{ label: 'Lista de interés' }] },
+    loadComponent: () => import('./pages/interests/interests').then((m) => m.Interests),
+  },
+  {
+    path: 'intereses/:id',
+    title: 'BotanIA · Detalle de interés',
+    data: {
+      breadcrumb: [
+        { label: 'Lista de interés', routerLink: '/intereses' },
+        { label: 'Detalle' },
+      ],
+    },
+    loadComponent: () =>
+      import('./pages/interest-detail/interest-detail').then((m) => m.InterestDetail),
+  },
 ];
