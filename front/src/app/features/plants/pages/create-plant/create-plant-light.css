@@ -64,6 +64,35 @@
   color: #147c91;
 }
 
+:host-context([data-theme='light']) .species-suggestions {
+  border-color: #b7c9bd;
+  background: #f9f8ec;
+}
+
+:host-context([data-theme='light']) .species-suggestion {
+  color: #17231b;
+}
+
+:host-context([data-theme='light']) .species-suggestion:hover,
+:host-context([data-theme='light']) .species-suggestion:focus-visible {
+  border-color: #167487;
+  background: #e5f3f5;
+}
+
+:host-context([data-theme='light']) .species-suggestion i {
+  color: #3d5042;
+}
+
+:host-context([data-theme='light']) .species-no-match {
+  border-color: #d9c18c;
+  background: #fff6e6;
+  color: #384c3e;
+}
+
+:host-context([data-theme='light']) .species-no-match strong {
+  color: #17231b;
+}
+
 :host-context([data-theme='light']) .method-title,
 :host-context([data-theme='light']) .dropzone-label,
 :host-context([data-theme='light']) .dropzone-title,

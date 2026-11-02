@@ -83,11 +83,11 @@
         }
         <label class="edit-label" for="identifiedCommonName">Nombre común identificado</label>
         <input id="identifiedCommonName" class="editable-care-field plant-name-input"
-          [value]="analysisResult?.planta ?? ''" maxlength="200"
+          [value]="analysisResult?.planta ?? plantName" maxlength="200"
           (input)="updatePlantName($event)">
         <label class="edit-label" for="identifiedScientificName">Nombre científico (podés corregirlo)</label>
         <input id="identifiedScientificName" class="editable-care-field scientific-name-input"
-          [value]="analysisResult?.fichaPlanta?.nombreCientifico ?? ''" maxlength="200"
+          [value]="analysisResult?.fichaPlanta?.nombreCientifico ?? scientificName" maxlength="200"
           (input)="updateScientificName($event)">
         @if (analysisResult?.diagnosticoVisual) {
           <span class="plant-diagnosis">{{ analysisResult.diagnosticoVisual }}</span>
