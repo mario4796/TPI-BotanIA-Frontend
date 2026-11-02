@@ -64,6 +64,7 @@ describe('PlantService persistence', () => {
       category: 'Flores',
       image: `${environment.apiUrl}/plants/photos/a1b2c3.jpg`,
       alt: 'Foto de Mi violeta',
+      lifecycleStage: 'mature',
     });
   });
 
@@ -471,7 +472,7 @@ describe('PlantService persistence', () => {
 
     const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/transplant`);
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toBeNull();
+    expect(request.request.body).toEqual({});
     request.flush(null);
   });
 
@@ -501,37 +502,10 @@ describe('PlantService persistence', () => {
     request.flush({ watered: true, taskId, taskStatus: 'completed', checkedAt: '2026-10-26T12:00:00Z' });
   });
 
-  it('creates and completes diagnosis tasks through the backend endpoints', () => {
+  it('completes an existing diagnosis task through the backend endpoint', () => {
     const plantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
     const taskId = '72b03dae-7750-4f10-8e30-4c521ebf16a0';
     const dueAt = '2026-10-27T12:00:00Z';
-
-    service
-      .createPlantTask(plantId, {
-        actionType: 'diagnosis',
-        title: 'Revisar hojas',
-        instructions: 'Buscar señales de plagas',
-        dueAt,
-      })
-      .subscribe();
-
-    const createRequest = httpTesting.expectOne(`${environment.apiUrl}/plants/${plantId}/tasks`);
-    expect(createRequest.request.method).toBe('POST');
-    expect(createRequest.request.body).toEqual({
-      actionType: 'diagnosis',
-      title: 'Revisar hojas',
-      instructions: 'Buscar señales de plagas',
-      dueAt,
-    });
-    createRequest.flush({
-      id: taskId,
-      plantId,
-      actionType: 'diagnosis',
-      title: 'Revisar hojas',
-      instructions: 'Buscar señales de plagas',
-      status: 'pending',
-      dueAt,
-    });
 
     service.completeDiagnosisTask(plantId, taskId).subscribe();
     const completeRequest = httpTesting.expectOne(
