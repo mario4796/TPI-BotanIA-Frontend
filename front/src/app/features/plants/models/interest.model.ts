@@ -3,10 +3,10 @@ export interface InterestItem {
   commonName: string;
   scientificName: string | null;
   category: string | null;
-  confidence: 'alta' | 'media' | 'baja' | string;
+  confidence: 'alta' | 'media' | 'baja';
   habit: string | null;
   visualDiagnosis: string | null;
-  waterDemand: 'baja' | 'media' | 'alta' | 'desconocida' | string;
+  waterDemand: 'baja' | 'media' | 'alta' | 'desconocida';
   recommendedLight: string | null;
   recommendedSubstrate: string | null;
   wateringCriteria: string | null;

@@ -1,49 +1,39 @@
 @if (loading()) {
-  <p class="empty-state" role="status">Cargando ficha...</p>
+  <p class="detail-state">Cargando ficha...</p>
 } @else if (error() || !item()) {
-  <div class="empty-state" role="alert">
-    <p>No se pudo encontrar esta planta en tu lista de interés.</p>
-    <a class="secondary-button" routerLink="/intereses">Volver a la lista</a>
+  <div class="detail-state" role="alert">
+    <h1>No se encontró la planta</h1>
+    <a routerLink="/intereses">Volver a intereses</a>
   </div>
-} @else if (item(); as plant) {
-  <header class="detail-header">
-    <a class="back-link" routerLink="/intereses">
-      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      Lista de interés
-    </a>
-    <h1>{{ plant.commonName }}</h1>
-    @if (plant.scientificName) {
-      <p>{{ plant.scientificName }}</p>
-    }
-  </header>
-
-  <section class="interest-detail-layout">
-    <img class="detail-photo" [src]="photoUrl(plant)" [alt]="'Foto analizada de ' + plant.commonName" />
-    <div class="detail-content">
-      <span class="interest-confidence">Confianza {{ plant.confidence }}</span>
-      @if (plant.visualDiagnosis) {
-        <div class="detail-panel">
-          <h2>Diagnóstico visual</h2>
-          <p>{{ plant.visualDiagnosis }}</p>
-        </div>
-      }
-      <div class="detail-grid">
-        <div><strong>Hábito y porte</strong><span>{{ plant.habit || 'No disponible' }}</span></div>
-        <div><strong>Luz recomendada</strong><span>{{ plant.recommendedLight || 'No disponible' }}</span></div>
-        <div><strong>Demanda de agua</strong><span>{{ plant.waterDemand }}</span></div>
-        <div><strong>Sustrato</strong><span>{{ plant.recommendedSubstrate || 'No disponible' }}</span></div>
-        <div><strong>Criterio de riego</strong><span>{{ plant.wateringCriteria || 'No disponible' }}</span></div>
+} @else {
+  <article class="interest-detail">
+    <a class="back-link" routerLink="/intereses">← Volver a intereses</a>
+    <div class="detail-card">
+      <div class="detail-photo">
+        @if (photoUrl(); as photo) {
+          <img [src]="photo" [alt]="'Foto de ' + item()!.commonName" />
+        } @else {
+          <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+        }
       </div>
-      @if (plant.warnings.length) {
-        <div class="detail-panel warnings-panel">
-          <h2>Advertencias</h2>
-          <ul>
-            @for (warning of plant.warnings; track $index) {
-              <li>{{ warning }}</li>
-            }
-          </ul>
-        </div>
-      }
+      <div class="detail-content">
+        <span class="confidence">{{ item()!.confidence }} confianza</span>
+        <h1>{{ item()!.commonName }}</h1>
+        @if (item()!.scientificName) { <p class="scientific-name">{{ item()!.scientificName }}</p> }
+        <dl>
+          <div><dt>Tipo</dt><dd>{{ item()!.category ?? 'No informado' }}</dd></div>
+          <div><dt>Demanda de agua</dt><dd>{{ item()!.waterDemand }}</dd></div>
+          <div><dt>Luz recomendada</dt><dd>{{ item()!.recommendedLight ?? 'No informado' }}</dd></div>
+          <div><dt>Sustrato</dt><dd>{{ item()!.recommendedSubstrate ?? 'No informado' }}</dd></div>
+          <div><dt>Criterio de riego</dt><dd>{{ item()!.wateringCriteria ?? 'No informado' }}</dd></div>
+        </dl>
+        @if (item()!.visualDiagnosis) {
+          <section><h2>Diagnóstico visual</h2><p>{{ item()!.visualDiagnosis }}</p></section>
+        }
+        @if (item()!.warnings.length) {
+          <section class="warnings"><h2>Advertencias</h2><ul>@for (warning of item()!.warnings; track $index) { <li>{{ warning }}</li> }</ul></section>
+        }
+      </div>
     </div>
-  </section>
+  </article>
 }

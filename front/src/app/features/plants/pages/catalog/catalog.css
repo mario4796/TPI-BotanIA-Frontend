@@ -154,11 +154,11 @@
 .interest-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: .4rem;
   min-height: 2.75rem;
-  padding: 0.7rem 1rem;
+  padding: .7rem 1rem;
   border: 1px solid #badfe5;
-  border-radius: 0.75rem;
+  border-radius: .75rem;
   color: #167487;
   font-weight: 700;
   text-decoration: none;

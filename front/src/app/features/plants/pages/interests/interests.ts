@@ -1,7 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { InterestApiService } from '../../services/interest-api.service';
 import { InterestItem } from '../../models/interest.model';
+import { InterestApiService } from '../../services/interest-api.service';
 
 @Component({
   selector: 'app-interests',
@@ -9,14 +9,14 @@ import { InterestItem } from '../../models/interest.model';
   templateUrl: './interests.html',
   styleUrl: './interests.css',
 })
-export class Interests {
+export class Interests implements OnInit {
   private readonly interestApi = inject(InterestApiService);
 
   readonly interests = signal<InterestItem[]>([]);
   readonly loading = signal(true);
   readonly error = signal(false);
 
-  constructor() {
+  ngOnInit(): void {
     this.load();
   }
 
@@ -35,9 +35,7 @@ export class Interests {
     });
   }
 
-  photoUrl(item: InterestItem): string {
-    return item.photoStorageKey
-      ? this.interestApi.getPhotoUrl(item.photoStorageKey)
-      : '/plants/jazmin.png';
+  photoUrl(item: InterestItem): string | null {
+    return item.photoStorageKey ? this.interestApi.getPhotoUrl(item.photoStorageKey) : null;
   }
 }

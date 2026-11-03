@@ -18,14 +18,12 @@ export class InterestApiService {
     return this.http.get<InterestItem>(`${this.endpoint}/${encodeURIComponent(id)}`);
   }
 
-  create(
-    result: PlantIdentificationResponse,
-    photo: File | null,
-  ): Observable<InterestItem> {
+  create(result: PlantIdentificationResponse, photo: File | null): Observable<InterestItem> {
     const formData = new FormData();
-    const commonName = result.planta || result.fichaPlanta.nombreCientifico || 'Planta sin identificar';
-
-    formData.append('commonName', commonName);
+    formData.append(
+      'commonName',
+      result.planta || result.fichaPlanta.nombreCientifico || 'Planta sin identificar',
+    );
     if (result.fichaPlanta.nombreCientifico) {
       formData.append('scientificName', result.fichaPlanta.nombreCientifico);
     }
@@ -36,7 +34,6 @@ export class InterestApiService {
     if (photo) {
       formData.append('photo', photo);
     }
-
     return this.http.post<InterestItem>(this.endpoint, formData);
   }
 

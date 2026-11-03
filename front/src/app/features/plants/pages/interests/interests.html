@@ -1,42 +1,48 @@
-<header class="page-header interests-header">
-  <div>
-    <p class="eyebrow">MI COLECCIÓN</p>
-    <h1>Lista de interés</h1>
-    <p>Guardá las plantas que identificaste y consultá su ficha cuando quieras.</p>
-  </div>
-  <a class="secondary-button" routerLink="/plantas">Volver a Mis plantas</a>
-</header>
+<section class="interests-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">LISTA DE INTERÉS</p>
+      <h1>Plantas que querés recordar</h1>
+      <p>Guardá los diagnósticos recreativos para consultar su ficha más adelante.</p>
+    </div>
+    <a class="back-link" routerLink="/plantas">Volver a Mis plantas</a>
+  </header>
 
-@if (loading()) {
-  <p class="empty-state" role="status">Cargando tu lista de interés...</p>
-} @else if (error()) {
-  <div class="empty-state" role="alert">
-    <p>No se pudo cargar tu lista de interés.</p>
-    <button type="button" (click)="load()">Reintentar</button>
-  </div>
-} @else if (interests().length) {
-  <section class="interest-grid" aria-label="Plantas de interés">
-    @for (item of interests(); track item.id) {
-      <article class="interest-card">
-        <img [src]="photoUrl(item)" [alt]="'Foto de ' + item.commonName" />
-        <div class="interest-card-body">
-          <span class="interest-confidence">Confianza {{ item.confidence }}</span>
-          <h2>{{ item.commonName }}</h2>
-          @if (item.scientificName) {
-            <p class="scientific-name">{{ item.scientificName }}</p>
+  @if (loading()) {
+    <p class="state-card">Cargando tu lista de interés...</p>
+  } @else if (error()) {
+    <div class="state-card" role="alert">
+      <p>No se pudo cargar la lista de interés.</p>
+      <button type="button" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (!interests().length) {
+    <div class="state-card empty-state">
+      <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+      <h2>Todavía no tenés plantas guardadas</h2>
+      <p>Analizá una planta y agregala a tu lista de interés para verla acá.</p>
+      <a routerLink="/diagnostico">Analizar una planta</a>
+    </div>
+  } @else {
+    <section class="interest-grid" aria-label="Plantas de la lista de interés">
+      @for (item of interests(); track item.id) {
+        <article class="interest-card">
+          @if (photoUrl(item); as photo) {
+            <img [src]="photo" [alt]="'Foto de ' + item.commonName" loading="lazy" />
+          } @else {
+            <div class="photo-placeholder">
+              <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+            </div>
           }
-          <a class="details-action" [routerLink]="['/intereses', item.id]">
-            Ver detalle
-            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-          </a>
-        </div>
-      </article>
-    }
-  </section>
-} @else {
-  <div class="empty-state">
-    <span class="material-symbols-outlined" aria-hidden="true">bookmark</span>
-    <p>Todavía no agregaste plantas a tu lista de interés.</p>
-    <a class="primary-action-btn" routerLink="/diagnostico">Analizar una planta</a>
-  </div>
-}
+          <div class="card-content">
+            <span class="confidence">{{ item.confidence }} confianza</span>
+            <h2>{{ item.commonName }}</h2>
+            @if (item.scientificName) {
+              <p class="scientific-name">{{ item.scientificName }}</p>
+            }
+            <a [routerLink]="['/intereses', item.id]">Ver detalle</a>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</section>

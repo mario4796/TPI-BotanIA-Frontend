@@ -267,7 +267,8 @@
           <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
           Consultar otra planta
         </button>
-        <button type="button" class="primary-action-btn" [disabled]="savingInterest() || interestSaved()"
+        <button type="button" class="primary-action-btn"
+          [disabled]="savingInterest() || interestSaved()"
           (click)="addToInterests()">
           <span class="material-symbols-outlined" aria-hidden="true">bookmark</span>
           <span>{{ interestSaved() ? 'Agregada a intereses' : savingInterest() ? 'Guardando...' : 'Agregar a intereses' }}</span>
@@ -278,7 +279,7 @@
         </a>
       </div>
       @if (interestSaveError()) {
-      <p class="error-message" role="alert">{{ interestSaveError() }}</p>
+        <p class="error-message" role="alert">{{ interestSaveError() }}</p>
       }
       } @else {
       <div class="result-actions">

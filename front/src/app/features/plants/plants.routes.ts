@@ -76,7 +76,7 @@ export const plantsRoutes: Routes = [
   {
     path: 'intereses',
     title: 'BotanIA · Lista de interés',
-    data: { breadcrumb: [{ label: 'Lista de interés' }] },
+    data: { breadcrumb: [{ label: 'Mis plantas', routerLink: '/plantas' }, { label: 'Intereses' }] },
     loadComponent: () => import('./pages/interests/interests').then((m) => m.Interests),
   },
   {
