@@ -151,6 +151,24 @@
   transition: opacity 0.2s ease;
 }
 
+.interest-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .7rem 1rem;
+  border: 1px solid #badfe5;
+  border-radius: .75rem;
+  color: #167487;
+  font-weight: 700;
+  text-decoration: none;
+  background: #e5f3f5;
+}
+
+.interest-button:hover {
+  background: #d7edf0;
+}
+
 :host-context([data-theme='light']) .new-plant-button {
   background: #2e7d32;
   color: #ffffff;

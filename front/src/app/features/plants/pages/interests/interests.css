@@ -1,0 +1,17 @@
+.interests-page { max-width: 1540px; margin: 0 auto; padding: 0 12px 48px; }
+.page-header { display: flex; justify-content: space-between; gap: 1rem; align-items: end; margin-bottom: 1.5rem; }
+.eyebrow { color: var(--lime); font-size: .8rem; font-weight: 800; letter-spacing: .12em; }
+.back-link, .card-content a, .empty-state a { color: #167487; font-weight: 700; text-decoration: none; }
+.interest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.interest-card { overflow: hidden; border: 1px solid #cbe0ce; border-radius: 1rem; background: #dde9da; }
+.interest-card img, .photo-placeholder { width: 100%; height: 190px; object-fit: cover; }
+.photo-placeholder { display: grid; place-items: center; background: #f9f8ec; color: #2e7d32; }
+.photo-placeholder .material-symbols-outlined { font-size: 4rem; }
+.card-content { padding: 1rem; }
+.card-content h2 { margin: .35rem 0 .1rem; }
+.scientific-name { margin: 0 0 1rem; font-style: italic; }
+.confidence { color: #2e7d32; font-size: .8rem; font-weight: 800; text-transform: uppercase; }
+.state-card { padding: 2rem; border-radius: 1rem; background: #f9f8ec; text-align: center; }
+.state-card button { border: 0; border-radius: .6rem; padding: .7rem 1rem; background: #2e7d32; color: white; font-weight: 700; }
+.empty-state .material-symbols-outlined { color: #167487; font-size: 3rem; }
+@media (max-width: 650px) { .page-header { align-items: start; flex-direction: column; } }
