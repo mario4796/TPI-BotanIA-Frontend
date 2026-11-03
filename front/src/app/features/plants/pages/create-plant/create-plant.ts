@@ -40,7 +40,6 @@ import { PageTransitionService } from '../../../../utils/animations/page-transit
 import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { LocationArea } from '../../../locations/models/location-area.model';
 import { LocationAreaService } from '../../../locations/services/location-area.service';
-import { SpeciesSuggestion } from '../../models/species-suggestion.model';
 import { SpeciesSearchService } from '../../services/species-search.service';
 
 type RegisterType = 'plant' | 'seed' | null;
@@ -129,7 +128,6 @@ export class CreatePlant implements OnDestroy {
 
   readonly speciesConfirmed = signal(false);
   readonly identificationHint = signal('');
-  readonly speciesSuggestions = signal<SpeciesSuggestion[]>([]);
   readonly speciesSearchLoading = signal(false);
   readonly speciesSearchError = signal(false);
   readonly speciesSearchAttempted = signal(false);
@@ -824,7 +822,6 @@ export class CreatePlant implements OnDestroy {
     const query = this.commonName.trim();
     this.speciesSearchAttempted.set(true);
     this.speciesSearchError.set(false);
-    this.speciesSuggestions.set([]);
 
     if (query.length < 2) {
       return;
@@ -835,18 +832,20 @@ export class CreatePlant implements OnDestroy {
       .search(query)
       .pipe(finalize(() => this.speciesSearchLoading.set(false)))
       .subscribe({
-        next: (suggestions) => this.speciesSuggestions.set(suggestions),
+        next: (suggestions) => {
+          const species = suggestions[0];
+          if (!species) {
+            this.speciesConfirmed.set(false);
+            return;
+          }
+
+          this.commonName = species.commonName;
+          this.scientificName = species.scientificName;
+          this.speciesConfirmed.set(true);
+          this.speciesSearchAttempted.set(false);
+        },
         error: () => this.speciesSearchError.set(true),
       });
-  }
-
-  selectManualSpecies(suggestion: SpeciesSuggestion): void {
-    this.commonName = suggestion.commonName;
-    this.scientificName = suggestion.scientificName;
-    this.speciesConfirmed.set(true);
-    this.speciesSearchAttempted.set(false);
-    this.speciesSuggestions.set([]);
-    this.speciesSearchError.set(false);
   }
 
   identifyManualPhoto(): void {
@@ -1000,7 +999,6 @@ export class CreatePlant implements OnDestroy {
 
     this.analysisResult.set(null);
     this.speciesConfirmed.set(false);
-    this.speciesSuggestions.set([]);
     this.speciesSearchAttempted.set(false);
     this.speciesSearchError.set(false);
     this.speciesSearchLoading.set(false);

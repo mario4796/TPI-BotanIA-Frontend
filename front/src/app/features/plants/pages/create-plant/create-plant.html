@@ -356,7 +356,7 @@
                         placeholder="Ej: Tomate platense, Albahaca..."
                         [(ngModel)]="commonName"
                         name="commonName"
-                        (input)="speciesConfirmed.set(false); speciesSuggestions.set([])"
+                        (input)="speciesConfirmed.set(false)"
                       />
                     </div>
                     <div class="manual-species-actions">
@@ -375,20 +375,7 @@
                         </small>
                       }
                     </div>
-                    @if (speciesSuggestions().length) {
-                      <div class="species-suggestions" role="listbox" aria-label="Especies encontradas">
-                        @for (suggestion of speciesSuggestions(); track suggestion.scientificName) {
-                          <button
-                            type="button"
-                            class="species-suggestion"
-                            (click)="selectManualSpecies(suggestion)"
-                          >
-                            <strong>{{ suggestion.commonName }}</strong>
-                            <i>{{ suggestion.scientificName }}</i>
-                          </button>
-                        }
-                      </div>
-                    } @else if (speciesSearchError()) {
+                    @if (speciesSearchError()) {
                       <div class="species-no-match" role="alert">
                         <strong>No pudimos consultar el catálogo de especies.</strong>
                         <span>Revisá tu conexión e intentá nuevamente.</span>
