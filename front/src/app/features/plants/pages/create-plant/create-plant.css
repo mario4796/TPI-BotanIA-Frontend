@@ -542,6 +542,93 @@ h1 {
   margin-bottom: 20px;
 }
 
+.manual-species-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -8px 0 16px;
+}
+
+.manual-species-actions .secondary-button {
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+.species-confirmed {
+  color: var(--positive);
+  font-size: 12px;
+}
+
+.species-suggestions {
+  display: grid;
+  gap: 6px;
+  margin: -4px 0 18px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.species-suggestion {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.species-suggestion:hover,
+.species-suggestion:focus-visible {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+  outline: none;
+}
+
+.species-suggestion strong {
+  font-size: 13px;
+}
+
+.species-suggestion i {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.species-no-match {
+  display: grid;
+  gap: 6px;
+  margin: -4px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--amber) 9%, var(--surface));
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.species-no-match strong {
+  color: var(--text);
+}
+
+.photo-identify-button {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--cyan);
+  border-radius: 8px;
+  background: var(--cyan);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .field-label {
   font-size: 10.5px;
   font-weight: 600;

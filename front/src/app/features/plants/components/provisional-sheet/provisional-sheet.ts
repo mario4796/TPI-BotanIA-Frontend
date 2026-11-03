@@ -12,6 +12,7 @@ export class ProvisionalSheet {
   @Input() photoPreview: string | null = null;
   @Input() analysisDurationSeconds: number | null = null;
   @Input() plantName = '';
+  @Input() scientificName = '';
   @Input() isAnalyzing = false;
   @Input() wasRegenerated = false;
   @Input() analysisError: string | null = null;

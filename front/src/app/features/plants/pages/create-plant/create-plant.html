@@ -356,8 +356,41 @@
                         placeholder="Ej: Tomate platense, Albahaca..."
                         [(ngModel)]="commonName"
                         name="commonName"
+                        (input)="speciesConfirmed.set(false)"
                       />
                     </div>
+                    <div class="manual-species-actions">
+                      <button
+                        type="button"
+                        class="secondary-button"
+                        [disabled]="speciesSearchLoading() || commonName.trim().length < 2"
+                        (click)="searchManualSpecies()"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        {{ speciesSearchLoading() ? 'Buscando…' : 'Buscar especie' }}
+                      </button>
+                      @if (speciesConfirmed()) {
+                        <small class="species-confirmed">
+                          Nombre científico confirmado: <i>{{ scientificName }}</i>
+                        </small>
+                      }
+                    </div>
+                    @if (speciesSearchError()) {
+                      <div class="species-no-match" role="alert">
+                        <strong>No pudimos consultar el catálogo de especies.</strong>
+                        <span>Revisá tu conexión e intentá nuevamente.</span>
+                      </div>
+                    } @else if (speciesSearchAttempted() && !speciesSearchLoading()) {
+                      <div class="species-no-match" role="status">
+                        <strong>No encontramos una especie con ese nombre.</strong>
+                        <span>Revisá el nombre ingresado o identificá la planta con una foto.</span>
+                        @if (registerType() === 'plant' && manualSelectedFile()) {
+                          <button type="button" class="photo-identify-button" (click)="identifyManualPhoto()">
+                            Identificar con esta foto
+                          </button>
+                        }
+                      </div>
+                    }
                     @if (registerType() === 'plant') {
                       <div class="form-field manual-photo-field">
                         <span class="field-label">FOTO DE LA PLANTA (OPCIONAL)</span>
@@ -470,7 +503,8 @@
                   [analysisResult]="analysisResult()"
                   [photoPreview]="previewUrl"
                   [analysisDurationSeconds]="analysisDurationSeconds()"
-                  [plantName]="identificationHint()"
+                  [plantName]="commonName || identificationHint()"
+                  [scientificName]="scientificName"
                   [isAnalyzing]="isAnalyzing()"
                   [wasRegenerated]="analysisIsRegenerating()"
                   [analysisError]="analysisError()"

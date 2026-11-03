@@ -22,6 +22,7 @@ import { DatePickerModule } from '@openng/optimus-ui/datepicker';
 import { Dialog } from '@openng/optimus-ui/dialog';
 
 import { Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import gsap from 'gsap';
 
 import { AnalysisLoadingModal } from '../../components/analysis-loading-modal/analysis-loading-modal';
@@ -39,6 +40,7 @@ import { PageTransitionService } from '../../../../utils/animations/page-transit
 import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { LocationArea } from '../../../locations/models/location-area.model';
 import { LocationAreaService } from '../../../locations/services/location-area.service';
+import { SpeciesSearchService } from '../../services/species-search.service';
 
 type RegisterType = 'plant' | 'seed' | null;
 type IdentificationMethod = 'ai' | 'manual' | null;
@@ -76,6 +78,7 @@ export class CreatePlant implements OnDestroy {
   private readonly pageTransitionService = inject(PageTransitionService);
   private readonly locationContext = inject(LocationContextStore);
   private readonly locationAreaService = inject(LocationAreaService);
+  private readonly speciesSearchService = inject(SpeciesSearchService);
 
   readonly activeLocationId = this.locationContext.activeLocationId;
   readonly locationAreas = signal<LocationArea[]>([]);
@@ -125,6 +128,9 @@ export class CreatePlant implements OnDestroy {
 
   readonly speciesConfirmed = signal(false);
   readonly identificationHint = signal('');
+  readonly speciesSearchLoading = signal(false);
+  readonly speciesSearchError = signal(false);
+  readonly speciesSearchAttempted = signal(false);
 
   readonly aiSelectedFile = signal<File | null>(null);
   readonly aiPreviewUrl = signal<string | null>(null);
@@ -788,6 +794,11 @@ export class CreatePlant implements OnDestroy {
   }
 
   onCompleteManual(): void {
+    if (!this.speciesConfirmed()) {
+      this.searchManualSpecies();
+      return;
+    }
+
     this.identificationMethod.set('manual');
     this.revision.set(true);
     this.loadProvisionalPlant();
@@ -805,6 +816,80 @@ export class CreatePlant implements OnDestroy {
         ? this.stepConfig().values.env
         : this.stepConfig().values.review,
     );
+  }
+
+  searchManualSpecies(): void {
+    const query = this.commonName.trim();
+    this.speciesSearchAttempted.set(true);
+    this.speciesSearchError.set(false);
+
+    if (query.length < 2) {
+      return;
+    }
+
+    this.speciesSearchLoading.set(true);
+    this.speciesSearchService
+      .search(query)
+      .pipe(finalize(() => this.speciesSearchLoading.set(false)))
+      .subscribe({
+        next: (suggestions) => {
+          const species = suggestions[0];
+          if (!species) {
+            this.speciesConfirmed.set(false);
+            return;
+          }
+
+          this.commonName = species.commonName;
+          this.scientificName = species.scientificName;
+          this.speciesConfirmed.set(true);
+          this.speciesSearchAttempted.set(false);
+        },
+        error: () => this.speciesSearchError.set(true),
+      });
+  }
+
+  identifyManualPhoto(): void {
+    const photo = this.manualSelectedFile();
+    if (!photo || this.isAnalyzing()) {
+      return;
+    }
+
+    this.isAnalyzing.set(true);
+    this.analysisIsRegenerating.set(false);
+    this.analysisError.set(null);
+    this.analysisElapsedSeconds.set(0);
+    this.analysisStartedAt = performance.now();
+    this.analysisTimer = setInterval(() => {
+      if (this.analysisStartedAt !== null) {
+        this.analysisElapsedSeconds.set(
+          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
+        );
+      }
+    }, 1000);
+
+    this.analysisSubscription = this.plantIdentificationService
+      .analyze(photo, this.commonName.trim())
+      .subscribe({
+        next: (result) => {
+          this.analysisSubscription = undefined;
+          this.stopAnalysisTimer();
+          this.analysisResult.set(result);
+          this.identificationMethod.set('ai');
+          this.commonName = result.planta ?? this.commonName;
+          this.scientificName = result.fichaPlanta.nombreCientifico ?? '';
+          this.speciesConfirmed.set(Boolean(this.scientificName));
+          this.isAnalyzing.set(false);
+          if (this.speciesConfirmed()) {
+            this.goTo(this.stepConfig().values.review);
+          }
+        },
+        error: (error: unknown) => {
+          this.analysisSubscription = undefined;
+          this.stopAnalysisTimer();
+          this.isAnalyzing.set(false);
+          this.analysisError.set(this.getAnalysisErrorMessage(error));
+        },
+      });
   }
 
   savePlant(): void {
@@ -914,6 +999,9 @@ export class CreatePlant implements OnDestroy {
 
     this.analysisResult.set(null);
     this.speciesConfirmed.set(false);
+    this.speciesSearchAttempted.set(false);
+    this.speciesSearchError.set(false);
+    this.speciesSearchLoading.set(false);
     this.identificationHint.set('');
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
