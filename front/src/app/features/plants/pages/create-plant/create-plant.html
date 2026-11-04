@@ -12,18 +12,16 @@
   <section class="success-card">
     <span class="success-decoration success-decoration-one" aria-hidden="true"></span>
     <span class="success-decoration success-decoration-two" aria-hidden="true"></span>
-
     <div class="success-preview">
       <img
         [src]="
-          registerType() === 'seed' ? '/plants/seedling.png' : previewUrl() || '/plants/jazmin.png'
+          registerType() === 'seed' ? '/plants/seedling.png' : previewUrl || '/plants/jazmin.png'
         "
         alt=""
       />
       <div class="success-preview-overlay"></div>
       <span class="success-preview-badge">
-        <span class="material-symbols-outlined" aria-hidden="true">eco</span>
-        {{ typeLabel() }}
+        <span class="material-symbols-outlined" aria-hidden="true">eco</span>{{ typeLabel() }}
       </span>
       <div class="success-preview-copy">
         <span>{{ environmentLabel() }}</span>
@@ -41,11 +39,11 @@
           {{
             registerType() === 'seed'
               ? 'El registro de semilla es demostrativo por ahora.'
-              : 'La ficha se guardó en tu jardín y ya está disponible en Mis plantas.'
+              : 'La ficha se guardó en tu
+        jardín y ya está disponible en Mis plantas.'
           }}
         </p>
       </div>
-
       <div class="success-summary" aria-label="Resumen de la ficha creada">
         <span>
           <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
@@ -58,7 +56,6 @@
           <strong>{{ light() }}</strong>
         </span>
       </div>
-
       @if (registerType() === 'seed') {
         <div class="seed-info-box">
           <span class="material-symbols-outlined seed-info-icon" aria-hidden="true">lightbulb</span>
@@ -72,21 +69,17 @@
           </div>
         </div>
       }
-
       <div class="success-actions">
         @if (createdId()) {
           <a class="primary-button" [routerLink]="['/ficha', createdId()]">
-            Ver ficha
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            Ver ficha<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </a>
         }
         <a class="secondary-button" routerLink="/plantas">
-          <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
-          Mis plantas
+          <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>Mis plantas
         </a>
         <button class="text-button" type="button" (click)="reset()">
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>
-          Crear otra ficha
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>Crear otra ficha
         </button>
       </div>
     </div>
@@ -94,16 +87,19 @@
 } @else {
   @if (isAnalyzing()) {
     <app-analysis-loading-modal
-      [title]="analysisResult() ? 'Regenerando ficha' : 'Analizando tu planta'"
-      description="Gemma está revisando la imagen y preparando una ficha inicial."
+      [title]="analysisIsRegenerating() ? 'Regenerando ficha' : 'Analizando tu planta'"
+      [description]="
+        analysisIsRegenerating()
+          ? 'Pl@ntNet está comparando la imagen y LM Studio completará los cuidados faltantes si puede.'
+          : 'LM Studio analiza la imagen; si no logra identificarla, Pl@ntNet la verifica.'
+      "
       [elapsedSeconds]="analysisElapsedSeconds()"
       [cancelable]="true"
       (cancelled)="cancelAnalysis()"
     />
   }
-
   <section class="stepper-shell">
-    <p-stepper [value]="activeStep()" [linear]="true" (valueChange)="activeStep.set($event ?? 1)">
+    <p-stepper [value]="activeStep()" [linear]="true" (valueChange)="onStepperValueChange($event)">
       <p-step-list>
         @for (step of stepConfig().list; track step.id) {
           <p-step [value]="step.value" [disabled]="step.disabled">{{ step.label }}</p-step>
@@ -135,8 +131,7 @@
                       trasplante.</span
                     >
                     <span class="plant-option-action">
-                      Cargar semilla
-                      <span class="material-symbols-outlined" aria-hidden="true"
+                      Cargar semilla<span class="material-symbols-outlined" aria-hidden="true"
                         >arrow_forward</span
                       >
                     </span>
@@ -152,8 +147,7 @@
                     <strong>Planta en maceta</strong>
                     <span>Diagnóstico instantáneo, recordatorio de riego y enlace a sensores.</span>
                     <span class="plant-option-action">
-                      Cargar planta
-                      <span class="material-symbols-outlined" aria-hidden="true"
+                      Cargar planta<span class="material-symbols-outlined" aria-hidden="true"
                         >arrow_forward</span
                       >
                     </span>
@@ -179,15 +173,16 @@
                   <p>
                     {{
                       registerType() === 'seed'
-                        ? 'No te pediría una foto de un brote invisible. Completá los datos para iniciar la ficha.'
+                        ? 'No te pediría una foto de un brote invisible. Completá los datos para
+                  iniciar la ficha.'
                         : 'Podés usar una foto o completar los datos por tu cuenta.'
                     }}
                   </p>
                 </div>
               </div>
-
               <div class="methods-grid" [class.single-card]="registerType() === 'seed'">
                 @if (registerType() === 'plant') {
+                  <!-- TARJETA 1: IDENTIFICACIÓN CON IA -->
                   <article class="method-card ai-method-card">
                     <div class="card-badge-wrap">
                       <span class="method-badge recommended-badge">
@@ -195,71 +190,125 @@
                       </span>
                     </div>
                     <h2 class="method-title">Identificar con foto mediante la IA de BotanIA</h2>
+                    <input
+                      #aiFileInput
+                      type="file"
+                      accept="image/png, image/jpeg, image/webp"
+                      class="hidden-file-input"
+                      (change)="onAiFileSelected($event)"
+                    />
                     <div
                       class="dropzone-area"
                       [class.dragging]="isDragging()"
+                      [class.has-preview]="aiPreviewUrl()"
                       (dragover)="onDragOver($event)"
                       (dragleave)="onDragLeave($event)"
                       (drop)="onDrop($event)"
-                      (click)="fileInput.click()"
                     >
-                      <input
-                        #fileInput
-                        type="file"
-                        accept="image/png, image/jpeg, image/webp"
-                        class="hidden-file-input"
-                        (change)="onFileSelected($event)"
-                      />
-                      @if (previewUrl()) {
-                        <div class="preview-box">
-                          <img [src]="previewUrl()" alt="Vista previa" class="preview-img" />
-                          <div class="preview-info">
-                            <strong>{{ selectedFile()?.name }}</strong>
-                            <small
-                              >{{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }}MB</small
-                            >
-                            <button
-                              type="button"
-                              class="remove-file-btn"
-                              (click)="clearFile($event)"
-                            >
+                      @if (aiPreviewUrl()) {
+                        <div class="ai-preview-card">
+                          <div
+                            class="ai-preview-stage"
+                            role="button"
+                            tabindex="0"
+                            (click)="$event.stopPropagation(); aiFileInput.click()"
+                          >
+                            <img
+                              [src]="aiPreviewUrl()"
+                              alt="Vista previa de la planta"
+                              class="ai-preview-image"
+                            />
+                            <div class="ai-preview-overlay">
                               <span class="material-symbols-outlined" aria-hidden="true"
-                                >delete</span
-                              >Quitar
-                            </button>
+                                >photo_camera</span
+                              >
+                              <span>Hacé clic para cambiar la foto</span>
+                            </div>
+                            <span class="ai-preview-tag">
+                              <span class="material-symbols-outlined" aria-hidden="true"
+                                >touch_app</span
+                              >Cambiar
+                            </span>
+                          </div>
+                          <div class="ai-preview-details">
+                            <div class="file-info-badge">
+                              <span class="material-symbols-outlined file-icon" aria-hidden="true"
+                                >image</span
+                              >
+                              <div class="file-text">
+                                <strong>{{ aiSelectedFile()?.name }}</strong>
+                                <small
+                                  >{{
+                                    ((aiSelectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2)
+                                  }}
+                                  MB</small
+                                >
+                              </div>
+                            </div>
+                            <div class="ai-preview-actions">
+                              <button
+                                type="button"
+                                class="action-btn change-btn"
+                                (click)="$event.stopPropagation(); aiFileInput.click()"
+                              >
+                                <span class="material-symbols-outlined" aria-hidden="true"
+                                  >sync</span
+                                ><span>Cambiar</span>
+                              </button>
+                              <button
+                                type="button"
+                                class="action-btn delete-btn"
+                                (click)="clearAiFile($event)"
+                              >
+                                <span class="material-symbols-outlined" aria-hidden="true"
+                                  >delete</span
+                                ><span>Borrar</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       } @else {
-                        <div class="camera-icon-box">
-                          <span class="material-symbols-outlined camera-icon" aria-hidden="true"
-                            >add_a_photo</span
-                          >
-                        </div>
-                        <p class="dropzone-label">
-                          Arrastrá tu foto acá o
-                          <span class="highlight-link">elegí un archivo</span>
-                        </p>
-                        <p class="dropzone-formats">
-                          Formatos compatibles: JPG, PNG o WEBP (máx. 12 MB)
-                        </p>
-                        <div class="dropzone-tip">
-                          <span class="material-symbols-outlined tip-icon" aria-hidden="true"
-                            >light_mode</span
-                          >
-                          <span>Procurá fotografiar hojas y ápice con buena iluminación</span>
+                        <div
+                          style="
+                            width: 100%;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                          "
+                          (click)="aiFileInput.click()"
+                        >
+                          <div class="camera-icon-box">
+                            <img
+                              src="/illustrations/landing/photo-or-name.svg"
+                              alt=""
+                              width="104"
+                              height="104"
+                              aria-hidden="true"
+                              style="object-fit: contain"
+                            />
+                          </div>
+                          <p class="dropzone-title">Arrastrá una foto acá</p>
+                          <p class="dropzone-subtitle">
+                            o hacé clic para elegirla desde tu dispositivo
+                          </p>
+                          <p class="dropzone-formats">JPG, PNG o WEBP (máx. 12 MB)</p>
+                          <div class="dropzone-tip">
+                            <span class="material-symbols-outlined tip-icon" aria-hidden="true"
+                              >light_mode</span
+                            >
+                            <span>Procurá fotografiar hojas y ápice con buena iluminación</span>
+                          </div>
                         </div>
                       }
                     </div>
-
                     @if (analysisError()) {
                       <p class="analysis-error" role="alert">{{ analysisError() }}</p>
                     }
-
                     <footer class="ai-card-footer">
                       <button
                         type="button"
                         class="primary-action-btn ai-submit-btn"
-                        [disabled]="!selectedFile() || isAnalyzing()"
+                        [disabled]="!aiSelectedFile() || isAnalyzing()"
                         (click)="onAnalyzeWithAi()"
                       >
                         <span class="material-symbols-outlined sparkle-icon" aria-hidden="true"
@@ -276,7 +325,7 @@
                   </article>
                 }
 
-                <!-- Tarjeta de Carga Manual -->
+                <!-- TARJETA 2: CARGA MANUAL -->
                 <article class="method-card manual-method-card">
                   <div class="card-badge-wrap">
                     <span class="method-badge expert-badge">
@@ -289,8 +338,10 @@
                   <p class="method-description">
                     {{
                       registerType() === 'seed'
-                        ? 'Ingresá el nombre de la especie que sembraste. Iniciaremos el "Modo Germinación" para acompañar el proceso desde cero.'
-                        : '¿Conocés exactamente el nombre botánico o preferís completar los datos vos mismo?'
+                        ? 'Ingresá el nombre de la especie que
+                  sembraste. Iniciaremos el "Modo Germinación" para acompañar el proceso desde cero.'
+                        : '¿Conocés
+                  exactamente el nombre botánico o preferís completar los datos vos mismo?'
                     }}
                   </p>
                   <form class="manual-form" (submit)="$event.preventDefault(); onCompleteManual()">
@@ -305,8 +356,41 @@
                         placeholder="Ej: Tomate platense, Albahaca..."
                         [(ngModel)]="commonName"
                         name="commonName"
+                        (input)="scientificName = ''; speciesConfirmed.set(false); speciesSearchError.set(false)"
                       />
                     </div>
+                    <div class="manual-species-actions">
+                      <button
+                        type="button"
+                        class="secondary-button"
+                        [disabled]="speciesSearchLoading() || commonName.trim().length < 2"
+                        (click)="searchManualSpecies()"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        {{ speciesSearchLoading() ? 'Buscando…' : 'Buscar especie' }}
+                      </button>
+                      @if (speciesConfirmed()) {
+                        <small class="species-confirmed">
+                          Nombre científico confirmado: <i>{{ scientificName }}</i>
+                        </small>
+                      }
+                    </div>
+                    @if (speciesSearchError()) {
+                      <div class="species-no-match" role="alert">
+                        <strong>No pudimos consultar el catálogo de especies.</strong>
+                        <span>Revisá tu conexión e intentá nuevamente.</span>
+                      </div>
+                    } @else if (speciesSearchAttempted() && !speciesSearchLoading()) {
+                      <div class="species-no-match" role="status">
+                        <strong>No encontramos una especie con ese nombre.</strong>
+                        <span>Revisá el nombre ingresado o identificá la planta con una foto.</span>
+                        @if (registerType() === 'plant' && manualSelectedFile()) {
+                          <button type="button" class="photo-identify-button" (click)="identifyManualPhoto()">
+                            Identificar con esta foto
+                          </button>
+                        }
+                      </div>
+                    }
                     @if (registerType() === 'plant') {
                       <div class="form-field manual-photo-field">
                         <span class="field-label">FOTO DE LA PLANTA (OPCIONAL)</span>
@@ -315,22 +399,28 @@
                           type="file"
                           accept="image/png, image/jpeg, image/webp"
                           class="hidden-file-input"
-                          (change)="onFileSelected($event)"
+                          (change)="onManualFileSelected($event)"
                         />
-                        @if (previewUrl()) {
+                        @if (manualPreviewUrl()) {
                           <div class="manual-photo-preview">
-                            <img [src]="previewUrl()" alt="Vista previa de la planta" />
+                            <img [src]="manualPreviewUrl()" alt="Vista previa de la planta" />
                             <div class="manual-photo-details">
-                              <strong>{{ selectedFile()?.name }}</strong>
+                              <strong>{{ manualSelectedFile()?.name }}</strong>
                               <small
-                                >{{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB ·
-                                JPG, PNG o WEBP</small
+                                >{{
+                                  ((manualSelectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2)
+                                }}
+                                MB · JPG, PNG o WEBP</small
                               >
                               <div class="manual-photo-actions">
                                 <button type="button" (click)="manualPhotoInput.click()">
                                   Reemplazar
                                 </button>
-                                <button type="button" class="remove" (click)="clearFile($event)">
+                                <button
+                                  type="button"
+                                  class="remove"
+                                  (click)="clearManualFile($event)"
+                                >
                                   Quitar
                                 </button>
                               </div>
@@ -345,16 +435,11 @@
                             <span class="material-symbols-outlined" aria-hidden="true"
                               >add_a_photo</span
                             >
-                            <span>
-                              <strong>Agregar una foto</strong>
-                              <small>JPG, PNG o WEBP · máximo 12 MB</small>
-                            </span>
+                            <span
+                              ><strong>Agregar una foto</strong
+                              ><small>JPG, PNG o WEBP · máximo 12 MB</small></span
+                            >
                           </button>
-                        }
-                        @if (analysisError()) {
-                          <p class="analysis-error manual-photo-error" role="alert">
-                            {{ analysisError() }}
-                          </p>
                         }
                       </div>
                     }
@@ -363,17 +448,19 @@
                         >psychiatry</span
                       >
                       <div>
-                        <strong
-                          >Siguiente paso:
-                          {{
-                            registerType() === 'seed' ? 'Definir el entorno' : 'Ficha provisoria'
-                          }}</strong
-                        >
+                        <strong>{{
+                          registerType() === 'seed'
+                            ? 'Recomendación de germinación'
+                            : 'Siguiente paso: Ficha
+                        provisoria'
+                        }}</strong>
                         <p>
                           {{
                             registerType() === 'seed'
-                              ? 'Vamos a configurar dónde está plantada para calibrar los tiempos.'
-                              : 'Vamos a generar una propuesta inicial con los cuidados orientativos para revisarla.'
+                              ? 'Mantené el almácigo en interior con luz indirecta y evitá el
+                        sol directo para que el sustrato no se seque.'
+                              : 'Vamos a generar una propuesta inicial con los
+                        cuidados orientativos para revisarla.'
                           }}
                         </p>
                       </div>
@@ -398,7 +485,6 @@
                   </form>
                 </article>
               </div>
-
               <div class="step-actions">
                 <button class="text-button" type="button" (click)="goTo(stepConfig().values.type)">
                   Atrás
@@ -415,14 +501,23 @@
               <div class="step-content">
                 <app-provisional-sheet
                   [analysisResult]="analysisResult()"
-                  [photoPreview]="previewUrl()"
+                  [photoPreview]="previewUrl"
                   [analysisDurationSeconds]="analysisDurationSeconds()"
-                  [plantName]="identificationHint()"
+                  [plantName]="commonName || identificationHint()"
+                  [scientificName]="scientificName"
                   [isAnalyzing]="isAnalyzing()"
+                  [wasRegenerated]="analysisIsRegenerating()"
                   [analysisError]="analysisError()"
                   [stepNumber]="3"
+                  [requiresSpeciesConfirmation]="
+                    analysisResult() !== null && analysisResult()?.confianza !== 'alta'
+                  "
+                  [speciesConfirmed]="speciesConfirmed()"
                   (continuar)="goTo(stepConfig().values.env)"
                   (nameChanged)="identificationHint.set($event)"
+                  (resultChanged)="onIdentificationResultChange($event)"
+                  (speciesConfirmedChange)="speciesConfirmed.set($event)"
+                  (requestBetterPhoto)="goTo(stepConfig().values.ident)"
                   (regenerate)="onRegenerateWithAi($event)"
                 >
                 </app-provisional-sheet>
@@ -443,19 +538,20 @@
               <div class="step-heading">
                 <span>{{ registerType() === 'seed' ? '03' : '04' }}</span>
                 <div>
-                  <!-- Título dinámico -->
                   <h2>
                     {{
                       registerType() === 'seed'
                         ? '¿Dónde va a vivir esta planta una vez que germine?'
-                        : '¿Dónde va a crecer?'
+                        : '¿Dónde va a
+                  crecer?'
                     }}
                   </h2>
                   <p>
                     {{
                       registerType() === 'seed'
                         ? 'Completá la ubicación pensando en la planta ya adulta.'
-                        : 'El entorno modifica el riego, la luz y las recomendaciones del sistema.'
+                        : 'El entorno
+                  modifica el riego, la luz y las recomendaciones del sistema.'
                     }}
                   </p>
                 </div>
@@ -510,7 +606,8 @@
                   </div>
                 </button>
               </div>
-              <!-- Selectores rápidos con restricciones inteligentes -->
+
+              <!-- Selectores rápidos -->
               <div class="pills-container-grid">
                 <div class="pills-section">
                   <div class="pill-group-wrapper">
@@ -550,7 +647,6 @@
                       </button>
                     </div>
                   </div>
-
                   <div class="pill-group-wrapper">
                     <label class="field-label">TIPO DE CULTIVO</label>
                     <div class="pill-group">
@@ -605,7 +701,10 @@
               </div>
 
               <!-- Formulario de texto -->
-              <div class="form-grid modern-form-grid">
+              <div
+                class="form-grid modern-form-grid"
+                [class.seed-form-grid]="registerType() === 'seed'"
+              >
                 <label class="env-form-field">
                   <span class="field-label">NOMBRE PARA TU {{ typeLabel().toUpperCase() }}</span>
                   <p-inputgroup styleClass="env-input-group">
@@ -631,15 +730,118 @@
                     <p-inputgroup-addon>
                       <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
                     </p-inputgroup-addon>
-                    <input
-                      pInputText
+                    <p-select
+                      appendTo="body"
+                      [options]="areaOptions()"
                       [(ngModel)]="room"
-                      class="custom-input"
-                      placeholder="Ej. Cocina, balcón delantero"
-                    />
+                      optionLabel="name"
+                      optionValue="value"
+                      placeholder="Elegí un ambiente"
+                      styleClass="custom-optimus-select"
+                      panelStyleClass="area-select-panel"
+                      (onChange)="onAreaSelectionChange($event.value)"
+                      [disabled]="locationAreasLoading() || savingArea() || !activeLocationId()"
+                    >
+                      <ng-template #selectedItem let-area>
+                        <span>{{ area ? areaDisplayName(area.name) : 'Elegí un ambiente' }}</span>
+                      </ng-template>
+                      <ng-template #item let-area>
+                        <span>{{ areaDisplayName(area.name) }}</span>
+                      </ng-template>
+                    </p-select>
                   </p-inputgroup>
-                </label>
 
+                  @if (savingArea()) {
+                    <small class="field-hint" role="status">Guardando ambiente...</small>
+                  } @else if (newAreaError() && !showNewAreaModal()) {
+                    <small class="field-error" role="alert">{{ newAreaError() }}</small>
+                  } @else if (locationAreasError()) {
+                    <small class="field-error"
+                      >No se pudieron cargar los ambientes de este domicilio.</small
+                    >
+                  } @else if (!activeLocationId()) {
+                    <small class="field-hint"
+                      >Seleccioná un domicilio desde el menú superior.</small
+                    >
+                  }
+                </label>
+                <!-- MODAL DE NUEVO AMBIENTE -->
+                <p-dialog
+                  appendTo="body"
+                  position="center"
+                  [blockScroll]="true"
+                  header="¿Dónde va a vivir?"
+                  [modal]="true"
+                  [draggable]="false"
+                  [resizable]="false"
+                  [visible]="showNewAreaModal()"
+                  (visibleChange)="closeNewAreaModal()"
+                  [closable]="!savingArea()"
+                  [closeOnEscape]="!savingArea()"
+                  [style]="{ width: 'min(520px, calc(100vw - 32px))' }"
+                  styleClass="new-area-dialog"
+                >
+                  <p class="area-modal-description">
+                    Guardalo en este domicilio para volver a usarlo con futuras plantas.
+                  </p>
+                  <div class="area-modal-body">
+                    <div class="area-suggestion-list">
+                      @for (suggestion of suggestedAreas; track suggestion) {
+                        <button
+                          type="button"
+                          [disabled]="savingArea()"
+                          [class.active]="newAreaName() === suggestion"
+                          (click)="newAreaName.set(suggestion)"
+                        >
+                          {{ suggestion }}
+                        </button>
+                      }
+                    </div>
+
+                    <label class="env-form-field">
+                      <span class="field-label">NOMBRE DEL AMBIENTE</span>
+                      <input
+                        pInputText
+                        class="custom-input"
+                        [disabled]="savingArea()"
+                        [value]="newAreaName()"
+                        (input)="newAreaName.set($any($event.target).value)"
+                        placeholder="Ej. Huerta del patio"
+                        maxlength="80"
+                      />
+                    </label>
+
+                    @if (newAreaError()) {
+                      <p class="field-error" role="alert">{{ newAreaError() }}</p>
+                    }
+                  </div>
+
+                  <ng-template #footer
+                    ><div class="area-modal-actions">
+                      <button
+                        type="button"
+                        class="text-button"
+                        [disabled]="savingArea()"
+                        (click)="closeNewAreaModal()"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        class="primary-action-btn"
+                        [disabled]="!newAreaName().trim() || savingArea()"
+                        (click)="createLocationArea()"
+                      >
+                        <span class="material-symbols-outlined">{{
+                          savingArea() ? 'progress_activity' : 'add'
+                        }}</span>
+                        {{ savingArea() ? 'Guardando...' : 'Guardar ambiente' }}
+                      </button>
+                    </div></ng-template
+                  >
+                </p-dialog>
+
+                <!-- CAMPO DE FECHA CON OPTIMUS DATEPICKER -->
                 <label class="env-form-field">
                   <span class="field-label">{{
                     registerType() === 'seed' ? 'FECHA DE SIEMBRA' : 'FECHA DE INCORPORACIÓN'
@@ -650,14 +852,35 @@
                         >calendar_month</span
                       >
                     </p-inputgroup-addon>
-                    <input pInputText type="date" [(ngModel)]="date" class="custom-input" />
+                    <p-datepicker
+                      appendTo="body"
+                      [(ngModel)]="date"
+                      dateFormat="dd/mm/yy"
+                      [showIcon]="false"
+                      placeholder="dd/mm/aaaa"
+                      styleClass="optimus-datepicker-wrapper"
+                      inputStyleClass="custom-input"
+                    >
+                    </p-datepicker>
                   </p-inputgroup>
                 </label>
 
                 @if (registerType() === 'seed') {
                   <label class="env-form-field">
                     <span class="field-label">CANTIDAD DE SEMILLAS</span>
-                    <input type="number" min="1" [(ngModel)]="quantity" class="custom-input" />
+                    <p-inputgroup styleClass="env-input-group">
+                      <p-inputgroup-addon>
+                        <span class="material-symbols-outlined" aria-hidden="true">numbers</span>
+                      </p-inputgroup-addon>
+                      <input
+                        pInputText
+                        type="number"
+                        min="1"
+                        step="1"
+                        [(ngModel)]="quantity"
+                        class="custom-input"
+                      />
+                    </p-inputgroup>
                   </label>
                 }
 
@@ -690,10 +913,10 @@
               <button
                 class="primary-action-btn"
                 type="button"
-                [disabled]="!environment() || !customName || !room"
-                (click)="goTo(stepConfig().values.conf)"
+                [disabled]="!environment() || !customName || !room || room === '__new__'"
+                (click)="goTo(stepConfig().values.compat)"
               >
-                <span>Revisar ficha</span>
+                <span>Evaluar compatibilidad</span>
                 <span class="material-symbols-outlined arrow-icon" aria-hidden="true"
                   >arrow_forward</span
                 >
@@ -701,18 +924,34 @@
             </div>
           </ng-template>
         </p-step-panel>
+
+        <!-- PANEL: COMPATIBILIDAD -->
+        <p-step-panel [value]="stepConfig().values.compat">
+          <ng-template #content>
+            <app-plant-compatibility
+              [scientificName]="scientificName"
+              [commonName]="commonName || customName"
+              [selectedRoom]="room"
+              [locationId]="activeLocationId() ?? ''"
+              [stepNumber]="registerType() === 'seed' ? 4 : 5"
+              (roomSelected)="onCompatibilityRoomSelected($event)"
+              (continuar)="onCompatibilityConfirm($event)"
+              (atras)="goTo(stepConfig().values.env)"
+            />
+          </ng-template>
+        </p-step-panel>
+
         <!-- PANEL: CONFIRMACIÓN -->
         <p-step-panel [value]="stepConfig().values.conf">
           <ng-template #content>
             <div class="step-content">
               <div class="step-heading">
-                <span>{{ registerType() === 'seed' ? '04' : '05' }}</span>
+                <span>{{ registerType() === 'seed' ? '05' : '06' }}</span>
                 <div>
                   <h2>Todo listo para empezar</h2>
                   <p>Revisá la información final antes de dar de alta la ficha en BotanIA.</p>
                 </div>
               </div>
-
               <div class="review-layout">
                 <article class="review-hero">
                   <img
@@ -720,7 +959,7 @@
                     [src]="
                       registerType() === 'seed'
                         ? '/plants/seedling.png'
-                        : previewUrl() || '/plants/jazmin.png'
+                        : previewUrl || '/plants/jazmin.png'
                     "
                     alt="Previsualización de la ficha"
                   />
@@ -736,63 +975,65 @@
                     </p>
                   </div>
                 </article>
-
                 <dl class="review-list">
                   <div class="review-list-item">
-                    <span class="review-dt-wrap"
-                      ><span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
-                      <dt>Identificación</dt></span
-                    >
+                    <span class="review-dt-wrap">
+                      <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+                      <dt>Identificación</dt>
+                    </span>
                     <dd>{{ methodLabel() }}</dd>
                   </div>
                   <div class="review-list-item">
-                    <span class="review-dt-wrap"
-                      ><span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-                      <dt>Ubicación</dt></span
-                    >
+                    <span class="review-dt-wrap">
+                      <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                      <dt>Ubicación</dt>
+                    </span>
                     <dd>{{ room }}</dd>
                   </div>
                   <div class="review-list-item">
-                    <span class="review-dt-wrap"
-                      ><span class="material-symbols-outlined" aria-hidden="true">spa</span>
-                      <dt>Cultivo</dt></span
-                    >
+                    <span class="review-dt-wrap">
+                      <span class="material-symbols-outlined" aria-hidden="true">spa</span>
+                      <dt>Cultivo</dt>
+                    </span>
                     <dd>{{ cultivation() }}</dd>
                   </div>
                   <div class="review-list-item">
-                    <span class="review-dt-wrap"
-                      ><span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
-                      <dt>Luz</dt></span
-                    >
+                    <span class="review-dt-wrap">
+                      <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+                      <dt>Luz</dt>
+                    </span>
                     <dd>{{ light() }}</dd>
                   </div>
                   <div class="review-list-item">
-                    <span class="review-dt-wrap"
-                      ><span class="material-symbols-outlined" aria-hidden="true"
+                    <span class="review-dt-wrap">
+                      <span class="material-symbols-outlined" aria-hidden="true"
                         >calendar_today</span
                       >
-                      <dt>{{ registerType() === 'seed' ? 'Siembra' : 'Incorporación' }}</dt></span
-                    >
-                    <dd>{{ date || 'Sin fecha' }}</dd>
+                      <dt>{{ registerType() === 'seed' ? 'Siembra' : 'Incorporación' }}</dt>
+                    </span>
+                    <dd>{{ formatDateForDisplay(date) }}</dd>
                   </div>
                   @if (registerType() === 'seed') {
                     <div class="review-list-item">
-                      <span class="review-dt-wrap"
-                        ><span class="material-symbols-outlined" aria-hidden="true">grain</span>
-                        <dt>Cantidad</dt></span
-                      >
+                      <span class="review-dt-wrap">
+                        <span class="material-symbols-outlined" aria-hidden="true">grain</span>
+                        <dt>Cantidad</dt>
+                      </span>
                       <dd>{{ quantity }} semillas</dd>
                     </div>
                   }
                 </dl>
               </div>
-
               <div class="step-actions">
-                <button class="text-button" type="button" (click)="goTo(stepConfig().values.env)">
-                  Editar información
+                <button
+                  class="text-button"
+                  type="button"
+                  (click)="goTo(stepConfig().values.compat)"
+                >
+                  Volver a compatibilidad información
                 </button>
                 @if (saveError()) {
-                  <p role="alert">No se pudo guardar la ficha. Probá de nuevo.</p>
+                  <p role="alert">{{ saveErrorMessage() }}</p>
                 }
                 <button
                   class="primary-button"

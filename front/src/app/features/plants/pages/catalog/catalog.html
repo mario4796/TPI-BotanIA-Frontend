@@ -26,7 +26,7 @@
         (click)="selectedCategory.set(category)"
       >
         {{ category }}
-        @if (category === 'Todos') {
+        @if (category === 'Todas') {
           ({{ plants().length }})
         }
       </button>
@@ -45,48 +45,64 @@
     <button type="button" (click)="loadPlants()">Reintentar</button>
   </div>
 } @else if (filteredPlants().length) {
+  @if (deleteError()) {
+    <p class="catalog-action-error" role="alert">No se pudo eliminar la planta del catálogo. Intentá de nuevo.</p>
+  }
   <section class="plant-grid" aria-label="Plantas registradas">
     @for (plant of filteredPlants(); track plant.id; let i = $index) {
       <article class="plant-card">
         <div class="plant-photo">
           <img [src]="plant.image" [alt]="plant.alt" [attr.loading]="i < 4 ? 'eager' : 'lazy'" />
+
+          <button
+            class="delete-plant-button"
+            type="button"
+            [disabled]="deletingPlantId() === plant.id"
+            [attr.aria-label]="'Eliminar ' + plant.name + ' del catálogo'"
+            [title]="'Eliminar ' + plant.name"
+            (click)="deletePlant(plant)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">{{ deletingPlantId() === plant.id ? 'hourglass_top' : 'delete' }}</span>
+          </button>
+
+          <span
+            class="plant-status"
+            [class.healthy]="plant.status === 'Saludable' || plant.status === 'Recuperándose'"
+            [class.attention]="plant.status === 'Atender'"
+            [class.worsening]="plant.status === 'Empeorando'"
+            [class.critical]="plant.status === 'Crítico'"
+            [attr.aria-label]="'Estado: ' + plant.status"
+            >{{ plant.status }}</span
+          >
         </div>
         <div class="plant-card-body">
           <div class="plant-title-row">
             <h2>{{ plant.name }}</h2>
-            <span
-              class="plant-status"
-              [class.attention]="plant.status === 'Atender'"
-              [class.critical]="plant.status === 'Crítico'"
-              [attr.aria-label]="'Estado: ' + plant.status"
-              >{{ plant.status }}</span
-            >
           </div>
-          <p class="plant-location">{{ plant.location }}</p>
-          @if (climateImpactFor(plant); as climateImpact) {
-            <p
-              class="climate-impact"
-              [class.attention]="climateImpact.priority === 'attention'"
-              [class.critical]="climateImpact.priority === 'urgent'"
-              [attr.title]="climateImpact.reason"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">partly_cloudy_day</span>
-              {{ climatePriorityLabel(climateImpact.priority) }} · {{ climateImpact.title }}
-            </p>
-          }
+          <p class="plant-location">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M3.5 10.6 12 3.8l8.5 6.8v9a.9.9 0 0 1-.9.9h-5.2v-6.1H9.6v6.1H4.4a.9.9 0 0 1-.9-.9z" />
+            </svg>
+            <span>{{ plant.location }}</span>
+          </p>
           <div class="plant-readings">
             <div>
-              <span>HUMEDAD SUELO</span>
-              <strong>{{ plant.moisture === null ? 'Sin medición' : plant.moisture + '%' }}</strong>
+              <span>Humedad del suelo</span>
+              <strong [class.no-reading]="plant.moisture === null">
+                {{ plant.moisture === null ? 'Sin medición' : plant.moisture + '%' }}
+              </strong>
             </div>
-            <div>
-              <span>PRÓXIMO RIEGO</span><strong>{{ plant.nextWatering }}</strong>
+            <div class="next-watering">
+              <span>Próximo riego</span>
+              <strong>{{ plant.nextWatering }}</strong>
             </div>
           </div>
-          <a class="details-action" [routerLink]="['/ficha', plant.id]"
-            >Ver detalles
-            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
-          >
+          <div class="plant-card-actions">
+            <a class="details-action" [routerLink]="['/ficha', plant.id]"
+              >Ver detalles
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a
+            >
+          </div>
         </div>
       </article>
     }
@@ -95,4 +111,20 @@
   <p class="empty-state">
     {{ plants().length ? 'No hay plantas que coincidan con la búsqueda.' : 'Todavía no hay plantas guardadas en tu jardín.' }}
   </p>
+}
+
+@if (showDeleteModal()) {
+  <div class="delete-modal-backdrop" role="presentation" (click)="cancelDelete()"></div>
+  <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="delete-modal-icon">
+      <span class="material-symbols-outlined">delete_forever</span>
+    </div>
+    <h2 id="delete-modal-title">Eliminar planta</h2>
+    <p>¿Estás seguro que querés eliminar <strong>{{ plantToDelete()?.name }}</strong> del catálogo?</p>
+    <p class="delete-modal-note">Sus fotos e historial se conservarán archivados.</p>
+    <div class="delete-modal-actions">
+      <button type="button" class="delete-modal-cancel" (click)="cancelDelete()">Cancelar</button>
+      <button type="button" class="delete-modal-confirm" (click)="confirmDelete()">Sí, eliminar</button>
+    </div>
+  </div>
 }

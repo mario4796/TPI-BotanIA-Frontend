@@ -55,16 +55,16 @@ describe('PlantIdentificationService', () => {
     expect(identifiedPlant).toBe('Jacarandá');
   });
 
-  it('reidentifies the image through the detailed endpoint with the optional name as a hint', () => {
+  it('reidentifies the image through PlantNet without sending the suggested name to the external service', () => {
     const photo = new File(['image bytes'], 'violet.jpg', { type: 'image/jpeg' });
 
-    service.reidentify(photo, 'Pensamiento').subscribe();
+    service.reidentify(photo).subscribe();
 
     const request = httpTesting.expectOne(`${environment.apiUrl}/plants/analyze/reidentify`);
     expect(request.request.method).toBe('POST');
     const body = request.request.body as FormData;
     expect(body.get('photo')).toBe(photo);
-    expect(body.get('suggestedName')).toBe('Pensamiento');
+    expect(body.has('suggestedName')).toBe(false);
     request.flush({
       planta: 'Pensamiento',
       confianza: 'alta',

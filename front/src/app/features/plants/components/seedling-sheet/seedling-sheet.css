@@ -1,0 +1,777 @@
+:host {
+  display: block;
+  --seedling-line: var(--line);
+  --seedling-text: var(--text);
+  --seedling-muted: var(--muted);
+  --seedling-cyan: var(--cyan);
+  --seedling-lime: var(--accent-text);
+}
+
+.seedling-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.seedling-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seedling-header h1 {
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: var(--font-size-page-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.seedling-header p {
+  max-width: 800px;
+  margin: 0;
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-lg);
+  line-height: 1.55;
+}
+
+.seedling-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.main-column,
+.side-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--seedling-line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--page-bg) 20%, transparent);
+}
+
+.image-container {
+  position: relative;
+  height: clamp(250px, 24vw, 360px);
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.plant-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-container::after {
+  content: none;
+}
+
+.acclimation-badge,
+.photo-upload {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--seedling-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--seedling-text);
+  font-size: var(--font-size-caption);
+  font-weight: 650;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--page-bg) 24%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.acclimation-badge {
+  top: 16px;
+  left: 16px;
+  padding: 6px 12px;
+}
+
+.blue-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--seedling-cyan);
+}
+
+.photo-upload {
+  right: 16px;
+  bottom: 16px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.photo-upload:hover {
+  border-color: var(--seedling-cyan);
+  background: var(--surface);
+}
+
+.photo-upload:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.photo-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.photo-upload .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.plant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px 22px;
+}
+
+.plant-titles h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.scientific-name {
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-lg);
+  font-weight: 400;
+}
+
+.plant-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+}
+
+.plant-details p {
+  margin: 0;
+}
+
+.plant-details strong {
+  color: var(--seedling-text);
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* --- TARJETAS DE MÉTRICAS (Igualadas a Ficha Planta) --- */
+.metric-card {
+  min-height: 146px;
+  padding: 18px;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.metric-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.metric-label {
+  font-size: var(--font-size-overline);
+  font-weight: 700;
+  color: var(--seedling-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.metric-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.metric-sub {
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
+  color: var(--seedling-muted);
+  margin-top: 0.25rem;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: var(--surface-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 14px; /* Separación extra para la barra */
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+}
+
+/* Colores de apoyo para las métricas */
+.text-amber { color: var(--amber); }
+.text-cyan { color: var(--cyan); }
+.bg-cyan { background-color: var(--cyan); }
+
+
+
+.progress-background {
+  height: 6px;
+  overflow: hidden;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--seedling-cyan);
+}
+
+.side-column > .card {
+  gap: 16px;
+  padding: 20px;
+}
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.panel-header h3 {
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.icon-emerald {
+  color: var(--seedling-lime);
+}
+
+.green-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--seedling-lime) 34%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--seedling-lime) 10%, var(--surface));
+}
+
+.green-alert > span {
+  color: var(--seedling-lime);
+}
+
+.alert-text h4 {
+  margin: 0;
+  color: var(--seedling-text);
+  font-size: var(--font-size-body);
+}
+
+.alert-text p {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.45;
+}
+
+.icon-gray {
+  color: var(--seedling-muted);
+}
+
+/* Contenedor principal de la lista */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* El ítem ahora usa Flexbox robusto */
+.timeline-item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px; /* Espacio fijo entre el checkbox y los textos */
+  padding: 16px;
+  border: 1px solid var(--seedling-line);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.timeline-item:hover, .timeline-item.active {
+  border-color: color-mix(in srgb, var(--seedling-cyan) 58%, var(--line));
+  background: color-mix(in srgb, var(--seedling-cyan) 7%, var(--surface));
+}
+
+.timeline-item.completed {
+  border-color: color-mix(in srgb, var(--seedling-lime) 48%, var(--line));
+  background: color-mix(in srgb, var(--seedling-lime) 7%, var(--surface));
+}
+
+/* 
+  LA MAGIA ESTÁ ACÁ: 
+  flex: 0 0 22px evita que el checkbox se encoja o cambie de tamaño.
+*/
+.timeline-item input[type="checkbox"] {
+  flex: 0 0 22px; 
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0 0;
+  cursor: pointer;
+  accent-color: var(--seedling-lime);
+}
+
+.timeline-item input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Ya no necesitamos el span vacío para el check falso */
+.timeline-check {
+  display: none;
+}
+
+/* Contenedor de texto fluido */
+.timeline-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto; /* Ocupa todo el ancho sobrante sin aplastar al checkbox */
+  gap: 4px;
+}
+
+.timeline-title {
+  color: var(--seedling-text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.timeline-description {
+  color: var(--seedling-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.milestone-status {
+  padding-top: 2px;
+  color: var(--seedling-muted);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+.completed .milestone-status {
+  color: var(--seedling-lime);
+}
+
+.transplant-action {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.ready-message,
+.waiting-message,
+.form-feedback,
+.inline-error {
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  line-height: 1.5;
+}
+
+.ready-message {
+  color: var(--positive);
+  font-weight: 650;
+}
+
+.waiting-message {
+  color: var(--amber);
+}
+
+.form-feedback {
+  color: var(--seedling-muted);
+}
+
+.inline-error {
+  color: var(--danger);
+}
+
+.transplant-btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border: 1px solid var(--accent-text);
+  border-radius: 10px;
+  background: var(--accent-text);
+  color: var(--accent-contrast);
+  font-size: var(--font-size-body-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    opacity 0.2s;
+}
+
+.transplant-btn:hover:not(:disabled) {
+  border-color: var(--positive);
+  background: var(--positive);
+}
+
+.transplant-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.transplant-btn:disabled {
+  border-color: var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.reco-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reco-item {
+  background-color: var(--surface-soft);
+  border: 1px solid var(--seedling-line);
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: background-color 0.2s;
+}
+
+.reco-item.urgent-task {
+  border-left: 4px solid var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 5%, var(--surface));
+}
+
+.icon-box {
+  background-color: color-mix(in srgb, var(--seedling-cyan) 15%, var(--surface));
+  color: var(--seedling-cyan);
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-box.bg-alert {
+  background-color: var(--danger-surface);
+}
+
+.text-alert {
+  color: var(--danger);
+}
+
+.reco-text h4 {
+  font-size: var(--font-size-body-lg);
+  font-weight: 600;
+  color: var(--seedling-text);
+  margin: 0 0 0.25rem 0;
+}
+
+.reco-text p {
+  font-size: var(--font-size-body-sm);
+  color: var(--seedling-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.btn-check {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 8px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.btn-check .material-symbols-outlined {
+  font-size: 28px;
+}
+
+.btn-check:hover {
+  color: var(--positive);
+  background-color: var(--positive-surface);
+}
+
+.btn-check:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.empty-cuidados {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 16px;
+  border-radius: 12px;
+  background-color: var(--surface-soft);
+  border: 1px dashed var(--line-strong);
+}
+
+.empty-cuidados .material-symbols-outlined {
+  font-size: 32px;
+  color: var(--positive);
+}
+
+.empty-cuidados strong {
+  display: block;
+  font-size: 15px;
+  color: var(--seedling-text);
+  margin-bottom: 2px;
+}
+
+.empty-cuidados p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--seedling-muted);
+}
+
+/* --- CALENDARIO SEMANAL --- */
+.calendar-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 50%, transparent);
+}
+
+.calendar-empty > .material-symbols-outlined {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--seedling-muted);
+  font-size: 22px;
+}
+
+.calendar-empty strong {
+  color: var(--seedling-text);
+  font-size: var(--font-size-body);
+}
+
+.calendar-empty p {
+  margin: 3px 0 0;
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.45;
+}
+
+.cal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  gap: 1.25rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.cal-row:hover {
+  background-color: var(--accent-surface);
+  border-color: var(--line);
+  transform: translateX(2px);
+}
+
+.cal-day {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--seedling-muted);
+  white-space: nowrap;
+}
+
+.cal-task {
+  font-size: var(--font-size-body-sm);
+  line-height: 1.4;
+  color: var(--seedling-muted);
+}
+
+.calendar-action {
+  flex: 0 0 auto;
+  border: 1px solid var(--seedling-line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.calendar-action:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.calendar-task-status {
+  flex: 0 0 auto;
+  color: var(--seedling-muted);
+  font-size: var(--font-size-body-sm);
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  background-color: var(--seedling-line);
+  margin: 0;
+}
+
+.text-white { color: var(--text) !important; }
+.text-healthy { color: var(--positive); }
+.text-muted { color: var(--muted); }
+.text-right { text-align: right; }
+
+
+@media (max-width: 1180px) {
+  .seedling-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .seedling-container {
+    gap: 18px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .image-container {
+    height: 250px;
+  }
+
+  .plant-info,
+  .side-column > .card {
+    padding: 16px;
+  }
+
+  .plant-titles h2 {
+    font-size: 22px;
+  }
+
+  .timeline-item {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .milestone-status {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:host-context([data-theme='light']) .plant-card,
+:host-context([data-theme='light']) .plant-card .plant-info {
+  background-color: #DDE9DA;
+}
+
+:host-context([data-theme='light']) .solar-metric {
+  background-color: #FFFAF0;
+  border-color: #eadfca;
+}
+
+:host-context([data-theme='light']) .humidity-metric {
+  background-color: #e0f1ee;
+  border-color: #b8dcd5;
+}
+
+:host-context([data-theme='light']) .humidity-metric .text-cyan,
+:host-context([data-theme='light']) .humidity-metric .progress-bar-fill {
+  color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .humidity-metric .progress-bar-fill,
+:host-context([data-theme='light']) .humidity-metric .progress-bar {
+  background-color: #3b9a9d;
+}
+
+:host-context([data-theme='light']) .daily-care-card {
+  background-color: #DDE9DA;
+  border-color: #c2d8be;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item,
+:host-context([data-theme='light']) .daily-care-card .empty-cuidados {
+  background-color: #eaf3e7;
+  border-color: #c9dfc5;
+}
+
+:host-context([data-theme='light']) .calendar-card {
+  background-color: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .calendar-card .cal-row:hover {
+  background-color: #e5f3f5;
+  border-color: #8eb6bf;
+}

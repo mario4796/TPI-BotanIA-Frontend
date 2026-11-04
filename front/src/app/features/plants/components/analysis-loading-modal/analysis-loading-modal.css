@@ -1,0 +1,228 @@
+.analysis-loading-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(3 8 5 / 82%);
+  backdrop-filter: blur(8px);
+}
+
+.analysis-loading-card {
+  position: relative;
+  width: min(100%, 420px);
+  box-sizing: border-box;
+  padding: 32px 26px 28px;
+  border: 1px solid color-mix(in srgb, var(--lime) 20%, var(--line));
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--lime) 8%, transparent), transparent 70%), var(--surface);
+  box-shadow: 0 28px 90px rgb(0 0 0 / 50%), 0 0 40px color-mix(in srgb, var(--lime) 8%, transparent);
+  text-align: center;
+}
+
+.analysis-loading-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Spinner central con ícono */
+.spinner-wrapper {
+  position: relative;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin-bottom: 2px;
+}
+
+.analysis-loading-spinner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 3px solid color-mix(in srgb, var(--lime) 15%, transparent);
+  border-top-color: var(--lime);
+  border-radius: 50%;
+  animation: analysis-spin 0.9s cubic-bezier(0.53, 0.21, 0.29, 0.67) infinite;
+}
+
+.spinner-center-icon {
+  color: var(--lime);
+  font-size: 22px;
+  animation: pulse-icon 2s ease-in-out infinite;
+}
+
+.analysis-loading-card h2 {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+
+.analysis-loading-description {
+  max-width: 330px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+/* --- TARJETA DE CONSEJO ESTILIZADA --- */
+.tip-box {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0 4px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--lime) 28%, var(--line-strong));
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-surface) 90%, var(--surface-soft)), var(--surface-soft));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 10px 24px color-mix(in srgb, #000 20%, transparent);
+  text-align: left;
+}
+
+.tip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  border: 1px solid color-mix(in srgb, var(--lime) 35%, transparent);
+  border-radius: 20px;
+  padding: 3px 9px;
+  background: color-mix(in srgb, var(--lime) 12%, transparent);
+  color: var(--lime);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.badge-dot {
+  font-size: 7px;
+  animation: blink-dot 1.8s ease-in-out infinite;
+}
+
+.tip-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+  color: var(--accent-text);
+}
+
+.tip-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lime) 16%, transparent);
+  color: var(--lime);
+  font-size: 19px;
+}
+
+.tip-header strong {
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.tip-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Contador y Footer */
+.analysis-loading-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.analysis-loading-elapsed {
+  color: var(--accent-text);
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+
+.analysis-loading-hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.analysis-cancel-button {
+  min-height: 42px;
+  margin-top: 18px;
+  padding: 9px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.analysis-cancel-button:hover,
+.analysis-cancel-button:focus-visible {
+  border-color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent-text) 8%, transparent);
+  color: var(--accent-text);
+}
+
+.analysis-cancel-button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.tip-box {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tip-box.fade-out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Animaciones */
+@keyframes analysis-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-icon {
+  0%, 100% { opacity: 0.6; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes blink-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@media (max-width: 420px) {
+  .analysis-loading-card { padding: 26px 18px; }
+  .tip-box { padding: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-loading-spinner, .spinner-center-icon, .badge-dot { animation: none; }
+  .analysis-cancel-button { transition: none; }
+}

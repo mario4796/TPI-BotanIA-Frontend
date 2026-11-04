@@ -3,15 +3,16 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthStore } from '../auth/auth.store';
+import { AuthStore } from '../auth/services/auth.store';
 import {
   CreatePlantRequest,
   CreateSeedRequest,
   PlantCatalogItem,
   PlantRegistrationView,
   SeedSheetData,
-} from './plant.model';
-import { PlantService } from './plant.service';
+  SeedlingSheetData,
+} from './models/plant.model';
+import { PlantService } from './services/plant.service';
 
 describe('PlantService persistence', () => {
   let service: PlantService;
@@ -63,13 +64,82 @@ describe('PlantService persistence', () => {
       category: 'Flores',
       image: `${environment.apiUrl}/plants/photos/a1b2c3.jpg`,
       alt: 'Foto de Mi violeta',
+      lifecycleStage: 'mature',
     });
+  });
+
+  it('shows the next watering date as the number of days remaining', () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextWatering = [
+      String(tomorrow.getDate()).padStart(2, '0'),
+      String(tomorrow.getMonth() + 1).padStart(2, '0'),
+      tomorrow.getFullYear(),
+    ].join('/');
+    let plants: PlantCatalogItem[] = [];
+
+    service.getPlants().subscribe((result) => (plants = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+      {
+        id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
+        name: 'Mi violeta',
+        scientificName: 'Viola spp.',
+        location: 'Balcón',
+        status: 'Saludable',
+        moisture: null,
+        nextWatering,
+        category: 'Flores',
+        image: 'a1b2c3.jpg',
+        alt: 'Foto de Mi violeta',
+      },
+    ]);
+
+    expect(plants[0].nextWatering).toBe('En 1 día');
+  });
+
+  it('shows watering due within the next day in hours', () => {
+    let plants: PlantCatalogItem[] = [];
+
+    service.getPlants().subscribe((result) => (plants = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+      {
+        id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
+        name: 'Mi violeta',
+        scientificName: 'Viola spp.',
+        location: 'Balcón',
+        status: 'Saludable',
+        moisture: null,
+        nextWatering: 'En ~3 horas',
+        category: 'Flores',
+        image: 'a1b2c3.jpg',
+        alt: 'Foto de Mi violeta',
+      },
+    ]);
+
+    expect(plants[0].nextWatering).toBe('En 3 hs');
+  });
+
+  it('removes a plant from the catalog through the archive endpoint', () => {
+    service.deletePlant('plant-1').subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/plant-1`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
+
+  it('archives a plant from its sheet through the archive endpoint', () => {
+    service.archivePlant('plant-1').subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/plant-1/archive`);
+    expect(request.request.method).toBe('POST');
+    request.flush(null);
   });
 
   it('sends saved plant details and the chosen image as multipart form data', () => {
     const ownerUserId = 'ec4ef4be-459d-4c44-b506-9e6037c32e6b';
     authStore.setSession(
-      'test-token',
       {
         id: ownerUserId,
         email: 'test@example.com',
@@ -83,6 +153,7 @@ describe('PlantService persistence', () => {
       name: 'Violeta del balcón',
       commonName: 'Pansy o Viola',
       scientificName: 'Viola spp.',
+      category: 'Flores',
       lifecycleStage: 'juvenile',
       environment: 'covered',
       potType: 'Maceta',
@@ -90,6 +161,21 @@ describe('PlantService persistence', () => {
       notes: 'Maceta azul',
       locationName: 'Balcón',
       imageFile: new File(['photo bytes'], 'violeta.jpg', { type: 'image/jpeg' }),
+      identificationResult: {
+        planta: 'Violeta',
+        confianza: 'alta',
+        advertencias: [],
+        habito: 'Herbácea',
+        diagnosticoVisual: 'Flores visibles.',
+        fichaPlanta: {
+          nombreCientifico: 'Viola spp.',
+          tipoPlanta: 'Flores',
+          demandaAgua: 'media',
+          luzRecomendada: 'Sol parcial',
+          sustratoRecomendado: 'Drenado',
+          criterioRiego: 'Comprobar la humedad.',
+        },
+      },
     };
 
     service.createPlant(request).subscribe();
@@ -100,6 +186,8 @@ describe('PlantService persistence', () => {
     expect(form.get('ownerUserId')).toBe(ownerUserId);
     expect(form.get('name')).toBe('Violeta del balcón');
     expect(form.get('commonName')).toBe('Pansy o Viola');
+    expect(form.get('category')).toBe('Flores');
+    expect(JSON.parse(form.get('identificationResult') as string)).toEqual(request.identificationResult);
     expect(form.has('selectedLight')).toBe(false);
     expect(form.has('warningsJson')).toBe(false);
     expect(form.get('photo')).toBeInstanceOf(File);
@@ -111,6 +199,7 @@ describe('PlantService persistence', () => {
       lifecycleStage: request.lifecycleStage,
       environment: request.environment,
       potType: request.potType,
+      calendario: [],
       potVolumeLiters: null,
       acquiredAt: request.acquiredAt,
       notes: request.notes,
@@ -131,6 +220,7 @@ describe('PlantService persistence', () => {
     const request: CreateSeedRequest = {
       commonName: 'Tomate platense',
       scientificName: 'Solanum lycopersicum',
+      locationId: '10000000-0000-0000-0000-000000000001',
       locationName: 'Almácigo cocina',
       environment: 'indoor',
       potType: 'Almácigo',
@@ -158,6 +248,7 @@ describe('PlantService persistence', () => {
       cantidad: request.quantity,
       environment: request.environment,
       potType: request.potType,
+      calendario: [],
     });
 
     expect(created).toEqual({
@@ -165,6 +256,7 @@ describe('PlantService persistence', () => {
       nombre: request.commonName,
       nombreCientifico: request.scientificName,
       imagenUrl: '/plants/seedling.png',
+      calendario: [],
       fechaSiembra: request.acquiredAt,
       ubicacion: request.locationName,
       diasEstimadosGerminacion: 14,
@@ -241,6 +333,219 @@ describe('PlantService persistence', () => {
       expect(registration.data.environment).toBe('indoor');
       expect(registration.data.potType).toBeUndefined();
     }
+  });
+
+  it('loads and maps a saved seedling sheet from the shared detail endpoint', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let registration: PlantRegistrationView | undefined;
+    service.getPlantRegistration(id).subscribe((result) => (registration = result));
+
+    httpTesting.expectOne(`${environment.apiUrl}/plants/${id}`).flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      sproutDate: '2026-10-01',
+      imageUrl: 'c1b2c3.jpg',
+      moisture: 58,
+      acclimationStage: 'true_leaves',
+      desarrolloSeedling: {
+        cotyledonsUnfolded: true,
+        trueLeavesAppeared: true,
+        stemHardened: false,
+        daysUntilAcclimationComplete: 3,
+        transplantedAt: null,
+      },
+      calendario: [],
+    });
+
+    expect(registration?.kind).toBe('seedling');
+    if (registration?.kind === 'seedling') {
+      expect(registration.data).toEqual({
+        id,
+        name: 'Tomate brotado',
+        scientificName: 'Solanum lycopersicum',
+        location: 'Almácigo',
+        sproutDate: '2026-10-01',
+        image: `${environment.apiUrl}/plants/photos/c1b2c3.jpg`,
+        moisture: 58,
+        acclimationStage: 'true_leaves',
+        completedMilestones: ['cotyledons', 'true_leaves'],
+        development: {
+          cotyledonsUnfolded: true,
+          trueLeavesAppeared: true,
+          stemHardened: false,
+          daysUntilAcclimationComplete: 3,
+          transplantedAt: null,
+        },
+        calendario: [],
+      });
+    }
+  });
+
+  it('uploads a seedling photo as multipart form data and maps the updated sheet', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const photo = new File(['photo bytes'], 'tomate.jpg', { type: 'image/jpeg' });
+    let updated: SeedlingSheetData | undefined;
+
+    service.uploadSeedlingPhoto(id, photo).subscribe((result) => (updated = result));
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/seeds/${id}/photos`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect((request.request.body as FormData).get('photo')).toBe(photo);
+    request.flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      sproutDate: '2026-10-01',
+      imageUrl: 'seedling-photo.jpg',
+      moisture: null,
+      acclimationStage: 'cotyledons',
+      desarrolloSeedling: {
+        cotyledonsUnfolded: false,
+        trueLeavesAppeared: false,
+        stemHardened: false,
+        daysUntilAcclimationComplete: 14,
+        transplantedAt: null,
+      },
+      calendario: [],
+    });
+
+    expect(updated?.image).toBe(`${environment.apiUrl}/plants/photos/seedling-photo.jpg`);
+  });
+
+  it('persists completed seedling milestones', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const completedMilestones = ['cotyledons', 'true_leaves'] as const;
+
+    service.updateSeedlingProgress(id, [...completedMilestones]).subscribe();
+
+    const firstMilestone = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${id}/seedling-milestones/cotyledons`,
+    );
+    expect(firstMilestone.request.method).toBe('PUT');
+    expect(firstMilestone.request.body).toEqual({ completed: true });
+    firstMilestone.flush(null);
+
+    const secondMilestone = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${id}/seedling-milestones/true-leaves`,
+    );
+    expect(secondMilestone.request.method).toBe('PUT');
+    expect(secondMilestone.request.body).toEqual({ completed: true });
+    secondMilestone.flush(null);
+
+    const thirdMilestone = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${id}/seedling-milestones/hardened-stem`,
+    );
+    expect(thirdMilestone.request.method).toBe('PUT');
+    expect(thirdMilestone.request.body).toEqual({ completed: false });
+    thirdMilestone.flush(null);
+
+    const sheetRequest = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}`);
+    expect(sheetRequest.request.method).toBe('GET');
+    sheetRequest.flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      sproutDate: '2026-10-01',
+      imageUrl: null,
+      moisture: null,
+      acclimationStage: 'true_leaves',
+      desarrolloSeedling: {
+        cotyledonsUnfolded: true,
+        trueLeavesAppeared: true,
+        stemHardened: false,
+        daysUntilAcclimationComplete: 3,
+        transplantedAt: null,
+      },
+      calendario: [],
+    });
+  });
+
+  it('requests a seedling transplant', () => {
+    const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
+
+    service.transplantSeedling(id).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/transplant`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush(null);
+  });
+
+  it('confirms seed moisture with an empty watering request body', () => {
+    const id = '32b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let confirmed = false;
+
+    service.confirmSeedWatering(id).subscribe((result) => (confirmed = result));
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/watering`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush(true);
+
+    expect(confirmed).toBe(true);
+  });
+
+  it('records a watering task using the backend task id', () => {
+    const plantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const taskId = '72b03dae-7750-4f10-8e30-4c521ebf16a0';
+
+    service.recordWatering(plantId, { taskId, watered: true }).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${plantId}/watering`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ taskId, watered: true });
+    request.flush({ watered: true, taskId, taskStatus: 'completed', checkedAt: '2026-10-26T12:00:00Z' });
+  });
+
+  it('completes an existing diagnosis task through the backend endpoint', () => {
+    const plantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const taskId = '72b03dae-7750-4f10-8e30-4c521ebf16a0';
+    const dueAt = '2026-10-27T12:00:00Z';
+
+    service.completeDiagnosisTask(plantId, taskId).subscribe();
+    const completeRequest = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/${plantId}/tasks/${taskId}/complete`,
+    );
+    expect(completeRequest.request.method).toBe('POST');
+    expect(completeRequest.request.body).toBeNull();
+    completeRequest.flush({
+      id: taskId,
+      plantId,
+      actionType: 'diagnosis',
+      title: 'Revisar hojas',
+      instructions: 'Buscar señales de plagas',
+      status: 'completed',
+      dueAt,
+    });
+  });
+
+  it('converts a seed into a seedling through the existing backend endpoint', () => {
+    const id = '32b03dae-7750-4f10-8e30-4c521ebf16a0';
+    let converted: PlantCatalogItem | undefined;
+
+    service.convertSeedToPlant(id).subscribe((result) => (converted = result));
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/seeds/${id}/convert`);
+    expect(request.request.method).toBe('POST');
+    request.flush({
+      id,
+      name: 'Tomate brotado',
+      scientificName: 'Solanum lycopersicum',
+      location: 'Almácigo',
+      status: 'Sin diagnóstico',
+      moisture: null,
+      nextWatering: 'Sin planificar',
+      category: 'Vegetales',
+      image: '/plants/seedling.png',
+      alt: 'Tomate brotado',
+    });
+
+    expect(converted?.id).toBe(id);
   });
 
   it('serves the mocked Jazmín views for a persisted plant id', async () => {

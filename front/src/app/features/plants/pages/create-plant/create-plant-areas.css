@@ -1,0 +1,83 @@
+:host p-dialog {
+  display: contents;
+}
+
+@media (min-width: 701px) {
+  .modern-form-grid.seed-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+
+  .seed-form-grid .full {
+    grid-column: 1 / -1;
+  }
+}
+
+.area-modal-description {
+  margin: 0 0 20px;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.area-modal-body {
+  padding: 0;
+}
+
+.area-modal-body .custom-input {
+  background: var(--surface-strong);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.area-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+}
+
+.area-modal-actions .text-button {
+  color: var(--text-soft);
+}
+
+/* Only the calendar overlay gets panel styling; its input stays in the group. */
+:host ::ng-deep .env-input-group p-datepicker {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+:host ::ng-deep .env-input-group .optimus-datepicker-wrapper {
+  padding: 0 !important;
+  border: 1px solid var(--line) !important;
+  border-left: 0 !important;
+  border-radius: 0 10px 10px 0 !important;
+  background: var(--input, var(--surface-strong)) !important;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep .env-input-group .optimus-datepicker-wrapper input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 13px 15px;
+  border-radius: 0 10px 10px 0;
+  color: var(--text) !important;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+:host ::ng-deep .env-input-group:focus-within .optimus-datepicker-wrapper {
+  border-color: var(--accent-text) !important;
+  box-shadow: 0 0 0 2px var(--accent-surface) !important;
+}
+
+.area-suggestion-list button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}

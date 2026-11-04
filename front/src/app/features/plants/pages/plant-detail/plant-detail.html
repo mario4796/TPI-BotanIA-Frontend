@@ -16,11 +16,33 @@
     <app-seed-sheet
       [semillaInput]="seedData"
       (wateringConfirmed)="confirmSeedWatering()"
+      (tasksChanged)="refreshRegistrationSilently()"
       (sprouted)="convertSeedToPlant()"
       [convirtiendo]="convertingSeed()"
       [errorConversion]="seedConversionError()"
+      [errorRiego]="seedWateringError()"
+    />
+  } @else if (seedling(); as seedlingData) {
+    <app-seedling-sheet
+      [seedlingInput]="seedlingData"
+      [isTransplanting]="transplantingSeedling()"
+      [isUploadingPhoto]="uploadingSeedlingPhoto()"
+      [isSavingProgress]="savingSeedlingProgress()"
+      [photoUploadError]="seedlingPhotoUploadError()"
+      [progressSaveError]="seedlingProgressSaveError()"
+      [transplantError]="seedlingTransplantError()"
+      (transplanted)="transplantSeedling()"
+      (photoSelected)="uploadSeedlingPhoto($event)"
+      (progressChanged)="updateSeedlingProgress($event)"
+      (tasksChanged)="refreshRegistrationSilently()"
     />
   } @else if (plant(); as plantData) {
-    <app-plant-sheet [plantaActual]="plantData" />
+    <app-plant-sheet
+      [plantaActual]="plantData"
+      [archiving]="archivingPlant()"
+      [archiveError]="archivePlantError()"
+      (tasksChanged)="refreshRegistrationSilently()"
+      (archiveRequested)="archivePlant()"
+    />
   }
 </main>

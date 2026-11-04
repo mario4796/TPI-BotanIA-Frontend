@@ -1,16 +1,13 @@
 <a class="skip-link" href="#main-content">Ir al contenido</a>
-
 <div class="app-layout">
   <aside class="sidebar">
-    <a class="brand" routerLink="/inicio" aria-label="BotanIA, ir al inicio">
+    <a class="brand" [class.logo-celebrating]="logoCelebrating()" routerLink="/inicio" aria-label="BotanIA, ir al inicio">
       <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
       <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2428" height="937" />
+      @if (logoCelebrating()) {
+        <span class="logo-leaves" aria-hidden="true"><i></i><i></i><i></i></span>
+      }
     </a>
-    
-    <button class="theme-toggle mobile-theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-      <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
-    </button>
-
     <nav class="side-nav" aria-label="Navegación principal">
       @for (item of navigation; track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
@@ -19,39 +16,112 @@
         </a>
       }
     </nav>
-
-    <img class="sidebar-shelf" src="/illustrations/plant-shelf.svg" alt="" width="220" height="180" aria-hidden="true" />
-
-    <a routerLink="/perfil" routerLinkActive="active" class="profile-link" aria-label="Ir a Mi perfil de Julián Álvarez">
-      <img class="avatar" src="/profle/julian-alvarez-profile.png" alt="" width="96" height="96" />
-      <span class="profile-summary">
-        <strong>Julián Álvarez</strong>
-        <small>Mi perfil</small>
-      </span>
-      <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
-    </a>
+    <div class="sidebar-garden">
+    <button class="sidebar-shelf" type="button" aria-label="Regar las plantas de la estantería"
+      [class.blooming]="shelfBlooming()" [attr.aria-pressed]="shelfBlooming()" (click)="waterShelf()"
+      (pointerdown)="startShelfHold($event)" (pointerup)="cancelShelfHold()"
+      (pointerleave)="cancelShelfHold()" (pointercancel)="cancelShelfHold()"
+      (keydown.shift.enter)="$event.preventDefault(); showFireflies()">
+      <img src="/illustrations/plant-shelf.svg" alt="" width="220" height="180" />
+      <svg class="shelf-surprise" viewBox="0 0 220 180" fill="none" aria-hidden="true">
+        <g class="shelf-drops" fill="#47c7da">
+          <path d="M48 13c-2 4-5 7-5 10a5 5 0 0 0 10 0c0-3-3-6-5-10Z" />
+          <path d="M82 4c-2 4-5 7-5 10a5 5 0 0 0 10 0c0-3-3-6-5-10Z" />
+          <path d="M161 5c-2 4-5 7-5 10a5 5 0 0 0 10 0c0-3-3-6-5-10Z" />
+        </g>
+        <g class="shelf-flower">
+          <path d="M151 48V25" stroke="#6a9b65" stroke-width="2.5" stroke-linecap="round" />
+          <g class="shelf-petals">
+            <ellipse cx="151" cy="15" rx="5" ry="8" />
+            <ellipse cx="151" cy="31" rx="5" ry="8" />
+            <ellipse cx="143" cy="23" rx="8" ry="5" />
+            <ellipse cx="159" cy="23" rx="8" ry="5" />
+          </g>
+          <circle class="shelf-flower-center" cx="151" cy="23" r="5" />
+        </g>
+        @if (snailActive()) {
+          <g class="shelf-snail">
+            <path d="M-9 0h22c5 0 7-4 7-6 0-3-5-3-6 0H-9Z" fill="#c4b38c" />
+            <path d="m17-8-1-5m4 5 2-5" stroke="#c4b38c" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="0" cy="-8" r="9" fill="#c78d69" />
+            <path d="M5-7c1-8-11-8-11-1 0 5 7 5 7 1 0-2-3-2-3 0" stroke="#714c38" stroke-width="1.7" stroke-linecap="round" />
+          </g>
+        }
+      </svg>
+    </button>
+    <button class="shelf-ladybug" type="button" aria-label="Saludar a la mariquita"
+      [class.flying]="ladybugFlying()" (click)="greetLadybug()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 6-2-3m8 3 2-3" stroke="#26352d" stroke-width="1.6" stroke-linecap="round" />
+        <ellipse cx="12" cy="7" rx="4" ry="4" fill="#26352d" />
+        <g class="ladybug-wing left-wing"><ellipse cx="9" cy="14" rx="5" ry="7" fill="#df7668" /><circle cx="8" cy="12" r="1.3" fill="#26352d" /><circle cx="9" cy="17" r="1.3" fill="#26352d" /></g>
+        <g class="ladybug-wing right-wing"><ellipse cx="15" cy="14" rx="5" ry="7" fill="#df7668" /><circle cx="16" cy="12" r="1.3" fill="#26352d" /><circle cx="15" cy="17" r="1.3" fill="#26352d" /></g>
+      </svg>
+    </button>
+    </div>
+    @if (firefliesActive() && themeService.isDark()) {
+      <div class="sidebar-fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    }
   </aside>
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
       <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
       <div class="topbar-actions">
-        <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-          <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
-          <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
+        <div class="header-actions">
+  <div class="location-selector">
+    <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
+    <p-select
+      #locationSelect
+      styleClass="location-select"
+      panelStyleClass="location-select-panel"
+      [panelStyle]="{
+        background: 'var(--surface)',
+        border: '1px solid var(--line-strong)',
+        borderRadius: '12px',
+        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38)',
+        overflow: 'hidden'
+      }"
+      [options]="locationContext.locations()"
+      optionLabel="name"
+      optionValue="id"
+      [loading]="locationContext.loading()"
+      [ngModel]="locationContext.activeLocationId()"
+      (ngModelChange)="onLocationSelection($event)"
+      ariaLabel="Domicilio activo"
+      emptyMessage="No hay domicilios"
+    >
+      <ng-template #footer>
+        <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          Agregar domicilio
         </button>
-        <app-weather-widget />
-      </div>
+      </ng-template>
+    </p-select>
+  </div>
+  <app-notification-bell />
+  <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+    <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
+    <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
+  </button>
+  <a routerLink="/perfil" routerLinkActive="active" class="profile-link" [attr.aria-label]="'Ir a Mi perfil de ' + userDisplayName()">
+    <img class="avatar" [src]="userAvatarUrl()" alt="" width="96" height="96" />
+    <span class="profile-summary"><strong>{{ userDisplayName() }}</strong><small>Mi perfil</small></span>
+    <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
+  </a>
+        </div>
+  <app-weather-widget />
+</div>
     </div>
     <router-outlet />
   </main>
 
+  <!-- Navbar Móvil -->
   <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
     <a [routerLink]="mobileNavigation[0].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
       <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[0].icon }}</span>
       <span>{{ mobileNavigation[0].label }}</span>
     </a>
-
     <a [routerLink]="mobileNavigation[1].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
       <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[1].icon }}</span>
       <span>{{ mobileNavigation[1].label }}</span>
@@ -68,7 +138,6 @@
       <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[2].icon }}</span>
       <span>{{ mobileNavigation[2].label }}</span>
     </a>
-
     <button type="button" [class.active]="mobileMenuOpen() || moreMenuActive()" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-more-menu" (click)="toggleMobileMenu()">
       <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
       <span>Más</span>
@@ -80,31 +149,28 @@
     <section id="mobile-more-menu" class="mobile-more-menu" aria-label="Más opciones">
       <header>
         <strong>Más opciones</strong>
-        <button type="button" aria-label="Cerrar menú" (click)="closeMobileMenu()">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
+        <button type="button" aria-label="Cerrar menú" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
       </header>
-      
-      <a routerLink="/dispositivos" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
-        <span><strong>Dispositivos</strong><small>Sensores y automatización</small></span>
-      </a>
-      <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-        <span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span>
-      </a>
-      <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">store</span>
-        <span><strong>Tienda</strong><small>Productos para el cuidado</small></span>
-      </a>
-      <a routerLink="/ayuda" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">help</span>
-        <span><strong>Ayuda</strong><small>Preguntas frecuentes</small></span>
-      </a>
-      <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()">
-        <span class="material-symbols-outlined" aria-hidden="true">person</span>
-        <span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span>
-      </a>
+      <a routerLink="/dispositivos" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">sensors</span><span><strong>Dispositivos</strong><small>Sensores y automatización</small></span></a>
+      <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span></a>
+      <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">store</span><span><strong>Tienda</strong><small>Productos para el cuidado</small></span></a>
+      <a routerLink="/ayuda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">help</span><span><strong>Ayuda</strong><small>Preguntas frecuentes</small></span></a>
+      <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span></a>
+    </section>
+  }
+
+  @if (locationFormOpen()) {
+    <button class="location-dialog-backdrop" type="button" aria-label="Cerrar" (click)="closeLocationForm()"></button>
+    <section class="location-dialog" role="dialog" aria-modal="true" aria-labelledby="location-dialog-title">
+      <header>
+        <div><small>NUEVO DOMICILIO</small><h2 id="location-dialog-title">Agregar ubicación</h2></div>
+        <button type="button" aria-label="Cerrar" (click)="closeLocationForm()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <label>Nombre<input type="text" placeholder="Ej. Departamento" [ngModel]="newLocation().name" (ngModelChange)="updateNewLocation('name', $event)" /></label>
+      <label>Provincia<select [ngModel]="newLocation().provinceId" (ngModelChange)="updateNewLocation('provinceId', $event)"><option value="">Seleccionar</option>@for (province of provinces(); track province.id) {<option [value]="province.id">{{ province.name }}</option>}</select></label>
+      <label>Ciudad o localidad<select [disabled]="!newLocation().provinceId" [ngModel]="newLocation().localityId" (ngModelChange)="updateNewLocation('localityId', $event)"><option value="">Seleccionar</option>@for (locality of localities(); track locality.id) {<option [value]="locality.id">{{ locality.name }}</option>}</select></label>
+      @if (locationFormError()) {<p class="location-dialog-error">{{ locationFormError() }}</p>}
+      <footer><button type="button" class="secondary" (click)="closeLocationForm()">Cancelar</button><button type="button" class="primary" [disabled]="savingLocation()" (click)="saveLocation()">{{ savingLocation() ? 'Guardando…' : 'Agregar' }}</button></footer>
     </section>
   }
 </div>

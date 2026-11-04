@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+.weather {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.weather:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+.weather:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.location,
+.weather-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.location {
+  min-width: 0;
+  max-width: 190px;
+  flex: 0 1 auto;
+  padding-left: 0;
+  color: var(--muted);
+}
+.location > .material-symbols-outlined {
+  flex: 0 0 auto;
+}
+.location-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.weather-item {
+  border-left: 1px solid var(--line);
+}
+.material-symbols-outlined {
+  color: var(--muted);
+  font-size: 18px;
+}
+.condition {
+  color: #afb8c1;
+}
+:host-context([data-theme='light']) .condition {
+  color: #65717b;
+}
+.humidity {
+  color: var(--cyan);
+}
+.widget-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.widget-status.error {
+  color: var(--amber);
+}
+.stale-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  color: var(--amber);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.stale-indicator .material-symbols-outlined {
+  color: inherit;
+  font-size: 16px;
+}
+.loading-icon {
+  animation: weather-spin 1s linear infinite;
+}
+@keyframes weather-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 600px) {
+  .location {
+    width: auto;
+    max-width: 120px;
+    flex: 1 1 72px;
+    padding-bottom: 0;
+  }
+  .weather {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .weather-item:first-of-type {
+    border-left: 1px solid var(--line);
+  }
+}

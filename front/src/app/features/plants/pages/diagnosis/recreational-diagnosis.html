@@ -1,21 +1,15 @@
 <div class="diagnosis-container">
   @if (analyzing()) {
-    <app-analysis-loading-modal
-      title="Analizando planta"
-      description="Gemma está revisando la imagen para identificarla."
-      [elapsedSeconds]="analysisElapsedSeconds()"
-      [cancelable]="true"
-      (cancelled)="cancelAnalysis()"
-    />
+  <app-analysis-loading-modal title="Analizando planta" description="Gemma está revisando la imagen para identificarla."
+    [elapsedSeconds]="analysisElapsedSeconds()" [cancelable]="true" (cancelled)="cancelAnalysis()" />
   }
-
   <header class="header-section">
     <div class="header-copy">
       <span class="header-eyebrow">Diagnóstico recreativo</span>
       <h1 class="main-title">Descubrí qué planta es</h1>
-      <p class="subtitle">Subí una foto y obtené un diagnóstico orientativo al instante.</p>
+      <p class="subtitle">Subí una foto o usá la cámara integrada para obtener un diagnóstico orientativo al instante.
+      </p>
     </div>
-
     <div class="hero-art" aria-hidden="true">
       <span class="hero-orbit hero-orbit-one"></span>
       <span class="hero-orbit hero-orbit-two"></span>
@@ -28,287 +22,269 @@
   </header>
 
   @if (!analysisResult()) {
-    <div class="workspace-grid">
-      <section class="diagnosis-card" aria-labelledby="upload-title">
-        <div
-          class="dropzone-area"
-          role="button"
-          tabindex="0"
-          [class.dragging]="isDragging()"
-          [class.has-preview]="previewUrl()"
-          (dragover)="onDragOver($event)"
-          (dragleave)="onDragLeave($event)"
-          (drop)="onDrop($event)"
-          (click)="fileInput.click()"
-          (keydown)="onDropzoneKeydown($event, fileInput)"
-        >
-          <input
-            #fileInput
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            class="hidden-input"
-            (change)="onFileSelected($event)"
-          />
+  <div class="workspace-grid">
+    <section class="diagnosis-card" aria-labelledby="upload-title">
 
-          @if (previewUrl()) {
-            <div class="preview-layout">
-              <div class="preview-stage">
-                <img
-                  [src]="previewUrl()"
-                  alt="Vista previa completa de la planta"
-                  class="preview-image"
-                />
-              </div>
-              <div class="preview-info">
-                <span class="preview-status-icon material-symbols-outlined" aria-hidden="true"
-                  >check_circle</span
-                >
-                <span class="eyebrow">Imagen lista</span>
-                <h2>Todo preparado para analizar</h2>
-                <div class="file-details">
-                  <span class="material-symbols-outlined" aria-hidden="true">image</span>
-                  <div>
-                    <strong>{{ selectedFile()?.name }}</strong>
-                    <small
-                      >{{ selectedFile()?.type || 'Imagen' }} ·
-                      {{ ((selectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB</small
-                    >
-                  </div>
-                </div>
-                <span class="change-photo-btn">
-                  <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
-                  Elegir otra foto
-                </span>
+      <!-- VISOR DE CÁMARA INTERNO -->
+      @if (activeCamera()) {
+      <div class="camera-stream-container">
+        <video #videoElement autoplay playsinline muted class="camera-video"></video>
+        <div class="camera-actions">
+          <button type="button" class="primary-action-btn capture-btn" (click)="capturePhoto()">
+            <span class="material-symbols-outlined" aria-hidden="true">radio_button_checked</span>
+            <span>Sacar foto</span>
+          </button>
+          <button type="button" class="secondary-btn" (click)="stopCamera()">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            <span>Cancelar</span>
+          </button>
+        </div>
+      </div>
+      } @else {
+      <!-- ZONA DE CARGA / PREVIEW -->
+      <div class="dropzone-area" role="button" tabindex="0" [class.dragging]="isDragging()"
+        [class.has-preview]="previewUrl()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)" (click)="!previewUrl() && fileInput.click()"
+        (keydown)="onDropzoneKeydown($event, fileInput)">
+        <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" class="hidden-input"
+          (change)="onFileSelected($event)" />
+
+        @if (previewUrl()) {
+        <div class="preview-layout">
+          <div class="preview-stage">
+            <img [src]="previewUrl()" alt="Vista previa completa de la planta" class="preview-image" />
+          </div>
+          <div class="preview-info">
+            <span class="preview-status-icon material-symbols-outlined" aria-hidden="true">check_circle</span>
+            <span class="eyebrow">Imagen lista</span>
+            <h2>Todo preparado para analizar</h2>
+            <div class="file-details">
+              <span class="material-symbols-outlined" aria-hidden="true">image</span>
+              <div>
+                <strong>{{ selectedFile()?.name }}</strong>
+                <small>{{ selectedFile()?.type || 'Imagen' }} · {{ ((selectedFile()?.size ?? 0) / 1024 /
+                  1024).toFixed(2) }} MB</small>
               </div>
             </div>
-          } @else {
-            <img
-              class="upload-illustration"
-              src="/illustrations/landing/photo-or-name.svg"
-              alt=""
-              width="104"
-              height="104"
-              aria-hidden="true"
-            />
-            <h2 id="upload-title" class="dropzone-title">Arrastrá una foto acá</h2>
-            <p class="dropzone-help">o hacé clic para elegirla desde tu dispositivo</p>
-            <span class="select-photo-btn">Seleccionar foto</span>
-            <small>JPG, PNG o WEBP · Máx. 12 MB</small>
-          }
+            <button type="button" class="change-photo-btn" (click)="clearSelectedFile($event, fileInput)">
+              <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+              <span>Elegir otra foto</span>
+            </button>
+          </div>
         </div>
+        } @else {
+        <img class="upload-illustration" src="/illustrations/landing/photo-or-name.svg" alt="" width="104" height="104"
+          aria-hidden="true" />
+        <h2 id="upload-title" class="dropzone-title">Arrastrá una foto acá</h2>
+        <p class="dropzone-help">o hacé clic para elegirla desde tu dispositivo</p>
 
-        @if (analysisError()) {
-          <p class="error-message" role="alert">{{ analysisError() }}</p>
+        <div class="upload-action-buttons">
+          <button type="button" class="primary-action-btn camera-btn"
+            (click)="$event.stopPropagation(); startCamera()">
+            <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+            <span>Abrir cámara</span>      
+          </button>
+          <span class="select-photo-btn" (click)="$event.stopPropagation(); fileInput.click()">Seleccionar
+            archivo</span>
+        </div>
+        <small>JPG, PNG o WEBP · Máx. 12 MB</small>
         }
-
-        <button
-          type="button"
-          class="primary-action-btn"
-          [disabled]="!selectedFile() || analyzing()"
-          (click)="analyze()"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-          <span>{{ analyzing() ? 'Analizando...' : 'Analizar planta' }}</span>
-          <span class="material-symbols-outlined action-arrow" aria-hidden="true"
-            >arrow_forward</span
-          >
-        </button>
-
-        @if (!selectedFile()) {
-          <p class="action-hint">Seleccioná una imagen para continuar</p>
-        }
-      </section>
-
-      <aside class="mode-panel">
-        <div class="mode-panel-heading">
-          <img
-            class="mode-illustration"
-            src="/illustrations/landing/ai-scan.svg"
-            alt=""
-            width="58"
-            height="58"
-            aria-hidden="true"
-          />
-          <div>
-            <span class="eyebrow">Consulta rápida</span>
-            <h2>Explorá sin compromiso</h2>
-          </div>
-        </div>
-
-        <div class="mode-benefits">
-          <div class="benefit-row">
-            <span class="material-symbols-outlined" aria-hidden="true">bookmark_remove</span>
-            <div><strong>No se guarda</strong><small>Queda fuera de tu colección.</small></div>
-          </div>
-          <div class="benefit-row">
-            <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
-            <div>
-              <strong>Orientación visual</strong><small>Una primera lectura para tu duda.</small>
-            </div>
-          </div>
-          <div class="benefit-row">
-            <span class="material-symbols-outlined" aria-hidden="true">all_inclusive</span>
-            <div><strong>No consume cupo</strong><small>Analizá cualquier planta.</small></div>
-          </div>
-        </div>
-
-        <div class="garden-callout">
-          <img
-            class="garden-illustration"
-            src="/illustrations/dashboard/plants.svg"
-            alt=""
-            width="62"
-            height="62"
-            aria-hidden="true"
-          />
-          <div>
-            <strong>¿Es una planta tuya?</strong>
-            <p>Agregala a Mi jardín para acompañar sus cuidados.</p>
-            <a routerLink="/plantas/crear">
-              Crear ficha
-              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-            </a>
-          </div>
-        </div>
-      </aside>
-    </div>
-
-    <section class="inspiration-section" aria-labelledby="inspiration-title">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">Ideas para explorar</span>
-          <h2 id="inspiration-title">¿Qué podés analizar?</h2>
-        </div>
-        <p>Desde una planta que viste paseando hasta una hoja que te genera dudas.</p>
       </div>
-      <div class="inspiration-grid">
-        <article class="inspiration-card">
-          <img src="/plants/planta-interior.jpeg" alt="Planta de interior de ejemplo" />
-          <span>Plantas de interior</span>
-        </article>
-        <article class="inspiration-card">
-          <img src="/plants/Margaritas.jpg" alt="Flores de ejemplo" />
-          <span>Flores encontradas</span>
-        </article>
-        <article class="inspiration-card">
-          <img src="/plants/jazmin-chino.jpg" alt="Hojas para revisar visualmente" />
-          <span>Hojas con dudas</span>
-        </article>
-      </div>
+      }
+
+      @if (analysisError()) {
+      <p class="error-message" role="alert">{{ analysisError() }}</p>
+      }
+
+      @if (!activeCamera()) {
+      <button type="button" class="primary-action-btn" [disabled]="!selectedFile() || analyzing()" (click)="analyze()">
+        <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+        <span>{{ analyzing() ? 'Analizando...' : 'Analizar planta' }}</span>
+        <span class="material-symbols-outlined action-arrow" aria-hidden="true">arrow_forward</span>
+      </button>
+
+      @if (!selectedFile()) {
+      <p class="action-hint">Seleccioná una imagen para continuar</p>
+      }
+      }
     </section>
+
+    <aside class="mode-panel">
+      <div class="mode-panel-heading">
+        <img class="mode-illustration" src="/illustrations/landing/ai-scan.svg" alt="" width="58" height="58"
+          aria-hidden="true" />
+        <div>
+          <span class="eyebrow">Consulta rápida</span>
+          <h2>Explorá sin compromiso</h2>
+        </div>
+      </div>
+      <div class="mode-benefits">
+        <div class="benefit-row">
+          <span class="material-symbols-outlined" aria-hidden="true">bookmark_remove</span>
+          <div><strong>No se guarda</strong><small>Queda fuera de tu colección.</small></div>
+        </div>
+        <div class="benefit-row">
+          <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+          <div><strong>Orientación visual</strong><small>Una primera lectura para tu duda.</small></div>
+        </div>
+        <div class="benefit-row">
+          <span class="material-symbols-outlined" aria-hidden="true">all_inclusive</span>
+          <div><strong>No consume cupo</strong><small>Analizá cualquier planta.</small></div>
+        </div>
+      </div>
+      <div class="garden-callout">
+        <img class="garden-illustration" src="/illustrations/dashboard/plants.svg" alt="" width="62" height="62"
+          aria-hidden="true" />
+        <div>
+          <strong>¿Es una planta tuya?</strong>
+          <p>Agregala a Mi jardín para acompañar sus cuidados.</p>
+          <a routerLink="/plantas/crear">Crear ficha<span class="material-symbols-outlined"
+              aria-hidden="true">arrow_forward</span></a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="inspiration-section" aria-labelledby="inspiration-title">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Ideas para explorar</span>
+        <h2 id="inspiration-title">¿Qué podés analizar?</h2>
+      </div>
+      <p>Desde una planta que viste paseando hasta una hoja que te genera dudas.</p>
+    </div>
+    <div class="inspiration-grid">
+      <article class="inspiration-card"><img src="/plants/planta-interior.jpeg"
+          alt="Planta de interior de ejemplo" /><span>Plantas de interior</span></article>
+      <article class="inspiration-card"><img src="/plants/Margaritas.jpg" alt="Flores de ejemplo" /><span>Flores
+          encontradas</span></article>
+      <article class="inspiration-card"><img src="/plants/jazmin-chino.jpg"
+          alt="Hojas para revisar visualmente" /><span>Hojas con dudas</span></article>
+    </div>
+  </section>
+
   } @else if (analysisResult(); as result) {
-    <section class="diagnosis-card result-card">
-      <div class="result-view">
-        <div class="result-overview">
-          <div class="result-photo">
-            <img [src]="previewUrl()" alt="Foto analizada de {{ result.planta ?? 'la planta' }}" />
-            <span class="result-photo-badge">
-              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-              Imagen analizada
-            </span>
+  <section class="diagnosis-card result-card">
+    <div class="result-view">
+      <div class="result-overview">
+        <div class="result-photo">
+          <img [src]="previewUrl()" alt="Foto analizada de {{ result.planta ?? 'la planta' }}" />
+          <span class="result-photo-badge"><span class="material-symbols-outlined"
+              aria-hidden="true">verified</span>Imagen analizada</span>
+        </div>
+        <div class="result-identity">
+          @if (result.planta || result.fichaPlanta.nombreCientifico) {
+          <div class="result-meta">
+            <span class="confidence-tag"><span class="material-symbols-outlined"
+                aria-hidden="true">check_circle</span>Confianza {{ result.confianza }}</span>
+            @if (formattedAnalysisDuration) {
+            <span class="analysis-duration" aria-label="Tiempo de análisis: {{ formattedAnalysisDuration }}"><span
+                class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ formattedAnalysisDuration
+              }}</span>
+            }
           </div>
-          <div class="result-identity">
-            <div class="result-meta">
-              <span class="confidence-tag">
-                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                Confianza {{ result.confianza }}
-              </span>
-              @if (formattedAnalysisDuration) {
-                <span class="analysis-duration" aria-label="Tiempo de análisis: {{ formattedAnalysisDuration }}">
-                  <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
-                  {{ formattedAnalysisDuration }}
-                </span>
+          <span class="result-kicker">Identificación orientativa</span>
+          <h2>{{ displayPlantName(result.planta ?? result.fichaPlanta.nombreCientifico) }}</h2>
+          @if (result.planta && result.fichaPlanta.nombreCientifico) {
+          <p class="scientific-name">{{ result.fichaPlanta.nombreCientifico }}</p>
+          }
+          <div class="visual-diagnosis">
+            <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
+            <div>
+              <strong>Lo que vemos en la foto</strong>
+              <p>{{ result.diagnosticoVisual ?? 'No se pudo determinar solo con esta imagen.' }}</p>
+            </div>
+          </div>
+          } @else {
+          <span class="result-kicker">Foto poco clara</span>
+          <h2>No pudimos distinguir la planta</h2>
+          <div class="visual-diagnosis">
+            <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+            <div>
+              <strong>Probá con otra toma</strong>
+              <p>{{ result.diagnosticoVisual ?? 'No se distinguieron rasgos suficientes en esta imagen.' }}</p>
+              @for (warning of result.advertencias; track $index) {
+              <p>{{ warning }}</p>
               }
             </div>
-            <span class="result-kicker">Identificación orientativa</span>
-            <h2>{{ result.planta ?? 'Planta no identificada' }}</h2>
-            @if (result.fichaPlanta.nombreCientifico) {
-              <p class="scientific-name">{{ result.fichaPlanta.nombreCientifico }}</p>
-            }
-            <div class="visual-diagnosis">
-              <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
-              <div>
-                <strong>Lo que vemos en la foto</strong>
-                <p>{{ result.diagnosticoVisual ?? 'No se pudo determinar solo con esta imagen.' }}</p>
-              </div>
-            </div>
           </div>
-        </div>
-
-        <div class="result-section-heading">
-          <div>
-            <span>Guía inicial de cuidado</span>
-            <h3>Condiciones recomendadas</h3>
-          </div>
-          <p>Usá estas indicaciones como punto de partida y ajustalas según tu ejemplar.</p>
-        </div>
-
-        <div class="result-grid">
-          <div class="result-item">
-            <span class="material-symbols-outlined" aria-hidden="true">park</span>
-            <div>
-              <strong>Hábito y Porte</strong>
-              <p>{{ result.habito ?? result.fichaPlanta.tipoPlanta ?? 'No disponible' }}</p>
-            </div>
-          </div>
-          <div class="result-item">
-            <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
-            <div>
-              <strong>Requerimiento de luz</strong>
-              <p>{{ result.fichaPlanta.luzRecomendada ?? 'No disponible' }}</p>
-            </div>
-          </div>
-          <div class="result-item">
-            <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
-            <div>
-              <strong>Demanda de agua</strong>
-              <p>{{ result.fichaPlanta.demandaAgua }}</p>
-            </div>
-          </div>
-          <div class="result-item">
-            <span class="material-symbols-outlined" aria-hidden="true">yard</span>
-            <div>
-              <strong>Sustrato</strong>
-              <p>{{ result.fichaPlanta.sustratoRecomendado ?? 'No disponible' }}</p>
-            </div>
-          </div>
-          <div class="result-item">
-            <span class="material-symbols-outlined" aria-hidden="true">opacity</span>
-            <div>
-              <strong>Criterio de riego</strong>
-              <p>{{ result.fichaPlanta.criterioRiego ?? 'Comprobá la humedad antes de regar.' }}</p>
-            </div>
-          </div>
-        </div>
-        @if (result.advertencias.length) {
-          <div class="warnings-panel">
-            <span class="material-symbols-outlined" aria-hidden="true">info</span>
-            <div>
-              <strong>Antes de aplicar los cuidados</strong>
-              <ul class="warnings-list">
-                @for (warning of result.advertencias; track $index) {
-                  <li>{{ warning }}</li>
-                }
-              </ul>
-            </div>
-          </div>
-        }
-
-        <div class="result-actions">
-          <button type="button" class="secondary-btn" (click)="reset()">
-            <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
-            Consultar otra planta
-          </button>
-          <a routerLink="/plantas/crear" class="primary-action-btn">
-            <span>Crear ficha de planta</span>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-          </a>
-          <a routerLink="/plantas" class="secondary-btn">
-            <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
-            <span>Volver a Mis plantas</span>
-          </a>
+          }
         </div>
       </div>
-    </section>
+
+      @if (result.planta || result.fichaPlanta.nombreCientifico) {
+      <div class="result-section-heading">
+        <div><span>Guía inicial de cuidado</span>
+          <h3>Condiciones recomendadas</h3>
+        </div>
+        <p>Usá estas indicaciones como punto de partida y ajustalas según tu ejemplar.</p>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-item"><span class="material-symbols-outlined" aria-hidden="true">park</span>
+          <div><strong>Hábito y Porte</strong>
+            <p>{{ result.habito ?? result.fichaPlanta.tipoPlanta ?? 'No disponible' }}</p>
+          </div>
+        </div>
+        <div class="result-item"><span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
+          <div><strong>Requerimiento de luz</strong>
+            <p>{{ result.fichaPlanta.luzRecomendada ?? 'No disponible' }}</p>
+          </div>
+        </div>
+        <div class="result-item"><span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+          <div><strong>Demanda de agua</strong>
+            <p>{{ result.fichaPlanta.demandaAgua }}</p>
+          </div>
+        </div>
+        <div class="result-item"><span class="material-symbols-outlined" aria-hidden="true">yard</span>
+          <div><strong>Sustrato</strong>
+            <p>{{ result.fichaPlanta.sustratoRecomendado ?? 'No disponible' }}</p>
+          </div>
+        </div>
+        <div class="result-item"><span class="material-symbols-outlined" aria-hidden="true">opacity</span>
+          <div><strong>Criterio de riego</strong>
+            <p>{{ result.fichaPlanta.criterioRiego ?? 'Comprobá la humedad antes de regar.' }}</p>
+          </div>
+        </div>
+      </div>
+
+      @if (result.advertencias.length) {
+      <div class="warnings-panel">
+        <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        <div>
+          <strong>Antes de aplicar los cuidados</strong>
+          <ul class="warnings-list">
+            @for (warning of result.advertencias; track $index) {
+            <li>{{ warning }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+      }
+
+      <div class="result-actions">
+        <button type="button" class="secondary-btn" (click)="reset()">
+          <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+          Consultar otra planta
+        </button>
+        <a routerLink="/plantas/crear" class="primary-action-btn">
+          <span>Lista de interés</span>
+          <span class="material-symbols-outlined" aria-hidden="true">bookmark</span>
+        </a>
+        <a routerLink="/plantas" class="secondary-btn">
+          <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+          <span>Volver a Mis plantas</span>
+        </a>
+      </div>
+      } @else {
+      <div class="result-actions">
+        <button type="button" class="secondary-btn" (click)="reset()">
+          <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+          Elegir otra foto
+        </button>
+      </div>
+      }
+    </div>
+  </section>
   }
 </div>

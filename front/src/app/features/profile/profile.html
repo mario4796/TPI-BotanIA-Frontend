@@ -2,8 +2,8 @@
   <div class="identity">
     <div class="photo-wrap">
       <img
-        src="/profle/julian-alvarez-profile.png"
-        alt="Foto de perfil de Julián Álvarez"
+        [src]="avatarUrl()"
+        [alt]="'Foto de perfil de ' + (displayName() || 'usuario')"
         width="160"
         height="160"
       />
@@ -13,7 +13,7 @@
     </div>
     <div>
       <p class="eyebrow">MI CUENTA</p>
-      <h1>Julián Álvarez</h1>
+      <h1>{{ displayName() || 'Mi cuenta' }}</h1>
       <p>Administrá tus datos, tu ubicación y cómo querés recibir novedades de tu jardín.</p>
     </div>
   </div>
@@ -71,8 +71,8 @@
           ><span>Teléfono <small>Opcional</small></span
           ><input type="tel" [(ngModel)]="phone"
         /></label>
-        <label><span>Ciudad</span><input type="text" [(ngModel)]="city" /></label>
-        <label><span>Provincia</span><input type="text" [(ngModel)]="province" /></label>
+        <label><span>Ciudad</span><input type="text" [(ngModel)]="city" readonly /></label>
+        <label><span>Provincia</span><input type="text" [(ngModel)]="province" readonly /></label>
       </div>
     </section>
 
@@ -95,7 +95,7 @@
             [(ngModel)]="address"
             autocomplete="street-address"
             placeholder="Calle y número"
-        /></label>
+          /></label>
         <label class="full"
           ><span>Unidad de temperatura</span
           ><select [(ngModel)]="temperatureUnit">
@@ -106,11 +106,17 @@
       </div>
       <p class="location-note">
         <span class="material-symbols-outlined" aria-hidden="true">location_on</span>Ubicación
-        climática actual: Buenos Aires, CABA
+        climática actual: {{ currentClimateLocationLabel() }}
       </p>
+      @if (saveMessage()) {
+        <p class="location-note">{{ saveMessage() }}</p>
+      }
+      @if (saveError()) {
+        <p class="location-note">{{ saveError() }}</p>
+      }
       <div class="climate-actions">
-        <button type="button">
-          <span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar cambios
+        <button type="button" [disabled]="saving()" (click)="saveProfile()">
+          <span class="material-symbols-outlined" aria-hidden="true">save</span>{{ saving() ? 'Guardando…' : 'Guardar cambios' }}
         </button>
       </div>
     </section>
@@ -125,29 +131,99 @@
     </div>
   </section>
 
+  @if (pushService.statusMessage()) {
+    <div class="push-alert success">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ pushService.statusMessage() }}</span>
+    </div>
+  }
+  @if (pushService.errorMessage()) {
+    <div class="push-alert error">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ pushService.errorMessage() }}</span>
+    </div>
+  }
+
   <section class="channels" aria-label="Canales de notificación">
-    @for (channel of channels; track channel.id) {
+    <!-- Canal Push Web Real -->
+    <article class="channel-card" [class.disabled]="!pushService.isSubscribed()">
+      <span class="channel-icon material-symbols-outlined" aria-hidden="true">notifications</span>
+      <div>
+        <h3>Notificaciones push</h3>
+        <p>Avisos directos en este dispositivo (incluso con la app cerrada)</p>
+        @if (!pushService.isSupported()) {
+          <span class="channel-status blocked"><i></i>No disponible en este navegador</span>
+        } @else if (pushService.isSubscribed()) {
+          <span class="channel-status connected"><i></i>Activo en este dispositivo</span>
+        } @else if (pushService.permission() === 'denied') {
+          <span class="channel-status blocked"><i></i>Permiso bloqueado en el navegador</span>
+        } @else {
+          <span class="channel-status"><i></i>Sin activar</span>
+        }
+      </div>
+
+      @if (pushService.isSupported()) {
+        <label class="switch" title="Activar o desactivar notificaciones push en este dispositivo">
+          <input
+            type="checkbox"
+            [checked]="pushService.isSubscribed()"
+            [disabled]="pushService.isLoading()"
+            (change)="togglePush($event)"
+          />
+          <span></span>
+          <em>{{ pushService.isSubscribed() ? 'Activado' : 'Desactivado' }}</em>
+        </label>
+      }
+    </article>
+
+    <!-- Correo Electrónico y Telegram -->
+    @for (channel of otherChannels; track channel.id) {
       <article class="channel-card" [class.disabled]="!channel.enabled">
-        <span class="channel-icon material-symbols-outlined" aria-hidden="true">{{
-          channel.icon
-        }}</span>
+        <span class="channel-icon material-symbols-outlined" aria-hidden="true">{{ channel.icon }}</span>
         <div>
           <h3>{{ channel.name }}</h3>
           <p>{{ channel.description }}</p>
-          <span class="channel-status" [class.connected]="channel.enabled"
-            ><i></i>{{ channel.status }}</span
-          >
+          <span class="channel-status" [class.connected]="channel.enabled"><i></i>{{ channel.status }}</span>
         </div>
         @if (channel.id === 'telegram' && !channel.enabled) {
           <button class="connect-button" type="button" (click)="connectTelegram()">Vincular</button>
         } @else {
-          <label class="switch"
-            ><input type="checkbox" [(ngModel)]="channel.enabled" /><span></span
-            ><em>{{ channel.enabled ? 'Activado' : 'Desactivado' }}</em></label
-          >
+          <label class="switch">
+            <input type="checkbox" [(ngModel)]="channel.enabled" />
+            <span></span>
+            <em>{{ channel.enabled ? 'Activado' : 'Desactivado' }}</em>
+          </label>
         }
       </article>
     }
+  </section>
+
+  <!-- Panel de Prueba Temporal para Testear Notificaciones Push -->
+  <section class="card test-push-card" aria-label="Probar notificaciones push">
+    <div class="card-heading">
+      <span class="material-symbols-outlined" aria-hidden="true">science</span>
+      <div>
+        <h3>Probar Notificación Push (Modo Test)</h3>
+        <p>Enviá una alerta de prueba desde el servidor para comprobar que tu navegador y sistema operativo reciban avisos.</p>
+      </div>
+    </div>
+    <div class="test-push-actions">
+      <button
+        type="button"
+        class="test-push-btn"
+        [disabled]="!pushService.isSubscribed() || pushService.isLoading()"
+        (click)="testPushNotification()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">send</span>
+        {{ pushService.isLoading() ? 'Enviando...' : 'Enviar notificación de prueba' }}
+      </button>
+      @if (!pushService.isSubscribed()) {
+        <span class="test-push-note">
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+          Primero activá las <strong>Notificaciones push</strong> en el interruptor de arriba para probar la alerta.
+        </span>
+      }
+    </div>
   </section>
 
   <section class="card preference-card">
@@ -165,24 +241,24 @@
       @for (item of notificationItems; track item.name) {
         <div class="notification-row">
           <div class="notification-name">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span
-            ><span
-              ><strong>{{ item.name }}</strong
-              ><small>{{ item.description }}</small></span
-            >
+            <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+            <span>
+              <strong>{{ item.name }}</strong>
+              <small>{{ item.description }}</small>
+            </span>
           </div>
-          <label
-            ><span class="mobile-channel">Push</span
-            ><input type="checkbox" [(ngModel)]="item.push" [disabled]="!channels[0].enabled"
-          /></label>
-          <label
-            ><span class="mobile-channel">Email</span
-            ><input type="checkbox" [(ngModel)]="item.email" [disabled]="!channels[1].enabled"
-          /></label>
-          <label
-            ><span class="mobile-channel">Telegram</span
-            ><input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!channels[2].enabled"
-          /></label>
+          <label>
+            <span class="mobile-channel">Push</span>
+            <input type="checkbox" [(ngModel)]="item.push" [disabled]="!pushService.isSubscribed()" />
+          </label>
+          <label>
+            <span class="mobile-channel">Email</span>
+            <input type="checkbox" [(ngModel)]="item.email" [disabled]="!otherChannels[0].enabled" />
+          </label>
+          <label>
+            <span class="mobile-channel">Telegram</span>
+            <input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!otherChannels[1].enabled" />
+          </label>
         </div>
       }
     </div>
@@ -197,13 +273,13 @@
       </div>
     </div>
     <div class="quiet-controls">
-      <label><span>Desde</span><input type="time" [(ngModel)]="quietFrom" /></label
-      ><span>hasta</span><label><span>Hasta</span><input type="time" [(ngModel)]="quietTo" /></label
-      ><label class="check-option"
-        ><input type="checkbox" [(ngModel)]="urgentOverride" /><span
-          >Permitir alertas urgentes</span
-        ></label
-      >
+      <label><span>Desde</span><input type="time" [(ngModel)]="quietFrom" /></label>
+      <span>hasta</span>
+      <label><span>Hasta</span><input type="time" [(ngModel)]="quietTo" /></label>
+      <label class="check-option">
+        <input type="checkbox" [(ngModel)]="urgentOverride" />
+        <span>Permitir alertas urgentes</span>
+      </label>
     </div>
   </section>
 }

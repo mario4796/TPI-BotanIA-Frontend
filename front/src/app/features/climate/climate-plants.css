@@ -48,8 +48,12 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
   border-radius: 13px;
-  background: linear-gradient(115deg, var(--surface) 55%, var(--surface-soft));
+  background: var(--surface);
   box-shadow: 0 8px 24px rgba(5, 20, 12, 0.08);
+}
+
+:host-context([data-theme='light']) .plant-impact-grid article {
+  background: #DDE9DA;
 }
 .plant-card-content {
   min-width: 0;
@@ -136,7 +140,7 @@
   border: 1px solid color-mix(in srgb, var(--season-color) 38%, var(--line));
   border-left: 4px solid var(--season-color);
   border-radius: 4px 14px 14px 4px;
-  background: linear-gradient(120deg, var(--surface), var(--season-surface));
+  background: var(--surface);
 }
 .season-autumn {
   --season-color: #d68b4b;

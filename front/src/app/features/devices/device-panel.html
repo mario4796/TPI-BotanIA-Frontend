@@ -1,93 +1,226 @@
+@if (store.error()) {
+  <div class="demo-banner api-error" role="alert">
+    {{ store.error() }} <button type="button" (click)="store.refresh()">Reintentar</button>
+  </div>
+}
+@if (store.loading() && !devices().length) {
+  <p role="status">Cargando tus dispositivos…</p>
+}
 <header class="page-header">
   <div>
     <p class="eyebrow">Monitoreo inteligente</p>
-    <h1>Sensores BotanIA</h1>
+    <h1>Mis dispositivos</h1>
     <p>
-      Monitoreo de humedad del suelo y luminosidad en tiempo real con placas ESP32 vinculadas a tus
-      macetas.
+      Revisá el estado de tus plantas y equipos de
+      {{ locationContext.activeLocation()?.name || 'tu domicilio' }}.
     </p>
   </div>
 </header>
 
-<div class="devices-grid">
-  @for (device of devices; track device.id) {
-    <article
-      class="summary-card device-card"
-      title="Doble clic para ver historial de notificaciones"
-    >
-      <div class="device-image-wrapper">
-        <img [src]="device.image" [alt]="device.plant" class="plant-thumb" />
-      </div>
-
-      <div class="device-content">
-        <div class="device-top">
-          <div class="device-heading">
-            <div class="device-title">
-              <span
-                class="status-dot"
-                [class.online]="device.connected"
-                [class.offline]="!device.connected"
-                aria-hidden="true"
-              ></span>
-              <h3>
-                {{ device.name }} <span class="device-number">#{{ device.id }}</span>
-              </h3>
-              <button type="button" class="edit-btn" title="Renombrar dispositivo">
-                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-              </button>
-            </div>
-            <div class="device-assignment">
-              <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
-              <span
-                >Asignado a: <strong>{{ device.plant }} ({{ device.location }})</strong></span
-              >
-            </div>
-          </div>
-          <div class="device-status-tags">
-            <span
-              class="tag"
-              [class.tag--online]="device.connected"
-              [class.tag--offline]="!device.connected"
-              >{{ device.connected ? 'Conectado' : 'Sin conexión' }}</span
-            >
-            <span
-              class="tag"
-              [class.tag--automatic]="device.irrigationMode === 'automatic'"
-              [class.tag--manual]="device.irrigationMode === 'manual'"
-              >{{
-                device.irrigationMode === 'automatic' ? 'Riego automático' : 'Riego manual'
-              }}</span
-            >
-          </div>
-        </div>
-
-        <div class="reading device-metrics">
-          <div>
-            <span>Humedad del suelo</span>
-            <div class="metric-value-row">
-              <strong
-                [class.text-muted]="device.soilMoisture === null"
-                [class.text-warning]="device.needsWater"
-                [class.text-cyan]="device.soilMoisture !== null && !device.needsWater"
-                >{{ device.soilMoisture === null ? '-- %' : device.soilMoisture + '%' }}</strong
-              >
-              @if (device.connected && device.needsWater && device.irrigationMode === 'manual') {
-                <button type="button" class="alert-pill">
-                  <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>Regar
-                </button>
-              }
-            </div>
-          </div>
-          <div>
-            <span>Luminosidad</span>
-            <strong
-              [class.text-muted]="device.luminosity === null"
-              [class.text-light]="device.luminosity !== null"
-              >{{ device.luminosity === null ? '-- %' : device.luminosity + '%' }}</strong
-            >
-          </div>
-        </div>
-      </div>
-    </article>
-  }
+<div class="device-header-actions">
+  <a class="refresh-button device-help-button" routerLink="/ayuda/dispositivos"
+    >Ayuda del equipo: Wi-Fi y colores LED</a
+  >
+  <a class="primary-button add-device-button" routerLink="/dispositivos/agregar"
+    ><span class="material-symbols-outlined" aria-hidden="true">add</span>Agregar dispositivo</a
+  >
 </div>
+
+<section class="garden-overview" aria-label="Resumen de dispositivos">
+  <div class="overview-copy">
+    <span class="pulse-icon">
+      <img src="/illustrations/devices/garden-status.svg" alt="" aria-hidden="true" />
+    </span>
+    <div>
+      <small>ESTADO DEL JARDÍN</small
+      ><strong>{{
+        attentionCount()
+          ? attentionCount() + ' equipo(s) por revisar'
+          : devices().length
+            ? 'Tu monitoreo, en un solo lugar'
+            : 'Conectá tu primer BotanIA'
+      }}</strong>
+      <p>Tocá una tarjeta para ver su detalle.</p>
+    </div>
+  </div>
+  <div class="overview-stats">
+    <div class="stat-item">
+      <i class="material-symbols-outlined">sensors</i
+      ><span
+        ><small>Total</small
+        ><b
+          ><strong>{{ devices().length }}</strong> equipos</b
+        ></span
+      >
+    </div>
+    <div class="stat-item online">
+      <i class="material-symbols-outlined">wifi</i
+      ><span
+        ><small>Activos</small
+        ><b
+          ><strong>{{ onlineCount() }}</strong> en línea</b
+        ></span
+      >
+    </div>
+    <div class="stat-item attention" [class.has-attention]="attentionCount() > 0">
+      <i class="material-symbols-outlined">error</i
+      ><span
+        ><small>Atención</small
+        ><b
+          ><strong>{{ attentionCount() }}</strong> por revisar</b
+        ></span
+      >
+    </div>
+  </div>
+</section>
+
+<section class="device-tools" aria-label="Buscar y filtrar dispositivos">
+  <label class="search-box"
+    ><span class="material-symbols-outlined" aria-hidden="true">search</span
+    ><input
+      type="search"
+      pInputText
+      variant="filled"
+      [fluid]="true"
+      placeholder="Buscar por planta, ubicación o dispositivo"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+  /></label>
+  <p-selectButton
+    class="filters"
+    styleClass="device-filter-control"
+    ariaLabelledBy="device-filter-label"
+    [options]="filterOptions"
+    optionLabel="label"
+    optionValue="value"
+    [allowEmpty]="false"
+    [ngModel]="filter()"
+    (ngModelChange)="filter.set($event)"
+  />
+  <span id="device-filter-label" class="sr-only">Filtrar dispositivos por estado</span>
+</section>
+
+<section class="device-list" aria-label="Listado de dispositivos">
+  <div class="device-list-header" aria-hidden="true">
+    <span>Planta y equipo</span>
+    <span>Estado</span>
+    <span>Humedad del suelo</span>
+    <span>Función</span>
+    <span>Actualización</span>
+    <span>Acción</span>
+  </div>
+  @for (device of visibleDevices(); track device.id) {
+    <a
+      class="device-row"
+      [class.needs-attention]="needsAttention(device)"
+      [class.is-offline]="device.status === 'offline'"
+      [routerLink]="['/dispositivos', device.id]"
+      [attr.aria-label]="'Ver detalle de ' + (device.plant ?? device.name)"
+    >
+      <div class="device-identity">
+        <div class="device-image-wrapper">
+          <img [src]="device.image" [alt]="device.plant ?? 'Dispositivo sin planta'" />
+        </div>
+        <div class="device-identity-copy">
+          <h3>{{ device.plant ?? device.name }}</h3>
+          @if (device.sensorIssues.length) {
+            <span class="sensor-issue-note"
+              >Sin lectura válida: {{ device.sensorIssues.join(', ') }}</span
+            >
+          }
+
+          <p>{{ device.externalId }} <span aria-hidden="true">·</span> {{ device.location }}</p>
+          <span class="identity-connection" [class.offline]="device.status === 'offline'">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <span class="material-symbols-outlined" aria-hidden="true">{{
+              device.status === 'online' ? 'wifi' : 'wifi_off'
+            }}</span>
+            <span class="connection-label">
+              {{ statusLabel(device.status) }}
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div class="device-cell state-cell" data-label="Estado">
+        <span
+          class="device-state"
+          [class.is-offline]="device.status === 'offline'"
+          [class.is-attention]="needsAttention(device) && device.status !== 'offline'"
+          [class.is-healthy]="device.status === 'online' && !needsAttention(device)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">{{
+            device.status === 'offline'
+              ? 'cloud_off'
+              : needsAttention(device)
+                ? device.sensorIssues.length
+                  ? 'sensors_off'
+                  : 'water_drop'
+                : device.status === 'provisioning'
+                  ? 'hourglass_empty'
+                  : 'check_circle'
+          }}</span>
+          <span class="state-label">
+            {{
+              device.status === 'offline'
+                ? 'Sin datos nuevos'
+                : needsAttention(device)
+                  ? device.sensorIssues.length
+                    ? 'Revisar sensores'
+                    : device.status === 'fault'
+                      ? 'Revisar equipo'
+                      : 'Suelo seco'
+                  : device.status === 'provisioning'
+                    ? 'Esperando lectura'
+                    : 'Sin alertas'
+            }}
+          </span>
+        </span>
+      </div>
+
+      <div class="device-cell moisture-cell" data-label="Humedad del suelo">
+        <div
+          class="moisture-value"
+          [class.is-low]="needsAttention(device) && device.status !== 'offline'"
+        >
+          <strong>{{ device.soilMoisture ?? '--' }}%</strong>
+        </div>
+        <div class="mini-gauge" aria-hidden="true">
+          <i [style.width.%]="device.soilMoisture ?? 0"></i>
+        </div>
+      </div>
+
+      <div class="device-cell irrigation-cell" data-label="Funcion">
+        <span class="material-symbols-outlined" aria-hidden="true">sensors</span
+        ><span class="irrigation-label">Monitoreo</span>
+      </div>
+      <div class="device-cell updated-cell" data-label="Última actualización">
+        {{ device.lastSeenAt ? (device.lastSeenAt | date: 'dd/MM HH:mm') : 'Sin lecturas' }}
+      </div>
+
+      <span class="device-row-action">
+        {{
+          device.status === 'offline'
+            ? 'Ver conexión'
+            : needsAttention(device)
+              ? 'Revisar ahora'
+              : 'Ver detalle'
+        }}
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </span>
+    </a>
+  }
+</section>
+@if (!store.loading() && !store.error() && visibleDevices().length === 0) {
+  <div class="empty-results">
+    <span class="material-symbols-outlined">search_off</span
+    ><strong>No encontramos dispositivos en este domicilio</strong>
+    <p>
+      {{
+        devices().length
+          ? 'Probá con otro nombre, ubicación o filtro.'
+          : 'Agregá el equipo con el ID de su etiqueta para recibir tus primeras mediciones.'
+      }}
+    </p>
+  </div>
+}

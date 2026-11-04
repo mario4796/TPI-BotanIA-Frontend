@@ -4,6 +4,10 @@
   border-radius: 17px;
   background: var(--surface);
 }
+
+:host-context([data-theme='light']) .climate-forecast {
+  background: #DDE9DA;
+}
 .climate-forecast .forecast-disclosure {
   margin: 0;
   padding: 0 19px;
@@ -50,8 +54,8 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  border-radius: 12px;
-  background: var(--accent-surface);
+  border-radius: 0;
+  background: transparent;
   color: var(--accent-text);
   font-size: 24px;
 }
@@ -90,6 +94,9 @@
 .hourly-list {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
+  background: var(--beige);
+  border-radius: 12px;
+
 }
 .hourly-list article,
 .forecast-grid article {
@@ -131,6 +138,8 @@
 .forecast-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  background: var(--beige);
+  border-radius: 12px;
 }
 .forecast-grid article {
   padding: 11px 7px;

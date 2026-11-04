@@ -1,0 +1,47 @@
+<a
+  class="weather"
+  routerLink="/clima"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-busy]="weatherStore.loading()"
+>
+  @if (weather(); as data) {
+    <span class="location" [attr.title]="data.location.city ?? data.location.name"
+      ><span class="material-symbols-outlined" aria-hidden="true">location_on</span
+      ><span class="location-name">{{ data.location.city ?? data.location.name }}</span></span
+    >
+    <span class="weather-item"
+      ><span class="material-symbols-outlined condition" aria-hidden="true">{{
+        weatherIcon(data.current.conditionCode, data.current.icon)
+      }}</span
+      ><b>{{ data.current.temperatureCelsius.toFixed(0) }} °C</b></span
+    >
+    <span class="weather-item"
+      ><span class="material-symbols-outlined humidity" aria-hidden="true">humidity_percentage</span
+      ><b>{{ data.current.humidityPercent }}%</b></span
+    >
+    <span class="weather-item"
+      ><span class="material-symbols-outlined" aria-hidden="true">air</span
+      ><b>{{ data.current.windSpeedKmh.toFixed(1) }} km/h</b></span
+    >
+    @if (weatherStore.stale()) {
+      <span
+        class="stale-indicator"
+        title="No se pudo actualizar: se muestran los últimos datos disponibles"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        Desactualizado
+      </span>
+    }
+  } @else if (weatherStore.loading()) {
+    <span class="widget-status"
+      ><span class="material-symbols-outlined loading-icon" aria-hidden="true"
+        >progress_activity</span
+      >Actualizando clima…</span
+    >
+  } @else {
+    <span class="widget-status error"
+      ><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>Clima no
+      disponible</span
+    >
+  }
+</a>

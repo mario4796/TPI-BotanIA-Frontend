@@ -2,22 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-
-export interface PlantIdentificationResponse {
-  planta: string | null;
-  confianza: 'alta' | 'media' | 'baja';
-  advertencias: string[];
-  habito: string | null;
-  diagnosticoVisual: string | null;
-  fichaPlanta: {
-    nombreCientifico: string | null;
-    tipoPlanta: string | null;
-    demandaAgua: 'baja' | 'media' | 'alta' | 'desconocida';
-    luzRecomendada: string | null;
-    sustratoRecomendado: string | null;
-    criterioRiego: string | null;
-  };
-}
+import { PlantIdentificationResponse } from '../models/plant-identification.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlantIdentificationService {
@@ -29,9 +14,9 @@ export class PlantIdentificationService {
     return this.sendAnalysis(`${this.endpoint}/analyze`, photo, suggestedName);
   }
 
-  reidentify(photo: File, suggestedName?: string): Observable<PlantIdentificationResponse> {
-    // El consumo de tokens de la reidentificación depende del prompt y modelo usados por el backend.
-    return this.sendAnalysis(`${this.endpoint}/analyze/reidentify`, photo, suggestedName);
+  reidentify(photo: File): Observable<PlantIdentificationResponse> {
+    // La segunda identificación usa Pl@ntNet; el backend mantiene la clave fuera del navegador.
+    return this.sendAnalysis(`${this.endpoint}/analyze/reidentify`, photo);
   }
 
   private sendAnalysis(

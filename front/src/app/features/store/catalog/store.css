@@ -350,12 +350,22 @@
 .primary-button {
   padding: 12px 17px;
   border: 0;
-  background: var(--lime);
+  background: #2e7d32;
   color: var(--accent-contrast);
   transition: filter 0.2s ease;
 }
 .primary-button:hover {
   filter: brightness(1.08);
+}
+
+:host-context([data-theme='light']) .product-card {
+  background: #dde9da;
+}
+
+:host-context([data-theme='light']) .primary-button,
+:host-context([data-theme='light']) .cart-button {
+  background: #2e7d32;
+  color: #ffffff;
 }
 h1 {
   margin: 0 0 8px;

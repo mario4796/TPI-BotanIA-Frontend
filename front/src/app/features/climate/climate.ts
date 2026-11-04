@@ -1,10 +1,10 @@
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map, timer } from 'rxjs';
-import { WeatherStore } from '../../core/services/weather/weather.store';
-import { PlantClimateImpact } from '../../core/services/weather/weather.models';
-import { WeatherService } from '../../core/services/weather/weather.service';
+import { PlantClimateImpact } from './models/weather.model';
+import { WeatherService } from './services/weather.service';
+import { WeatherStore } from './services/weather.store';
 
 interface SeasonalCareCard {
   month: number;
@@ -245,10 +245,12 @@ export class Climate implements OnInit {
   constructor() {
     effect(() => {
       const weather = this.weatherStore.weather();
-      if (!weather || weather.updatedAt === this.lastPlantImpactVersion) return;
+      if (!weather) return;
+      const versionKey = `${weather.location.id}:${weather.updatedAt}`;
+      if (versionKey === this.lastPlantImpactVersion) return;
 
-      this.lastPlantImpactVersion = weather.updatedAt;
-      this.loadPlantImpacts(weather.location.id);
+      this.lastPlantImpactVersion = versionKey;
+      untracked(() => this.loadPlantImpacts(weather.location.id));
     });
   }
 
@@ -328,6 +330,20 @@ export class Climate implements OnInit {
     if (conditionCode === 800) return providerIcon.endsWith('n') ? 'bedtime' : 'sunny';
     if (conditionCode < 803) return 'partly_cloudy_day';
     return 'cloud';
+  }
+
+  weatherTone(
+    conditionCode: number,
+    providerIcon: string,
+    windSpeedKmh: number,
+  ): 'sunny' | 'cloudy' | 'windy' | 'rainy' | 'stormy' | 'snowy' | 'foggy' {
+    if (conditionCode >= 200 && conditionCode < 300) return 'stormy';
+    if (conditionCode >= 300 && conditionCode < 600) return 'rainy';
+    if (conditionCode >= 600 && conditionCode < 700) return 'snowy';
+    if (conditionCode >= 700 && conditionCode < 800) return 'foggy';
+    if (windSpeedKmh >= 35) return 'windy';
+    if (conditionCode === 800) return providerIcon.endsWith('n') ? 'cloudy' : 'sunny';
+    return conditionCode < 803 ? 'cloudy' : 'cloudy';
   }
 
   plantImage(name: string): string {

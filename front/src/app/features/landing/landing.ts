@@ -13,28 +13,23 @@ gsap.registerPlugin(ScrollTrigger);
 })
 export class Landing implements AfterViewInit {
   private readonly elementRef = inject(ElementRef);
-
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
 
   ngAfterViewInit(): void {
     const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
-    
     cards.forEach((card: HTMLElement, index: number) => {
-      // Definimos la dirección de entrada según el índice para variar (izquierda, abajo, derecha)
       let startX = 0;
-      let startY = 60; // Por defecto desde abajo
-
+      let startY = 60;
       const positionMod = index % 3;
       if (positionMod === 0) {
-        startX = -70; // Entra desde la izquierda
+        startX = -70;
         startY = 0;
       } else if (positionMod === 2) {
-        startX = 70;  // Entra desde la derecha
+        startX = 70;
         startY = 0;
       }
-
       gsap.fromTo(
         card,
         { opacity: 0, x: startX, y: startY },
@@ -42,7 +37,7 @@ export class Landing implements AfterViewInit {
           opacity: 1,
           x: 0,
           y: 0,
-          duration: 1.4, // Más lento y suave
+          duration: 1.4,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: card,
@@ -95,9 +90,21 @@ export class Landing implements AfterViewInit {
   ];
 
   readonly steps = [
-    { illustration: '/illustrations/landing/photo-or-name.svg', title: 'Foto o nombre', text: 'Subí una foto o elegí la especie.' },
-    { illustration: '/illustrations/landing/ai-diagnosis.svg', title: 'Diagnóstico IA', text: 'Cálculo de luz y riego al instante.' },
-    { illustration: '/illustrations/landing/timely-watering.svg', title: 'Riego a tiempo', text: 'Alertas exactas o sensores IoT.' },
+    {
+      illustration: '/illustrations/landing/photo-or-name.svg',
+      title: 'Foto o nombre',
+      text: 'Subí una foto o elegí la especie.',
+    },
+    {
+      illustration: '/illustrations/landing/ai-diagnosis.svg',
+      title: 'Diagnóstico IA',
+      text: 'Cálculo de luz y riego al instante.',
+    },
+    {
+      illustration: '/illustrations/landing/timely-watering.svg',
+      title: 'Riego a tiempo',
+      text: 'Alertas exactas o sensores IoT.',
+    },
   ];
 
   readonly plans = [

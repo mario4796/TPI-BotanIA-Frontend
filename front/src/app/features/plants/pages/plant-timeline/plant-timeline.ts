@@ -7,8 +7,8 @@ import {
   PlantTimelineData,
   TimelineMilestoneData,
   TimelineStatus,
-} from '../../plant.model';
-import { PlantService } from '../../plant.service';
+} from '../../models/plant.model';
+import { PlantService } from '../../services/plant.service';
 
 type TimelineFilter = 'all' | 'critical' | 'photos';
 

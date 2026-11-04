@@ -1,0 +1,41 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import { AuthStore } from '../../auth/services/auth.store';
+import { UpdateUserProfileRequest, UserProfile } from '../models/profile.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ProfileService {
+  private readonly http = inject(HttpClient);
+  private readonly authStore = inject(AuthStore);
+  private readonly apiUrl = `${environment.apiUrl}/users`;
+
+  getMe(): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${this.apiUrl}/me`).pipe(
+      tap((profile) => this.syncAuthStore(profile)),
+    );
+  }
+
+  updateMe(request: UpdateUserProfileRequest): Observable<UserProfile> {
+    return this.http.put<UserProfile>(`${this.apiUrl}/me`, request).pipe(
+      tap((profile) => this.syncAuthStore(profile)),
+    );
+  }
+
+  private syncAuthStore(profile: UserProfile): void {
+    this.authStore.updateUser({
+      id: profile.id,
+      email: profile.email,
+      displayName: profile.displayName,
+      phone: profile.phone,
+      birthDate: profile.birthDate,
+      avatarUrl: profile.avatarUrl,
+      temperatureUnit: profile.temperatureUnit,
+      planTier: profile.planTier,
+      timeZone: profile.timeZone,
+    });
+  }
+}

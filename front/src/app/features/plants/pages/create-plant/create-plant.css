@@ -3,6 +3,12 @@
   --field: var(--surface-strong);
 }
 
+.ai-submit-btn,
+.manual-submit-btn {
+  background: var(--lime);
+  color: var(--accent-contrast);
+}
+
 /* ========================================================
    CABECERA Y OPCIONES DE INICIO
    ======================================================== */
@@ -143,7 +149,7 @@ h1 {
 }
 
 :host ::ng-deep .p-step-active {
-  color: var(--lime);
+  color: var(--amber);
 }
 
 :host ::ng-deep .p-steppanels {
@@ -168,7 +174,7 @@ h1 {
   height: 39px;
   flex: none;
   border-radius: 12px;
-  background: #203321;
+  background: #29483a;
   color: var(--lime);
   font-size: 12px;
 }
@@ -313,6 +319,7 @@ h1 {
 
 /* Dropzone (IA) */
 .dropzone-area {
+  position: relative;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -321,13 +328,47 @@ h1 {
   align-items: center;
   justify-content: center;
   padding: 34px 20px;
-  background-color: #0b1510;
+  background:
+    radial-gradient(
+      circle at 18% 20%,
+      color-mix(in srgb, var(--lime) 12%, transparent),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      color-mix(in srgb, var(--cyan) 10%, transparent),
+      transparent 27%
+    ),
+    #0b1510;
   border: 1.5px dashed #2d4232;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
   text-align: center;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropzone-area::before,
+.dropzone-area::after {
+  position: absolute;
+  width: 95px;
+  height: 95px;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 15%, transparent);
+  border-radius: 52% 48% 58% 42%;
+  content: '';
+  pointer-events: none;
+}
+
+.dropzone-area::before {
+  top: -45px;
+  left: -25px;
+  transform: rotate(28deg);
+}
+
+.dropzone-area::after {
+  right: -35px;
+  bottom: -48px;
+  transform: rotate(-20deg);
 }
 
 .dropzone-area:hover,
@@ -337,19 +378,24 @@ h1 {
   box-shadow: 0 0 20px rgba(195, 236, 136, 0.12);
 }
 
+.dropzone-area:hover .camera-icon-box,
+.dropzone-area:focus-visible .camera-icon-box {
+  transform: translateY(-3px) scale(1.03);
+}
+
 .hidden-file-input {
   display: none;
 }
 
 .camera-icon-box {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 12px;
-  background: #203222;
-  border: 1px solid #3d5435;
-  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  margin: 0 auto 22px auto;
+  transition: transform 0.25s ease;
 }
 
 .camera-icon {
@@ -370,10 +416,11 @@ h1 {
   text-underline-offset: 3px;
 }
 
-.dropzone-formats {
-  margin: 0 0 16px;
-  color: #798b7d;
-  font-size: 12px;
+.dropzone-title {
+  margin: 0 0 4px;
+  color: #edf2e9;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .dropzone-tip {
@@ -386,6 +433,23 @@ h1 {
   border-radius: 20px;
   color: #b5c7b8;
   font-size: 11.5px;
+}
+
+.dropzone-subtitle {
+  margin: 0 0 4px;
+  color: #798b7d;
+  font-size: 16px;
+}
+
+.dropzone-help {
+  margin: 0 0 12px;
+  color: #aab8a5;
+  font-size: 15px;
+}
+
+.dropzone-formats {
+  color: #798b7d;
+  font-size: 13px;
 }
 
 .tip-icon {
@@ -478,6 +542,93 @@ h1 {
   margin-bottom: 20px;
 }
 
+.manual-species-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -8px 0 16px;
+}
+
+.manual-species-actions .secondary-button {
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+.species-confirmed {
+  color: var(--positive);
+  font-size: 12px;
+}
+
+.species-suggestions {
+  display: grid;
+  gap: 6px;
+  margin: -4px 0 18px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.species-suggestion {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.species-suggestion:hover,
+.species-suggestion:focus-visible {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+  outline: none;
+}
+
+.species-suggestion strong {
+  font-size: 13px;
+}
+
+.species-suggestion i {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.species-no-match {
+  display: grid;
+  gap: 6px;
+  margin: -4px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--amber) 9%, var(--surface));
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.species-no-match strong {
+  color: var(--text);
+}
+
+.photo-identify-button {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--cyan);
+  border-radius: 8px;
+  background: var(--cyan);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .field-label {
   font-size: 10.5px;
   font-weight: 600;
@@ -528,11 +679,148 @@ h1 {
   box-shadow: 0 0 0 2px rgba(195, 236, 136, 0.2);
 }
 
+.area-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 16px !important;
+  padding: 12px 48px 12px 16px;
+  background-color: #0b1510;
+  border: 1px solid var(--line);
+  color: #edf2e9;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.2;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
+    linear-gradient(135deg, var(--text-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 21px) 50%,
+    calc(100% - 15px) 50%;
+  background-size:
+    6px 6px,
+    6px 6px;
+  background-repeat: no-repeat;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
+}
+
+/* Redondeado también para los p-inputgroup */
+:host ::ng-deep .env-input-group .p-inputgroupaddon:first-child {
+  border-top-left-radius: 10px !important;
+  border-bottom-left-radius: 10px !important;
+}
+
+:host ::ng-deep .env-input-group .p-inputtext,
+:host ::ng-deep .env-input-group .area-select {
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+
+.area-select:hover:not(:disabled) {
+  border-color: var(--lime);
+  background-color: var(--surface-soft);
+}
+
+.area-select:focus-visible {
+  border-color: var(--lime);
+  box-shadow:
+    0 0 0 3px rgba(195, 236, 136, 0.18),
+    0 8px 18px rgba(0, 0, 0, 0.14);
+}
+
+.area-select option {
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.area-select option:checked {
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-weight: 650;
+}
+
+.area-select:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.field-error,
+.field-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.field-error {
+  color: var(--danger);
+}
+
+.field-hint {
+  color: var(--muted);
+}
+
+.area-modal-body {
+  display: grid;
+  gap: 14px;
+  padding: 4px 22px 20px;
+}
+
+.area-suggestion-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.area-suggestion-list button {
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.area-suggestion-list button:hover,
+.area-suggestion-list button.active {
+  border-color: var(--lime);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+
+.area-modal-actions {
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+
+.area-modal-actions .primary-action-btn {
+  min-height: 42px;
+}
+
+@media (max-width: 560px) {
+  .area-modal-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+  .area-modal-actions .primary-action-btn,
+  .area-modal-actions .text-button {
+    width: 100%;
+  }
+}
+
 .manual-photo-field {
   gap: 0;
 }
 
-.manual-photo-picker,
 .manual-photo-preview {
   width: 100%;
   min-height: 92px;
@@ -542,22 +830,69 @@ h1 {
 }
 
 .manual-photo-picker {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
+  width: 100%;
+  min-height: 92px;
   padding: 16px;
+  background:
+    radial-gradient(
+      circle at 18% 20%,
+      color-mix(in srgb, var(--lime) 12%, transparent),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      color-mix(in srgb, var(--cyan) 10%, transparent),
+      transparent 27%
+    ),
+    #0b1510;
+  border: 1.5px dashed #2d4232;
+  border-radius: 14px;
+  overflow: hidden;
   color: #edf2e9;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.manual-photo-picker::before,
+.manual-photo-picker::after {
+  position: absolute;
+  width: 75px;
+  height: 75px;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 15%, transparent);
+  border-radius: 52% 48% 58% 42%;
+  content: '';
+  pointer-events: none;
+}
+
+.manual-photo-picker::before {
+  top: -35px;
+  left: -20px;
+  transform: rotate(28deg);
+}
+
+.manual-photo-picker::after {
+  right: -30px;
+  bottom: -38px;
+  transform: rotate(-20deg);
 }
 
 .manual-photo-picker:hover,
 .manual-photo-picker:focus-visible {
   border-color: var(--lime);
   background: #0e1b14;
+  box-shadow: 0 0 20px rgba(195, 236, 136, 0.12);
   outline: none;
+}
+
+.manual-photo-picker:hover > .material-symbols-outlined,
+.manual-photo-picker:focus-visible > .material-symbols-outlined {
+  transform: translateY(-3px) scale(1.03);
 }
 
 .manual-photo-picker > .material-symbols-outlined {
@@ -569,6 +904,7 @@ h1 {
   border-radius: 10px;
   background: #203222;
   color: var(--lime);
+  transition: transform 0.25s ease;
 }
 
 .manual-photo-picker span:last-child,
@@ -894,8 +1230,29 @@ h1 {
   color: var(--lime);
 }
 
+.env-card.selected::before {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid var(--lime);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lime) 22%, #0d1812);
+  color: var(--lime);
+  content: 'check';
+  font-family: 'Material Symbols Outlined';
+  font-size: 19px;
+  font-variation-settings: 'FILL' 1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
 /* Tarjeta visual dinámica derecha */
 .env-preview-card {
+  isolation: isolate;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -969,6 +1326,13 @@ h1 {
   margin-top: 24px;
 }
 
+.stepper-shell .step-content {
+  width: 100%;
+  box-sizing: border-box;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
 @media (min-width: 901px) {
   .modern-form-grid {
     display: grid;
@@ -976,7 +1340,6 @@ h1 {
     column-gap: 18px;
     row-gap: 0;
   }
-
   .modern-form-grid .full {
     grid-column: 1 / -1;
   }
@@ -988,10 +1351,12 @@ h1 {
 
 :host ::ng-deep .env-input-group {
   width: 100%;
+  align-items: stretch;
 }
 
 :host ::ng-deep .env-input-group .p-inputgroupaddon {
   min-width: 48px;
+  min-height: 48px;
   border-color: var(--line) !important;
   background: var(--accent-surface) !important;
   color: var(--accent-text) !important;
@@ -1009,19 +1374,52 @@ h1 {
   color: var(--text);
 }
 
+:host ::ng-deep .env-input-group .custom-optimus-select {
+  min-width: 0;
+  min-height: 48px;
+  flex: 1 1 auto;
+  align-self: stretch;
+  border: 1px solid var(--line) !important;
+  border-left: 0 !important;
+  border-radius: 0 10px 10px 0 !important;
+  background: #0b1510 !important;
+  box-shadow: none !important;
+  color: var(--text);
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select .p-select-label {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select .p-select-label {
+  min-width: 0;
+  padding: 13px 15px !important;
+  color: var(--text) !important;
+  font-size: 13.5px !important;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select .p-select-dropdown {
+  width: 40px;
+  color: var(--muted);
+}
+
+:host ::ng-deep .env-input-group:focus-within .custom-optimus-select {
+  border-color: var(--lime) !important;
+  box-shadow: 0 0 0 2px rgba(195, 236, 136, 0.2) !important;
+}
+
+:host ::ng-deep .env-input-group .custom-optimus-select.p-disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 :host ::ng-deep .env-input-group:focus-within .p-inputgroupaddon,
 :host ::ng-deep .env-input-group:focus-within .p-inputtext {
   border-color: var(--lime);
-}
-
-.modern-form-grid input[type='date']::-webkit-calendar-picker-indicator {
-  opacity: 0.9;
-  filter: none;
-  cursor: pointer;
-}
-
-.modern-form-grid input[type='date'] {
-  color-scheme: dark;
 }
 
 /* Navegación general entre pasos */
@@ -1089,14 +1487,12 @@ h1 {
   gap: 14px;
   margin-bottom: 24px;
   padding: 18px;
-  /* Fondo y borde con un ligero tono cian/azul para diferenciarlo de los carteles genéricos */
   background: rgba(104, 182, 203, 0.06);
   border: 1px dashed rgba(104, 182, 203, 0.3);
   border-radius: 12px;
 }
 
 .seed-info-icon {
-  /* Color cian de BotaniA */
   color: #68b6cb;
   font-size: 26px;
   flex-shrink: 0;
@@ -1105,32 +1501,419 @@ h1 {
 .seed-info-content {
   display: flex;
   flex-direction: column;
-  gap: 6px; /* Separación controlada entre título y texto */
+  gap: 6px;
 }
 
 .seed-info-content strong {
   display: block;
-  color: #68b6cb; /* Resalta en cian */
+  color: #68b6cb;
   font-size: 13.5px;
   font-weight: 500;
 }
 
 .seed-info-content p {
-  margin: 0; /* Quita el margen que te rompía el diseño antes */
-  color: #879589; /* El mismo gris verdoso apagado que usás en tu UI */
+  margin: 0;
+  color: #879589;
   font-size: 12.5px;
   line-height: 1.55;
 }
 
 .seed-info-content p strong {
-  /* Para que los <strong> dentro del párrafo (Interior, Luz Indirecta) se vean en blanco/claro */
   display: inline;
   color: #edf2e9;
   font-weight: 600;
 }
 
-:host-context([data-theme='light']) .seed-info-content p strong {
-  color: #68b6cb;
+/* ========================================================
+   INTEGRACIÓN DATEPICKER CON INPUTGROUP Y LIMPIEZA VISUAL
+   ======================================================== */
+:host ::ng-deep .optimus-datepicker-wrapper {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+}
+
+/* Limpieza absoluta de bordes, outlines y sombras internas */
+:host ::ng-deep .optimus-datepicker-wrapper,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input,
+:host ::ng-deep .optimus-datepicker-wrapper .p-inputtext,
+:host ::ng-deep .optimus-datepicker-wrapper input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Forzar color de texto e integración de fondo en Modo Claro */
+:host-context([data-theme='light']) ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input,
+:host-context([data-theme='light']) ::ng-deep .optimus-datepicker-wrapper .p-inputtext,
+:host-context([data-theme='light']) ::ng-deep .optimus-datepicker-wrapper input {
+  background: transparent !important;
+  color: #132219 !important;
+}
+
+/* Evitar bordes en estado de foco o selección activa */
+:host ::ng-deep .optimus-datepicker-wrapper input:focus,
+:host ::ng-deep .optimus-datepicker-wrapper input:focus-visible,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input:focus,
+:host ::ng-deep .optimus-datepicker-wrapper .p-datepicker-input:focus-visible {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Panel Flotante Popover (Modo Oscuro) */
+:host ::ng-deep .p-datepicker-panel {
+  z-index: 9999 !important;
+  background-color: #0d1812 !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7) !important;
+  color: #edf2e9 !important;
+  padding: 12px !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar-container,
+:host ::ng-deep .p-datepicker-calendar {
+  background-color: inherit !important;
+}
+
+:host ::ng-deep .p-datepicker-header {
+  background: transparent !important;
+  color: #fff !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding-bottom: 8px !important;
+}
+
+:host ::ng-deep .p-datepicker-title button {
+  color: #edf2e9 !important;
+  font-weight: 600 !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td > span {
+  border-radius: 8px !important;
+  color: #edf2e9 !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td > span:hover {
+  background: var(--surface-soft) !important;
+  color: var(--lime) !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td.p-datepicker-today > span {
+  background: rgba(195, 236, 136, 0.15) !important;
+  color: var(--lime) !important;
+  font-weight: 700 !important;
+}
+
+:host ::ng-deep .p-datepicker-calendar td .p-datepicker-day-selected {
+  background: var(--lime) !important;
+  color: var(--accent-contrast) !important;
+  font-weight: 700 !important;
+}
+
+/* Panel Flotante Popover (Modo Claro) */
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-panel {
+  z-index: 9999 !important;
+  background-color: var(--input) !important;
+  border-color: #b7c9bd !important;
+  box-shadow: 0 12px 32px rgba(34, 72, 48, 0.22) !important;
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-header {
+  border-bottom-color: #e2e9e1 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-title button {
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td > span {
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td > span:hover {
+  background: #e8f5e9 !important;
+  color: #2e7d32 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td.p-datepicker-today > span {
+  background: #e5f3f5 !important;
+  color: #167487 !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-calendar td .p-datepicker-day-selected {
+  background: #2e7d32 !important;
+  color: #ffffff !important;
+}
+
+/* ========================================================
+   MODO CLARO (LIGHT THEME GENERAL)
+   ======================================================== */
+:host-context([data-theme='light']) {
+  /* Stepper / Shell Principal */
+  .stepper-shell {
+    background: #ffffff !important;
+    border: 1px solid #e2e9e1 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  }
+
+  ::ng-deep .p-steplist {
+    border-bottom: 1px solid #e2e9e1 !important;
+    background: #fafcf9 !important;
+    padding: 16px 20px !important;
+    border-radius: 18px 18px 0 0;
+  }
+
+  ::ng-deep .p-step {
+    color: #627566 !important;
+    font-weight: 500;
+  }
+
+  ::ng-deep .p-step-active {
+    color: #2e7d32 !important;
+    font-weight: 700;
+  }
+
+  ::ng-deep .p-step-number {
+    background: #e5ece3 !important;
+    color: #384c3e !important;
+    border-radius: 50%;
+  }
+
+  ::ng-deep .p-step-active .p-step-number {
+    background: #2e7d32 !important;
+    color: #ffffff !important;
+  }
+
+  .step-heading > span {
+    background: #e8f5e9 !important;
+    color: #2e7d32 !important;
+    font-weight: 700;
+  }
+
+  .step-heading h2 {
+    color: #132219 !important;
+  }
+
+  /* Tarjetas de Métodos */
+  .method-card {
+    background-color: #000 !important;
+    border: 1px solid #e2e9e1 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  }
+
+  .method-card:hover {
+    border-color: #c2d1c0 !important;
+  }
+
+  .method-title {
+    color: #132219 !important;
+  }
+
+  .method-description {
+    color: #627566 !important;
+  }
+
+  /* Dropzone */
+  .dropzone-area,
+  .manual-photo-picker {
+    background: #f8faf7 !important;
+    border: 1.5px dashed #c2d1c0 !important;
+  }
+
+  .dropzone-area:hover,
+  .dropzone-area.dragging,
+  .manual-photo-picker:hover {
+    border-color: #2e7d32 !important;
+    background-color: #f0f7ef !important;
+    box-shadow: 0 0 16px rgba(46, 125, 50, 0.08) !important;
+  }
+
+  .dropzone-title {
+    color: #132219 !important;
+  }
+
+  .dropzone-subtitle,
+  .dropzone-formats {
+    color: #627566 !important;
+  }
+
+  .dropzone-tip {
+    background: #e8f5e9 !important;
+    border: 1px solid #c8e6c9 !important;
+    color: #2e7d32 !important;
+  }
+
+  /* Inputs y Sub-bloques */
+  .custom-input,
+  ::ng-deep .env-input-group .p-inputtext {
+    background-color: #f8faf7 !important;
+    border: 1px solid #d8e2d7 !important;
+    color: #132219 !important;
+  }
+
+  .custom-input::placeholder {
+    color: #8fa093 !important;
+  }
+
+  .custom-input:focus,
+  ::ng-deep .env-input-group:focus-within .p-inputtext {
+    border-color: #2e7d32 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.15) !important;
+  }
+
+  ::ng-deep .env-input-group .p-inputgroupaddon {
+    background: #e8f5e9 !important;
+    border-color: #d8e2d7 !important;
+    color: #2e7d32 !important;
+  }
+
+  .manual-info-box {
+    background: #e5f3f5 !important;
+    border: 1px dashed #5da9b4 !important;
+  }
+
+  .manual-info-box strong {
+    color: #000 !important;
+  }
+
+  .manual-info-box p {
+    color: #384c3e !important;
+  }
+
+  /* Píldoras y Opciones */
+  .pills-section {
+    background: #f9f8ec !important;
+    border: 1px solid #e2e9e1 !important;
+  }
+
+  .pill-group button {
+    background: #f4f8f3 !important;
+    border: 1px solid #d8e2d7 !important;
+    color: #384c3e !important;
+  }
+
+  .pill-group button:hover {
+    background: #e8f5e9 !important;
+    color: #132219 !important;
+  }
+
+  .pill-group button.active {
+    background: #cfe3c5 !important;
+    color: #000000 !important;
+  }
+
+  /* Botones Principales */
+  .primary-action-btn,
+  .primary-button {
+    background: #2e7d32 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(46, 125, 50, 0.25) !important;
+  }
+
+  .primary-action-btn:hover:not(:disabled),
+  .primary-button:hover:not(:disabled) {
+    background: #1b5e20 !important;
+    box-shadow: 0 6px 18px rgba(46, 125, 50, 0.35) !important;
+  }
+
+  .sparkle-icon,
+  .arrow-icon {
+    color: #ffffff !important;
+  }
+
+  .text-button {
+    color: #5d6d61 !important;
+  }
+
+  .text-button:hover {
+    color: #132219 !important;
+    background: #f0f4ef !important;
+  }
+
+  .review-layout .review-list {
+    background-color: #000;
+  }
+
+  :host ::ng-deep .custom-optimus-select {
+    width: 100% !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  :host ::ng-deep .custom-optimus-select .p-select-label {
+    padding: 13px 15px !important;
+    font-size: 13.5px !important;
+    color: #edf2e9 !important;
+  }
+
+  ::ng-deep .p-select-overlay,
+  ::ng-deep .p-select-panel {
+    border-radius: 14px !important;
+    border: 1px solid var(--line-strong) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7) !important;
+    background: #0d1812 !important;
+    padding: 6px !important;
+    overflow: hidden !important;
+  }
+
+  ::ng-deep .p-select-option {
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    color: #edf2e9 !important;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease !important;
+  }
+
+  ::ng-deep .p-select-option:hover,
+  ::ng-deep .p-select-option.p-focus {
+    background: rgba(195, 236, 136, 0.15) !important;
+    color: var(--lime) !important;
+  }
+
+  ::ng-deep .p-select-option.p-select-option-selected {
+    background: var(--lime) !important;
+    color: var(--accent-contrast) !important;
+    font-weight: 600 !important;
+  }
+
+  :host ::ng-deep .area-select-panel.p-select-overlay {
+    min-width: 0;
+    margin-top: 5px;
+    border-radius: 14px !important;
+    border: 1px solid var(--line-strong) !important;
+    background: #0d1812 !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7) !important;
+  }
+
+  :host ::ng-deep .area-select-panel .p-select-list {
+    gap: 2px;
+    padding: 6px;
+    background: #0d1812 !important;
+  }
+
+  :host ::ng-deep .area-select-panel .p-select-option {
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    color: #edf2e9 !important;
+  }
+
+  :host ::ng-deep .area-select-panel .p-select-option:hover,
+  :host ::ng-deep .area-select-panel .p-select-option.p-focus {
+    background: rgba(195, 236, 136, 0.15) !important;
+    color: var(--lime) !important;
+  }
+
+  :host ::ng-deep .area-select-panel .p-select-option.p-select-option-selected {
+    background: var(--lime) !important;
+    color: var(--accent-contrast) !important;
+    font-weight: 650 !important;
+  }
 }
 
 /* ========================================================

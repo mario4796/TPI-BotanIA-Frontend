@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { TimelineMilestoneData, TimelineStatus } from '../../plant.model';
+import { TimelineMilestoneData, TimelineStatus } from '../../models/plant.model';
 
 export type {
   TimelineMilestoneData,
@@ -7,7 +7,7 @@ export type {
   TimelineProtocol,
   TimelineStatus,
   TimelineTelemetry,
-} from '../../plant.model';
+} from '../../models/plant.model';
 
 @Component({
   selector: 'app-timeline-milestone',

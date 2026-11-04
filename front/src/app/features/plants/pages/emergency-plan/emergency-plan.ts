@@ -4,8 +4,8 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { PhotoReevaluation } from '../../components/photo-reevaluation/photo-reevaluation';
 import { RescueStepCard } from '../../components/rescue-step-card/rescue-step-card';
-import { EmergencyPlantData, RescueStep } from '../../plant.model';
-import { PlantService } from '../../plant.service';
+import { EmergencyPlantData, RescueStep } from '../../models/plant.model';
+import { PlantService } from '../../services/plant.service';
 
 @Component({
   selector: 'app-emergency-plan',

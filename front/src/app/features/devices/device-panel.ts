@@ -1,91 +1,68 @@
-import { Component } from '@angular/core';
-
-interface Device {
-  id: string;
-  name: string;
-  plant: string;
-  location: string;
-  image: string;
-  connected: boolean;
-  irrigationMode: 'automatic' | 'manual';
-  soilMoisture: number | null;
-  luminosity: number | null;
-  needsWater: boolean;
-}
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { DeviceStore } from './services/device.store';
+import { SOIL_DRY_THRESHOLD, statusLabel } from './models/device.model';
+import { LocationContextStore } from '../locations/services/location-context.store';
 
 @Component({
-  imports: [],
+  imports: [RouterLink, FormsModule, DatePipe, InputText, SelectButton],
   selector: 'app-device-panel',
   styleUrl: './device-panel.css',
   templateUrl: './device-panel.html',
 })
 export class DevicePanel {
-  readonly devices: Device[] = [
-    {
-      id: '001',
-      name: 'Mi sensor de tomates',
-      plant: 'tomates',
-      location: 'balcón',
-      image:
-        'https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&q=80&w=200&h=200',
-      connected: true,
-      irrigationMode: 'automatic',
-      soilMoisture: 58,
-      luminosity: 80,
-      needsWater: false,
-    },
-    {
-      id: '002',
-      name: 'Sensor del living',
-      plant: 'monstera',
-      location: 'interior',
-      image:
-        'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&q=80&w=200&h=200',
-      connected: false,
-      irrigationMode: 'automatic',
-      soilMoisture: null,
-      luminosity: null,
-      needsWater: false,
-    },
-    {
-      id: '003',
-      name: 'Aromáticas de la cocina',
-      plant: 'albahaca',
-      location: 'cocina',
-      image: '/plants/Albahaca%20Dulce.jpg',
-      connected: true,
-      irrigationMode: 'manual',
-      soilMoisture: 32,
-      luminosity: 65,
-      needsWater: true,
-    },
-    {
-      id: '004',
-      name: 'Suculenta de la ventana',
-      plant: 'echeveria',
-      location: 'dormitorio',
-      image:
-        'https://images.unsplash.com/photo-1446071103084-c257b5f70672?auto=format&fit=crop&q=80&w=200&h=200',
-      connected: true,
-      irrigationMode: 'manual',
-      soilMoisture: 15,
-      luminosity: 90,
-      needsWater: true,
-    },
-    {
-      id: '005',
-      name: 'Helecho del baño',
-      plant: 'helecho',
-      location: 'baño',
-      image:
-        'https://images.unsplash.com/photo-1453904300235-0f2f60b15b5d?auto=format&fit=crop&q=80&w=200&h=200',
-      connected: true,
-      irrigationMode: 'automatic',
-      soilMoisture: 75,
-      luminosity: 35,
-      needsWater: false,
-    },
+  readonly store = inject(DeviceStore);
+  readonly locationContext = inject(LocationContextStore);
+  readonly devices = computed(() =>
+    this.store
+      .views()
+      .filter((device) => device.locationId === this.locationContext.activeLocationId()),
+  );
+  readonly statusLabel = statusLabel;
+  readonly search = signal('');
+  readonly filter = signal<'all' | 'attention' | 'online' | 'offline'>('all');
+  readonly filterOptions = [
+    { value: 'all', label: 'Todos' },
+    { value: 'attention', label: 'Por revisar' },
+    { value: 'online', label: 'En línea' },
+    { value: 'offline', label: 'Sin conexión' },
   ];
+  readonly onlineCount = computed(() => this.devices().filter((d) => d.status === 'online').length);
+  readonly attentionCount = computed(
+    () => this.devices().filter((d) => this.needsAttention(d)).length,
+  );
+  readonly visibleDevices = computed(() => {
+    const query = this.search().trim().toLocaleLowerCase();
+    return this.devices()
+      .filter((d) => {
+        const filter = this.filter();
+        return (
+          (filter === 'all' ||
+            (filter === 'attention' && this.needsAttention(d)) ||
+            d.status === filter) &&
+          (!query ||
+            [d.name, d.plant, d.location, d.externalId].some((s) =>
+              s?.toLocaleLowerCase().includes(query),
+            ))
+        );
+      })
+      .sort((a, b) => Number(this.needsAttention(b)) - Number(this.needsAttention(a)));
+  });
+  needsAttention(device: {
+    status: string;
+    soilMoisture: number | null;
+    sensorIssues?: string[];
+  }): boolean {
+    return (
+      device.status === 'offline' ||
+      device.status === 'fault' ||
+      !!device.sensorIssues?.length ||
+      (device.soilMoisture !== null && device.soilMoisture < SOIL_DRY_THRESHOLD)
+    );
+  }
 }
-
 export { DevicePanel as PanelDispositivos };

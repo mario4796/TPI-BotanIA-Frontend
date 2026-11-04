@@ -1,0 +1,37 @@
+<div class="analysis-loading-overlay" role="dialog" aria-modal="true" aria-labelledby="analysis-loading-title">
+  <div class="analysis-loading-card">
+    <div class="analysis-loading-status" role="status" aria-live="polite">
+      <!-- CÍRCULO CON SPINNER ILUMINADO -->
+      <div class="spinner-wrapper">
+        <span class="analysis-loading-spinner" aria-hidden="true"></span>
+        <span class="material-symbols-outlined spinner-center-icon" aria-hidden="true">auto_awesome</span>
+      </div>
+      <h2 id="analysis-loading-title">{{ title }}</h2>
+      <p class="analysis-loading-description">{{ description }}</p>
+
+      <!-- TARJETA DESTACADA DE CONSEJO CON EFECTO AUTOMÁTICO -->
+      @if (currentTip(); as tip) {
+        <section class="tip-box" [class.fade-out]="isFading()" aria-label="Consejo de cuidado">
+          <div class="tip-badge">
+            <span class="badge-dot" aria-hidden="true">●</span>
+            <span>CONSEJO DE CUIDADO</span>
+          </div>
+          <div class="tip-header">
+            <span class="material-symbols-outlined tip-icon" aria-hidden="true">{{ tip.icon }}</span>
+            <strong>{{ tip.title }}</strong>
+          </div>
+          <p class="tip-text">{{ tip.text }}</p>
+        </section>
+      }
+
+      <div class="analysis-loading-progress">
+        <span class="analysis-loading-elapsed">{{ elapsedSeconds }} s</span>
+      </div>
+      <small class="analysis-loading-hint">El análisis puede tardar unos segundos.</small>
+    </div>
+
+    @if (cancelable) {
+      <button type="button" class="analysis-cancel-button" (click)="cancelled.emit()">Cancelar análisis</button>
+    }
+  </div>
+</div>
