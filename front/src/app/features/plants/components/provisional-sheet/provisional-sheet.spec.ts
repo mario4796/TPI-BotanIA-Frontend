@@ -107,6 +107,46 @@ describe('ProvisionalSheet', () => {
     expect(fixture.nativeElement.querySelector('.card-right .btn-primary').disabled).toBe(false);
   });
 
+  it('preserves manual common and scientific names when another field changes', () => {
+    fixture.componentRef.setInput('plantName', 'Tomate');
+    fixture.componentRef.setInput('scientificName', 'Solanum lycopersicum');
+    fixture.detectChanges();
+
+    const changed = vi.spyOn(component.resultChanged, 'emit');
+    const plantType = fixture.nativeElement.querySelector('#carePlantType') as HTMLInputElement;
+    plantType.value = 'Hortaliza';
+    plantType.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const result = changed.mock.lastCall?.[0];
+    expect(result?.planta).toBe('Tomate');
+    expect(result?.fichaPlanta.nombreCientifico).toBe('Solanum lycopersicum');
+    expect(result?.fichaPlanta.tipoPlanta).toBe('Hortaliza');
+  });
+
+  it('keeps the scientific name editable without losing it on later care edits', () => {
+    fixture.componentRef.setInput('plantName', 'Tomate');
+    fixture.componentRef.setInput('scientificName', 'Solanum lycopersicum');
+    fixture.detectChanges();
+
+    const changed = vi.spyOn(component.resultChanged, 'emit');
+    const scientificName = fixture.nativeElement.querySelector(
+      '#identifiedScientificName',
+    ) as HTMLInputElement;
+    scientificName.value = 'Solanum lycopersicum var. cerasiforme';
+    scientificName.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const waterDemand = fixture.nativeElement.querySelector('#careWaterDemand') as HTMLSelectElement;
+    waterDemand.value = 'baja';
+    waterDemand.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const result = changed.mock.lastCall?.[0];
+    expect(result?.fichaPlanta.nombreCientifico).toBe('Solanum lycopersicum var. cerasiforme');
+    expect(result?.fichaPlanta.demandaAgua).toBe('baja');
+  });
+
   it('offers to replace the photo when species confidence is not high', () => {
     fixture.componentRef.setInput('analysisResult', {
       planta: 'Posible especie',

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { PlantIdentificationResponse } from '../../models/plant-identification.model';
 
 @Component({
@@ -7,7 +7,7 @@ import { PlantIdentificationResponse } from '../../models/plant-identification.m
   styleUrl: './provisional-sheet.css',
   templateUrl: './provisional-sheet.html',
 })
-export class ProvisionalSheet {
+export class ProvisionalSheet implements OnChanges {
   @Input() analysisResult: PlantIdentificationResponse | null = null;
   @Input() photoPreview: string | null = null;
   @Input() analysisDurationSeconds: number | null = null;
@@ -25,6 +25,18 @@ export class ProvisionalSheet {
   @Output() requestBetterPhoto = new EventEmitter<void>();
   @Output() nameChanged = new EventEmitter<string>();
   @Output() regenerate = new EventEmitter<string>();
+
+  private draftResult: PlantIdentificationResponse | null = null;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (
+      changes['analysisResult'] ||
+      changes['plantName'] ||
+      changes['scientificName']
+    ) {
+      this.draftResult = this.analysisResult;
+    }
+  }
 
   get formattedAnalysisDuration(): string {
     if (this.analysisDurationSeconds === null || Number.isNaN(this.analysisDurationSeconds)) {
@@ -108,14 +120,14 @@ export class ProvisionalSheet {
   private updateResult(
     update: (result: PlantIdentificationResponse) => PlantIdentificationResponse,
   ): void {
-    const current: PlantIdentificationResponse = this.analysisResult ?? {
+    const current: PlantIdentificationResponse = this.draftResult ?? this.analysisResult ?? {
       planta: this.plantName || null,
       confianza: 'alta',
       advertencias: [],
       habito: null,
       diagnosticoVisual: null,
       fichaPlanta: {
-        nombreCientifico: null,
+        nombreCientifico: this.scientificName || null,
         tipoPlanta: null,
         demandaAgua: 'media',
         luzRecomendada: null,
@@ -123,7 +135,9 @@ export class ProvisionalSheet {
         criterioRiego: null,
       },
     };
-    this.resultChanged.emit(update(current));
+    const next = update(current);
+    this.draftResult = next;
+    this.resultChanged.emit(next);
   }
 }
 
