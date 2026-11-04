@@ -356,7 +356,7 @@
                         placeholder="Ej: Tomate platense, Albahaca..."
                         [(ngModel)]="commonName"
                         name="commonName"
-                        (input)="speciesConfirmed.set(false)"
+                        (input)="scientificName = ''; speciesConfirmed.set(false); speciesSearchError.set(false)"
                       />
                     </div>
                     <div class="manual-species-actions">
