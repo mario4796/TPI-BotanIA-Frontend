@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, signal, ElementRef, inject } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, signal, ElementRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,27 +11,28 @@ gsap.registerPlugin(ScrollTrigger);
   templateUrl: './landing.html',
   styleUrls: ['./landing.css', './landing-illustrations.css'],
 })
-export class Landing implements AfterViewInit {
+export class Landing implements AfterViewInit, OnDestroy {
   private readonly elementRef = inject(ElementRef);
-
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
+  readonly activeStep = signal(0);
+  private readonly scrollTriggers: ScrollTrigger[] = [];
 
   ngAfterViewInit(): void {
-    const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
-    
-    cards.forEach((card: HTMLElement, index: number) => {
-      // Definimos la dirección de entrada según el índice para variar (izquierda, abajo, derecha)
-      let startX = 0;
-      let startY = 60; // Por defecto desde abajo
+    const root = this.elementRef.nativeElement as HTMLElement;
+    const cards = root.querySelectorAll<HTMLElement>('.animate-on-scroll');
 
+    cards.forEach((card: HTMLElement, index: number) => {
+      let startX = 0;
+      let startY = 60;
       const positionMod = index % 3;
+
       if (positionMod === 0) {
-        startX = -70; // Entra desde la izquierda
+        startX = -70;
         startY = 0;
       } else if (positionMod === 2) {
-        startX = 70;  // Entra desde la derecha
+        startX = 70;
         startY = 0;
       }
 
@@ -42,7 +43,7 @@ export class Landing implements AfterViewInit {
           opacity: 1,
           x: 0,
           y: 0,
-          duration: 1.4, // Más lento y suave
+          duration: 1.4,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: card,
@@ -52,6 +53,47 @@ export class Landing implements AfterViewInit {
         }
       );
     });
+
+    const story = root.querySelector('.steps-story') as HTMLElement | null;
+    const stepElements = Array.from(root.querySelectorAll('.timeline-step'));
+    const progress = root.querySelector('.steps-rail-progress') as HTMLElement | null;
+
+    if (story && progress) {
+      this.scrollTriggers.push(
+        ScrollTrigger.create({
+          trigger: story,
+          pin: root.querySelector('.steps-stage'),
+          start: 'top 80px',
+          end: 'bottom bottom',
+          scrub: true,
+          pinSpacing: true,
+          onUpdate: (trigger) => {
+            const progressValue = Math.min(trigger.progress, 0.999);
+            const stepIndex = Math.floor(progressValue * stepElements.length);
+            this.activeStep.set(Math.min(stepIndex, stepElements.length - 1));
+            gsap.set(progress, { scaleX: progressValue });
+          },
+        })
+      );
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.scrollTriggers.forEach((trigger) => trigger.kill());
+  }
+
+  focusStep(index: number): void {
+    const root = this.elementRef.nativeElement as HTMLElement;
+    const story = root.querySelector('.steps-story') as HTMLElement | null;
+
+    if (story) {
+      const maxScroll = story.offsetHeight - window.innerHeight;
+      window.scrollTo({
+        top: story.offsetTop + maxScroll * (index / Math.max(this.steps.length - 1, 1)),
+        behavior: 'smooth',
+      });
+    }
+    this.activeStep.set(index);
   }
 
   scrollToTop(): void {
@@ -94,12 +136,26 @@ export class Landing implements AfterViewInit {
     },
   ];
 
-  readonly steps = [
-    { illustration: '/illustrations/landing/photo-or-name.svg', title: 'Foto o nombre', text: 'Subí una foto o elegí la especie.' },
-    { illustration: '/illustrations/landing/ai-diagnosis.svg', title: 'Diagnóstico IA', text: 'Cálculo de luz y riego al instante.' },
-    { illustration: '/illustrations/landing/timely-watering.svg', title: 'Riego a tiempo', text: 'Alertas exactas o sensores IoT.' },
+readonly steps = [
+    {
+      illustration: '/illustrations/landing/step-1-sm.png',
+      illustrationMd: '/illustrations/landing/step-1.jpg',
+      title: 'Foto o nombre',
+      text: 'Subí una foto o elegí la especie.',
+    },
+    {
+      illustration: '/illustrations/landing/step-2.jpg',
+      illustrationMd: '/illustrations/landing/step-2-md.jpg',
+      title: 'Diagnóstico IA',
+      text: 'Cálculo de luz y riego al instante.',
+    },
+    {
+      illustration: '/illustrations/landing/step-3.jpg',
+      illustrationMd: '/illustrations/landing/step-3-md.jpg',
+      title: 'Riego a tiempo',
+      text: 'Alertas exactas o sensores IoT.',
+    },
   ];
-
   readonly plans = [
     {
       title: 'Plan Gratuito',
