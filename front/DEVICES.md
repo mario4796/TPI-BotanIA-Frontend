@@ -2,7 +2,7 @@
 
 ## Cómo probarlo
 
-1. Iniciar el backend con PostgreSQL y MQTT configurados como indica su documentación. Mantener la URL de desarrollo de `front/src/environments/environment.ts` alineada con la API (actualmente `https://localhost:7031/api`).
+1. Iniciar el backend con PostgreSQL y MQTT configurados como indica su documentación. En desarrollo, `environment.apiUrl` usa `/api`; `proxy.conf.json` reenvia `/api` y `/hubs/**` al backend en `http://localhost:5106`. La ruta `/hubs/**` requiere `ws: true` para SignalR. Si cambia el puerto del backend, actualizar ambos destinos y reiniciar `npm start`.
 2. Desde `front`, ejecutar `npm ci` si faltan dependencias y `npm start`. Usar el origen autorizado por CORS del backend, normalmente `http://localhost:4200`. El certificado HTTPS local del backend debe estar reconocido por el navegador.
 3. Iniciar sesión y entrar a **Dispositivos → Agregar dispositivo**.
 4. Escribir `esp32-botania-01` o escanear un QR cuyo contenido sea exactamente ese texto. El servidor valida el ID y si ya está registrado.

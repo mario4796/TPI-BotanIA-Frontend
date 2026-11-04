@@ -79,6 +79,7 @@ export class DeviceDetail {
   readonly historyFirst = signal(0);
   readonly historyRows = signal(10);
   readonly historyLoading = signal(false);
+  readonly historyRefreshing = signal(false);
   readonly historyError = signal<string | null>(null);
   readonly nextBeforeId = signal<number | null>(null);
   readonly selectedSensorId = signal('');
@@ -204,6 +205,7 @@ export class DeviceDetail {
         this.historyFirst.set(0);
         this.historyError.set(null);
         this.historyLoading.set(false);
+        this.historyRefreshing.set(false);
         this.activeTab.set('overview');
         this.saved.set(null);
         this.brightnessResult.set(null);
@@ -392,7 +394,7 @@ export class DeviceDetail {
   }
   loadHistory(more = false, refresh = false): void {
     if (!this.selectedSensorId()) return;
-    if (refresh && this.historyLoading()) {
+    if (refresh && (this.historyLoading() || this.historyRefreshing())) {
       this.pendingHistoryRefresh = true;
       return;
     }
@@ -411,7 +413,8 @@ export class DeviceDetail {
         this.nextBeforeId.set(null);
       }
     }
-    this.historyLoading.set(true);
+    this.historyLoading.set(!refresh);
+    this.historyRefreshing.set(refresh);
     this.historyError.set(null);
     this.historyRequest = this.api
       .history(
@@ -439,6 +442,7 @@ export class DeviceDetail {
           if (!refresh || this.history().length === page.items.length)
             this.nextBeforeId.set(page.nextBeforeId);
           this.historyLoading.set(false);
+          this.historyRefreshing.set(false);
           if (this.pendingHistoryRefresh) {
             this.pendingHistoryRefresh = false;
             queueMicrotask(() => {
@@ -454,6 +458,7 @@ export class DeviceDetail {
         error: (error) => {
           if (generation === this.historyGeneration) {
             this.historyLoading.set(false);
+            this.historyRefreshing.set(false);
             this.pendingHistoryRefresh = false;
             this.historyError.set(deviceError(error));
           }

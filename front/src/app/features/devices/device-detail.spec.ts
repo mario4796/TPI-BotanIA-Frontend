@@ -163,6 +163,44 @@ describe('device detail sensor alerts and brightness', () => {
       vi.useRealTimers();
     }
   });
+  it('keeps the chart and table visible without a loading message during background refresh', () => {
+    const initial = new Subject<ReadingPage>();
+    const refresh = new Subject<ReadingPage>();
+    api.history.mockReturnValueOnce(initial).mockReturnValueOnce(refresh);
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.tab('history');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Cargando mediciones');
+    const reading = {
+      id: 1,
+      sensorId: 'soil',
+      sensorKey: 'soil_moisture',
+      unit: '%',
+      observedAt: new Date(Date.now() - 1000).toISOString(),
+      receivedAt: new Date().toISOString(),
+      value: 40,
+      quality: 'valid' as const,
+    };
+    initial.next({ items: [reading], nextBeforeId: null });
+    initial.complete();
+    fixture.detectChanges();
+    const table = fixture.nativeElement.querySelector('.readings-table');
+    const chart = fixture.nativeElement.querySelector('.history-chart');
+    component.loadHistory(false, true);
+    fixture.detectChanges();
+    expect(component.historyRefreshing()).toBe(true);
+    expect(fixture.nativeElement.textContent).not.toContain('Cargando mediciones');
+    expect(fixture.nativeElement.querySelector('.readings-table')).toBe(table);
+    expect(fixture.nativeElement.querySelector('.history-chart')).toBe(chart);
+    refresh.next({ items: [reading], nextBeforeId: null });
+    refresh.complete();
+    fixture.detectChanges();
+    expect(component.historyRefreshing()).toBe(false);
+    expect(component.history()).toHaveLength(1);
+    fixture.destroy();
+  });
   it('finishes older-page loading before applying a live history refresh', async () => {
     vi.useFakeTimers();
     try {

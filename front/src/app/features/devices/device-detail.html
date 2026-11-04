@@ -316,7 +316,7 @@
               class="secondary"
               type="button"
               (click)="loadHistory(true)"
-              [disabled]="historyLoading()"
+              [disabled]="historyLoading() || historyRefreshing()"
             >
               Cargar más
             </button>
