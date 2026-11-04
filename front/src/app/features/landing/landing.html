@@ -1,9 +1,10 @@
 <a class="landing-skip" href="/#contenido">Ir al contenido</a>
+
 <header class="landing-header">
   <div class="nav-container">
     <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
       <span class="botania-logo">
-        <img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
+        <img src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2803" height="1082" />
       </span>
     </a>
     <button class="menu-toggle" type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="landing-nav" aria-label="Abrir o cerrar menú">
@@ -63,53 +64,40 @@
   <!-- SECCIÓN COMERCIAL INMERSIVA: KIT BOTANIA -->
   <section class="kit-commercial-section" id="kit-botania">
     <div class="landing-container landing-section">
-      <!-- Cabecera llamativa -->
       <div class="section-intro centered-intro animate-on-scroll">
         <span class="kit-badge-pill"><span class="badge-dot">●</span> HARDWARE IoT &amp; AUTOMATIZACIÓN</span>
         <h2>Llevá tu jardín al siguiente nivel con el <span class="highlight-kit-title">Kit BotanIA</span></h2>
         <p class="commercial-desc">No es solo una maceta. Es un ecosistema autónomo de código abierto diseñado para cuidar tus plantas con precisión milimétrica.</p>
       </div>
 
-      <!-- Contenedor del video con marco tecnológico -->
       <div class="commercial-video-wrapper animate-on-scroll">
         <div class="video-glow"></div>
-        <video class="kit-commercial-video" src="/plants/video-kit-botania.mp4" autoplay [muted]="true" muted loop playsinline preload="auto"></video>
+        <video class="kit-commercial-video" src="/plants/kit-botania.mp4" autoplay [muted]="true" muted loop playsinline preload="auto"></video>
         <div class="video-overlay-badge">
           <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
           <span>ESP32 &amp; Sensores en vivo</span>
         </div>
       </div>
 
-      <!-- Barra de especificaciones rápidas incrustadas -->
       <div class="kit-quick-specs animate-on-scroll">
         <div class="quick-spec-item">
           <img class="quick-spec-illustration" src="/illustrations/landing/water-reservoir.svg" alt="" width="72" height="72" aria-hidden="true" />
-          <div>
-            <strong>1,5 litros</strong>
-            <small>Reserva de agua integrada</small>
-          </div>
+          <div><strong>1,5 litros</strong><small>Reserva de agua integrada</small></div>
         </div>
         <div class="quick-spec-item">
           <img class="quick-spec-illustration" src="/illustrations/landing/esp32-module.svg" alt="" width="72" height="72" aria-hidden="true" />
-          <div>
-            <strong>Módulo ESP32</strong>
-            <small>Conectividad inteligente</small>
-          </div>
+          <div><strong>Módulo ESP32</strong><small>Conectividad inteligente</small></div>
         </div>
         <div class="quick-spec-item">
           <img class="quick-spec-illustration" src="/illustrations/landing/peristaltic-pump.svg" alt="" width="72" height="72" aria-hidden="true" />
-          <div>
-            <strong>Bomba peristáltica 12 V</strong>
-            <small>Autoriego preciso y silencioso</small>
-          </div>
+          <div><strong>Bomba peristáltica 12 V</strong><small>Autoriego preciso y silencioso</small></div>
         </div>
       </div>
 
-      <!-- Tarjeta de llamada a la acción principal con precio y botón imponente -->
       <div class="kit-cta-card animate-on-scroll">
         <div class="cta-price-block">
           <span class="price-label">PRECIO LANZAMIENTO</span>
-          <span class="price-value">$ 60.000 <small>ARS</small></span>
+          <span class="price-value">$ 150.000 <small>ARS</small></span>
         </div>
         <div class="cta-actions-block">
           <a class="landing-button product-cta-btn" routerLink="/producto">
@@ -123,30 +111,32 @@
     </div>
   </section>
 
-  <section class="how-section" id="como-funciona">
-    <div class="landing-container landing-section">
-      <div class="section-intro how-intro">
-        <div>
-          <p class="landing-eyebrow">PASO A PASO</p>
-          <h2>Cómo funciona en tu casa</h2>
-        </div>
-        <p>Listo en 3 minutos. Sin complicaciones.</p>
+  <!-- SECCIÓN CÓMO FUNCIONA (Clásica en grilla) -->
+  <!-- SECCIÓN CÓMO FUNCIONA -->
+<section class="how-section" id="como-funciona">
+  <div class="landing-container landing-section">
+    <div class="section-intro how-intro">
+      <div>
+        <p class="landing-eyebrow">PASO A PASO</p>
+        <h2>Cómo funciona en tu casa</h2>
       </div>
-      <ol class="steps">
-        @for (step of steps; track step.title; let i = $index) {
-          <li class="step-card animate-on-scroll">
-            <div class="step-top">
-              <span class="feature-detail">PASO 0{{ i + 1 }}</span>
-              <span class="step-number" aria-hidden="true">0{{ i + 1 }}</span>
-            </div>
-            <img class="feature-illustration step-illustration" [src]="step.illustration" alt="" width="96" height="96" aria-hidden="true" />
-            <h3>{{ step.title }}</h3>
-            <p>{{ step.text }}</p>
-          </li>
-        }
-      </ol>
+      <p>Listo en 3 minutos. Sin complicaciones.</p>
     </div>
-  </section>
+
+    <div class="steps-grid">
+      @for (step of steps; track step.title; let i = $index) {
+        <article class="step-card animate-on-scroll">
+          <div class="step-top">
+            <span class="feature-detail">PASO 0{{ i + 1 }}</span>
+          </div>
+          <img class="feature-illustration step-illustration" [src]="step.illustration" alt="" width="96" height="96" aria-hidden="true" />
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
 
   <section class="plans-section" id="planes">
     <div class="landing-container landing-section">
@@ -161,13 +151,16 @@
               <span class="plan-badge" [class.premium-badge]="plan.premium">{{ plan.badge }}</span>
             }
             <h3>{{ plan.title }}</h3>
-            <p class="plan-price"><strong>{{ plan.price }}</strong><span>/ {{ plan.period }}</span></p>
+            <p class="plan-price">
+              <strong>{{ plan.price }}</strong>
+              <span>/ {{ plan.period }}</span>
+            </p>
             <ul>
               @for (feature of plan.features; track feature) {
                 <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ feature }}</li>
               }
             </ul>
-            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/register">{{plan.action}}</a>
+            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/register">{{ plan.action }}</a>
           </article>
         }
       </div>
@@ -200,18 +193,15 @@
   <div class="footer-top-row">
     <a class="landing-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
       <span class="botania-logo">
-        <img src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
+        <img src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2803" height="1082" />
       </span>
     </a>
-    
-    <!-- Red social Instagram con imagen personalizada -->
     <div class="social-links" aria-label="Redes sociales">
-      <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+      <a href="https://www.instagram.com/botania.app?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <img class="social-icon-img" src="/logo/logo-instagram.png" alt="Instagram" />
       </a>
     </div>
   </div>
-
   <div class="footer-bottom-row">
     <div class="footer-legal-links">
       <a routerLink="/terminos-condiciones" class="legal-link">Términos y Condiciones</a>
@@ -220,6 +210,6 @@
       <span class="separator">·</span>
       <a routerLink="/ayuda" class="legal-link">Preguntas Frecuentes</a>
     </div>
-    <span>Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
+    <span class="footer-note">Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
   </div>
 </footer>
