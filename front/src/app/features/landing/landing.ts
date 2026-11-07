@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, signal, ElementRef, inject } from '@angular/core';
+import { Component, AfterViewInit, signal, ElementRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,23 +11,18 @@ gsap.registerPlugin(ScrollTrigger);
   templateUrl: './landing.html',
   styleUrls: ['./landing.css', './landing-illustrations.css'],
 })
-export class Landing implements AfterViewInit, OnDestroy {
+export class Landing implements AfterViewInit {
   private readonly elementRef = inject(ElementRef);
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
-  readonly activeStep = signal(0);
-  private readonly scrollTriggers: ScrollTrigger[] = [];
 
   ngAfterViewInit(): void {
-    const root = this.elementRef.nativeElement as HTMLElement;
-    const cards = root.querySelectorAll<HTMLElement>('.animate-on-scroll');
-
+    const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
     cards.forEach((card: HTMLElement, index: number) => {
       let startX = 0;
       let startY = 60;
       const positionMod = index % 3;
-
       if (positionMod === 0) {
         startX = -70;
         startY = 0;
@@ -35,7 +30,6 @@ export class Landing implements AfterViewInit, OnDestroy {
         startX = 70;
         startY = 0;
       }
-
       gsap.fromTo(
         card,
         { opacity: 0, x: startX, y: startY },
@@ -53,47 +47,6 @@ export class Landing implements AfterViewInit, OnDestroy {
         }
       );
     });
-
-    const story = root.querySelector('.steps-story') as HTMLElement | null;
-    const stepElements = Array.from(root.querySelectorAll('.timeline-step'));
-    const progress = root.querySelector('.steps-rail-progress') as HTMLElement | null;
-
-    if (story && progress) {
-      this.scrollTriggers.push(
-        ScrollTrigger.create({
-          trigger: story,
-          pin: root.querySelector('.steps-stage'),
-          start: 'top 80px',
-          end: 'bottom bottom',
-          scrub: true,
-          pinSpacing: true,
-          onUpdate: (trigger) => {
-            const progressValue = Math.min(trigger.progress, 0.999);
-            const stepIndex = Math.floor(progressValue * stepElements.length);
-            this.activeStep.set(Math.min(stepIndex, stepElements.length - 1));
-            gsap.set(progress, { scaleX: progressValue });
-          },
-        })
-      );
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.scrollTriggers.forEach((trigger) => trigger.kill());
-  }
-
-  focusStep(index: number): void {
-    const root = this.elementRef.nativeElement as HTMLElement;
-    const story = root.querySelector('.steps-story') as HTMLElement | null;
-
-    if (story) {
-      const maxScroll = story.offsetHeight - window.innerHeight;
-      window.scrollTo({
-        top: story.offsetTop + maxScroll * (index / Math.max(this.steps.length - 1, 1)),
-        behavior: 'smooth',
-      });
-    }
-    this.activeStep.set(index);
   }
 
   scrollToTop(): void {
@@ -112,50 +65,48 @@ export class Landing implements AfterViewInit, OnDestroy {
   readonly benefits = [
     {
       illustration: '/illustrations/landing/ai-scan.svg',
-      title: 'Escaneo IA',
-      text: 'Detección visual',
-      detail: '+1.400 especies',
+      title: 'Identificación instantánea',
+      text: 'Sacale una foto a tu planta y la IA detecta su especie al instante con sus necesidades exactas.',
+      detail: 'Reconoce +1.400 especies',
     },
     {
       illustration: '/illustrations/landing/precise-watering.svg',
-      title: 'Riego Justo',
-      text: 'Humedad precisa',
-      detail: 'Calibrado en ml',
+      title: 'Riego sin adivinanzas',
+      text: 'Te avisamos los días exactos en los que tenés que regar según las necesidades de cada especie.',
+      detail: 'Frecuencia personalizada',
     },
     {
       illustration: '/illustrations/landing/light-climate.svg',
-      title: 'Luz & Clima',
-      text: 'Pronóstico solar',
-      detail: 'Clima en vivo',
+      title: 'El lugar perfecto',
+      text: 'Te avisamos si le falta luz o si el clima local sugiere moverla de lugar para protegerla.',
+      detail: 'Alertas de sol y clima',
     },
     {
       illustration: '/illustrations/landing/urban-pots.svg',
-      title: 'Macetas & Balcón',
-      text: 'Sustrato urbano',
-      detail: '100% hogar urbano',
+      title: 'Hecho para tu hogar',
+      text: 'Diseñado para macetas de balcón e interiores, adaptándose al ritmo de la vida urbana.',
+      detail: 'Ideal para espacios reales',
     },
   ];
 
-readonly steps = [
+  readonly steps = [
     {
-      illustration: '/illustrations/landing/step-1-sm.png',
-      illustrationMd: '/illustrations/landing/step-1.jpg',
-      title: 'Foto o nombre',
-      text: 'Subí una foto o elegí la especie.',
+      illustration: '/illustrations/landing/photo-or-name.svg',
+      title: 'Sumá tu primera planta',
+      text: 'Sacale una foto desde el celular o buscá su nombre para crear su ficha en segundos.',
     },
     {
-      illustration: '/illustrations/landing/step-2.jpg',
-      illustrationMd: '/illustrations/landing/step-2-md.jpg',
-      title: 'Diagnóstico IA',
-      text: 'Cálculo de luz y riego al instante.',
+      illustration: '/illustrations/landing/ai-diagnosis.svg',
+      title: 'Recibí su plan de cuidado',
+      text: 'BotanIA analiza el espacio y te dice la luz, el sustrato y la humedad que necesita.',
     },
     {
-      illustration: '/illustrations/landing/step-3.jpg',
-      illustrationMd: '/illustrations/landing/step-3-md.jpg',
-      title: 'Riego a tiempo',
-      text: 'Alertas exactas o sensores IoT.',
+      illustration: '/illustrations/landing/timely-watering.svg',
+      title: 'Desconectate y disfrutá',
+      text: 'Te enviamos recordatorios exactos o dejamos que el Kit automatice el riego.',
     },
   ];
+
   readonly plans = [
     {
       title: 'Plan Gratuito',
