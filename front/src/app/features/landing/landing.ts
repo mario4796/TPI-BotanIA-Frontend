@@ -65,45 +65,45 @@ export class Landing implements AfterViewInit {
   readonly benefits = [
     {
       illustration: '/illustrations/landing/ai-scan.svg',
-      title: 'Escaneo IA',
-      text: 'Detección visual',
-      detail: '+1.400 especies',
+      title: 'Identificación instantánea',
+      text: 'Sacale una foto a tu planta y la IA detecta su especie al instante con sus necesidades exactas.',
+      detail: 'Reconoce +1.400 especies',
     },
     {
-      illustration: '/illustrations/landing/precise-watering.svg',
-      title: 'Riego Justo',
-      text: 'Humedad precisa',
-      detail: 'Calibrado en ml',
-    },
+    illustration: '/illustrations/landing/precise-watering.svg',
+    title: 'Riego sin adivinanzas',
+    text: 'Te avisamos los días exactos en los que tenés que regar según las necesidades de cada especie.',
+    detail: 'Frecuencia personalizada',
+  },
     {
       illustration: '/illustrations/landing/light-climate.svg',
-      title: 'Luz & Clima',
-      text: 'Pronóstico solar',
-      detail: 'Clima en vivo',
+      title: 'El lugar perfecto',
+      text: 'Te avisamos si le falta luz o si el clima local sugiere moverla de lugar para protegerla.',
+      detail: 'Alertas de sol y clima',
     },
     {
       illustration: '/illustrations/landing/urban-pots.svg',
-      title: 'Macetas & Balcón',
-      text: 'Sustrato urbano',
-      detail: '100% hogar urbano',
+      title: 'Hecho para tu hogar',
+      text: 'Diseñado para macetas de balcón e interiores, adaptándose al ritmo de la vida urbana.',
+      detail: 'Ideal para espacios reales',
     },
   ];
 
   readonly steps = [
     {
       illustration: '/illustrations/landing/photo-or-name.svg',
-      title: 'Foto o nombre',
-      text: 'Subí una foto o elegí la especie.',
+      title: 'Sumá tu primera planta',
+      text: 'Sacale una foto desde el celular o buscá su nombre para crear su ficha en segundos.',
     },
     {
       illustration: '/illustrations/landing/ai-diagnosis.svg',
-      title: 'Diagnóstico IA',
-      text: 'Cálculo de luz y riego al instante.',
+      title: 'Recibí su plan de cuidado',
+      text: 'BotanIA analiza el espacio y te dice la luz, el sustrato y la humedad que necesita.',
     },
     {
       illustration: '/illustrations/landing/timely-watering.svg',
-      title: 'Riego a tiempo',
-      text: 'Alertas exactas o sensores IoT.',
+      title: 'Desconectate y disfrutá',
+      text: 'Te enviamos recordatorios exactos o dejamos que el Kit automatice el riego.',
     },
   ];
 
