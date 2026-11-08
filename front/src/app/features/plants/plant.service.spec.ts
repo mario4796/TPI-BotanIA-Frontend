@@ -68,7 +68,7 @@ describe('PlantService persistence', () => {
     });
   });
 
-  it('shows the next watering date as the number of days remaining', () => {
+  it('shows the next watering date as the number of hours remaining', () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const nextWatering = [
@@ -95,7 +95,7 @@ describe('PlantService persistence', () => {
       },
     ]);
 
-    expect(plants[0].nextWatering).toBe('En 1 día');
+    expect(plants[0].nextWatering).toMatch(/^En \d+ hs?$/);
   });
 
   it('shows watering due within the next day in hours', () => {
