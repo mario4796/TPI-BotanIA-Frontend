@@ -1209,9 +1209,12 @@
 :host-context([data-theme='light']) .file-details,
 :host-context([data-theme='light']) .change-photo-btn,
 :host-context([data-theme='light']) .camera-stream-container,
-:host-context([data-theme='light']) .inspiration-card,
-:host-context([data-theme='light']) .result-card {
+:host-context([data-theme='light']) .inspiration-card {
   background: #ffffff;
+}
+
+:host-context([data-theme='light']) .result-card {
+  background: #dde9da;
 }
 
 :host-context([data-theme='light']) .dropzone-area,
