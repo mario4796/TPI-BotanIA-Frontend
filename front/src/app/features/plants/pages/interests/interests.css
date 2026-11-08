@@ -1,0 +1,23 @@
+.interests-page { max-width: 1540px; margin: 0 auto; padding: 0 12px 48px; }
+.page-header { display: flex; justify-content: space-between; gap: 1rem; align-items: end; margin-bottom: 1.5rem; }
+.eyebrow { color: var(--lime); font-size: .8rem; font-weight: 800; letter-spacing: .12em; }
+.back-link, .empty-state a { color: #167487; font-weight: 700; text-decoration: none; }
+.interest-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.interest-card { overflow: hidden; border: 1px solid #cbe0ce; border-radius: 1rem; background: #dde9da; box-shadow: 0 8px 18px rgb(23 52 31 / 8%); }
+.interest-photo { position: relative; }
+.interest-card img, .photo-placeholder { display: block; width: 100%; height: 205px; object-fit: cover; }
+.photo-placeholder { display: grid; place-items: center; background: #f9f8ec; color: #2e7d32; }
+.photo-placeholder .material-symbols-outlined { font-size: 4rem; }
+.delete-interest { position: absolute; top: .7rem; left: .7rem; display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid #f2b5b5; border-radius: 50%; background: #fff1f1; color: #d34f58; cursor: pointer; }
+.delete-interest:disabled { cursor: wait; opacity: .6; }
+.delete-interest .material-symbols-outlined { font-size: 1.1rem; }
+.card-content { display: grid; gap: .9rem; padding: 1rem; }
+.card-content h2 { margin: 0; min-height: 2.8rem; color: #17341f; font-size: 1.05rem; text-align: center; }
+.detail-button { display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.35rem; border-radius: .55rem; background: #2e7d32; color: #fff; font-weight: 700; text-decoration: none; }
+.detail-button .material-symbols-outlined { font-size: 1rem; }
+.state-card { padding: 2rem; border-radius: 1rem; background: #f9f8ec; text-align: center; }
+.state-card button { border: 0; border-radius: .6rem; padding: .7rem 1rem; background: #2e7d32; color: white; font-weight: 700; }
+.empty-state .material-symbols-outlined { color: #167487; font-size: 3rem; }
+@media (max-width: 1050px) { .interest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .interest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .page-header { align-items: start; flex-direction: column; } .interest-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,58 @@
+<section class="interests-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">LISTA DE INTERÉS</p>
+      <h1>Plantas que querés recordar</h1>
+      <p>Guardá los diagnósticos recreativos para consultar su ficha más adelante.</p>
+    </div>
+    <a class="back-link" routerLink="/plantas">Volver a Mis plantas</a>
+  </header>
+
+  @if (loading()) {
+    <p class="state-card">Cargando tu lista de interés...</p>
+  } @else if (error()) {
+    <div class="state-card" role="alert">
+      <p>No se pudo cargar la lista de interés.</p>
+      <button type="button" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (!interests().length) {
+    <div class="state-card empty-state">
+      <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+      <h2>Todavía no tenés plantas guardadas</h2>
+      <p>Analizá una planta y agregala a tu lista de interés para verla acá.</p>
+      <a routerLink="/diagnostico">Analizar una planta</a>
+    </div>
+  } @else {
+    <section class="interest-grid" aria-label="Plantas de la lista de interés">
+      @for (item of interests(); track item.id) {
+        <article class="interest-card">
+          <div class="interest-photo">
+            @if (photoUrl(item); as photo) {
+              <img [src]="photo" [alt]="'Foto de ' + item.commonName" loading="lazy" />
+            } @else {
+              <div class="photo-placeholder">
+                <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+              </div>
+            }
+            <button
+              type="button"
+              class="delete-interest"
+              [disabled]="deletingId() === item.id"
+              (click)="remove(item)"
+              [attr.aria-label]="'Eliminar ' + item.commonName + ' de la lista de interés'"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <div class="card-content">
+            <h2>{{ item.commonName }}</h2>
+            <a class="detail-button" [routerLink]="['/intereses', item.id]">
+              <span>Ver detalle</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</section>
