@@ -11,11 +11,13 @@ import { InterestApiService } from '../../services/interest-api.service';
 })
 export class Interests implements OnInit {
   private readonly interestApi = inject(InterestApiService);
-
   readonly interests = signal<InterestItem[]>([]);
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly deletingId = signal<string | null>(null);
+
+  readonly showDeleteModal = signal(false);
+  readonly itemToDelete = signal<InterestItem | null>(null);
 
   ngOnInit(): void {
     this.load();
@@ -41,20 +43,35 @@ export class Interests implements OnInit {
   }
 
   remove(item: InterestItem): void {
-    if (this.deletingId() || !window.confirm(`¿Querés quitar ${item.commonName} de tu lista de interés?`)) {
-      return;
-    }
+    if (this.deletingId()) return;
+    this.itemToDelete.set(item);
+    this.showDeleteModal.set(true);
+  }
 
+  confirmDelete(): void {
+    const item = this.itemToDelete();
+    if (!item) return;
+
+    this.showDeleteModal.set(false);
     this.deletingId.set(item.id);
+    this.error.set(false);
+
     this.interestApi.delete(item.id).subscribe({
       next: () => {
         this.interests.update((items) => items.filter((current) => current.id !== item.id));
         this.deletingId.set(null);
+        this.itemToDelete.set(null);
       },
       error: () => {
         this.deletingId.set(null);
+        this.itemToDelete.set(null);
         this.error.set(true);
       },
     });
+  }
+
+  cancelDelete(): void {
+    this.showDeleteModal.set(false);
+    this.itemToDelete.set(null);
   }
 }

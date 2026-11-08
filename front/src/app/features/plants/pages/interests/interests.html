@@ -5,7 +5,10 @@
       <h1>Plantas que querés recordar</h1>
       <p>Guardá los diagnósticos recreativos para consultar su ficha más adelante.</p>
     </div>
-    <a class="back-link" routerLink="/plantas">Volver a Mis plantas</a>
+    <a class="back-link" routerLink="/plantas">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      <span>Volver a Mis plantas</span>
+    </a>
   </header>
 
   @if (loading()) {
@@ -41,7 +44,9 @@
               (click)="remove(item)"
               [attr.aria-label]="'Eliminar ' + item.commonName + ' de la lista de interés'"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ deletingId() === item.id ? 'hourglass_top' : 'delete' }}
+              </span>
             </button>
           </div>
           <div class="card-content">
@@ -54,5 +59,21 @@
         </article>
       }
     </section>
+  }
+
+  @if (showDeleteModal()) {
+    <div class="delete-modal-backdrop" role="presentation" (click)="cancelDelete()"></div>
+    <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="delete-modal-icon">
+        <span class="material-symbols-outlined">delete_forever</span>
+      </div>
+      <h2 id="delete-modal-title">Quitar de la lista</h2>
+      <p>¿Estás seguro que querés quitar <strong>{{ itemToDelete()?.commonName }}</strong> de tu lista de interés?</p>
+      <p class="delete-modal-note">Podrás volver a guardarla en cualquier momento desde un nuevo diagnóstico.</p>
+      <div class="delete-modal-actions">
+        <button type="button" class="delete-modal-cancel" (click)="cancelDelete()">Cancelar</button>
+        <button type="button" class="delete-modal-confirm" (click)="confirmDelete()">Sí, quitar</button>
+      </div>
+    </div>
   }
 </section>

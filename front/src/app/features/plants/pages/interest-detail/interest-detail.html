@@ -1,39 +1,117 @@
-@if (loading()) {
-  <p class="detail-state">Cargando ficha...</p>
-} @else if (error() || !item()) {
-  <div class="detail-state" role="alert">
-    <h1>No se encontró la planta</h1>
-    <a routerLink="/intereses">Volver a intereses</a>
-  </div>
-} @else {
-  <article class="interest-detail">
-    <a class="back-link" routerLink="/intereses">← Volver a intereses</a>
-    <div class="detail-card">
-      <div class="detail-photo">
-        @if (photoUrl(); as photo) {
-          <img [src]="photo" [alt]="'Foto de ' + item()!.commonName" />
-        } @else {
-          <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
-        }
-      </div>
-      <div class="detail-content">
-        <span class="detail-kicker">IDENTIFICACIÓN ORIENTATIVA</span>
-        <h1>{{ item()!.commonName }}</h1>
-        @if (item()!.scientificName) { <p class="scientific-name">{{ item()!.scientificName }}</p> }
-        @if (item()!.visualDiagnosis) {
-          <section class="visual-diagnosis"><span class="material-symbols-outlined" aria-hidden="true">location_searching</span><div><strong>Lo que vemos en la foto</strong><p>{{ item()!.visualDiagnosis }}</p></div></section>
-        }
-        <dl>
-          <div><dt>Tipo</dt><dd>{{ item()!.category ?? 'No informado' }}</dd></div>
-          <div><dt>Demanda de agua</dt><dd>{{ item()!.waterDemand }}</dd></div>
-          <div><dt>Luz recomendada</dt><dd>{{ item()!.recommendedLight ?? 'No informado' }}</dd></div>
-          <div><dt>Sustrato</dt><dd>{{ item()!.recommendedSubstrate ?? 'No informado' }}</dd></div>
-          <div><dt>Criterio de riego</dt><dd>{{ item()!.wateringCriteria ?? 'No informado' }}</dd></div>
-        </dl>
-        @if (item()!.warnings.length) {
-          <section class="warnings"><h2>Advertencias</h2><ul>@for (warning of item()!.warnings; track $index) { <li>{{ warning }}</li> }</ul></section>
-        }
-      </div>
+<article class="interest-detail">
+  <a class="back-link" routerLink="/intereses">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    <span>Volver a intereses</span>
+  </a>
+
+  @if (loading()) {
+    <p class="detail-state">Cargando ficha de interés...</p>
+  } @else if (error() || !item()) {
+    <div class="detail-state" role="alert">
+      <h1>No se encontró la planta</h1>
+      <p>Es posible que haya sido eliminada de tu colección.</p>
+      <a routerLink="/intereses" class="secondary-btn">Volver a lista de interés</a>
     </div>
-  </article>
-}
+  } @else {
+    <section class="diagnosis-card result-card">
+      <div class="result-view">
+        <div class="result-overview">
+          <div class="result-photo">
+            @if (photoUrl(); as photo) {
+              <img [src]="photo" [alt]="'Foto de ' + item()!.commonName" />
+            } @else {
+              <div class="photo-placeholder">
+                <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+              </div>
+            }
+            <span class="result-photo-badge">
+              <span class="material-symbols-outlined" aria-hidden="true">verified</span>Imagen analizada
+            </span>
+          </div>
+
+          <div class="result-identity">
+            <span class="result-kicker">Identificación orientativa</span>
+            <h2>{{ item()!.commonName }}</h2>
+            @if (item()!.scientificName) {
+              <p class="scientific-name">{{ item()!.scientificName }}</p>
+            }
+
+            @if (item()!.visualDiagnosis) {
+              <div class="visual-diagnosis">
+                <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
+                <div>
+                  <strong>Lo que vemos en la foto</strong>
+                  <p>{{ item()!.visualDiagnosis }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="result-section-heading">
+          <div>
+            <span>Guía inicial de cuidado</span>
+            <h3>Condiciones recomendadas</h3>
+          </div>
+          <p>Usá estas indicaciones como punto de partida y ajustalas según tu ejemplar.</p>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">park</span>
+            <div>
+              <strong>Hábito y Porte</strong>
+              <p>{{ item()!.category ?? 'No informado' }}</p>
+            </div>
+          </div>
+
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
+            <div>
+              <strong>Requerimiento de luz</strong>
+              <p>{{ item()!.recommendedLight ?? 'No informado' }}</p>
+            </div>
+          </div>
+
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+            <div>
+              <strong>Demanda de agua</strong>
+              <p>{{ item()!.waterDemand }}</p>
+            </div>
+          </div>
+
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">yard</span>
+            <div>
+              <strong>Sustrato</strong>
+              <p>{{ item()!.recommendedSubstrate ?? 'No informado' }}</p>
+            </div>
+          </div>
+
+          <div class="result-item">
+            <span class="material-symbols-outlined" aria-hidden="true">opacity</span>
+            <div>
+              <strong>Criterio de riego</strong>
+              <p>{{ item()!.wateringCriteria ?? 'No informado' }}</p>
+            </div>
+          </div>
+        </div>
+
+        @if (item()!.warnings.length) {
+          <div class="warnings-panel">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <div>
+              <strong>Antes de aplicar los cuidados</strong>
+              <ul class="warnings-list">
+                @for (warning of item()!.warnings; track $index) {
+                  <li>{{ warning }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</article>
