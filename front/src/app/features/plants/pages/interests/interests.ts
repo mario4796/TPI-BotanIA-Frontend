@@ -15,6 +15,7 @@ export class Interests implements OnInit {
   readonly interests = signal<InterestItem[]>([]);
   readonly loading = signal(true);
   readonly error = signal(false);
+  readonly deletingId = signal<string | null>(null);
 
   ngOnInit(): void {
     this.load();
@@ -37,5 +38,23 @@ export class Interests implements OnInit {
 
   photoUrl(item: InterestItem): string | null {
     return item.photoStorageKey ? this.interestApi.getPhotoUrl(item.photoStorageKey) : null;
+  }
+
+  remove(item: InterestItem): void {
+    if (this.deletingId() || !window.confirm(`¿Querés quitar ${item.commonName} de tu lista de interés?`)) {
+      return;
+    }
+
+    this.deletingId.set(item.id);
+    this.interestApi.delete(item.id).subscribe({
+      next: () => {
+        this.interests.update((items) => items.filter((current) => current.id !== item.id));
+        this.deletingId.set(null);
+      },
+      error: () => {
+        this.deletingId.set(null);
+        this.error.set(true);
+      },
+    });
   }
 }

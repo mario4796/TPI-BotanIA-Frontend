@@ -17,9 +17,12 @@
         }
       </div>
       <div class="detail-content">
-        <span class="confidence">{{ item()!.confidence }} confianza</span>
+        <span class="detail-kicker">IDENTIFICACIÓN ORIENTATIVA</span>
         <h1>{{ item()!.commonName }}</h1>
         @if (item()!.scientificName) { <p class="scientific-name">{{ item()!.scientificName }}</p> }
+        @if (item()!.visualDiagnosis) {
+          <section class="visual-diagnosis"><span class="material-symbols-outlined" aria-hidden="true">location_searching</span><div><strong>Lo que vemos en la foto</strong><p>{{ item()!.visualDiagnosis }}</p></div></section>
+        }
         <dl>
           <div><dt>Tipo</dt><dd>{{ item()!.category ?? 'No informado' }}</dd></div>
           <div><dt>Demanda de agua</dt><dd>{{ item()!.waterDemand }}</dd></div>
@@ -27,9 +30,6 @@
           <div><dt>Sustrato</dt><dd>{{ item()!.recommendedSubstrate ?? 'No informado' }}</dd></div>
           <div><dt>Criterio de riego</dt><dd>{{ item()!.wateringCriteria ?? 'No informado' }}</dd></div>
         </dl>
-        @if (item()!.visualDiagnosis) {
-          <section><h2>Diagnóstico visual</h2><p>{{ item()!.visualDiagnosis }}</p></section>
-        }
         @if (item()!.warnings.length) {
           <section class="warnings"><h2>Advertencias</h2><ul>@for (warning of item()!.warnings; track $index) { <li>{{ warning }}</li> }</ul></section>
         }

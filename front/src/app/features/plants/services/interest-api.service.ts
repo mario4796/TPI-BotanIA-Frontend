@@ -37,6 +37,10 @@ export class InterestApiService {
     return this.http.post<InterestItem>(this.endpoint, formData);
   }
 
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint}/${encodeURIComponent(id)}`);
+  }
+
   getPhotoUrl(storageKey: string): string {
     return `${environment.apiUrl}/plants/photos/${encodeURIComponent(storageKey)}`;
   }

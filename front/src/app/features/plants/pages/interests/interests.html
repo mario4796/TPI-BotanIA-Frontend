@@ -26,20 +26,30 @@
     <section class="interest-grid" aria-label="Plantas de la lista de interés">
       @for (item of interests(); track item.id) {
         <article class="interest-card">
-          @if (photoUrl(item); as photo) {
-            <img [src]="photo" [alt]="'Foto de ' + item.commonName" loading="lazy" />
-          } @else {
-            <div class="photo-placeholder">
-              <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
-            </div>
-          }
-          <div class="card-content">
-            <span class="confidence">{{ item.confidence }} confianza</span>
-            <h2>{{ item.commonName }}</h2>
-            @if (item.scientificName) {
-              <p class="scientific-name">{{ item.scientificName }}</p>
+          <div class="interest-photo">
+            @if (photoUrl(item); as photo) {
+              <img [src]="photo" [alt]="'Foto de ' + item.commonName" loading="lazy" />
+            } @else {
+              <div class="photo-placeholder">
+                <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+              </div>
             }
-            <a [routerLink]="['/intereses', item.id]">Ver detalle</a>
+            <button
+              type="button"
+              class="delete-interest"
+              [disabled]="deletingId() === item.id"
+              (click)="remove(item)"
+              [attr.aria-label]="'Eliminar ' + item.commonName + ' de la lista de interés'"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <div class="card-content">
+            <h2>{{ item.commonName }}</h2>
+            <a class="detail-button" [routerLink]="['/intereses', item.id]">
+              <span>Ver detalle</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
           </div>
         </article>
       }
