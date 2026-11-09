@@ -19,6 +19,10 @@
         <h2>Crear cuenta</h2>
         <div class="underline-accent"></div>
 
+        @if (registrationError()) {
+          <div class="error-alert" role="alert">{{ registrationError() }}</div>
+        }
+
         <!-- Fila: Nombre y Apellido -->
         <div class="form-row">
           <div class="input-group" [class.has-error]="(firstName.invalid && (firstName.touched || hasAttemptedSubmit()))">

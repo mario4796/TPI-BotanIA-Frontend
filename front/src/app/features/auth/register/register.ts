@@ -1,5 +1,6 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
@@ -59,6 +60,7 @@ export class Register implements OnInit {
 
   readonly isLoading = signal(false);
   readonly hasAttemptedSubmit = signal(false);
+  readonly registrationError = signal('');
 
   ngOnInit(): void {
     this.geographyLoading.set(true);
@@ -101,6 +103,10 @@ export class Register implements OnInit {
   });
 
   updateField(field: string, value: any) {
+    if (field === 'email') {
+      this.registrationError.set('');
+    }
+
     this.formData.update(current => ({ ...current, [field]: value }));
   }
 
@@ -123,6 +129,7 @@ export class Register implements OnInit {
     }
 
     this.isLoading.set(true);
+    this.registrationError.set('');
 
     const request: RegisterRequest = {
       email: data.email,
@@ -140,9 +147,19 @@ export class Register implements OnInit {
         this.isLoading.set(false);
         this.router.navigate(['/login']);
       },
-      error: (err: Error) => {
-        console.error(err);
+      error: (err: unknown) => {
         this.isLoading.set(false);
+
+        if (err instanceof HttpErrorResponse && (err.status === 400 || err.status === 409)) {
+          const message = err.error?.mensaje;
+          if (typeof message === 'string' && /correo electrónico.*registrado/i.test(message)) {
+            this.registrationError.set('El correo electrónico ya está en uso. Probá con otro.');
+            return;
+          }
+        }
+
+        console.error('No se pudo completar el registro:', err);
+        this.registrationError.set('No pudimos crear la cuenta. Reintentá.');
       }
     });
   }
