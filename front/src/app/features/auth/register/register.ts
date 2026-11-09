@@ -146,6 +146,7 @@ export class Register implements OnInit {
     const request: RegisterRequest = {
       email: data.email,
       password: data.password,
+      confirmPassword: data.confirmPassword,
       displayName: `${data.firstName} ${data.lastName}`.trim(),
       phone: data.phone.trim() || null,
       birthDate: data.birthDate ? this.formatDateIso(data.birthDate) : null,

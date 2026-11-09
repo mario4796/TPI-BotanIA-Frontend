@@ -205,11 +205,11 @@
               placeholder="Contraseña"
               name="regPassword"
               required
-              [minlength]="8"
+              [minlength]="12"
               [feedback]="false"
               [toggleMask]="true"
               [appendTo]="'body'"
-              promptLabel="Ingresá al menos 8 caracteres"
+              promptLabel="Ingresá al menos 12 caracteres"
               weakLabel="Seguridad baja"
               mediumLabel="Seguridad media"
               strongLabel="Seguridad alta"
@@ -235,7 +235,7 @@
               }
             </div>
             @if (password.invalid && (password.touched || hasAttemptedSubmit())) {
-              <div class="field-error">La contraseña debe tener al menos 8 caracteres.</div>
+              <div class="field-error">La contraseña debe tener al menos 12 caracteres y seguridad alta.</div>
             }
           </div>
 
