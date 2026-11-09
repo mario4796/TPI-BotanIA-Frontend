@@ -15,6 +15,16 @@ import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
 import { CustomValidators } from '../../../utils/validators'
 import { GeographyService } from '../../locations/services/geography.service';
 import { Locality, Province } from '../../locations/models/location.model';
+
+type PasswordStrengthLevel = 'empty' | 'weak' | 'medium' | 'strong';
+
+interface PasswordStrength {
+  level: PasswordStrengthLevel;
+  score: number;
+  percentage: number;
+  label: string;
+}
+
 @Component({
   imports: [CommonModule, FormsModule, RouterLink, RouterModule, DatePickerModule, PasswordModule, InputTextModule, SelectModule, CheckboxModule, TermsModalComponent, PrivacyModalComponent],
   selector: 'app-register',
@@ -97,6 +107,7 @@ export class Register implements OnInit {
   // Computed signals puros para validar cada campo en tiempo real
   readonly isEmailValid = computed(() => CustomValidators.isValidEmail(this.formData().email));
   readonly isPhoneValid = computed(() => CustomValidators.isValidPhone(this.formData().phone));
+  readonly passwordStrength = computed(() => this.getPasswordStrength(this.formData().password));
   readonly isBirthDateValid = computed(() => {
     const val = this.formData().birthDate;
     return CustomValidators.isValidBirthDate(val) && CustomValidators.isOlderThan10Years(val);
@@ -121,6 +132,7 @@ export class Register implements OnInit {
       !this.isEmailValid() || 
       !this.isPhoneValid() || 
       !this.isBirthDateValid() ||
+      this.passwordStrength().level !== 'strong' ||
       data.password !== data.confirmPassword || 
       !data.termsAccepted || 
       !data.privacyAccepted
@@ -175,5 +187,47 @@ export class Register implements OnInit {
     const date = new Date();
     date.setFullYear(date.getFullYear() - 10);
     return date;
+  }
+
+  private getPasswordStrength(password: string): PasswordStrength {
+    if (!password) {
+      return { level: 'empty', score: 0, percentage: 0, label: 'Sin evaluar' };
+    }
+
+    const hasLowercase = /[a-záéíóúñ]/.test(password);
+    const hasUppercase = /[A-ZÁÉÍÓÚÑ]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasSymbol = /[^A-Za-zÁÉÍÓÚÑáéíóúñ\d\s]/.test(password);
+    const hasCommonPattern = this.hasCommonPasswordPattern(password);
+
+    let score = password.length >= 16 ? 3 : password.length >= 12 ? 2 : password.length >= 8 ? 1 : 0;
+    score += hasLowercase && hasUppercase ? 1 : 0;
+    score += hasNumber ? 1 : 0;
+    score += hasSymbol ? 1 : 0;
+
+    if (hasCommonPattern) {
+      score = Math.min(score, 1);
+    }
+
+    if (score >= 5) {
+      return { level: 'strong', score, percentage: 100, label: 'Alta' };
+    }
+    if (score >= 3) {
+      return { level: 'medium', score, percentage: 60, label: 'Media' };
+    }
+    return { level: 'weak', score, percentage: 30, label: 'Débil' };
+  }
+
+  private hasCommonPasswordPattern(password: string): boolean {
+    const normalized = password
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+    return (
+      /password|contrasena|qwerty|admin|welcome|letmein/.test(normalized) ||
+      /(?:0123|1234|2345|3456|4567|5678|6789|abcd|qwer)/.test(normalized) ||
+      /(.)\1{2,}/.test(normalized)
+    );
   }
 }

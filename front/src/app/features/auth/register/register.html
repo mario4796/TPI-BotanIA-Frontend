@@ -199,14 +199,14 @@
 
         <!-- Fila: Contraseña y Confirmar Contraseña -->
         <div class="form-row">
-          <div class="input-group" [class.has-error]="(password.invalid && (password.touched || hasAttemptedSubmit()))">
+          <div class="input-group password-input-group" [class.has-error]="(password.invalid && (password.touched || hasAttemptedSubmit()))">
             <p-password
               inputId="regPassword"
               placeholder="Contraseña"
               name="regPassword"
               required
               [minlength]="8"
-              [feedback]="true"
+              [feedback]="false"
               [toggleMask]="true"
               [appendTo]="'body'"
               promptLabel="Ingresá al menos 8 caracteres"
@@ -220,8 +220,22 @@
               inputStyleClass="auth-control-input"
               ariaLabel="Contraseña"
             />
+            <div class="password-strength" aria-live="polite">
+              <div class="password-strength-track" aria-hidden="true">
+                <span
+                  class="password-strength-bar"
+                  [class.password-strength-bar--weak]="passwordStrength().level === 'weak'"
+                  [class.password-strength-bar--medium]="passwordStrength().level === 'medium'"
+                  [class.password-strength-bar--strong]="passwordStrength().level === 'strong'"
+                  [style.width.%]="passwordStrength().percentage"
+                ></span>
+              </div>
+              @if (passwordStrength().level !== 'empty') {
+                <span class="password-strength-label">Seguridad {{ passwordStrength().label.toLowerCase() }}</span>
+              }
+            </div>
             @if (password.invalid && (password.touched || hasAttemptedSubmit())) {
-              <div class="field-error">Mínimo 8 caracteres obligatorios.</div>
+              <div class="field-error">La contraseña debe tener al menos 8 caracteres.</div>
             }
           </div>
 
