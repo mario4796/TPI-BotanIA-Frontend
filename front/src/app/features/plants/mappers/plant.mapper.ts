@@ -145,10 +145,7 @@ function formatNextWatering(value: string): string {
       return formatWateringHours(millisecondsUntilWatering, millisecondsUntilWatering < 0);
     }
 
-    const days = Math.ceil(Math.abs(millisecondsUntilWatering) / 86_400_000);
-    return millisecondsUntilWatering > 0
-      ? `En ${days} ${days === 1 ? 'día' : 'días'}`
-      : `Vencido hace ${days} ${days === 1 ? 'día' : 'días'}`;
+    return formatWateringHours(millisecondsUntilWatering, millisecondsUntilWatering < 0);
   }
 
   const [first, second, third] = dateParts.slice(1).map(Number);
@@ -170,12 +167,9 @@ function formatNextWatering(value: string): string {
   const daysUntilWatering = Math.round((dueDay - today) / 86_400_000);
 
   if (daysUntilWatering === 0) return formatWateringHours(hoursUntilEndOfToday(now));
-  if (daysUntilWatering > 0) {
-    return `En ${daysUntilWatering} ${daysUntilWatering === 1 ? 'día' : 'días'}`;
-  }
 
-  const overdueDays = Math.abs(daysUntilWatering);
-  return `Vencido hace ${overdueDays} ${overdueDays === 1 ? 'día' : 'días'}`;
+  const millisecondsUntilWatering = dueDay - now.getTime();
+  return formatWateringHours(millisecondsUntilWatering, millisecondsUntilWatering < 0);
 }
 
 export function toCatalogItem(dto: PlantCatalogItemDto): PlantCatalogItem {
