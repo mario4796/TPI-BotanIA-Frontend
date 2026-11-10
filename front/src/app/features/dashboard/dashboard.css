@@ -67,6 +67,21 @@ h1 {
   text-decoration: none;
 }
 
+.interests-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--accent-surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .recreational-button > .material-symbols-outlined {
   font-size: 19px;
 }

@@ -1,0 +1,79 @@
+<section class="interests-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">LISTA DE INTERÉS</p>
+      <h1>Plantas que querés recordar</h1>
+      <p>Guardá los diagnósticos recreativos para consultar su ficha más adelante.</p>
+    </div>
+    <a class="back-link" routerLink="/plantas">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      <span>Volver a Mis plantas</span>
+    </a>
+  </header>
+
+  @if (loading()) {
+    <p class="state-card">Cargando tu lista de interés...</p>
+  } @else if (error()) {
+    <div class="state-card" role="alert">
+      <p>No se pudo cargar la lista de interés.</p>
+      <button type="button" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (!interests().length) {
+    <div class="state-card empty-state">
+      <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+      <h2>Todavía no tenés plantas guardadas</h2>
+      <p>Analizá una planta y agregala a tu lista de interés para verla acá.</p>
+      <a routerLink="/diagnostico">Analizar una planta</a>
+    </div>
+  } @else {
+    <section class="interest-grid" aria-label="Plantas de la lista de interés">
+      @for (item of interests(); track item.id) {
+        <article class="interest-card">
+          <div class="interest-photo">
+            @if (photoUrl(item); as photo) {
+              <img [src]="photo" [alt]="'Foto de ' + item.commonName" loading="lazy" />
+            } @else {
+              <div class="photo-placeholder">
+                <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+              </div>
+            }
+            <button
+              type="button"
+              class="delete-interest"
+              [disabled]="deletingId() === item.id"
+              (click)="remove(item)"
+              [attr.aria-label]="'Eliminar ' + item.commonName + ' de la lista de interés'"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ deletingId() === item.id ? 'hourglass_top' : 'delete' }}
+              </span>
+            </button>
+          </div>
+          <div class="card-content">
+            <h2>{{ item.commonName }}</h2>
+            <a class="detail-button" [routerLink]="['/intereses', item.id]">
+              <span>Ver detalle</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  @if (showDeleteModal()) {
+    <div class="delete-modal-backdrop" role="presentation" (click)="cancelDelete()"></div>
+    <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="delete-modal-icon">
+        <span class="material-symbols-outlined">delete_forever</span>
+      </div>
+      <h2 id="delete-modal-title">Quitar de la lista</h2>
+      <p>¿Estás seguro que querés quitar <strong>{{ itemToDelete()?.commonName }}</strong> de tu lista de interés?</p>
+      <p class="delete-modal-note">Podrás volver a guardarla en cualquier momento desde un nuevo diagnóstico.</p>
+      <div class="delete-modal-actions">
+        <button type="button" class="delete-modal-cancel" (click)="cancelDelete()">Cancelar</button>
+        <button type="button" class="delete-modal-confirm" (click)="confirmDelete()">Sí, quitar</button>
+      </div>
+    </div>
+  }
+</section>
