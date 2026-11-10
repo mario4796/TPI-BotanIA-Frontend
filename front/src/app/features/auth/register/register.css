@@ -28,8 +28,8 @@ h2 {margin: 0;font-size: 28px;font-weight: 500;color: #eaf1e6;}
   margin-bottom: 20px;
 }
 
-.form-row {display: grid;grid-template-columns: 1fr 1fr;gap: 16px;}
-.input-group {position: relative;margin-bottom: 22px;}
+.form-row {display: grid;grid-template-columns: 1fr 1fr;gap: 16px;align-items: start;}
+.input-group {position: relative;margin-bottom: 26px;}
 .input-group input.auth-text-input {
   width: 100%;
   min-height: 44px;
@@ -109,13 +109,20 @@ h2 {margin: 0;font-size: 28px;font-weight: 500;color: #eaf1e6;}
 .field-error {
   position: absolute;
   left: 0;
-  bottom: -18px;
+  bottom: -22px;
   color: #ff5c5c;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .hint-text {display: block;margin: -10px 0 18px;color: var(--muted);font-size: 11px;}
+.password-strength {margin: 6px 0 18px;}
+.password-strength-track {height: 8px;background: #2a382c;border-radius: 999px;overflow: hidden;}
+.password-strength-bar {display: block;height: 100%;border-radius: inherit;transition: width 180ms ease, background-color 180ms ease;}
+.password-strength-bar--weak {background: #ff5c5c;}
+.password-strength-bar--medium {background: #e8bd57;}
+.password-strength-bar--strong {background: var(--lime);}
+.password-strength-label {display: block;margin-top: 6px;color: var(--muted);font-size: 14px;}
 .submit-btn {width: 100%;padding: 14px;border: none;border-radius: 10px;background: var(--lime);color: #121f14;font-size: 14px;font-weight: 600;cursor: pointer;transition: transform 0.2s ease, filter 0.2s ease;}
 .submit-btn:hover {filter: brightness(1.05);}
 .switch-text {margin-top: 20px;color: var(--muted);font-size: 12px;}
@@ -146,7 +153,7 @@ h2 {margin: 0;font-size: 28px;font-weight: 500;color: #eaf1e6;}
 :host ::ng-deep .checkbox-label .p-checkbox {flex: 0 0 auto;margin-top: 1px;}
 :host ::ng-deep .checkbox-label .p-checkbox-box {border-color: var(--auth-field-border);background: var(--auth-field-bg);}
 :host ::ng-deep .checkbox-label .p-checkbox-checked .p-checkbox-box {border-color: var(--lime);background: var(--lime);color: #142016;}
-.validation-error {color: #ff5c5c;font-size: 12px;margin-top: -4px;margin-bottom: 4px;font-weight: 500;}
+.validation-error {color: #ff5c5c;font-size: 14px;margin-top: -4px;margin-bottom: 4px;font-weight: 500;}
 
 @media (max-width: 900px) {
   :host, .auth-page, .auth-card {width: 100%;min-height: 100vh;height: auto;overflow: visible;}

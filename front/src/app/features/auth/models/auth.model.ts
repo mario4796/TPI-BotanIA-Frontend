@@ -22,6 +22,7 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
+  confirmPassword: string;
   displayName: string;
   phone?: string | null;
   birthDate?: string | null;
