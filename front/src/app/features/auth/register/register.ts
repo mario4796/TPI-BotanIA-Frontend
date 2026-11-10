@@ -108,6 +108,7 @@ export class Register implements OnInit {
   readonly isEmailValid = computed(() => CustomValidators.isValidEmail(this.formData().email));
   readonly isPhoneValid = computed(() => CustomValidators.isValidPhone(this.formData().phone));
   readonly passwordStrength = computed(() => this.getPasswordStrength(this.formData().password));
+  readonly passwordErrorMessage = computed(() => this.getPasswordErrorMessage(this.formData().password));
   readonly isBirthDateValid = computed(() => {
     const val = this.formData().birthDate;
     return CustomValidators.isValidBirthDate(val) && CustomValidators.isOlderThan10Years(val);
@@ -200,6 +201,7 @@ export class Register implements OnInit {
     const hasNumber = /\d/.test(password);
     const hasSymbol = /[^A-Za-zÁÉÍÓÚÑáéíóúñ\d\s]/.test(password);
     const hasCommonPattern = this.hasCommonPasswordPattern(password);
+    const hasRequiredCharacters = hasLowercase && hasUppercase && hasNumber && hasSymbol;
 
     let score = password.length >= 16 ? 3 : password.length >= 12 ? 2 : password.length >= 8 ? 1 : 0;
     score += hasLowercase && hasUppercase ? 1 : 0;
@@ -210,13 +212,33 @@ export class Register implements OnInit {
       score = Math.min(score, 1);
     }
 
-    if (score >= 5) {
+    if (score >= 5 && password.length >= 12 && hasRequiredCharacters && !hasCommonPattern) {
       return { level: 'strong', score, percentage: 100, label: 'Alta' };
     }
     if (score >= 3) {
       return { level: 'medium', score, percentage: 60, label: 'Media' };
     }
     return { level: 'weak', score, percentage: 30, label: 'Débil' };
+  }
+
+  private getPasswordErrorMessage(password: string): string {
+    if (!password) {
+      return '';
+    }
+
+    const missingRequirements: string[] = [];
+    if (password.length < 12) missingRequirements.push('12 caracteres como mínimo');
+    if (!/[a-záéíóúñ]/.test(password)) missingRequirements.push('una minúscula');
+    if (!/[A-ZÁÉÍÓÚÑ]/.test(password)) missingRequirements.push('una mayúscula');
+    if (!/\d/.test(password)) missingRequirements.push('un número');
+    if (!/[^A-Za-zÁÉÍÓÚÑáéíóúñ\d\s]/.test(password)) missingRequirements.push('un símbolo');
+    if (this.hasCommonPasswordPattern(password)) {
+      missingRequirements.push('evitar patrones comunes o repeticiones');
+    }
+
+    return missingRequirements.length
+      ? `La contraseña necesita ${missingRequirements.join(', ')}.`
+      : '';
   }
 
   private hasCommonPasswordPattern(password: string): boolean {

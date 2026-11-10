@@ -234,8 +234,8 @@
                 <span class="password-strength-label">Seguridad {{ passwordStrength().label.toLowerCase() }}</span>
               }
             </div>
-            @if (password.invalid && (password.touched || hasAttemptedSubmit())) {
-              <div class="field-error">La contraseña debe tener al menos 12 caracteres y seguridad alta.</div>
+            @if (passwordErrorMessage() && (password.touched || hasAttemptedSubmit())) {
+              <div class="field-error">{{ passwordErrorMessage() }}</div>
             }
           </div>
 
