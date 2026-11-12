@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -26,12 +28,38 @@ export const routes: Routes = [
     path: '',
     title: 'BotanIA · Panel general',
     loadComponent: () => import('./layouts/app-shell/app-shell').then((m) => m.AppShell),
+    canActivate: [authGuard],
+    canActivateChild: [roleGuard],
     children: [
       {
         path: 'inicio',
         title: 'BotanIA · Panel general',
         data: { breadcrumb: [{ label: 'Inicio' }] },
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'admin',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            title: 'BotanIA · Administración',
+            data: { breadcrumb: [{ label: 'Administración' }] },
+            loadComponent: () =>
+              import('./features/admin/admin-dashboard').then((m) => m.AdminDashboard),
+          },
+          {
+            path: 'usuarios',
+            title: 'BotanIA · Usuarios',
+            data: {
+              breadcrumb: [
+                { label: 'Administración', routerLink: '/admin' },
+                { label: 'Usuarios' },
+              ],
+            },
+            loadComponent: () => import('./features/admin/admin-users').then((m) => m.AdminUsers),
+          },
+        ],
       },
       {
         path: '',

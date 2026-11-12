@@ -53,7 +53,10 @@ export class Login {
         this.authStore.setSession(response.user, this.formData.rememberMe);
         this.isLoading = false;
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        void this.router.navigateByUrl(this.safeReturnUrl(returnUrl));
+        const destination = response.user.role?.toLowerCase() === 'admin'
+          ? '/admin'
+          : this.safeReturnUrl(returnUrl);
+        void this.router.navigateByUrl(destination);
       },
       error: (err: unknown) => {
         this.isLoading = false;

@@ -1,0 +1,112 @@
+<header class="admin-users-header">
+  <div>
+    <p class="admin-eyebrow">BOTANIA · ADMINISTRACIÓN</p>
+    <h1>Usuarios</h1>
+    <p>Consultá las cuentas y suspendé o reactivá el acceso. Los datos no se eliminan.</p>
+  </div>
+  <button class="admin-button secondary" type="button" (click)="load()" [disabled]="loading()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+    Actualizar
+  </button>
+</header>
+
+<section class="admin-user-summary" aria-label="Resumen de usuarios">
+  <div><span>Registrados</span><strong>{{ response()?.totalUsers ?? '—' }}</strong></div>
+  <div><span>Habilitados</span><strong>{{ response()?.enabledUsers ?? '—' }}</strong></div>
+  <div><span>Suspendidos</span><strong>{{ (response()?.totalUsers ?? 0) - (response()?.enabledUsers ?? 0) }}</strong></div>
+</section>
+
+@if (notice()) {
+  <p class="admin-notice" role="status">{{ notice() }}</p>
+}
+@if (error()) {
+  <p class="admin-users-error" role="alert">{{ error() }}</p>
+}
+
+<section class="admin-users-panel" aria-labelledby="admin-users-title">
+  <div class="admin-users-toolbar">
+    <div>
+      <h2 id="admin-users-title">Cuentas</h2>
+      <p>“Habilitada” indica que la cuenta no está suspendida; no representa presencia online.</p>
+    </div>
+    <label class="admin-search">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input type="search" placeholder="Buscar por nombre o email" [value]="search()" (input)="updateSearch($any($event.target).value)" />
+    </label>
+  </div>
+
+  @if (loading()) {
+    <p class="admin-users-empty" role="status">Cargando usuarios…</p>
+  } @else if (!response()) {
+    <p class="admin-users-empty">No se pudo cargar la lista.</p>
+  } @else if (filteredUsers().length === 0) {
+    <p class="admin-users-empty">{{ search() ? 'No encontramos usuarios con esa búsqueda.' : 'Todavía no hay usuarios registrados.' }}</p>
+  } @else {
+    <div class="admin-table-scroll">
+      <table class="admin-users-table">
+        <thead>
+          <tr>
+            <th scope="col">Usuario</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Plan</th>
+            <th scope="col">Registro</th>
+            <th scope="col">Estado</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers(); track user.id) {
+            <tr>
+              <td>
+                <strong>{{ user.displayName }}</strong>
+                <small>{{ user.email }}</small>
+              </td>
+              <td>{{ user.role }}</td>
+              <td>{{ user.planTier }}</td>
+              <td>{{ user.createdAt | date: 'd MMM y' }}</td>
+              <td>
+                <span class="admin-status" [class.suspended]="user.disabledAt">
+                  {{ user.disabledAt ? 'Suspendida' : 'Habilitada' }}
+                </span>
+              </td>
+              <td class="admin-action-cell">
+                @if (isCurrentUser(user)) {
+                  <span class="admin-self-label">Tu cuenta</span>
+                } @else {
+                  <button class="admin-account-action"
+                    [class.reactivate]="user.disabledAt"
+                    type="button"
+                    (click)="requestStatusChange(user)">
+                    {{ user.disabledAt ? 'Reactivar' : 'Suspender' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (selectedAction(); as action) {
+  <div class="admin-confirm-backdrop">
+    <section class="admin-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ action.enabled ? 'person_check' : 'person_off' }}</span>
+      <h2 id="admin-confirm-title">{{ action.enabled ? 'Reactivar cuenta' : 'Suspender cuenta' }}</h2>
+      <p>
+        {{ action.enabled
+          ? 'Se volverá a permitir el acceso a '
+          : 'Se bloqueará el acceso de ' }}
+        <strong>{{ action.user.email }}</strong>.
+        Los datos asociados no se borrarán.
+      </p>
+      <footer>
+        <button class="admin-button secondary" type="button" (click)="cancelStatusChange()" [disabled]="saving()">Cancelar</button>
+        <button class="admin-button" [class.danger]="!action.enabled" type="button" (click)="confirmStatusChange()" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : (action.enabled ? 'Reactivar cuenta' : 'Suspender cuenta') }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}
