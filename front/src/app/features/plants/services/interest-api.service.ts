@@ -42,6 +42,11 @@ export class InterestApiService {
   }
 
   getPhotoUrl(storageKey: string): string {
-    return `${environment.apiUrl}/plants/photos/${encodeURIComponent(storageKey)}`;
+    const normalizedStorageKey = storageKey.trim();
+    if (/^https?:\/\//i.test(normalizedStorageKey)) {
+      return normalizedStorageKey;
+    }
+
+    return `${environment.apiUrl}/plants/photos/${encodeURIComponent(normalizedStorageKey)}`;
   }
 }

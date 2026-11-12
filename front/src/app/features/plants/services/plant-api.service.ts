@@ -184,7 +184,12 @@ export class PlantApiService {
   }
 
   getPlantPhotoUrl(storageKey: string): string {
-    return `${this.baseUrl}/photos/${encodeURIComponent(storageKey)}`;
+    const normalizedStorageKey = storageKey.trim();
+    if (/^https?:\/\//i.test(normalizedStorageKey)) {
+      return normalizedStorageKey;
+    }
+
+    return `${this.baseUrl}/photos/${encodeURIComponent(normalizedStorageKey)}`;
   }
 
   getPlantPhotoTimeline(id: string): Observable<PlantPhotoTimelineEntry[]> {
