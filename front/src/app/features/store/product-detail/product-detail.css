@@ -5,6 +5,16 @@
   box-sizing: border-box;
 }
 
+.state-message {
+  margin: 48px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.state-message.error {
+  color: var(--danger, #b94747);
+}
+
 *,
 *::before,
 *::after {
@@ -294,6 +304,34 @@ h1 {
 
 :host-context([data-theme='light']) .product-card-detail {
   background: #dde9da;
+  border-color: var(--line-strong);
+}
+
+:host-context([data-theme='light']) .product-media-panel,
+:host-context([data-theme='light']) .feature-card {
+  background: #f9f8ec;
+  border-color: var(--line);
+}
+
+:host-context([data-theme='light']) .product-info-panel,
+:host-context([data-theme='light']) .product-info-panel h1,
+:host-context([data-theme='light']) .spec-item strong,
+:host-context([data-theme='light']) .qty-number,
+:host-context([data-theme='light']) .qty-btn {
+  color: var(--text);
+}
+
+:host-context([data-theme='light']) .spec-item,
+:host-context([data-theme='light']) .quantity-selector {
+  background: #ffffff;
+  border-color: var(--line);
+}
+
+:host-context([data-theme='light']) .product-description,
+:host-context([data-theme='light']) .spec-item small,
+:host-context([data-theme='light']) .guarantee-footer,
+:host-context([data-theme='light']) .feature-card p {
+  color: var(--muted);
 }
 
 :host-context([data-theme='light']) .add-cart-btn {
