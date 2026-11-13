@@ -67,6 +67,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/store/store.routes').then((m) => m.storeRoutes),
       },
       {
+        path: '',
+        loadChildren: () => import('./features/purchases/purchases.routes').then((m) => m.purchasesRoutes),
+      },
+      {
         path: 'ayuda',
         data: { breadcrumb: [{ label: 'Ayuda' }] },
         loadChildren: () =>

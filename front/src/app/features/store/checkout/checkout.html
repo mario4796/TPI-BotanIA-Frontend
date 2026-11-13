@@ -1,5 +1,7 @@
 <header class="checkout-header">
-  <a routerLink="/tienda" class="back-link"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a la tienda</a>
+  <a routerLink="/tienda" class="back-link">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a la tienda
+  </a>
   <p class="eyebrow">FINALIZAR COMPRA</p>
   <h1>Revisá tu pedido</h1>
   <p>Completá los datos de envío y luego continuá a Mercado Pago.</p>
@@ -7,39 +9,115 @@
 
 <div class="checkout-layout">
   <section class="checkout-card">
-    <div class="step-indicator"><span [class.active]="step() === 1">1</span><i></i><span [class.active]="step() === 2">2</span></div>
+    <div class="step-indicator" role="tablist" aria-label="Pasos de compra">
+      <div class="step-pill" [class.active]="step() === 1" [class.completed]="step() > 1">
+        <span class="step-dot">1</span>
+        <span>Envío</span>
+      </div>
+      <span class="step-divider" aria-hidden="true"></span>
+      <div class="step-pill" [class.active]="step() === 2">
+        <span class="step-dot">2</span>
+        <span>Pago</span>
+      </div>
+    </div>
+
     @if (step() === 1) {
       <div class="checkout-step">
         <h2>Datos del comprador</h2>
         <p class="step-copy">Usamos los datos de tu perfil para preparar el envío.</p>
+
         <div class="checkout-grid">
-          <label><span>Nombre y apellido</span><input [value]="profile?.displayName || ''" readonly /></label>
-          <label><span>Correo electrónico</span><input [value]="profile?.email || ''" readonly /></label>
-          <label><span>Teléfono <small>Opcional</small></span><input [value]="profile?.phone || 'No informado'" readonly /></label>
-          <label class="full"><span>Dirección de envío</span><input [(ngModel)]="address" autocomplete="street-address" placeholder="Calle y número" /></label>
-          <label><span>Código postal</span><input [(ngModel)]="postalCode" inputmode="numeric" placeholder="Ej. 1425" /></label>
-          <label><span>Costo de envío</span><input value="$10.000 ARS" readonly /></label>
-          <label class="full"><span>Información adicional <small>Opcional</small></span><textarea [(ngModel)]="deliveryNote" rows="3" placeholder="Indicaciones para la entrega"></textarea></label>
+          <label>
+            <span>Nombre y apellido</span>
+            <input [value]="profile()?.displayName || ''" readonly />
+          </label>
+          <label>
+            <span>Correo electrónico</span>
+            <input [value]="profile()?.email || ''" readonly />
+          </label>
+          <label>
+            <span>Teléfono <small>Opcional</small></span>
+            <input [value]="profile()?.phone || 'No informado'" readonly />
+          </label>
+          <label class="full">
+            <span>Dirección de envío</span>
+            <input
+              [ngModel]="address()"
+              (ngModelChange)="address.set($event)"
+              autocomplete="street-address"
+              placeholder="Calle y número"
+            />
+          </label>
+          <label>
+            <span>Código postal</span>
+            <input
+              [ngModel]="postalCode()"
+              (ngModelChange)="postalCode.set($event)"
+              inputmode="numeric"
+              placeholder="Ej. 1425"
+            />
+          </label>
+          <label>
+            <span>Costo de envío</span>
+            <input value="$10.000 ARS" readonly />
+          </label>
+          <label class="full">
+            <span>Información adicional <small>Opcional</small></span>
+            <textarea
+              [ngModel]="deliveryNote()"
+              (ngModelChange)="deliveryNote.set($event)"
+              rows="3"
+              placeholder="Indicaciones para la entrega"
+            ></textarea>
+          </label>
         </div>
-        @if (error()) { <p class="checkout-error">{{ error() }}</p> }
-        <button class="primary-button next-button" type="button" (click)="next()">Siguiente <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
+
+        @if (error()) {
+          <p class="checkout-error">{{ error() }}</p>
+        }
+
+        <button class="primary-button next-button" type="button" (click)="next()">
+          <span>Siguiente</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
       </div>
     } @else {
       <div class="checkout-step">
-        <button class="back-step" type="button" (click)="step.set(1)"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Editar datos de envío</button>
+        <button class="back-step" type="button" (click)="step.set(1)">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Editar datos de envío
+        </button>
         <h2>Resumen del pedido</h2>
+
         <div class="order-lines">
           @for (item of cart.items(); track item.product.id) {
             <article class="order-line">
               <img [src]="image(item.product)" [alt]="item.product.title" />
-              <div><h3>{{ item.product.title }}</h3><span>{{ item.quantity }} × {{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</span></div>
+              <div>
+                <h3>{{ item.product.title }}</h3>
+                <span>{{ item.quantity }} × {{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</span>
+              </div>
               <strong>{{ item.product.price * item.quantity | currency:'ARS':'symbol':'1.0-0' }}</strong>
             </article>
           }
         </div>
-        <div class="totals"><span>Subtotal</span><strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong><span>Envío</span><strong>$10.000 ARS</strong><span class="total-label">Total final</span><strong class="total-value">{{ cart.total() + 10000 | currency:'ARS':'symbol':'1.0-0' }}</strong></div>
-        @if (error()) { <p class="checkout-error">{{ error() }}</p> }
-        <button class="primary-button buy-button" type="button" [disabled]="saving()" (click)="buy()">{{ saving() ? 'Redirigiendo…' : 'Comprar con Mercado Pago' }} <span class="material-symbols-outlined" aria-hidden="true">payments</span></button>
+
+        <div class="totals">
+          <span>Subtotal</span>
+          <strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+          <span>Envío</span>
+          <strong>$10.000 ARS</strong>
+          <span class="total-label">Total final</span>
+          <strong class="total-value">{{ cart.total() + 10000 | currency:'ARS':'symbol':'1.0-0' }}</strong>
+        </div>
+
+        @if (error()) {
+          <p class="checkout-error">{{ error() }}</p>
+        }
+
+        <button class="primary-button buy-button" type="button" [disabled]="saving()" (click)="buy()">
+          <span>{{ saving() ? 'Redirigiendo…' : 'Comprar con Mercado Pago' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+        </button>
       </div>
     }
   </section>
