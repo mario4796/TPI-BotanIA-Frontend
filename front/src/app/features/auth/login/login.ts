@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -28,8 +28,9 @@ export class Login {
     rememberMe: false,
   };
 
-  isLoading = false;
-  errorMessage = '';
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal('');
+  readonly accountSuspended = signal(false);
   submitted = false;
 
   onSubmit(form: NgForm): void {
@@ -39,8 +40,9 @@ export class Login {
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = '';
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.accountSuspended.set(false);
 
     const request: LoginRequest = {
       email: this.formData.email,
@@ -51,7 +53,7 @@ export class Login {
     this.authService.login(request).subscribe({
       next: (response) => {
         this.authStore.setSession(response.user, this.formData.rememberMe);
-        this.isLoading = false;
+        this.isLoading.set(false);
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         const destination = response.user.role?.toLowerCase() === 'admin'
           ? '/admin'
@@ -59,17 +61,25 @@ export class Login {
         void this.router.navigateByUrl(destination);
       },
       error: (err: unknown) => {
-        this.isLoading = false;
+        this.isLoading.set(false);
+        if (err instanceof HttpErrorResponse && err.status === 403) {
+          this.accountSuspended.set(true);
+          this.errorMessage.set(
+            'Tu cuenta ha sido suspendida. Comunicate con nuestro equipo de soporte.',
+          );
+          return;
+        }
         if (err instanceof HttpErrorResponse && err.status === 401) {
-          this.errorMessage = 'Credenciales incorrectas. Verificá tu email y contraseña.';
+          this.errorMessage.set('Credenciales incorrectas. Verificá tu email y contraseña.');
           return;
         }
         if (err instanceof HttpErrorResponse && err.status === 0) {
-          this.errorMessage =
-            'No pudimos conectar con el servidor. Revisá que el backend esté en marcha.';
+          this.errorMessage.set(
+            'No pudimos conectar con el servidor. Revisá que el backend esté en marcha.',
+          );
           return;
         }
-        this.errorMessage = 'No pudimos iniciar sesión. Reintentá.';
+        this.errorMessage.set('No pudimos iniciar sesión. Reintentá.');
       },
     });
   }

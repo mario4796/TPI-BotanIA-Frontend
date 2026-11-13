@@ -59,6 +59,18 @@ export const routes: Routes = [
             },
             loadComponent: () => import('./features/admin/admin-users').then((m) => m.AdminUsers),
           },
+          {
+            path: 'consumos',
+            title: 'BotanIA · Consumos de API',
+            data: {
+              breadcrumb: [
+                { label: 'Administración', routerLink: '/admin' },
+                { label: 'Consumos de API' },
+              ],
+            },
+            loadComponent: () =>
+              import('./features/admin/admin-api-usage').then((m) => m.AdminApiUsage),
+          },
         ],
       },
       {

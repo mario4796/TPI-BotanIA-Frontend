@@ -254,6 +254,7 @@ export class AppShell implements OnInit {
   private readonly adminNavigation = [
     { path: '/admin', label: 'Panel admin', icon: 'admin_panel_settings', exact: true },
     { path: '/admin/usuarios', label: 'Usuarios', icon: 'group', exact: true },
+    { path: '/admin/consumos', label: 'Consumos API', icon: 'monitoring', exact: true },
   ];
 
   readonly navigation = computed(() => this.isAdmin() ? this.adminNavigation : this.userNavigation);
@@ -272,7 +273,7 @@ export class AppShell implements OnInit {
   readonly mobileMenuOpen = signal(false);
 
   readonly moreMenuActive = computed(() =>
-    ['/viveros', '/tienda', '/producto', '/perfil', '/admin/usuarios'].some((path) =>
+    ['/viveros', '/tienda', '/producto', '/perfil', '/admin/usuarios', '/admin/consumos'].some((path) =>
       this.currentUrl().startsWith(path),
     ),
   );
