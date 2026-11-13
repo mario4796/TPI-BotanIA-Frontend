@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CartService } from '../services/cart.service';
 
 @Component({
@@ -26,6 +26,7 @@ import { CartService } from '../services/cart.service';
 export class StoreCheckoutResult implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly cart = inject(CartService);
+  private readonly router = inject(Router);
   status = 'pending';
   title = 'Pago en proceso';
   message = 'Mercado Pago todavía está confirmando tu operación.';
@@ -34,8 +35,7 @@ export class StoreCheckoutResult implements OnInit {
     this.status = this.route.snapshot.paramMap.get('status') ?? 'pending';
     if (this.status === 'success') {
       this.cart.clear();
-      this.title = '¡Compra confirmada!';
-      this.message = 'Tu carrito fue vaciado y recibimos correctamente tu pedido.';
+      void this.router.navigate(['/tienda'], { replaceUrl: true });
     } else if (this.status === 'failure') {
       this.title = 'El pago no se completó';
       this.message = 'Podés revisar tu carrito e intentar nuevamente cuando quieras.';
