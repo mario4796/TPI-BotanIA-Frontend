@@ -23,6 +23,7 @@ export class ProductDetail implements OnInit {
   readonly image = productImage;
 
   ngOnInit(): void {
+    
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
       this.error.set('No encontramos el producto solicitado.');

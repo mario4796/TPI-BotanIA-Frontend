@@ -70,35 +70,36 @@
       <div class="topbar-actions">
         <div class="header-actions">
   <div class="location-selector">
-    <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
-    <p-select
-      #locationSelect
-      styleClass="location-select"
-      panelStyleClass="location-select-panel"
-      [panelStyle]="{
-        background: 'var(--surface)',
-        border: '1px solid var(--line-strong)',
-        borderRadius: '12px',
-        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38)',
-        overflow: 'hidden'
-      }"
-      [options]="locationContext.locations()"
-      optionLabel="name"
-      optionValue="id"
-      [loading]="locationContext.loading()"
-      [ngModel]="locationContext.activeLocationId()"
-      (ngModelChange)="onLocationSelection($event)"
-      ariaLabel="Domicilio activo"
-      emptyMessage="No hay domicilios"
-    >
-      <ng-template #footer>
-        <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>
-          Agregar domicilio
-        </button>
-      </ng-template>
-    </p-select>
-  </div>
+  <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
+  <p-select
+    #locationSelect
+    styleClass="location-select"
+    panelStyleClass="location-select-panel"
+    [panelStyle]="{
+      zIndex: '1200',
+      background: 'var(--surface)',
+      border: '1px solid var(--line-strong)',
+      borderRadius: '12px',
+      boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38)',
+      overflow: 'hidden'
+    }"
+    [options]="locationContext.locations()"
+    optionLabel="name"
+    optionValue="id"
+    [loading]="locationContext.loading()"
+    [ngModel]="locationContext.activeLocationId()"
+    (ngModelChange)="onLocationSelection($event)"
+    ariaLabel="Domicilio activo"
+    emptyMessage="No hay domicilios"
+  >
+    <ng-template #footer>
+      <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        Agregar domicilio
+      </button>
+    </ng-template>
+  </p-select>
+</div>
   <app-notification-bell />
   <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
     <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>

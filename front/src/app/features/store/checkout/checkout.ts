@@ -19,30 +19,33 @@ export class StoreCheckout implements OnInit {
   private readonly orderApi = inject(OrderApiService);
   private readonly router = inject(Router);
   readonly cart = inject(CartService);
+
   readonly step = signal<1 | 2>(1);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly image = productImage;
-  profile: UserProfile | null = null;
-  address = '';
-  postalCode = '';
-  deliveryNote = '';
+
+  readonly profile = signal<UserProfile | null>(null);
+  readonly address = signal('');
+  readonly postalCode = signal('');
+  readonly deliveryNote = signal('');
 
   ngOnInit(): void {
-    if (this.cart.items().length === 0) {
-      void this.router.navigate(['/tienda']);
-      return;
-    }
-    this.profileService.getMe().subscribe({
-      next: (profile) => {
-        this.profile = profile;
-        this.address = profile.locationName ?? '';
-      },
-    });
+   if (this.cart.items().length === 0) {
+     void this.router.navigate(['/tienda']);
+     return;
   }
 
+  this.profileService.getMe().subscribe({
+    next: (profile) => {
+      this.profile.set(profile);
+      this.address.set(profile.locationName ?? '');
+    },
+  });
+}
+
   next(): void {
-    if (!this.address.trim() || !this.postalCode.trim()) {
+    if (!this.address().trim() || !this.postalCode().trim()) {
       this.error.set('Completá la dirección y el código postal para continuar.');
       return;
     }
@@ -54,14 +57,20 @@ export class StoreCheckout implements OnInit {
     if (this.cart.items().length === 0) return;
     this.saving.set(true);
     this.error.set(null);
-    this.orderApi.checkout({
-      items: this.cart.items().map((item) => ({ productId: item.product.id, quantity: item.quantity })),
-    }).subscribe({
-      next: (response) => window.location.assign(response.initPoint),
-      error: () => {
-        this.saving.set(false);
-        this.error.set('No pudimos iniciar el pago. Revisá tu carrito e intentá nuevamente.');
-      },
-    });
+
+    this.orderApi
+      .checkout({
+        items: this.cart.items().map((item) => ({
+          productId: item.product.id,
+          quantity: item.quantity,
+        })),
+      })
+      .subscribe({
+        next: (response) => window.location.assign(response.initPoint),
+        error: () => {
+          this.saving.set(false);
+          this.error.set('No pudimos iniciar el pago. Revisá tu carrito e intentá nuevamente.');
+        },
+      });
   }
 }

@@ -569,8 +569,28 @@
 .location-select-add .material-symbols-outlined {
   font-size: 17px;
 }
-.location-dialog-backdrop {position:fixed;inset:0;z-index:80;border:0;background:rgba(4,12,7,.66);backdrop-filter:blur(3px);}
-.location-dialog {position:fixed;z-index:81;top:50%;left:50%;transform:translate(-50%,-50%);width:min(430px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 80px rgba(0,0,0,.35);}
+.location-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  border: 0;
+  background: rgba(4, 12, 7, 0.66);
+  backdrop-filter: blur(3px);
+}
+
+.location-dialog {
+  position: fixed;
+  z-index: 1251;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(430px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
 .location-dialog header,.location-dialog footer {display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .location-dialog header h2 {margin:3px 0 18px;color:var(--text);font-size:22px;}.location-dialog header small{color:var(--accent-text);font-weight:700;letter-spacing:.08em}.location-dialog header button{align-self:flex-start;border:0;background:transparent;color:var(--muted)}
 .location-dialog label {display:grid;gap:6px;margin:14px 0;color:var(--text-soft);font-size:12px;font-weight:650;}.location-dialog input,.location-dialog select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text)}

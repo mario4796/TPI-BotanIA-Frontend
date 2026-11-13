@@ -10,14 +10,57 @@
   <div class="banner-content">
     <p class="banner-kicker">Ecosistema BotanIA</p>
     <div class="banner-title">
-      <span class="banner-title-icon"><span class="material-symbols-outlined icon-hub" aria-hidden="true">sensors</span></span>
-      <div><span>Hardware para tu jardín</span><h2>Creá un cuidado más inteligente</h2></div>
+      <span class="banner-title-icon">
+        <span class="material-symbols-outlined icon-hub" aria-hidden="true">sensors</span>
+      </span>
+      <div>
+        <span>Kit completo</span>
+        <h2>BotanIA Hub y sensores inalámbricos</h2>
+      </div>
     </div>
-    <p class="banner-description">Elegí sensores, actuadores y accesorios para acompañar el crecimiento de tus plantas.</p>
+    <p class="banner-description">
+      Medí el estado de tus plantas y centralizá toda la información de cuidado desde BotanIA.
+    </p>
+
+    <ul class="banner-benefits">
+      <li>
+        <span class="material-symbols-outlined" aria-hidden="true">humidity_low</span>
+        <span>
+          <strong>Humedad</strong>
+          <small>Medición capacitiva</small>
+        </span>
+      </li>
+      <li>
+        <span class="material-symbols-outlined" aria-hidden="true">wifi</span>
+        <span>
+          <strong>Conexión</strong>
+          <small>Wi-Fi de largo alcance</small>
+        </span>
+      </li>
+      <li>
+        <span class="material-symbols-outlined" aria-hidden="true">solar_power</span>
+        <span>
+          <strong>Autonomía</strong>
+          <small>Panel solar integrado</small>
+        </span>
+      </li>
+    </ul>
+
+    <div class="banner-actions">
+      <a class="primary-button banner-btn" routerLink="/tienda/kit-botania">
+        <span>Ver kit completo</span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </a>
+      <span class="banner-support">
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+        <span>Listo para integrar con tu jardín</span>
+      </span>
+    </div>
   </div>
+
   <div class="banner-visual" aria-hidden="true">
-    <span class="banner-badge">Tienda BotanIA</span>
-    <img src="/products/kit-botania.jpg" alt="" />
+    <span class="banner-badge">Kit destacado</span>
+    <video src="/plants/kit-botania.mp4" autoplay loop muted playsinline></video>
   </div>
 </section>
 
@@ -30,22 +73,29 @@
 } @else {
   <section class="products-grid" aria-label="Productos en venta">
     @for (product of products(); track product.id) {
-      <article class="product-card">
-        <a class="product-image-container" [routerLink]="['/producto', product.id]">
+      <a class="product-card" [routerLink]="['/producto', product.id]">
+        <div class="product-image-container">
           <img [src]="image(product)" [alt]="product.title" />
-        </a>
+        </div>
         <div class="product-info">
           <h3>{{ product.title }}</h3>
           <p class="description">{{ product.description || 'Producto oficial para tu jardín.' }}</p>
           <div class="product-footer">
-            <div><span class="price">{{ product.price | currency:'ARS':'symbol':'1.0-0' }}</span><small>{{ product.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</small></div>
-            <button class="cart-button" type="button" [disabled]="product.stock === 0" (click)="addToCart(product)">
-              <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
-              Añadir
+            <div>
+              <span class="price">{{ product.price | currency:'ARS':'symbol':'1.0-0' }}</span>
+              <small>{{ product.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</small>
+            </div>
+            <button
+              class="cart-button"
+              type="button"
+              [disabled]="product.stock === 0"
+              (click)="$event.preventDefault(); $event.stopPropagation(); addToCart(product)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span> Añadir
             </button>
           </div>
         </div>
-      </article>
+      </a>
     }
   </section>
 }

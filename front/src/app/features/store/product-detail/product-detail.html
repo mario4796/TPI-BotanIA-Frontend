@@ -11,10 +11,14 @@
             <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
             Volver a la tienda
           </a>
-          <div class="image-wrapper"><img [src]="image(item)" [alt]="item.title" /></div>
+          <div class="image-wrapper">
+            <img [src]="image(item)" [alt]="item.title" />
+          </div>
           <div class="media-footer">
-            <div class="stock-badge"><span class="stock-dot"></span>{{ item.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</div>
-            <span class="despacho-text">Despacho en 24 / 48 h</span>
+            <div class="stock-badge">
+              <span class="stock-dot"></span>
+              {{ item.stock > 0 ? 'Stock disponible' : 'Sin stock' }}
+            </div>
           </div>
         </div>
 
@@ -23,11 +27,27 @@
           <h1>{{ item.title }}</h1>
           <p class="product-price">{{ item.price | currency:'ARS':'symbol':'1.0-0' }}</p>
           <div class="underline-accent"></div>
-          <p class="product-description">{{ item.description || 'Una solución práctica para acompañar el cuidado de tus plantas.' }}</p>
+          <p class="product-description">
+            {{ item.description || 'Una solución práctica para acompañar el cuidado de tus plantas.' }}
+          </p>
+
           <div class="specs-grid">
-            <div class="spec-item"><span class="material-symbols-outlined spec-icon" aria-hidden="true">inventory_2</span><div><small>Disponibilidad</small><strong>{{ item.stock }} unidades</strong></div></div>
-            <div class="spec-item"><span class="material-symbols-outlined spec-icon" aria-hidden="true">local_shipping</span><div><small>Envío</small><strong>A todo el país</strong></div></div>
+            <div class="spec-item">
+              <span class="material-symbols-outlined spec-icon" aria-hidden="true">inventory_2</span>
+              <div>
+                <small>Disponibilidad</small>
+                <strong>{{ item.stock }} unidades</strong>
+              </div>
+            </div>
+            <div class="spec-item">
+              <span class="material-symbols-outlined spec-icon" aria-hidden="true">local_shipping</span>
+              <div>
+                <small>Envío</small>
+                <strong>A todo el país</strong>
+              </div>
+            </div>
           </div>
+
           <div class="action-box">
             <div class="quantity-selector">
               <button type="button" class="qty-btn" (click)="changeQuantity(-1)" aria-label="Disminuir cantidad">−</button>
@@ -39,11 +59,20 @@
               Agregar al carrito
             </button>
           </div>
-          <div class="guarantee-footer"><span>• Compra segura</span><span>• Envío a todo el país</span></div>
+
+          <div class="guarantee-footer">
+            <span>
+              <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+              Despacho en 24 / 48 h
+            </span>
+            <span>
+              <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+              Compra segura
+            </span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 }
-
 <app-cart-widget />
