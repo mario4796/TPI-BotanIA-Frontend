@@ -1,0 +1,307 @@
+<div class="step-content">
+  <div class="step-heading">
+    <span>02</span>
+    <div>
+      <h2>
+        {{ store.registerType() === 'seed' ? '¿Qué sembraste?' : '¿Cómo querés identificarla?' }}
+      </h2>
+      <p>
+        {{
+          store.registerType() === 'seed'
+            ? 'No te pediría una foto de un brote invisible. Completá los datos para iniciar la ficha.'
+            : 'Podés usar una foto o completar los datos por tu cuenta.'
+        }}
+      </p>
+    </div>
+  </div>
+  <div class="methods-grid" [class.single-card]="store.registerType() === 'seed'">
+    @if (store.registerType() === 'plant') {
+      <!-- TARJETA 1: IDENTIFICACIÓN CON IA -->
+      <article class="method-card ai-method-card">
+        <div class="card-badge-wrap">
+          <span class="method-badge recommended-badge">
+            <span class="badge-dot">●</span> <span>MÉTODO RECOMENDADO</span>
+          </span>
+        </div>
+        <h2 class="method-title">Identificar con foto mediante la IA de BotanIA</h2>
+        <input
+          #aiFileInput
+          type="file"
+          accept="image/png, image/jpeg, image/webp"
+          class="hidden-file-input"
+          (change)="store.onAiFileSelected($event)"
+        />
+        <div
+          class="dropzone-area"
+          [class.dragging]="store.isDragging()"
+          [class.has-preview]="store.aiPreviewUrl()"
+          (dragover)="store.onDragOver($event)"
+          (dragleave)="store.onDragLeave($event)"
+          (drop)="store.onDrop($event)"
+        >
+          @if (store.aiPreviewUrl()) {
+            <div class="ai-preview-card">
+              <div
+                class="ai-preview-stage"
+                role="button"
+                tabindex="0"
+                (click)="$event.stopPropagation(); aiFileInput.click()"
+              >
+                <img
+                  [src]="store.aiPreviewUrl()"
+                  alt="Vista previa de la planta"
+                  class="ai-preview-image"
+                />
+                <div class="ai-preview-overlay">
+                  <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+                  <span>Hacé clic para cambiar la foto</span>
+                </div>
+                <span class="ai-preview-tag">
+                  <span class="material-symbols-outlined" aria-hidden="true">touch_app</span>Cambiar
+                </span>
+              </div>
+              <div class="ai-preview-details">
+                <div class="file-info-badge">
+                  <span class="material-symbols-outlined file-icon" aria-hidden="true">image</span>
+                  <div class="file-text">
+                    <strong>{{ store.aiSelectedFile()?.name }}</strong>
+                    <small
+                      >{{ ((store.aiSelectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB</small
+                    >
+                  </div>
+                </div>
+                <div class="ai-preview-actions">
+                  <button
+                    type="button"
+                    class="action-btn change-btn"
+                    (click)="$event.stopPropagation(); aiFileInput.click()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">sync</span
+                    ><span>Cambiar</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="action-btn delete-btn"
+                    (click)="store.clearAiFile($event)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span
+                    ><span>Borrar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div
+              style="width: 100%; display: flex; flex-direction: column; align-items: center;"
+              (click)="aiFileInput.click()"
+            >
+              <div class="camera-icon-box">
+                <img
+                  src="/illustrations/landing/photo-or-name.svg"
+                  alt=""
+                  width="104"
+                  height="104"
+                  aria-hidden="true"
+                  style="object-fit: contain"
+                />
+              </div>
+              <p class="dropzone-title">Arrastrá una foto acá</p>
+              <p class="dropzone-subtitle">o hacé clic para elegirla desde tu dispositivo</p>
+              <p class="dropzone-formats">JPG, PNG o WEBP (máx. 12 MB)</p>
+              <div class="dropzone-tip">
+                <span class="material-symbols-outlined tip-icon" aria-hidden="true">light_mode</span>
+                <span>Procurá fotografiar hojas y ápice con buena iluminación</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="ai-card-footer">
+          <label class="ai-input-label">
+            <span class="field-label">¿CÓMO LA CONOCÉS VOS? <em>Opcional</em></span>
+            <p-inputgroup styleClass="ai-input-group">
+              <p-inputgroup-addon>
+                <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+              </p-inputgroup-addon>
+              <input
+                pInputText
+                [(ngModel)]="store.aiPhotoName"
+                placeholder="Ej. Ficus benjamina, Gomero..."
+                class="custom-input"
+              />
+            </p-inputgroup>
+          </label>
+          <button
+            type="button"
+            class="primary-action-btn ai-submit-btn"
+            [disabled]="!store.aiSelectedFile()"
+            (click)="store.onAnalyzeWithAi(store.aiPhotoName)"
+          >
+            <span class="material-symbols-outlined sparkle-icon" aria-hidden="true">magic_button</span>
+            <span>Identificar con IA</span>
+            <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </article>
+    }
+
+    <!-- TARJETA 2: CARGA MANUAL -->
+    <article
+      class="method-card manual-method-card"
+      [class.seed-method-card]="store.registerType() === 'seed'"
+    >
+      <div class="card-badge-wrap">
+        <span class="method-badge manual-badge">
+          <span class="badge-dot">●</span>
+          <span>{{
+            store.registerType() === 'seed' ? 'INFORMACIÓN BÁSICA' : 'MÉTODO MANUAL'
+          }}</span>
+        </span>
+      </div>
+      <h2 class="method-title">
+        {{
+          store.registerType() === 'seed'
+            ? 'Ingresá el nombre de la especie'
+            : 'Si ya conocés la especie, cargala vos'
+        }}
+      </h2>
+      <form class="manual-form" (ngSubmit)="store.onCompleteManual()">
+        <label class="manual-field">
+          <span class="field-label">NOMBRE DE LA PLANTA</span>
+          <p-inputgroup styleClass="manual-input-group">
+            <p-inputgroup-addon>
+              <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
+            </p-inputgroup-addon>
+            <input
+              pInputText
+              [(ngModel)]="store.commonName"
+              name="commonName"
+              required
+              class="custom-input"
+              [placeholder]="
+                store.registerType() === 'seed' ? 'Ej. Albahaca' : 'Ej. Monstera deliciosa'
+              "
+              (input)="store.speciesConfirmed.set(false)"
+              (blur)="store.searchManualSpecies()"
+            />
+          </p-inputgroup>
+        </label>
+
+        @if (store.speciesConfirmed() && store.scientificName) {
+          <div class="species-resolved-pill">
+            <span class="material-symbols-outlined resolved-icon" aria-hidden="true"
+              >check_circle</span
+            >
+            <div>
+              <span class="resolved-label">Especie identificada en catálogo</span>
+              <strong class="resolved-name">{{ store.scientificName }}</strong>
+            </div>
+          </div>
+        } @else if (store.speciesSearchLoading()) {
+          <div class="species-feedback-inline">
+            <span class="material-symbols-outlined spin-icon" aria-hidden="true"
+              >progress_activity</span
+            >
+            <span>Buscando especie en el catálogo...</span>
+          </div>
+        } @else if (store.speciesSearchError()) {
+          <div class="species-feedback-inline feedback-warning">
+            <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+            <span>No pudimos verificar la especie ahora. Podés continuar igual.</span>
+          </div>
+        } @else if (store.speciesSearchAttempted() && !store.speciesConfirmed() && store.commonName.trim().length >= 2) {
+          <div class="species-feedback-inline feedback-neutral">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <span>No encontrada en catálogo. La guardaremos con este nombre.</span>
+          </div>
+        }
+
+        @if (store.registerType() === 'plant') {
+          <div class="manual-photo-section">
+            <span class="field-label">FOTO DE TU PLANTA <em>Opcional</em></span>
+            <input
+              #manualPhotoInput
+              type="file"
+              accept="image/png, image/jpeg, image/webp"
+              class="hidden-file-input"
+              (change)="store.onManualFileSelected($event)"
+            />
+            @if (store.manualPreviewUrl()) {
+              <div class="manual-preview-card">
+                <img
+                  [src]="store.manualPreviewUrl()"
+                  alt="Vista previa manual"
+                  class="manual-preview-thumb"
+                />
+                <div class="manual-preview-info">
+                  <strong>{{ store.manualSelectedFile()?.name }}</strong>
+                  <small
+                    >{{ ((store.manualSelectedFile()?.size ?? 0) / 1024 / 1024).toFixed(2) }} MB</small
+                  >
+                  <div class="manual-preview-actions">
+                    <button
+                      type="button"
+                      class="manual-mini-btn"
+                      (click)="manualPhotoInput.click()"
+                    >
+                      Cambiar
+                    </button>
+                    <button
+                      type="button"
+                      class="manual-mini-btn delete"
+                      (click)="store.clearManualFile($event)"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="manual-photo-picker"
+                (click)="manualPhotoInput.click()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+                <span><strong>Agregar una foto</strong><small>JPG, PNG o WEBP · máximo 12 MB</small></span>
+              </button>
+            }
+          </div>
+        }
+        <div class="manual-info-box">
+          <span class="material-symbols-outlined info-icon" aria-hidden="true">psychiatry</span>
+          <div>
+            <strong>{{
+              store.registerType() === 'seed'
+                ? 'Recomendación de germinación'
+                : 'Siguiente paso: Ficha provisoria'
+            }}</strong>
+            <p>
+              {{
+                store.registerType() === 'seed'
+                  ? 'Mantené el almácigo en interior con luz indirecta y evitá el sol directo para que el sustrato no se seque.'
+                  : 'Vamos a generar una propuesta inicial con los cuidados orientativos para revisarla.'
+              }}
+            </p>
+          </div>
+        </div>
+        <div class="manual-card-footer">
+          <button
+            type="submit"
+            class="primary-action-btn manual-submit-btn"
+            [disabled]="!store.commonName"
+          >
+            <span class="material-symbols-outlined sparkle-icon" aria-hidden="true">edit_note</span>
+            <span>{{ store.registerType() === 'seed' ? 'Continuar' : 'Completar ficha' }}</span>
+            <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </form>
+    </article>
+  </div>
+  <div class="step-actions">
+    <button class="text-button" type="button" (click)="store.goTo(store.stepConfig().values.type)">
+      Atrás
+    </button>
+  </div>
+</div>

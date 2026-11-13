@@ -1,0 +1,28 @@
+<div class="step-content">
+  <app-provisional-sheet
+    [analysisResult]="store.analysisResult()"
+    [photoPreview]="store.previewUrl"
+    [analysisDurationSeconds]="store.analysisDurationSeconds()"
+    [plantName]="store.commonName || store.identificationHint()"
+    [scientificName]="store.scientificName"
+    [isAnalyzing]="store.isAnalyzing()"
+    [wasRegenerated]="store.analysisIsRegenerating()"
+    [analysisError]="store.analysisError()"
+    [stepNumber]="3"
+    [requiresSpeciesConfirmation]="
+      store.analysisResult() !== null && store.analysisResult()?.confianza !== 'alta'
+    "
+    [speciesConfirmed]="store.speciesConfirmed()"
+    (continuar)="store.goTo(store.stepConfig().values.env)"
+    (nameChanged)="store.identificationHint.set($event)"
+    (resultChanged)="store.onIdentificationResultChange($event)"
+    (speciesConfirmedChange)="store.speciesConfirmed.set($event)"
+    (requestBetterPhoto)="store.goTo(store.stepConfig().values.ident)"
+    (regenerate)="store.onRegenerateWithAi($event)"
+  />
+</div>
+<div class="step-actions">
+  <button class="text-button" type="button" (click)="store.goTo(store.stepConfig().values.ident)">
+    Atrás
+  </button>
+</div>

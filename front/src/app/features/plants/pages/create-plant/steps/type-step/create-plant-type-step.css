@@ -1,0 +1,134 @@
+:host {
+  display: block;
+}
+
+.step-content {
+  padding-top: 27px;
+}
+
+.step-heading {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.step-heading > span {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex: none;
+  border-radius: 12px;
+  background: #29483a;
+  color: var(--lime);
+  font-size: 12px;
+}
+
+.step-heading h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.step-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.plant-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.plant-option {
+  position: relative;
+  min-width: 0;
+  min-height: 440px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #101a13;
+  color: #edf2e9;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plant-option img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.plant-option::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(
+    180deg,
+    rgba(7, 15, 10, 0.03) 0%,
+    rgba(7, 15, 10, 0.08) 42%,
+    rgba(7, 15, 10, 0.68) 74%,
+    rgba(7, 15, 10, 0.96) 100%
+  );
+}
+
+.plant-option:hover img {
+  transform: scale(1.035);
+}
+
+.plant-option-copy {
+  position: absolute;
+  z-index: 1;
+  right: 30px;
+  bottom: 30px;
+  left: 30px;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.plant-option-copy > strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.plant-option-copy > span:nth-child(2) {
+  max-width: 390px;
+  color: #d0dbcc;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.plant-option-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 9px;
+  padding: 11px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--lime);
+  color: var(--accent-contrast);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.plant-option-action .material-symbols-outlined {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  .plant-options {
+    grid-template-columns: 1fr;
+  }
+
+  .plant-option {
+    min-height: 280px;
+  }
+}

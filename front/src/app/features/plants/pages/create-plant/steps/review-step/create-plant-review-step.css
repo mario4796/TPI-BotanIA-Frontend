@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.step-content {
+  padding-top: 27px;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 24px;
+}
+
+.text-button {
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: #edf2e9;
+  font-size: 12px;
+  cursor: pointer;
+}

@@ -1,0 +1,10 @@
+<app-plant-compatibility
+  [scientificName]="store.scientificName"
+  [commonName]="store.commonName || store.customName"
+  [selectedRoom]="store.room"
+  [locationId]="store.activeLocationId() ?? ''"
+  [stepNumber]="store.registerType() === 'seed' ? 4 : 5"
+  (roomSelected)="store.onCompatibilityRoomSelected($event)"
+  (continuar)="store.onCompatibilityConfirm($event)"
+  (atras)="store.goTo(store.stepConfig().values.env)"
+/>

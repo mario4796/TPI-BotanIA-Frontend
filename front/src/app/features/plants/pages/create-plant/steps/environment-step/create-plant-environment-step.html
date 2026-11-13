@@ -1,0 +1,371 @@
+<div class="step-content">
+  <div class="step-heading">
+    <span>{{ store.registerType() === 'seed' ? '03' : '04' }}</span>
+    <div>
+      <h2>
+        {{
+          store.registerType() === 'seed'
+            ? '¿Dónde va a vivir esta planta una vez que germine?'
+            : '¿Dónde va a crecer?'
+        }}
+      </h2>
+      <p>
+        {{
+          store.registerType() === 'seed'
+            ? 'Completá la ubicación pensando en la planta ya adulta.'
+            : 'El entorno modifica el riego, la luz y las recomendaciones del sistema.'
+        }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Tarjetas Visuales de Entorno -->
+  <div class="env-visual-grid">
+    <button
+      type="button"
+      class="env-card"
+      [class.selected]="store.environment() === 'indoor'"
+      (click)="store.environment.set('indoor')"
+    >
+      <img src="/plants/planta-interior.jpeg" alt="Planta interior" class="env-bg" />
+      <div class="env-overlay"></div>
+      <div class="env-content">
+        <span class="material-symbols-outlined" aria-hidden="true">chair</span>
+        <strong>Interior</strong>
+        <small>Dentro de tu casa</small>
+      </div>
+    </button>
+    <button
+      type="button"
+      class="env-card"
+      [class.selected]="store.environment() === 'covered'"
+      (click)="store.environment.set('covered')"
+    >
+      <img src="/plants/planta-semicubierto.jpeg" alt="Balcón semicubierto" class="env-bg" />
+      <div class="env-overlay"></div>
+      <div class="env-content">
+        <span class="material-symbols-outlined" aria-hidden="true">deck</span>
+        <strong>Semicubierto</strong>
+        <small>Balcón o galería</small>
+      </div>
+    </button>
+    <button
+      type="button"
+      class="env-card"
+      [class.selected]="store.environment() === 'outdoor'"
+      (click)="store.environment.set('outdoor')"
+    >
+      <img src="/plants/planta-exterior.jpeg" alt="Jardín exterior" class="env-bg" />
+      <div class="env-overlay"></div>
+      <div class="env-content">
+        <span class="material-symbols-outlined" aria-hidden="true">yard</span>
+        <strong>Exterior</strong>
+        <small>Patio, jardín o huerta</small>
+      </div>
+    </button>
+  </div>
+
+  <!-- Selectores rápidos -->
+  <div class="pills-container-grid">
+    <div class="pills-section">
+      <div class="pill-group-wrapper">
+        <label class="field-label">EXPOSICIÓN SOLAR</label>
+        <div class="pill-group">
+          @if (store.showShadowOption()) {
+            <button
+              type="button"
+              [class.active]="store.light() === 'Sombra'"
+              (click)="store.light.set('Sombra')"
+            >
+              Sombra
+            </button>
+          }
+          @if (store.showIndirectOption()) {
+            <button
+              type="button"
+              [class.active]="store.light() === 'Luz indirecta'"
+              (click)="store.light.set('Luz indirecta')"
+            >
+              Luz indirecta
+            </button>
+          }
+          <button
+            type="button"
+            [class.active]="store.light() === 'Sol parcial'"
+            (click)="store.light.set('Sol parcial')"
+          >
+            Sol parcial
+          </button>
+          <button
+            type="button"
+            [class.active]="store.light() === 'Sol directo'"
+            (click)="store.light.set('Sol directo')"
+          >
+            Sol directo
+          </button>
+        </div>
+      </div>
+      <div class="pill-group-wrapper">
+        <label class="field-label">TIPO DE CULTIVO</label>
+        <div class="pill-group">
+          <button
+            type="button"
+            [class.active]="store.cultivation() === 'Maceta'"
+            (click)="store.selectCultivation('Maceta')"
+          >
+            Maceta
+          </button>
+          <button
+            type="button"
+            [class.active]="store.cultivation() === 'Tierra directa'"
+            (click)="store.selectCultivation('Tierra directa')"
+          >
+            Tierra directa
+          </button>
+          <button
+            type="button"
+            [class.active]="store.cultivation() === 'Jardinera'"
+            (click)="store.selectCultivation('Jardinera')"
+          >
+            Jardinera
+          </button>
+          @if (store.registerType() === 'seed') {
+            <button
+              type="button"
+              [class.active]="store.cultivation() === 'Almácigo'"
+              (click)="store.selectCultivation('Almácigo')"
+            >
+              Almácigo
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta Visual Dinámica -->
+    <div class="env-preview-card">
+      <img
+        [src]="store.environmentIllustration().img"
+        [alt]="store.environmentIllustration().title"
+        class="env-preview-bg"
+      />
+      <div class="env-preview-overlay"></div>
+      <div class="env-preview-content">
+        <span class="env-preview-tag">VISTA PREVIA</span>
+        <strong>{{ store.environmentIllustration().title }}</strong>
+        <p>{{ store.environmentIllustration().desc }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario de texto -->
+  <div class="form-grid modern-form-grid" [class.seed-form-grid]="store.registerType() === 'seed'">
+    <label class="env-form-field">
+      <span class="field-label">NOMBRE PARA TU {{ store.typeLabel().toUpperCase() }}</span>
+      <p-inputgroup styleClass="env-input-group">
+        <p-inputgroup-addon>
+          <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+        </p-inputgroup-addon>
+        <input
+          pInputText
+          [(ngModel)]="store.customName"
+          class="custom-input"
+          [placeholder]="
+            store.registerType() === 'seed'
+              ? 'Ej. Albahaca de primavera'
+              : 'Ej. Monstera del living'
+          "
+        />
+      </p-inputgroup>
+    </label>
+
+    <label class="env-form-field">
+      <span class="field-label">AMBIENTE O UBICACIÓN EXACTA</span>
+      <p-inputgroup styleClass="env-input-group">
+        <p-inputgroup-addon>
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        </p-inputgroup-addon>
+        <p-select
+          appendTo="body"
+          [options]="store.areaOptions()"
+          [(ngModel)]="store.room"
+          optionLabel="name"
+          optionValue="value"
+          placeholder="Elegí un ambiente"
+          styleClass="custom-optimus-select"
+          panelStyleClass="area-select-panel"
+          (onChange)="store.onAreaSelectionChange($event.value)"
+          [disabled]="store.locationAreasLoading() || store.savingArea() || !store.activeLocationId()"
+        >
+          <ng-template #selectedItem let-area>
+            <span>{{ area ? store.areaDisplayName(area.name) : 'Elegí un ambiente' }}</span>
+          </ng-template>
+          <ng-template #item let-area>
+            <span>{{ store.areaDisplayName(area.name) }}</span>
+          </ng-template>
+        </p-select>
+      </p-inputgroup>
+
+      @if (store.savingArea()) {
+        <small class="field-hint" role="status">Guardando ambiente...</small>
+      } @else if (store.newAreaError() && !store.showNewAreaModal()) {
+        <small class="field-error" role="alert">{{ store.newAreaError() }}</small>
+      } @else if (store.locationAreasError()) {
+        <small class="field-error">No se pudieron cargar los ambientes de este domicilio.</small>
+      } @else if (!store.activeLocationId()) {
+        <small class="field-hint">Seleccioná un domicilio desde el menú superior.</small>
+      }
+    </label>
+
+    <!-- MODAL DE NUEVO AMBIENTE -->
+    <p-dialog
+      appendTo="body"
+      position="center"
+      [blockScroll]="true"
+      header="¿Dónde va a vivir?"
+      [modal]="true"
+      [draggable]="false"
+      [resizable]="false"
+      [visible]="store.showNewAreaModal()"
+      (visibleChange)="store.closeNewAreaModal()"
+      [closable]="!store.savingArea()"
+      [closeOnEscape]="!store.savingArea()"
+      [style]="{ width: 'min(520px, calc(100vw - 32px))' }"
+      styleClass="new-area-dialog"
+    >
+      <p class="area-modal-description">
+        Guardalo en este domicilio para volver a usarlo con futuras plantas.
+      </p>
+      <div class="area-modal-body">
+        <div class="area-suggestion-list">
+          @for (suggestion of store.suggestedAreas; track suggestion) {
+            <button
+              type="button"
+              [disabled]="store.savingArea()"
+              [class.active]="store.newAreaName() === suggestion"
+              (click)="store.newAreaName.set(suggestion)"
+            >
+              {{ suggestion }}
+            </button>
+          }
+        </div>
+
+        <label class="env-form-field">
+          <span class="field-label">NOMBRE DEL AMBIENTE</span>
+          <input
+            pInputText
+            class="custom-input"
+            [disabled]="store.savingArea()"
+            [value]="store.newAreaName()"
+            (input)="store.newAreaName.set($any($event.target).value)"
+            placeholder="Ej. Huerta del patio"
+            maxlength="80"
+          />
+        </label>
+
+        @if (store.newAreaError()) {
+          <p class="field-error" role="alert">{{ store.newAreaError() }}</p>
+        }
+      </div>
+
+      <ng-template #footer>
+        <div class="area-modal-actions">
+          <button
+            type="button"
+            class="text-button"
+            [disabled]="store.savingArea()"
+            (click)="store.closeNewAreaModal()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="primary-action-btn"
+            [disabled]="!store.newAreaName().trim() || store.savingArea()"
+            (click)="store.createLocationArea()"
+          >
+            <span class="material-symbols-outlined">{{
+              store.savingArea() ? 'progress_activity' : 'add'
+            }}</span>
+            {{ store.savingArea() ? 'Guardando...' : 'Guardar ambiente' }}
+          </button>
+        </div>
+      </ng-template>
+    </p-dialog>
+
+    <!-- CAMPO DE FECHA CON OPTIMUS DATEPICKER -->
+    <label class="env-form-field">
+      <span class="field-label">{{
+        store.registerType() === 'seed' ? 'FECHA DE SIEMBRA' : 'FECHA DE INCORPORACIÓN'
+      }}</span>
+      <p-inputgroup styleClass="env-input-group">
+        <p-inputgroup-addon>
+          <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        </p-inputgroup-addon>
+        <p-datepicker
+          appendTo="body"
+          [(ngModel)]="store.date"
+          dateFormat="dd/mm/yy"
+          [showIcon]="false"
+          placeholder="dd/mm/aaaa"
+          styleClass="optimus-datepicker-wrapper"
+          inputStyleClass="custom-input"
+        />
+      </p-inputgroup>
+    </label>
+
+    @if (store.registerType() === 'seed') {
+      <label class="env-form-field">
+        <span class="field-label">CANTIDAD DE SEMILLAS</span>
+        <p-inputgroup styleClass="env-input-group">
+          <p-inputgroup-addon>
+            <span class="material-symbols-outlined" aria-hidden="true">numbers</span>
+          </p-inputgroup-addon>
+          <input
+            pInputText
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="store.quantity"
+            class="custom-input"
+          />
+        </p-inputgroup>
+      </label>
+    }
+
+    <label class="env-form-field full">
+      <span class="field-label">NOTAS <em>Opcional</em></span>
+      <textarea
+        rows="2"
+        [(ngModel)]="store.notes"
+        class="custom-input"
+        placeholder="Algo que quieras recordar (sustrato usado, procedencia...)"
+      ></textarea>
+    </label>
+  </div>
+</div>
+
+<div class="step-actions">
+  <button
+    class="text-button"
+    type="button"
+    (click)="
+      store.goTo(
+        store.registerType() === 'seed'
+          ? store.stepConfig().values.ident
+          : store.stepConfig().values.review
+      )
+    "
+  >
+    Atrás
+  </button>
+  <button
+    class="primary-action-btn"
+    type="button"
+    [disabled]="!store.environment() || !store.customName || !store.room || store.room === '__new__'"
+    (click)="store.goTo(store.stepConfig().values.compat)"
+  >
+    <span>Evaluar compatibilidad</span>
+    <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
+  </button>
+</div>

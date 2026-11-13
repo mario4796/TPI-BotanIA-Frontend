@@ -1,0 +1,76 @@
+<section class="success-card">
+  <span class="success-decoration success-decoration-one" aria-hidden="true"></span>
+  <span class="success-decoration success-decoration-two" aria-hidden="true"></span>
+  <div class="success-preview">
+    <img
+      [src]="
+        store.registerType() === 'seed'
+          ? '/plants/seedling.png'
+          : store.previewUrl || '/plants/jazmin.png'
+      "
+      alt=""
+    />
+    <div class="success-preview-overlay"></div>
+    <span class="success-preview-badge">
+      <span class="material-symbols-outlined" aria-hidden="true">eco</span>{{ store.typeLabel() }}
+    </span>
+    <div class="success-preview-copy">
+      <span>{{ store.environmentLabel() }}</span>
+      <strong>{{ store.customName || store.commonName || store.typeLabel() }}</strong>
+    </div>
+  </div>
+  <div class="success-main">
+    <div class="success-icon-wrapper">
+      <span class="success-icon material-symbols-outlined" aria-hidden="true">check</span>
+    </div>
+    <div class="success-content">
+      <p class="eyebrow">FICHA CREADA</p>
+      <h2>{{ store.customName || store.commonName || store.typeLabel() }} ya forma parte de tu jardín</h2>
+      <p class="success-desc">
+        {{
+          store.registerType() === 'seed'
+            ? 'El registro de semilla es demostrativo por ahora.'
+            : 'La ficha se guardó en tu jardín y ya está disponible en Mis plantas.'
+        }}
+      </p>
+    </div>
+    <div class="success-summary" aria-label="Resumen de la ficha creada">
+      <span>
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        <small>Ubicación</small>
+        <strong>{{ store.room }}</strong>
+      </span>
+      <span>
+        <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+        <small>Luz</small>
+        <strong>{{ store.light() }}</strong>
+      </span>
+    </div>
+    @if (store.registerType() === 'seed') {
+      <div class="seed-info-box">
+        <span class="material-symbols-outlined seed-info-icon" aria-hidden="true">lightbulb</span>
+        <div class="seed-info-content">
+          <strong>Recomendación para tu almácigo</strong>
+          <p>
+            Durante la germinación, mantené el almácigo en <strong>interior</strong> con
+            <strong>luz indirecta</strong>. Evitá el calor extremo y el sol directo para que el
+            sustrato no se seque.
+          </p>
+        </div>
+      </div>
+    }
+    <div class="success-actions">
+      @if (store.createdId()) {
+        <a class="primary-button" [routerLink]="['/ficha', store.createdId()]">
+          Ver ficha<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </a>
+      }
+      <a class="secondary-button" routerLink="/plantas">
+        <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>Mis plantas
+      </a>
+      <button class="text-button" type="button" (click)="store.reset()">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>Crear otra ficha
+      </button>
+    </div>
+  </div>
+</section>

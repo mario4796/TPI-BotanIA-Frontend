@@ -1,0 +1,100 @@
+<div class="step-content">
+  <div class="step-heading">
+    <span>{{ store.registerType() === 'seed' ? '05' : '06' }}</span>
+    <div>
+      <h2>Todo listo para empezar</h2>
+      <p>Revisá la información final antes de dar de alta la ficha en BotanIA.</p>
+    </div>
+  </div>
+  <div class="review-layout">
+    <article class="review-hero">
+      <img
+        class="imgjazmin"
+        [src]="
+          store.registerType() === 'seed'
+            ? '/plants/seedling.png'
+            : store.previewUrl || '/plants/jazmin.png'
+        "
+        alt="Previsualización de la ficha"
+      />
+      <div class="review-hero-overlay"></div>
+      <span class="review-badge">
+        <span class="material-symbols-outlined" aria-hidden="true">eco</span>
+        {{ store.typeLabel() }} · {{ store.environmentLabel() }}
+      </span>
+      <div class="review-hero-content">
+        <h3>{{ store.customName }}</h3>
+        <p class="review-botanical">
+          {{ store.commonName }} <i>{{ store.scientificName }}</i>
+        </p>
+      </div>
+    </article>
+    <dl class="review-list">
+      <div class="review-list-item">
+        <span class="review-dt-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+          <dt>Identificación</dt>
+        </span>
+        <dd>{{ store.methodLabel() }}</dd>
+      </div>
+      <div class="review-list-item">
+        <span class="review-dt-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+          <dt>Ubicación</dt>
+        </span>
+        <dd>{{ store.room }}</dd>
+      </div>
+      <div class="review-list-item">
+        <span class="review-dt-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">spa</span>
+          <dt>Cultivo</dt>
+        </span>
+        <dd>{{ store.cultivation() }}</dd>
+      </div>
+      <div class="review-list-item">
+        <span class="review-dt-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+          <dt>Luz</dt>
+        </span>
+        <dd>{{ store.light() }}</dd>
+      </div>
+      <div class="review-list-item">
+        <span class="review-dt-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+          <dt>{{ store.registerType() === 'seed' ? 'Siembra' : 'Incorporación' }}</dt>
+        </span>
+        <dd>{{ store.formatDateForDisplay(store.date) }}</dd>
+      </div>
+      @if (store.registerType() === 'seed') {
+        <div class="review-list-item">
+          <span class="review-dt-wrap">
+            <span class="material-symbols-outlined" aria-hidden="true">grain</span>
+            <dt>Cantidad</dt>
+          </span>
+          <dd>{{ store.quantity }} semillas</dd>
+        </div>
+      }
+    </dl>
+  </div>
+  <div class="step-actions">
+    <button
+      class="text-button"
+      type="button"
+      (click)="store.goTo(store.stepConfig().values.compat)"
+    >
+      Volver a compatibilidad
+    </button>
+    @if (store.saveError()) {
+      <p role="alert" class="save-error-text">{{ store.saveErrorMessage() }}</p>
+    }
+    <button
+      class="primary-button"
+      type="button"
+      [disabled]="store.saving()"
+      (click)="store.savePlant()"
+    >
+      {{ store.saving() ? 'Guardando...' : 'Guardar en mi jardín' }}
+      <span class="material-symbols-outlined" aria-hidden="true">check</span>
+    </button>
+  </div>
+</div>

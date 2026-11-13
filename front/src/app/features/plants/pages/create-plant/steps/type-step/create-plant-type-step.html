@@ -1,0 +1,39 @@
+<div class="step-content">
+  <div class="step-heading">
+    <span>01</span>
+    <div>
+      <h2>¿Qué vas a registrar?</h2>
+      <p>Elegí el punto de partida. Podrás actualizar su etapa más adelante.</p>
+    </div>
+  </div>
+  <section class="plant-options" aria-label="Elegí qué querés sumar a tu colección">
+    <button
+      class="plant-option seed-option"
+      type="button"
+      (click)="store.startRegistration('seed')"
+    >
+      <img src="/plants/seedling.png" alt="Pequeño brote creciendo en la tierra" />
+      <span class="plant-option-copy">
+        <strong>Semilla</strong>
+        <span>Seguimiento desde la siembra, control de humedad inicial y recordatorios de trasplante.</span>
+        <span class="plant-option-action">
+          Cargar semilla<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </span>
+      </span>
+    </button>
+    <button
+      class="plant-option pot-option"
+      type="button"
+      (click)="store.startRegistration('plant')"
+    >
+      <img src="/plants/potted-plant.png" alt="Planta tropical en maceta" />
+      <span class="plant-option-copy">
+        <strong>Planta en maceta</strong>
+        <span>Diagnóstico instantáneo, recordatorio de riego y enlace a sensores.</span>
+        <span class="plant-option-action">
+          Cargar planta<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </span>
+      </span>
+    </button>
+  </section>
+</div>
