@@ -6,6 +6,14 @@ import { LocationContextStore } from '../locations/services/location-context.sto
 import { fixtureDevice } from './models/device.fixture';
 
 describe('DevicePanel location selection', () => {
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
   it('scopes counters and filters without removing devices from the shared store', () => {
     const activeLocationId = signal<string | null>('home');
     const views = signal([

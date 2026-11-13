@@ -21,75 +21,79 @@ import {
   SeedlingMilestone,
   SeedlingSheetData,
 } from '../models/plant.model';
-import { PlantApiService } from './plant-api.service';
+import { PlantCatalogApiService } from './plant-catalog-api.service';
+import { SeedlingApiService } from './seedling-api.service';
+import { PlantCareApiService } from './plant-care-api.service';
 import { PlantDemoService } from './plant-demo.service';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
-  private readonly api = inject(PlantApiService);
+  private readonly catalogApi = inject(PlantCatalogApiService);
+  private readonly seedlingApi = inject(SeedlingApiService);
+  private readonly careApi = inject(PlantCareApiService);
   private readonly demo = inject(PlantDemoService);
 
   getPlants(locationId?: string): Observable<PlantCatalogItem[]> {
-    return this.api.getPlants(locationId);
+    return this.catalogApi.getPlants(locationId);
   }
 
   getPlantSummaries(): Observable<PlantSummaryDto[]> {
-    return this.api.getPlantSummaries();
+    return this.catalogApi.getPlantSummaries();
   }
 
   deletePlant(id: string): Observable<void> {
-    return this.api.deletePlant(id);
+    return this.catalogApi.deletePlant(id);
   }
 
   archivePlant(id: string): Observable<void> {
-    return this.api.archivePlant(id);
+    return this.catalogApi.archivePlant(id);
   }
 
   getSheetById(id: string): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
-    return this.api.getSheetById(id);
+    return this.catalogApi.getSheetById(id);
   }
 
   getSeedSheetById(id: string): Observable<SeedSheetData> {
-    return this.api.getSeedSheetById(id);
+    return this.seedlingApi.getSeedSheetById(id);
   }
 
   getPlantRegistration(id: string): Observable<PlantRegistrationView | undefined> {
-    return this.api.getPlantRegistration(id);
+    return this.catalogApi.getPlantRegistration(id);
   }
 
   createPlant(request: CreatePlantRequest): Observable<Plant> {
-    return this.api.createPlant(request);
+    return this.catalogApi.createPlant(request);
   }
 
   createSeed(request: CreateSeedRequest): Observable<SeedSheetData> {
-    return this.api.createSeed(request);
+    return this.seedlingApi.createSeed(request);
   }
 
   convertSeedToPlant(id: string): Observable<PlantCatalogItem> {
-    return this.api.convertSeedToPlant(id).pipe(tap(() => this.demo.markSeedConverted(id)));
+    return this.seedlingApi.convertSeedToPlant(id).pipe(tap(() => this.demo.markSeedConverted(id)));
   }
 
   uploadSeedlingPhoto(id: string, photo: File): Observable<SeedlingSheetData> {
-    return this.api.uploadSeedlingPhoto(id, photo);
+    return this.seedlingApi.uploadSeedlingPhoto(id, photo);
   }
 
   updateSeedlingProgress(
     id: string,
     completedMilestones: SeedlingMilestone[],
   ): Observable<SeedlingSheetData> {
-    return this.api.updateSeedlingProgress(id, completedMilestones);
+    return this.seedlingApi.updateSeedlingProgress(id, completedMilestones);
   }
 
   transplantSeedling(id: string): Observable<void> {
-    return this.api.transplantSeedling(id);
+    return this.seedlingApi.transplantSeedling(id);
   }
 
   completeDiagnosisTask(plantId: string, taskId: string): Observable<PlantTaskDto> {
-    return this.api.completeDiagnosisTask(plantId, taskId);
+    return this.careApi.completeDiagnosisTask(plantId, taskId);
   }
 
   recordWatering(id: string, request: RecordWateringRequest): Observable<WateringResultDto> {
-    return this.api.recordWatering(id, request);
+    return this.careApi.recordWatering(id, request);
   }
 
   getProvisionalPlant(query: string): Observable<ProvisionalPlantData | undefined> {
@@ -113,6 +117,6 @@ export class PlantService {
   }
 
   confirmSeedWatering(id: string): Observable<boolean> {
-    return this.api.confirmSeedWatering(id);
+    return this.seedlingApi.confirmSeedWatering(id);
   }
 }
