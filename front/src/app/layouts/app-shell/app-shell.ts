@@ -50,6 +50,7 @@ export class AppShell implements OnInit {
   private readonly locationService = inject(LocationService);
   private readonly geography = inject(GeographyService);
   private readonly authStore = inject(AuthStore);
+  readonly isAdmin = this.authStore.isAdmin;
   private readonly profileService = inject(ProfileService);
   readonly locationFormOpen = signal(false);
   readonly provinces = signal<Province[]>([]);
@@ -72,7 +73,9 @@ export class AppShell implements OnInit {
       clearTimeout(this.holdTimer);
       this.surpriseTimers.forEach((timer) => clearTimeout(timer));
     });
-    this.locationContext.load();
+    if (!this.isAdmin()) {
+      this.locationContext.load();
+    }
     this.profileService.getMe().subscribe({ error: () => undefined });
   }
 
@@ -217,7 +220,11 @@ export class AppShell implements OnInit {
     { initialValue: this.router.url },
   );
 
-  readonly breadcrumbHome: MenuItem = { label: 'Mi jardín', routerLink: '/inicio' };
+  readonly breadcrumbHome = computed<MenuItem>(() =>
+    this.isAdmin()
+      ? { label: 'Administración', routerLink: '/admin' }
+      : { label: 'Mi jardín', routerLink: '/inicio' },
+  );
 
   readonly breadcrumbItems = toSignal(
     this.router.events.pipe(
@@ -234,7 +241,7 @@ export class AppShell implements OnInit {
     { initialValue: [] as MenuItem[] },
   );
 
-  readonly navigation = [
+  private readonly userNavigation = [
     { path: '/inicio', label: 'Inicio', icon: 'dashboard' },
     { path: '/plantas', label: 'Mis plantas', icon: 'potted_plant', exact: true },
     { path: '/clima', label: 'Clima y cuidados', icon: 'partly_cloudy_day' },
@@ -244,17 +251,29 @@ export class AppShell implements OnInit {
     { path: '/ayuda', label: 'Ayuda', icon: 'help', exact: true },
   ];
 
-  readonly mobileNavigation = [
+  private readonly adminNavigation = [
+    { path: '/admin', label: 'Panel admin', icon: 'admin_panel_settings', exact: true },
+    { path: '/admin/usuarios', label: 'Usuarios', icon: 'group', exact: true },
+    { path: '/admin/consumos', label: 'Consumos API', icon: 'monitoring', exact: true },
+  ];
+
+  readonly navigation = computed(() => this.isAdmin() ? this.adminNavigation : this.userNavigation);
+
+  private readonly userMobileNavigation = [
     { path: '/inicio', label: 'Inicio', icon: 'dashboard' },
     { path: '/plantas', label: 'Plantas', icon: 'potted_plant', exact: true },
     { path: '/clima', label: 'Clima', icon: 'partly_cloudy_day' },
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors', exact: true },
   ];
 
+  readonly mobileNavigation = computed(() =>
+    this.isAdmin() ? this.adminNavigation : this.userMobileNavigation,
+  );
+
   readonly mobileMenuOpen = signal(false);
 
   readonly moreMenuActive = computed(() =>
-    ['/viveros', '/tienda', '/producto', '/perfil'].some((path) =>
+    ['/viveros', '/tienda', '/producto', '/perfil', '/admin/usuarios', '/admin/consumos'].some((path) =>
       this.currentUrl().startsWith(path),
     ),
   );

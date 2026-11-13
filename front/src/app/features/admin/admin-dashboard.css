@@ -1,0 +1,298 @@
+:host {
+  display: block;
+  --admin-panel: var(--surface);
+}
+
+.admin-page-header,
+.admin-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-page-header {
+  padding: 14px 0 24px;
+}
+
+.admin-page-header h1,
+.admin-section-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.admin-page-header h1 {
+  font-size: clamp(29px, 4vw, 38px);
+}
+
+.admin-page-header > div > p:last-child {
+  margin: 9px 0 0;
+  color: var(--muted);
+}
+
+.admin-eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-stat-card,
+.admin-panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--admin-panel);
+}
+
+.admin-stat-card {
+  min-height: 154px;
+  padding: 19px;
+}
+
+.admin-stat-card > .material-symbols-outlined {
+  color: var(--accent-text);
+  font-size: 23px;
+}
+
+.admin-stat-card p {
+  margin: 13px 0 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.admin-stat-card strong {
+  display: block;
+  color: var(--text);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.admin-stat-card small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.admin-panel {
+  margin-top: 18px;
+  padding: 21px;
+}
+
+.admin-section-heading {
+  margin-bottom: 18px;
+}
+
+.admin-section-heading h2 {
+  font-size: 22px;
+}
+
+.admin-date,
+.admin-empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-empty {
+  margin: 0;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.api-usage-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.api-usage-item {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.api-usage-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.api-usage-copy h3,
+.api-usage-copy p {
+  margin: 0;
+}
+
+.api-usage-copy h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.api-usage-copy p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.api-usage-copy > strong {
+  color: var(--accent-text);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.api-usage-meter {
+  height: 8px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--line);
+}
+
+.api-usage-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-text);
+  transition: width 180ms ease;
+}
+
+.admin-link {
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-recent-users {
+  display: grid;
+}
+
+.admin-recent-user {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-user-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--accent-text);
+}
+
+.admin-recent-user strong,
+.admin-recent-user small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-recent-user strong {
+  font-size: 14px;
+}
+
+.admin-recent-user small,
+.admin-recent-user time {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.admin-status {
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--accent-text) 14%, transparent);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-status.suspended {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.admin-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  color: var(--danger);
+}
+
+@media (max-width: 760px) {
+  .admin-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stat-card {
+    min-height: auto;
+  }
+
+  .api-usage-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-page-header,
+  .admin-section-heading {
+    align-items: flex-start;
+  }
+
+  .admin-panel {
+    padding: 15px;
+  }
+
+  .admin-recent-user {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    padding: 10px 0;
+  }
+
+  .admin-recent-user time {
+    display: none;
+  }
+}

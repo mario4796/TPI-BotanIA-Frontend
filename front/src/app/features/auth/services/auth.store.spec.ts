@@ -39,6 +39,16 @@ describe('AuthStore with cookie authentication', () => {
     expect(localStorage.getItem('botania.user')).toBeNull();
   });
 
+  it('identifies an admin using the role in the user profile', () => {
+    const store = TestBed.inject(AuthStore);
+    store.setSession({ ...user, role: 'Admin' }, false);
+
+    expect(store.isAdmin()).toBe(true);
+
+    store.setSession({ ...user, role: 'user' }, false);
+    expect(store.isAdmin()).toBe(false);
+  });
+
   it('removes legacy readable tokens during initialization', () => {
     localStorage.setItem('botania.token', 'legacy-token');
     localStorage.setItem('token', 'older-token');

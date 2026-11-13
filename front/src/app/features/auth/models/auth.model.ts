@@ -8,6 +8,7 @@ export interface AppUser {
   avatarUrl?: string | null;
   temperatureUnit?: 'celsius' | 'fahrenheit';
   planTier: 'freemium' | 'premium';
+  role?: string;
   timeZone: string;
 }
 

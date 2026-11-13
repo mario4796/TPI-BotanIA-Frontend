@@ -35,6 +35,7 @@ export class ProfileService {
       avatarUrl: profile.avatarUrl,
       temperatureUnit: profile.temperatureUnit,
       planTier: profile.planTier,
+      role: profile.role,
       timeZone: profile.timeZone,
     });
   }

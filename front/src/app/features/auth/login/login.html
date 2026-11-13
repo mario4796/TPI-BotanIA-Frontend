@@ -5,8 +5,10 @@
         <h2>Iniciar sesión</h2>
         <div class="underline-accent"></div>
 
-        <div *ngIf="errorMessage" class="error-alert" style="color: #e8bd57; margin-bottom: 1rem;">
-          {{ errorMessage }}
+        <div *ngIf="errorMessage()" class="login-alert"
+          [class.account-suspended]="accountSuspended()"
+          role="alert">
+          {{ errorMessage() }}
         </div>
 
         <div class="input-group">
@@ -53,8 +55,8 @@
           <a routerLink="/recuperar-contraseña" class="accent-link">¿Olvidaste tu contraseña?</a>
         </div>
 
-        <button type="submit" class="submit-btn" [disabled]="isLoading">
-          {{ isLoading ? 'Iniciando...' : 'Iniciar sesión' }}
+        <button type="submit" class="submit-btn" [disabled]="isLoading()">
+          {{ isLoading() ? 'Iniciando...' : 'Iniciar sesión' }}
         </button>
 
         <p class="switch-text">¿Nuevo en BotanIA?<a routerLink="/register" class="inline-link">Crear una cuenta</a></p>

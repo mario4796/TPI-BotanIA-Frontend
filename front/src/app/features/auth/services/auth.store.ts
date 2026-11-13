@@ -11,6 +11,7 @@ export class AuthStore {
   readonly currentUser = this.userSignal.asReadonly();
   readonly isAuthenticated = computed(() => this.userSignal() !== null);
   readonly isPremium = computed(() => this.userSignal()?.planTier === 'premium');
+  readonly isAdmin = computed(() => this.userSignal()?.role?.toLowerCase() === 'admin');
 
   setSession(user: AppUser, remember: boolean): void {
     this.clearStorage();

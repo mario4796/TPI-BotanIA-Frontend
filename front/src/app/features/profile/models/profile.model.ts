@@ -9,6 +9,7 @@ export interface UserProfile {
   avatarUrl: string | null;
   temperatureUnit: 'celsius' | 'fahrenheit';
   planTier: 'freemium' | 'premium';
+  role?: string;
   timeZone: string;
   telegramLinked: boolean;
   locationName: string | null;
