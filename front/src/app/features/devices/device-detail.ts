@@ -13,7 +13,7 @@ import { DeviceApiService, deviceError } from './services/device-api.service';
 import { DeviceStore } from './services/device.store';
 import { DeviceReading, sensorValue, statusLabel } from './models/device.model';
 import { historySeries } from './models/device-history';
-import { PlantApiService } from '../plants/services/plant-api.service';
+import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
 import { PlantCatalogItem } from '../plants/models/plant.model';
 
 @Component({
@@ -43,7 +43,7 @@ export class DeviceDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(DeviceApiService);
-  private readonly plantApi = inject(PlantApiService);
+  private readonly plantApi = inject(PlantCatalogApiService);
   private readonly destroyRef = inject(DestroyRef);
   readonly store = inject(DeviceStore);
   readonly occupiedPlantIds = computed(

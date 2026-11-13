@@ -21,7 +21,7 @@ import type { IScannerControls } from '@zxing/browser';
 import { Subscription } from 'rxjs';
 import { DeviceApiService, deviceError } from './services/device-api.service';
 import { DeviceStore } from './services/device.store';
-import { PlantApiService } from '../plants/services/plant-api.service';
+import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
 import { PlantCatalogItem } from '../plants/models/plant.model';
 import { LocationContextStore } from '../locations/services/location-context.store';
 import { normalizeDeviceId, PROTOTYPE_DEVICE_ID } from './models/device.model';
@@ -35,7 +35,7 @@ import { normalizeDeviceId, PROTOTYPE_DEVICE_ID } from './models/device.model';
 export class DeviceSetup implements OnDestroy {
   readonly store = inject(DeviceStore);
   private readonly api = inject(DeviceApiService);
-  private readonly plantApi = inject(PlantApiService);
+  private readonly plantApi = inject(PlantCatalogApiService);
   private readonly context = inject(LocationContextStore);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

@@ -7,7 +7,7 @@ import { vi } from 'vitest';
 import { DeviceSetup } from './device-setup';
 import { DeviceStore } from './services/device.store';
 import { DeviceApiService } from './services/device-api.service';
-import { PlantApiService } from '../plants/services/plant-api.service';
+import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
 import { LocationContextStore } from '../locations/services/location-context.store';
 import { DeviceDto, DeviceLookup, PROTOTYPE_DEVICE_ID } from './models/device.model';
 import { fixtureDevice } from './models/device.fixture';
@@ -37,7 +37,7 @@ describe('DeviceSetup real onboarding', () => {
         provideRouter([]),
         { provide: DeviceStore, useValue: store },
         { provide: DeviceApiService, useValue: api },
-        { provide: PlantApiService, useValue: { getPlants: () => of([]) } },
+        { provide: PlantCatalogApiService, useValue: { getPlants: () => of([]) } },
         { provide: LocationContextStore, useValue: { activeLocationId: signal('location-1') } },
       ],
     });

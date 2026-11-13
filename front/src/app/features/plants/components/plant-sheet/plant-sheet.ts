@@ -14,7 +14,11 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PlantComparisonDiagnosis, PlantSheetData, CalendarioItemDto } from '../../models/plant.model';
-import { PlantApiService, PlantPhotoTimelineEntry } from '../../services/plant-api.service';
+import { PlantCareApiService } from '../../services/plant-care-api.service';
+import {
+  PlantDiagnosisApiService,
+  PlantPhotoTimelineEntry,
+} from '../../services/plant-diagnosis-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 
 export type PlantaFicha = PlantSheetData;
@@ -28,7 +32,8 @@ export type { PlantSheetData };
   styleUrl: './plant-sheet.css',
 })
 export class PlantSheet implements OnDestroy, OnInit {
-  private readonly plantApi = inject(PlantApiService);
+  private readonly plantApi = inject(PlantDiagnosisApiService);
+  private readonly plantCareApi = inject(PlantCareApiService);
   readonly plantaActual = input.required<PlantSheetData>();
   readonly archiving = input(false);
   readonly archiveError = input(false);
@@ -319,7 +324,7 @@ export class PlantSheet implements OnDestroy, OnInit {
     };
 
     if (task.actionType === 'water') {
-      this.plantApi
+      this.plantCareApi
         .recordWatering(plantId, { taskId: task.id, watered: true })
         .pipe(finalize(onFinalize))
         .subscribe({
@@ -329,7 +334,7 @@ export class PlantSheet implements OnDestroy, OnInit {
       return;
     }
 
-    this.plantApi
+    this.plantCareApi
       .completeDiagnosisTask(plantId, task.id)
       .pipe(finalize(onFinalize))
       .subscribe({

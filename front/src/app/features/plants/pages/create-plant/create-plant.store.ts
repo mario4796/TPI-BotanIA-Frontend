@@ -14,14 +14,30 @@ import { LocationArea } from '../../../locations/models/location-area.model';
 import { LocationAreaService } from '../../../locations/services/location-area.service';
 import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { PlantIdentificationResponse } from '../../models/plant-identification.model';
-import {
-  CreatePlantRequest,
-  CreateSeedRequest,
-  ProvisionalPlantData,
-} from '../../models/plant.model';
+import { ProvisionalPlantData } from '../../models/plant.model';
 import { PlantIdentificationService } from '../../services/plant-identification.service';
 import { PlantService } from '../../services/plant.service';
 import { SpeciesSearchService } from '../../services/species-search.service';
+import {
+  mergePlantNetResult,
+  readFileAsDataUrl,
+  validatePlantPhotoFile,
+} from './helpers/create-plant-analysis';
+import {
+  formatAnalysisError,
+  formatCreatePlantError,
+  formatDateForDisplay,
+  formatDateOnly,
+} from './helpers/create-plant-dates';
+import {
+  buildAreaOptions,
+  buildCreatePlantPayload,
+  buildCreatePlantStepConfig,
+  buildCreateSeedPayload,
+  cleanAreaDisplayName,
+  getEnvironmentIllustration,
+  SUGGESTED_AREAS,
+} from './helpers/create-plant-steps';
 
 export type RegisterType = 'plant' | 'seed' | null;
 export type IdentificationMethod = 'ai' | 'manual' | null;
@@ -37,21 +53,8 @@ export class CreatePlantStore implements OnDestroy {
 
   readonly activeLocationId = this.locationContext.activeLocationId;
   readonly locationAreas = signal<LocationArea[]>([]);
-  readonly suggestedAreas = ['Balcón', 'Patio', 'Living', 'Cocina', 'Galería'];
-  readonly areaOptions = computed(() =>
-    [
-      ...this.locationAreas(),
-      ...this.suggestedAreas
-        .filter(
-          (name) =>
-            !this.locationAreas().some(
-              (area) => area.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase(),
-            ),
-        )
-        .map((name) => ({ name })),
-      { name: 'Agregar ambiente…', value: '__new__' },
-    ].map((area) => ({ ...area, value: 'value' in area ? area.value : area.name })),
-  );
+  readonly suggestedAreas = SUGGESTED_AREAS;
+  readonly areaOptions = computed(() => buildAreaOptions(this.locationAreas()));
   readonly locationAreasLoading = signal(false);
   readonly locationAreasError = signal(false);
   readonly showNewAreaModal = signal(false);
@@ -97,7 +100,6 @@ export class CreatePlantStore implements OnDestroy {
   private analysisTimer: ReturnType<typeof setInterval> | null = null;
   private analysisSubscription?: Subscription;
 
-  // Form input model values
   commonName = '';
   scientificName = '';
   customName = '';
@@ -110,7 +112,6 @@ export class CreatePlantStore implements OnDestroy {
   notes = '';
   aiPhotoName = '';
 
-  // Step change navigation hook
   onNavigateToStep?: (step: number) => void;
 
   constructor() {
@@ -167,7 +168,7 @@ export class CreatePlantStore implements OnDestroy {
   }
 
   areaDisplayName(name: string): string {
-    return name.replace(/\s*[-–—]\s*(sinergia|conflicto|neutral)\s*$/i, '').trim();
+    return cleanAreaDisplayName(name);
   }
 
   openNewAreaModal(): void {
@@ -197,7 +198,6 @@ export class CreatePlantStore implements OnDestroy {
           ),
         );
         this.room = area.name;
-        this.savingArea.set(false);
         this.showNewAreaModal.set(false);
       },
       error: (error) => {
@@ -233,10 +233,7 @@ export class CreatePlantStore implements OnDestroy {
     return !cultivation.includes('almácigo') && !cultivation.includes('tierra');
   });
 
-  readonly showIndirectOption = computed(() => {
-    const cultivation = this.cultivation().toLowerCase();
-    return !cultivation.includes('tierra');
-  });
+  readonly showIndirectOption = computed(() => !this.cultivation().toLowerCase().includes('tierra'));
 
   selectCultivation(type: string): void {
     this.cultivation.set(type);
@@ -250,39 +247,9 @@ export class CreatePlantStore implements OnDestroy {
     }
   }
 
-  readonly environmentIllustration = computed(() => {
-    const cultivation = this.cultivation().toLowerCase();
-
-    if (cultivation.includes('almácigo')) {
-      return {
-        img: '/plants/planta-almacigo.jpg',
-        title: 'Bandeja de Almácigo',
-        desc: 'Espacio protegido y cálido para la germinación inicial de semillas.',
-      };
-    }
-
-    if (cultivation.includes('tierra')) {
-      return {
-        img: '/plants/planta-tierra-directa.jpg',
-        title: 'Cultivo en Tierra Directa',
-        desc: 'Suelo abierto a la intemperie para desarrollo libre de raíces.',
-      };
-    }
-
-    if (cultivation.includes('jardinera')) {
-      return {
-        img: '/plants/planta-jardinera.jpg',
-        title: 'Jardinera de Balcón',
-        desc: 'Contenedor alargado ideal para galerías, ventanas y balcones.',
-      };
-    }
-
-    return {
-      img: '/plants/planta-maceta.jpg',
-      title: 'Planta en Maceta',
-      desc: 'Cultivo individual en maceta versátil para cualquier ambiente.',
-    };
-  });
+  readonly environmentIllustration = computed(() =>
+    getEnvironmentIllustration(this.cultivation()),
+  );
 
   readonly environmentLabel = computed(() => {
     const labels: Record<Exclude<Environment, null>, string> = {
@@ -294,61 +261,16 @@ export class CreatePlantStore implements OnDestroy {
     return environment ? labels[environment] : 'Sin seleccionar';
   });
 
-  readonly stepConfig = computed(() => {
-    const isSeed = this.registerType() === 'seed';
-    return {
-      list: [
-        {
-          id: 'type',
-          label: 'Tipo',
-          value: 1,
-          disabled: false,
-        },
-        {
-          id: 'ident',
-          label: 'Identificación',
-          value: 2,
-          disabled: !this.registerType(),
-        },
-        ...(!isSeed
-          ? [
-              {
-                id: 'review',
-                label: 'Revisión',
-                value: 3,
-                disabled: !this.revision(),
-              },
-            ]
-          : []),
-        {
-          id: 'env',
-          label: 'Entorno',
-          value: isSeed ? 3 : 4,
-          disabled: !this.identificationMethod(),
-        },
-        {
-          id: 'compat',
-          label: 'Compatibilidad',
-          value: isSeed ? 4 : 5,
-          disabled: !this.environment() || !this.room || this.savingArea(),
-        },
-        {
-          id: 'conf',
-          label: 'Confirmación',
-          value: isSeed ? 5 : 6,
-          disabled: !this.environment() || !this.room || this.savingArea(),
-        },
-      ],
-      values: {
-        type: 1,
-        ident: 2,
-        review: 3,
-        env: isSeed ? 3 : 4,
-        compat: isSeed ? 4 : 5,
-        conf: isSeed ? 5 : 6,
-      },
-    };
-  });
+  readonly stepConfig = computed(() =>
+    buildCreatePlantStepConfig({
+      registerType: this.registerType(),
+      revision: this.revision(),
+      identificationMethod: this.identificationMethod(),
+      environment: this.environment(),
+      room: this.room,
+      savingArea: this.savingArea(),
+    }),
+  );
 
   chooseType(type: Exclude<RegisterType, null>): void {
     this.registerType.set(type);
@@ -430,9 +352,7 @@ export class CreatePlantStore implements OnDestroy {
   }
 
   handleAiFile(file: File): void {
-    if (this.isAnalyzing()) {
-      return;
-    }
+    if (this.isAnalyzing()) return;
 
     if (this.analysisResult()) {
       this.commonName = '';
@@ -446,33 +366,25 @@ export class CreatePlantStore implements OnDestroy {
     this.analysisElapsedSeconds.set(0);
     this.revision.set(false);
 
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    const validationError = validatePlantPhotoFile(file);
+    if (validationError) {
       this.aiSelectedFile.set(null);
       this.aiPreviewUrl.set(null);
-      this.analysisError.set('El formato debe ser JPG, PNG o WEBP.');
-      return;
-    }
-
-    if (file.size > 12 * 1024 * 1024) {
-      this.aiSelectedFile.set(null);
-      this.aiPreviewUrl.set(null);
-      this.analysisError.set('La imagen no puede superar los 12 MB.');
+      this.analysisError.set(validationError);
       return;
     }
 
     this.aiSelectedFile.set(file);
     this.aiPhotoName = file.name;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.aiPreviewUrl.set(reader.result as string);
-    };
-    reader.onerror = () => {
-      this.aiSelectedFile.set(null);
-      this.aiPreviewUrl.set(null);
-      this.analysisError.set('No se pudo leer la imagen seleccionada.');
-    };
-    reader.readAsDataURL(file);
+    readFileAsDataUrl(
+      file,
+      (dataUrl) => this.aiPreviewUrl.set(dataUrl),
+      () => {
+        this.aiSelectedFile.set(null);
+        this.aiPreviewUrl.set(null);
+        this.analysisError.set('No se pudo leer la imagen seleccionada.');
+      },
+    );
   }
 
   clearAiFile(event: Event): void {
@@ -496,24 +408,14 @@ export class CreatePlantStore implements OnDestroy {
   }
 
   handleManualFile(file: File): void {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      this.manualSelectedFile.set(null);
-      this.manualPreviewUrl.set(null);
-      return;
-    }
-
-    if (file.size > 12 * 1024 * 1024) {
+    if (validatePlantPhotoFile(file)) {
       this.manualSelectedFile.set(null);
       this.manualPreviewUrl.set(null);
       return;
     }
 
     this.manualSelectedFile.set(file);
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.manualPreviewUrl.set(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    readFileAsDataUrl(file, (dataUrl) => this.manualPreviewUrl.set(dataUrl));
   }
 
   clearManualFile(event: Event): void {
@@ -532,27 +434,9 @@ export class CreatePlantStore implements OnDestroy {
 
   private runPlantAnalysis(suggestedName: string, detailed: boolean): void {
     const photo = this.aiSelectedFile();
-    if (!photo || this.isAnalyzing()) {
-      return;
-    }
+    if (!photo || this.isAnalyzing()) return;
 
-    this.isAnalyzing.set(true);
-    this.analysisIsRegenerating.set(detailed);
-    this.analysisError.set(null);
-    this.analysisDurationSeconds.set(null);
-    this.analysisElapsedSeconds.set(0);
-
-    const analysisStartedAt = performance.now();
-    this.analysisStartedAt = analysisStartedAt;
-
-    this.analysisTimer = setInterval(() => {
-      if (this.analysisStartedAt !== null) {
-        this.analysisElapsedSeconds.set(
-          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
-        );
-      }
-    }, 1000);
-
+    const analysisStartedAt = this.beginAnalysis(detailed);
     const analysis = detailed
       ? this.plantIdentificationService.reidentify(photo)
       : this.plantIdentificationService.analyze(photo, suggestedName);
@@ -566,7 +450,7 @@ export class CreatePlantStore implements OnDestroy {
         this.stopAnalysisTimer();
 
         const displayedResult = detailed
-          ? this.mergePlantNetResult(this.analysisResult(), result)
+          ? mergePlantNetResult(this.analysisResult(), result)
           : result;
 
         this.analysisResult.set(displayedResult);
@@ -585,45 +469,9 @@ export class CreatePlantStore implements OnDestroy {
         this.stopAnalysisTimer();
         this.isAnalyzing.set(false);
         this.analysisIsRegenerating.set(false);
-        this.analysisError.set(this.getAnalysisErrorMessage(error));
+        this.analysisError.set(formatAnalysisError(error));
       },
     });
-  }
-
-  private mergePlantNetResult(
-    previous: PlantIdentificationResponse | null,
-    plantNet: PlantIdentificationResponse,
-  ): PlantIdentificationResponse {
-    if (!previous) {
-      return plantNet;
-    }
-
-    const didNotIdentify = plantNet.planta?.toLocaleLowerCase() === 'indeterminada';
-
-    return {
-      ...plantNet,
-      planta: didNotIdentify ? previous.planta : plantNet.planta,
-      confianza: didNotIdentify ? previous.confianza : plantNet.confianza,
-      habito: plantNet.habito ?? previous.habito,
-      advertencias: [...new Set([...previous.advertencias, ...plantNet.advertencias])],
-      diagnosticoVisual: plantNet.diagnosticoVisual ?? previous.diagnosticoVisual,
-      fichaPlanta: {
-        ...previous.fichaPlanta,
-        ...plantNet.fichaPlanta,
-        nombreCientifico: didNotIdentify
-          ? previous.fichaPlanta.nombreCientifico
-          : (plantNet.fichaPlanta.nombreCientifico ?? previous.fichaPlanta.nombreCientifico),
-        tipoPlanta: plantNet.fichaPlanta.tipoPlanta ?? previous.fichaPlanta.tipoPlanta,
-        demandaAgua:
-          plantNet.fichaPlanta.demandaAgua === 'desconocida'
-            ? previous.fichaPlanta.demandaAgua
-            : plantNet.fichaPlanta.demandaAgua,
-        luzRecomendada: plantNet.fichaPlanta.luzRecomendada ?? previous.fichaPlanta.luzRecomendada,
-        sustratoRecomendado:
-          plantNet.fichaPlanta.sustratoRecomendado ?? previous.fichaPlanta.sustratoRecomendado,
-        criterioRiego: plantNet.fichaPlanta.criterioRiego ?? previous.fichaPlanta.criterioRiego,
-      },
-    };
   }
 
   onIdentificationResultChange(result: PlantIdentificationResponse): void {
@@ -672,10 +520,6 @@ export class CreatePlantStore implements OnDestroy {
       this.room = this.location;
     }
 
-    if (this.registerType() === 'plant') {
-      this.revision.set(true);
-    }
-
     this.goTo(
       this.registerType() === 'seed'
         ? this.stepConfig().values.env
@@ -687,10 +531,7 @@ export class CreatePlantStore implements OnDestroy {
     const query = this.commonName.trim();
     this.speciesSearchAttempted.set(true);
     this.speciesSearchError.set(false);
-
-    if (query.length < 2) {
-      return;
-    }
+    if (query.length < 2) return;
 
     this.speciesSearchLoading.set(true);
     this.speciesSearchService
@@ -715,23 +556,9 @@ export class CreatePlantStore implements OnDestroy {
 
   identifyManualPhoto(): void {
     const photo = this.manualSelectedFile();
-    if (!photo || this.isAnalyzing()) {
-      return;
-    }
+    if (!photo || this.isAnalyzing()) return;
 
-    this.isAnalyzing.set(true);
-    this.analysisIsRegenerating.set(false);
-    this.analysisError.set(null);
-    this.analysisElapsedSeconds.set(0);
-    this.analysisStartedAt = performance.now();
-    this.analysisTimer = setInterval(() => {
-      if (this.analysisStartedAt !== null) {
-        this.analysisElapsedSeconds.set(
-          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
-        );
-      }
-    }, 1000);
-
+    this.beginAnalysis(false);
     this.analysisSubscription = this.plantIdentificationService
       .analyze(photo, this.commonName.trim())
       .subscribe({
@@ -752,7 +579,7 @@ export class CreatePlantStore implements OnDestroy {
           this.analysisSubscription = undefined;
           this.stopAnalysisTimer();
           this.isAnalyzing.set(false);
-          this.analysisError.set(this.getAnalysisErrorMessage(error));
+          this.analysisError.set(formatAnalysisError(error));
         },
       });
   }
@@ -760,7 +587,7 @@ export class CreatePlantStore implements OnDestroy {
   savePlant(): void {
     const environment = this.environment();
     const locationId = this.locationContext.activeLocationId();
-    const acquiredAt = this.formatDateOnly(this.date);
+    const acquiredAt = formatDateOnly(this.date);
 
     if (
       !environment ||
@@ -777,19 +604,19 @@ export class CreatePlantStore implements OnDestroy {
     this.saveErrorMessage.set('');
 
     if (this.registerType() === 'seed') {
-      const request: CreateSeedRequest = {
-        commonName: this.customName.trim() || this.commonName.trim() || 'Semilla sin identificar',
-        scientificName: this.scientificName.trim() || 'Sin identificar',
+      const request = buildCreateSeedPayload({
+        customName: this.customName,
+        commonName: this.commonName,
+        scientificName: this.scientificName,
         locationId,
-        locationName: this.room,
+        room: this.room,
+        locationAreas: this.locationAreas(),
         environment,
         potType: this.cultivation(),
-        imageUrl: '/plants/seedling.png',
         acquiredAt,
-        notes: this.notes.trim() || undefined,
-        quantity: Math.max(1, Number(this.quantity) || 1),
-        locationAreaId: this.locationAreas().find((area) => area.name === this.room)?.id,
-      };
+        notes: this.notes,
+        quantity: this.quantity,
+      });
 
       this.plantService.createSeed(request).subscribe({
         next: (seed) => this.completeCreate(seed.id),
@@ -798,23 +625,21 @@ export class CreatePlantStore implements OnDestroy {
       return;
     }
 
-    const request: CreatePlantRequest = {
-      name: this.customName.trim() || this.commonName.trim() || 'Planta sin nombre',
-      lifecycleStage: 'juvenile',
+    const request = buildCreatePlantPayload({
+      customName: this.customName,
+      commonName: this.commonName,
+      scientificName: this.scientificName,
+      locationId,
+      room: this.room,
+      locationAreas: this.locationAreas(),
       environment,
       potType: this.cultivation(),
       acquiredAt,
-      notes: this.notes.trim() || undefined,
-      category: this.analysisResult()?.fichaPlanta.tipoPlanta ?? undefined,
-      commonName: this.commonName.trim() || this.customName.trim() || 'Planta sin identificar',
-      scientificName: this.scientificName.trim(),
-      locationId,
-      locationAreaId: this.locationAreas().find((area) => area.name === this.room)?.id,
-      locationName: this.room,
+      notes: this.notes,
       imageFile: this.aiSelectedFile() ?? this.manualSelectedFile() ?? undefined,
-      identificationResult:
-        this.identificationMethod() === 'ai' ? (this.analysisResult() ?? undefined) : undefined,
-    };
+      identificationMethod: this.identificationMethod(),
+      analysisResult: this.analysisResult(),
+    });
 
     this.plantService.createPlant(request).subscribe({
       next: (plant) => this.completeCreate(plant.id),
@@ -823,10 +648,7 @@ export class CreatePlantStore implements OnDestroy {
   }
 
   reset(): void {
-    this.analysisSubscription?.unsubscribe();
-    this.analysisSubscription = undefined;
-    this.stopAnalysisTimer();
-
+    this.cancelAnalysis();
     this.activeStep.set(1);
     this.registerType.set(null);
     this.revision.set(false);
@@ -867,9 +689,34 @@ export class CreatePlantStore implements OnDestroy {
     this.identificationHint.set('');
     this.analysisError.set(null);
     this.analysisDurationSeconds.set(null);
-    this.analysisElapsedSeconds.set(0);
-    this.isAnalyzing.set(false);
     this.isDragging.set(false);
+  }
+
+  formatDateOnly(value: Date | string): string | undefined {
+    return formatDateOnly(value);
+  }
+
+  formatDateForDisplay(value: Date | string): string {
+    return formatDateForDisplay(value);
+  }
+
+  private beginAnalysis(detailed: boolean): number {
+    this.isAnalyzing.set(true);
+    this.analysisIsRegenerating.set(detailed);
+    this.analysisError.set(null);
+    this.analysisDurationSeconds.set(null);
+    this.analysisElapsedSeconds.set(0);
+
+    const startedAt = performance.now();
+    this.analysisStartedAt = startedAt;
+    this.analysisTimer = setInterval(() => {
+      if (this.analysisStartedAt !== null) {
+        this.analysisElapsedSeconds.set(
+          Math.floor((performance.now() - this.analysisStartedAt) / 1000),
+        );
+      }
+    }, 1000);
+    return startedAt;
   }
 
   private completeCreate(id: string): void {
@@ -881,115 +728,8 @@ export class CreatePlantStore implements OnDestroy {
   private failCreate(error?: HttpErrorResponse): void {
     this.saving.set(false);
     this.saveError.set(true);
-    const validationErrors = error?.error?.errors as Record<string, string[] | string> | undefined;
-    const validationDetail = validationErrors
-      ? Object.entries(validationErrors)
-          .flatMap(([field, messages]) => {
-            const values = Array.isArray(messages) ? messages : [messages];
-            return values.map((message) => `${field}: ${message}`);
-          })
-          .join(' ')
-      : '';
-    const detail = validationDetail || error?.error?.detail || error?.error?.title;
-    this.saveErrorMessage.set(
-      typeof detail === 'string' ? detail : 'No se pudo guardar la ficha. Probá de nuevo.',
-    );
+    this.saveErrorMessage.set(formatCreatePlantError(error));
     console.error('No se pudo guardar la ficha.', error);
-  }
-
-  formatDateOnly(value: Date | string): string | undefined {
-    if (!value) {
-      return undefined;
-    }
-
-    if (value instanceof Date) {
-      if (Number.isNaN(value.getTime())) {
-        return undefined;
-      }
-
-      const year = value.getFullYear();
-      const month = String(value.getMonth() + 1).padStart(2, '0');
-      const day = String(value.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-
-    const trimmed = value.trim();
-    if (!trimmed) {
-      return undefined;
-    }
-
-    const isoDate = trimmed.match(/^\d{4}-\d{2}-\d{2}$/);
-    if (isoDate) {
-      return trimmed;
-    }
-
-    const parsed = new Date(trimmed);
-    if (Number.isNaN(parsed.getTime())) {
-      return undefined;
-    }
-
-    const year = parsed.getFullYear();
-    const month = String(parsed.getMonth() + 1).padStart(2, '0');
-    const day = String(parsed.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-
-  formatDateForDisplay(value: Date | string): string {
-    if (!value) {
-      return 'Sin fecha';
-    }
-
-    let day: number;
-    let month: number;
-    let year: number;
-
-    if (value instanceof Date) {
-      if (Number.isNaN(value.getTime())) {
-        return 'Sin fecha';
-      }
-      day = value.getDate();
-      month = value.getMonth();
-      year = value.getFullYear();
-    } else {
-      const trimmed = value.trim();
-      const isoDate = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      const localizedDate = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-
-      if (isoDate) {
-        year = Number(isoDate[1]);
-        month = Number(isoDate[2]) - 1;
-        day = Number(isoDate[3]);
-      } else if (localizedDate) {
-        day = Number(localizedDate[1]);
-        month = Number(localizedDate[2]) - 1;
-        year = Number(localizedDate[3]);
-      } else {
-        const parsed = new Date(trimmed);
-        if (Number.isNaN(parsed.getTime())) {
-          return 'Sin fecha';
-        }
-        day = parsed.getDate();
-        month = parsed.getMonth();
-        year = parsed.getFullYear();
-      }
-    }
-
-    const months = [
-      'enero',
-      'febrero',
-      'marzo',
-      'abril',
-      'mayo',
-      'junio',
-      'julio',
-      'agosto',
-      'septiembre',
-      'octubre',
-      'noviembre',
-      'diciembre',
-    ];
-
-    return `${day} de ${months[month]} de ${year}`;
   }
 
   private stopAnalysisTimer(): void {
@@ -1001,25 +741,6 @@ export class CreatePlantStore implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.analysisSubscription?.unsubscribe();
-    this.stopAnalysisTimer();
-  }
-
-  private getAnalysisErrorMessage(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const detail = error.error?.detail;
-      const title = error.error?.title;
-
-      if (typeof detail === 'string') {
-        return detail;
-      }
-      if (typeof title === 'string') {
-        return title;
-      }
-      if (error.status === 0) {
-        return 'No se pudo conectar con BotanIA. Verificá que el backend esté iniciado.';
-      }
-    }
-    return 'No se pudo analizar la imagen. Volvé a intentarlo.';
+    this.cancelAnalysis();
   }
 }

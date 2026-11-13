@@ -3,7 +3,7 @@ import { Subscription } from 'rxjs';
 import { AuthStore } from '../../auth/services/auth.store';
 import { LocationService } from '../../locations/services/location.service';
 import { UserLocation } from '../../locations/models/location.model';
-import { PlantApiService } from '../../plants/services/plant-api.service';
+import { PlantCatalogApiService } from '../../plants/services/plant-catalog-api.service';
 import { PlantCatalogItem } from '../../plants/models/plant.model';
 import {
   DeviceDto,
@@ -20,7 +20,7 @@ export class DeviceStore implements OnDestroy {
   private readonly api = inject(DeviceApiService);
   private readonly auth = inject(AuthStore);
   private readonly locationApi = inject(LocationService);
-  private readonly plantApi = inject(PlantApiService);
+  private readonly plantApi = inject(PlantCatalogApiService);
   readonly realtime = inject(DeviceRealtimeService);
   readonly devices = signal<DeviceDto[]>([]);
   readonly locations = signal<UserLocation[]>([]);
