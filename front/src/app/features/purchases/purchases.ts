@@ -1,10 +1,10 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
-import { Order } from '../models/order.model';
-import { Product, productImage } from '../models/product.model';
-import { OrderApiService } from '../services/order-api.service';
-import { ProductApiService } from '../services/product-api.service';
+import { Order } from '../purchases/models/order.model';
+import { Product, productImage } from '../store/models/product.model';
+import { OrderApiService } from '../purchases/services/order-api.service';
+import { ProductApiService } from '../store/services/product-api.service';
 
 interface PurchaseView extends Order {
   itemDetails: Array<{ name: string; image: string; quantity: number; unitPrice: number }>;
@@ -42,12 +42,14 @@ export class Purchases implements OnInit {
   }
 
   statusLabel(status: string): string {
-    return {
-      pending: 'Pendiente',
-      approved: 'Confirmada',
-      rejected: 'Rechazada',
-      shipped: 'Enviada',
-    }[status] ?? status;
+    return (
+      {
+        pending: 'Pendiente',
+        approved: 'Confirmada',
+        rejected: 'Rechazada',
+        shipped: 'Enviada',
+      }[status] ?? status
+    );
   }
 
   private toView(order: Order, products: Map<string, Product>): PurchaseView {

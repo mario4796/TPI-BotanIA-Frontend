@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ProfileService } from '../../profile/services/profile.service';
 import { UserProfile } from '../../profile/models/profile.model';
 import { CartService } from '../services/cart.service';
-import { OrderApiService } from '../services/order-api.service';
+import { OrderApiService } from '../../purchases/services/order-api.service';
 import { productImage } from '../models/product.model';
 
 @Component({

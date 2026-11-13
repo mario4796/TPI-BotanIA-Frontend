@@ -21,12 +21,6 @@ export const storeRoutes: Routes = [
     loadComponent: () => import('./catalog/store').then((m) => m.Store),
   },
   {
-    path: 'compras',
-    title: 'BotanIA · Mis compras',
-    data: { breadcrumb: [{ label: 'Mis compras' }] },
-    loadComponent: () => import('./purchases/purchases').then((m) => m.Purchases),
-  },
-  {
     path: 'producto/:id',
     title: 'BotanIA · Detalle del producto',
     data: {
