@@ -1,93 +1,53 @@
 <header class="page-header">
   <div>
     <p class="eyebrow">Hardware / Tienda oficial</p>
-    <h1>Tienda oficial de sensores BotanIA</h1>
-    <p>
-      Adquirí módulos y extensiones oficiales compatibles con el ecosistema de cuidado inteligente
-      con IA.
-    </p>
+    <h1>Tienda oficial de BotanIA</h1>
+    <p>Adquirí módulos y extensiones oficiales compatibles con tu ecosistema de cuidado inteligente.</p>
   </div>
 </header>
 
-<!-- Producto destacado -->
 <section class="banner-card">
   <div class="banner-content">
     <p class="banner-kicker">Ecosistema BotanIA</p>
     <div class="banner-title">
-      <span class="banner-title-icon">
-        <span class="material-symbols-outlined icon-hub" aria-hidden="true">sensors</span>
-      </span>
-      <div>
-        <span>Kit completo</span>
-        <h2>BotanIA Hub y sensores inalámbricos</h2>
-      </div>
+      <span class="banner-title-icon"><span class="material-symbols-outlined icon-hub" aria-hidden="true">sensors</span></span>
+      <div><span>Hardware para tu jardín</span><h2>Creá un cuidado más inteligente</h2></div>
     </div>
-    <p class="banner-description">
-      Medí el estado de tus plantas y centralizá toda la información de cuidado desde BotanIA.
-    </p>
-    <ul class="banner-benefits" aria-label="Beneficios del kit">
-      <li>
-        <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
-        <span><strong>Humedad</strong><small>Medición capacitiva</small></span>
-      </li>
-      <li>
-        <span class="material-symbols-outlined" aria-hidden="true">wifi</span>
-        <span><strong>Conexión</strong><small>Wi-Fi de largo alcance</small></span>
-      </li>
-      <li>
-        <span class="material-symbols-outlined" aria-hidden="true">solar_power</span>
-        <span><strong>Autonomía</strong><small>Panel solar integrado</small></span>
-      </li>
-    </ul>
-    <div class="banner-actions">
-      <button class="primary-button banner-btn" type="button">
-        Ver kit completo
-        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-      </button>
-      <span class="banner-support">
-        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-        Listo para integrar con tu jardín
-      </span>
-    </div>
+    <p class="banner-description">Elegí sensores, actuadores y accesorios para acompañar el crecimiento de tus plantas.</p>
   </div>
-
   <div class="banner-visual" aria-hidden="true">
-    <span class="banner-badge">Kit destacado</span>
+    <span class="banner-badge">Tienda BotanIA</span>
     <img src="/products/kit-botania.jpg" alt="" />
   </div>
 </section>
 
-<!-- Grilla de Productos -->
-<section class="products-grid" aria-label="Productos en venta">
-  @for (product of products; track product.id) {
-    <article class="product-card">
-      <div class="product-image-container">
-        <img [src]="product.imageUrl" [alt]="product.name" />
-      </div>
-
-      <div class="product-info">
-        <h3>{{ product.name }}</h3>
-        <p class="description">{{ product.description }}</p>
-
-        <ul class="specs-list">
-          <li>
-            <span class="material-symbols-outlined" aria-hidden="true">check</span>
-            {{ product.spec1 }}
-          </li>
-          <li>
-            <span class="material-symbols-outlined" aria-hidden="true">check</span>
-            {{ product.spec2 }}
-          </li>
-        </ul>
-
-        <div class="product-footer">
-          <span class="price">{{ product.price }}</span>
-          <button class="cart-button" type="button" (click)="addToCart(product)">
-            <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
-            Añadir al carrito
-          </button>
+@if (loading()) {
+  <p class="state-message">Cargando productos…</p>
+} @else if (error()) {
+  <p class="state-message error">{{ error() }}</p>
+} @else if (products().length === 0) {
+  <p class="state-message">Todavía no hay productos publicados.</p>
+} @else {
+  <section class="products-grid" aria-label="Productos en venta">
+    @for (product of products(); track product.id) {
+      <article class="product-card">
+        <a class="product-image-container" [routerLink]="['/producto', product.id]">
+          <img [src]="image(product)" [alt]="product.title" />
+        </a>
+        <div class="product-info">
+          <h3>{{ product.title }}</h3>
+          <p class="description">{{ product.description || 'Producto oficial para tu jardín.' }}</p>
+          <div class="product-footer">
+            <div><span class="price">{{ product.price | currency:'ARS':'symbol':'1.0-0' }}</span><small>{{ product.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</small></div>
+            <button class="cart-button" type="button" [disabled]="product.stock === 0" (click)="addToCart(product)">
+              <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
+              Añadir
+            </button>
+          </div>
         </div>
-      </div>
-    </article>
-  }
-</section>
+      </article>
+    }
+  </section>
+}
+
+<app-cart-widget />

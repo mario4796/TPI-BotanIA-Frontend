@@ -1,33 +1,54 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  spec1: string;
-  spec2: string;
-  price: string;
-  imageUrl: string;
-}
-
+import { CurrencyPipe } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { CartWidget } from '../components/cart-widget/cart-widget';
+import { Product, productImage } from '../models/product.model';
+import { CartService } from '../services/cart.service';
+import { ProductApiService } from '../services/product-api.service';
 
 @Component({
-  imports: [RouterLink],
+  imports: [CurrencyPipe, RouterLink, CartWidget],
   selector: 'app-product-detail',
   styleUrl: './product-detail.css',
   templateUrl: './product-detail.html',
 })
-export class ProductDetail {
-  readonly product: Product[] = [
-    {
-      id: 'kit-maceta-inteligente',
-      name: 'Kit Maceta Autoriego Inteligente IoT',
-      description: 'Maceta con depósito de agua, bomba sumergible, sensor e integración ESP32.',
-      spec1: 'Incluye: Maceta + Bomba 5V + Sensor + ESP32',
-      spec2: 'Capacidad de reserva: 1.5 Litros',
-      price: '$60.000 ARS',
-      imageUrl: '/products/kit-botania.jpg',
-    },
-  ]
+export class ProductDetail implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly api = inject(ProductApiService);
+  readonly cart = inject(CartService);
+  readonly product = signal<Product | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly quantity = signal(1);
+  readonly image = productImage;
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) {
+      this.error.set('No encontramos el producto solicitado.');
+      this.loading.set(false);
+      return;
+    }
+    this.api.getById(id).subscribe({
+      next: (product) => {
+        this.product.set(product);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('No encontramos el producto solicitado.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  changeQuantity(delta: number): void {
+    const product = this.product();
+    if (!product) return;
+    this.quantity.update((value) => Math.max(1, Math.min(product.stock, value + delta)));
+  }
+
+  addToCart(): void {
+    const product = this.product();
+    if (product) this.cart.add(product, this.quantity());
+  }
 }

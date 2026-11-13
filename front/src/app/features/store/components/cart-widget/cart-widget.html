@@ -1,0 +1,55 @@
+<button class="floating-cart" type="button" (click)="open.set(true)" aria-label="Abrir carrito">
+  <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+  @if (cart.count() > 0) {
+    <span class="cart-count">{{ cart.count() }}</span>
+  }
+</button>
+
+@if (open()) {
+  <div class="cart-backdrop" (click)="open.set(false)">
+    <aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Carrito de compras" (click)="$event.stopPropagation()">
+      <header class="cart-header">
+        <div>
+          <p class="eyebrow">TU COMPRA</p>
+          <h2>Carrito</h2>
+        </div>
+        <button class="icon-button" type="button" (click)="open.set(false)" aria-label="Cerrar carrito">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      @if (cart.items().length === 0) {
+        <div class="empty-cart">
+          <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
+          <p>Tu carrito está vacío.</p>
+          <a routerLink="/tienda" (click)="open.set(false)">Ver productos</a>
+        </div>
+      } @else {
+        <div class="cart-items">
+          @for (item of cart.items(); track item.product.id) {
+            <article class="cart-item">
+              <img [src]="image(item.product)" [alt]="item.product.title" />
+              <div class="cart-item-info">
+                <h3>{{ item.product.title }}</h3>
+                <strong>{{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</strong>
+                <div class="quantity">
+                  <button type="button" (click)="cart.decrement(item.product.id)" aria-label="Restar una unidad">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" (click)="cart.increment(item.product.id)" aria-label="Sumar una unidad">+</button>
+                  <button class="remove" type="button" (click)="cart.remove(item.product.id)" aria-label="Eliminar producto">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+        <div class="cart-summary">
+          <span>Total</span>
+          <strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+        </div>
+        <button class="primary-button checkout-button" type="button" (click)="goToCheckout()">Iniciar compra</button>
+      }
+    </aside>
+  </div>
+}
