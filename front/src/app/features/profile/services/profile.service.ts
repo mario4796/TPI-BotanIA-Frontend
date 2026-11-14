@@ -3,7 +3,12 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthStore } from '../../auth/services/auth.store';
-import { UpdateUserProfileRequest, UserProfile } from '../models/profile.model';
+import {
+  NotificationPreferences,
+  UpdateNotificationPreferencesRequest,
+  UpdateUserProfileRequest,
+  UserProfile,
+} from '../models/profile.model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +28,20 @@ export class ProfileService {
     return this.http.put<UserProfile>(`${this.apiUrl}/me`, request).pipe(
       tap((profile) => this.syncAuthStore(profile)),
     );
+  }
+
+  getNotificationPreferences(): Observable<NotificationPreferences> {
+    return this.http.get<NotificationPreferences>(`${this.apiUrl}/me/notification-preferences`, {
+      withCredentials: true,
+    });
+  }
+
+  updateNotificationPreferences(
+    request: UpdateNotificationPreferencesRequest,
+  ): Observable<NotificationPreferences> {
+    return this.http.put<NotificationPreferences>(`${this.apiUrl}/me/notification-preferences`, request, {
+      withCredentials: true,
+    });
   }
 
   private syncAuthStore(profile: UserProfile): void {

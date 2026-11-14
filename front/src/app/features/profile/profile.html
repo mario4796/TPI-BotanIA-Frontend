@@ -143,6 +143,18 @@
       <span>{{ pushService.errorMessage() }}</span>
     </div>
   }
+  @if (telegramService.statusMessage()) {
+    <div class="push-alert success">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ telegramService.statusMessage() }}</span>
+    </div>
+  }
+  @if (telegramService.errorMessage()) {
+    <div class="push-alert error">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ telegramService.errorMessage() }}</span>
+    </div>
+  }
 
   <section class="channels" aria-label="Canales de notificación">
     <!-- Canal Push Web Real -->
@@ -178,53 +190,179 @@
 
     <!-- Correo Electrónico y Telegram -->
     @for (channel of otherChannels; track channel.id) {
-      <article class="channel-card" [class.disabled]="!channel.enabled">
+      <article
+        class="channel-card"
+        [class.disabled]="channel.id === 'telegram' ? !telegramLinked() || !channel.enabled : !channel.enabled"
+      >
         <span class="channel-icon material-symbols-outlined" aria-hidden="true">{{ channel.icon }}</span>
         <div>
           <h3>{{ channel.name }}</h3>
           <p>{{ channel.description }}</p>
-          <span class="channel-status" [class.connected]="channel.enabled"><i></i>{{ channel.status }}</span>
+          <span
+            class="channel-status"
+            [class.connected]="channel.id === 'telegram' ? telegramLinked() && channel.enabled : channel.enabled"
+          ><i></i>{{ channel.status }}</span>
         </div>
-        @if (channel.id === 'telegram' && !channel.enabled) {
-          <button class="connect-button" type="button" (click)="connectTelegram()">Vincular</button>
+        @if (channel.id === 'telegram' && !telegramLinked()) {
+          <button
+            class="connect-button"
+            type="button"
+            [disabled]="telegramService.isLoading()"
+            (click)="startTelegramLink()"
+          >
+            {{ telegramService.isLoading() ? 'Generando…' : 'Vincular' }}
+          </button>
         } @else {
-          <label class="switch">
-            <input type="checkbox" [(ngModel)]="channel.enabled" />
-            <span></span>
-            <em>{{ channel.enabled ? 'Activado' : 'Desactivado' }}</em>
-          </label>
+          <div class="channel-actions">
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="channel.enabled" />
+              <span></span>
+              <em>{{ channel.enabled ? 'Activado' : 'Desactivado' }}</em>
+            </label>
+            @if (channel.id === 'telegram' && telegramLinked()) {
+              <button
+                class="unlink-button"
+                type="button"
+                [disabled]="telegramService.isLoading()"
+                (click)="unlinkTelegram()"
+              >
+                Desvincular
+              </button>
+            }
+          </div>
         }
       </article>
     }
   </section>
 
-  <!-- Panel de Prueba Temporal para Testear Notificaciones Push -->
-  <section class="card test-push-card" aria-label="Probar notificaciones push">
-    <div class="card-heading">
-      <span class="material-symbols-outlined" aria-hidden="true">science</span>
-      <div>
-        <h3>Probar Notificación Push (Modo Test)</h3>
-        <p>Enviá una alerta de prueba desde el servidor para comprobar que tu navegador y sistema operativo reciban avisos.</p>
+  @if (telegramService.pendingLink(); as link) {
+    <section class="card test-push-card telegram-link-card" aria-label="Vincular bot de Telegram">
+      <div class="card-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+        <div>
+          <h3>Vinculá &#64;{{ link.botUsername }}</h3>
+          <p>Elegí cómo enviar tu código (vence en 15 min):</p>
+        </div>
       </div>
-    </div>
-    <div class="test-push-actions">
-      <button
-        type="button"
-        class="test-push-btn"
-        [disabled]="!pushService.isSubscribed() || pushService.isLoading()"
-        (click)="testPushNotification()"
-      >
+
+      <div class="tg-methods">
+        <div class="tg-method">
+          <div class="tg-method-head">
+            <span class="material-symbols-outlined" aria-hidden="true">devices</span>
+            <strong>App o Desktop</strong>
+            <span class="tg-badge">Automático</span>
+          </div>
+          <p>Requiere Telegram instalado. Abre el chat con el código listo.</p>
+          <a
+            class="test-push-btn"
+            [href]="link.deepLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+            Abrir app de Telegram
+          </a>
+        </div>
+
+        <div class="tg-method">
+          <div class="tg-method-head">
+            <span class="material-symbols-outlined" aria-hidden="true">language</span>
+            <strong>Telegram Web</strong>
+            <span class="tg-badge">Sin instalar</span>
+          </div>
+          <p>Funciona en el navegador. Copiá el comando y pegalo en el chat.</p>
+          <div class="test-push-actions">
+            <button
+              type="button"
+              class="secondary-test-btn"
+              (click)="copyTelegramCommand(link.code)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              {{ copiedCommand() ? '¡Copiado!' : '1. Copiar /start ' + link.code }}
+            </button>
+            <a
+              class="secondary-test-btn"
+              [href]="'https://web.telegram.org/k/#@' + link.botUsername"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              2. Abrir Telegram Web
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="tg-link-footer">
+        <span>¿Ya enviaste el comando en Telegram?</span>
+        <button
+          type="button"
+          class="secondary-test-btn"
+          (click)="refreshTelegramConnection(true)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+          Ya lo vinculé, verificar
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- Panel de Prueba Manual para Notificaciones Push y Bot de Telegram -->
+  <div class="test-channels-grid">
+    <section class="card test-push-card" aria-label="Probar notificaciones push">
+      <div class="card-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">science</span>
+        <div>
+          <h3>Probar Notificación Push (Modo Test)</h3>
+          <p>Enviá una alerta de prueba desde el servidor para comprobar tu navegador.</p>
+        </div>
+      </div>
+      <div class="test-push-actions">
+        <button
+          type="button"
+          class="test-push-btn"
+          [disabled]="!pushService.isSubscribed() || pushService.isLoading()"
+          (click)="testPushNotification()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          {{ pushService.isLoading() ? 'Enviando...' : 'Enviar notificación de prueba' }}
+        </button>
+        @if (!pushService.isSubscribed()) {
+          <span class="test-push-note">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            Primero activá las <strong>Notificaciones push</strong> arriba.
+          </span>
+        }
+      </div>
+    </section>
+
+    <section class="card test-push-card" aria-label="Probar bot de Telegram">
+      <div class="card-heading">
         <span class="material-symbols-outlined" aria-hidden="true">send</span>
-        {{ pushService.isLoading() ? 'Enviando...' : 'Enviar notificación de prueba' }}
-      </button>
-      @if (!pushService.isSubscribed()) {
-        <span class="test-push-note">
-          <span class="material-symbols-outlined" aria-hidden="true">info</span>
-          Primero activá las <strong>Notificaciones push</strong> en el interruptor de arriba para probar la alerta.
-        </span>
-      }
-    </div>
-  </section>
+        <div>
+          <h3>Probar Bot de Telegram (Modo Test)</h3>
+          <p>Enviá un mensaje manual de prueba a &#64;Botania_alertas_bot para confirmar tu chat.</p>
+        </div>
+      </div>
+      <div class="test-push-actions">
+        <button
+          type="button"
+          class="test-push-btn"
+          [disabled]="!telegramLinked() || telegramService.isLoading()"
+          (click)="testTelegramNotification()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          {{ telegramService.isLoading() ? 'Enviando...' : 'Enviar mensaje de prueba' }}
+        </button>
+        @if (!telegramLinked()) {
+          <span class="test-push-note">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            Primero vinculá tu cuenta con <strong>Bot de Telegram</strong> arriba.
+          </span>
+        }
+      </div>
+    </section>
+  </div>
 
   <section class="card preference-card">
     <div class="card-heading">
@@ -257,7 +395,7 @@
           </label>
           <label>
             <span class="mobile-channel">Telegram</span>
-            <input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!otherChannels[1].enabled" />
+            <input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!telegramLinked() || !otherChannels[1].enabled" />
           </label>
         </div>
       }
@@ -282,6 +420,26 @@
       </label>
     </div>
   </section>
+
+  @if (preferencesMessage()) {
+    <div class="push-alert success preferences-feedback">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ preferencesMessage() }}</span>
+    </div>
+  }
+  @if (preferencesError()) {
+    <div class="push-alert error preferences-feedback">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ preferencesError() }}</span>
+    </div>
+  }
+
+  <div class="climate-actions">
+    <button type="button" [disabled]="savingPreferences()" (click)="saveNotificationPreferences()">
+      <span class="material-symbols-outlined" aria-hidden="true">save</span>
+      {{ savingPreferences() ? 'Guardando…' : 'Guardar preferencias' }}
+    </button>
+  </div>
 }
 
 @if (activeSection() === 'account') {
