@@ -66,7 +66,10 @@ export class StoreCheckout implements OnInit {
         })),
       })
       .subscribe({
-        next: (response) => window.location.assign(response.initPoint),
+        next: (response) => {
+          sessionStorage.setItem('botania:last-checkout-order-id', response.orderId);
+          window.location.assign(response.initPoint);
+        },
         error: () => {
           this.saving.set(false);
           this.error.set('No pudimos iniciar el pago. Revisá tu carrito e intentá nuevamente.');
