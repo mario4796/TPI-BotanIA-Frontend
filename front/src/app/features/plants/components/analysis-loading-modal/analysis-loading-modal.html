@@ -6,6 +6,7 @@
         <span class="analysis-loading-spinner" aria-hidden="true"></span>
         <span class="material-symbols-outlined spinner-center-icon" aria-hidden="true">auto_awesome</span>
       </div>
+
       <h2 id="analysis-loading-title">{{ title }}</h2>
       <p class="analysis-loading-description">{{ description }}</p>
 
@@ -24,14 +25,13 @@
         </section>
       }
 
-      <div class="analysis-loading-progress">
-        <span class="analysis-loading-elapsed">{{ elapsedSeconds }} s</span>
-      </div>
       <small class="analysis-loading-hint">El análisis puede tardar unos segundos.</small>
     </div>
 
     @if (cancelable) {
-      <button type="button" class="analysis-cancel-button" (click)="cancelled.emit()">Cancelar análisis</button>
+      <button type="button" class="analysis-cancel-button" (click)="cancelled.emit()">
+        Cancelar análisis
+      </button>
     }
   </div>
 </div>

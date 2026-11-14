@@ -71,6 +71,7 @@ export interface PlantClimateImpact {
   speciesScientificName: string | null;
   locationName: string | null;
   environment: string | null;
+  photoStorageKey: string | null;
   priority: ClimateImpactPriority;
   title: string;
   reason: string;
