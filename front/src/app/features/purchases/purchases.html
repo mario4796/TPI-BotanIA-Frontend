@@ -77,6 +77,14 @@
           <div>
             <small>Total</small>
             <strong>{{ order.totalAmount | currency:'ARS':'symbol':'1.0-0' }}</strong>
+            @if (order.shippingAmount > 0) {
+              <small class="shipping-summary">
+                Envío {{ order.shippingAmount | currency:'ARS':'symbol':'1.0-0' }}
+                @if (order.shippingDistanceKm !== null) {
+                  · {{ order.shippingDistanceKm | number:'1.0-2' }} km
+                }
+              </small>
+            }
           </div>
         </footer>
       </article>

@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { Order } from '../purchases/models/order.model';
@@ -11,7 +11,7 @@ interface PurchaseView extends Order {
 }
 
 @Component({
-  imports: [CurrencyPipe, DatePipe],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe],
   selector: 'app-purchases',
   templateUrl: './purchases.html',
   styleUrl: './purchases.css',

@@ -296,6 +296,13 @@
   text-align: right;
 }
 
+.shipping-distance {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .totals .total-label,
 .totals .total-value {
   margin-top: 8px;

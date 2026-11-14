@@ -59,7 +59,10 @@
           </label>
           <label>
             <span>Costo de envío</span>
-            <input value="$10.000 ARS" readonly />
+            <input
+              [value]="calculatingShipping() ? 'Calculando…' : (shippingQuote()?.cost | currency:'ARS':'symbol':'1.0-0')"
+              readonly
+            />
           </label>
           <label class="full">
             <span>Información adicional <small>Opcional</small></span>
@@ -105,9 +108,14 @@
           <span>Subtotal</span>
           <strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong>
           <span>Envío</span>
-          <strong>$10.000 ARS</strong>
+          <strong>
+            {{ shippingQuote()?.cost | currency:'ARS':'symbol':'1.0-0' }}
+            @if (shippingQuote()?.distanceKm !== null) {
+              <small class="shipping-distance">({{ shippingQuote()?.distanceKm | number:'1.0-2' }} km)</small>
+            }
+          </strong>
           <span class="total-label">Total final</span>
-          <strong class="total-value">{{ cart.total() + 10000 | currency:'ARS':'symbol':'1.0-0' }}</strong>
+          <strong class="total-value">{{ cart.total() + (shippingQuote()?.cost ?? 0) | currency:'ARS':'symbol':'1.0-0' }}</strong>
         </div>
 
         @if (error()) {

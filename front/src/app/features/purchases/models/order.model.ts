@@ -10,6 +10,10 @@ export interface Order {
   id: string;
   userId: string;
   totalAmount: number;
+  shippingAddress: string;
+  shippingPostalCode: string;
+  shippingDistanceKm: number | null;
+  shippingAmount: number;
   status: 'pending' | 'approved' | 'rejected' | 'shipped' | string;
   mpPaymentId: string | null;
   createdAt: string;

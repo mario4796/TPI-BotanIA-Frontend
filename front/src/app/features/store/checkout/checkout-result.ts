@@ -43,7 +43,14 @@ import { ProductApiService } from '../services/product-api.service';
           </div>
 
           <div class="order-total">
-            <span>Total</span>
+            <div>
+              <span>Total</span>
+              @if (currentOrder.shippingAmount > 0) {
+                <small class="shipping-detail">
+                  Incluye {{ currentOrder.shippingAmount | currency:'ARS':'symbol':'1.0-0' }} de envío
+                </small>
+              }
+            </div>
             <strong>{{ currentOrder.totalAmount | currency:'ARS':'symbol':'1.2-2' }}</strong>
           </div>
           <small>Realizado el {{ currentOrder.createdAt | date:'dd/MM/yyyy, HH:mm' }}</small>
@@ -75,6 +82,7 @@ import { ProductApiService } from '../services/product-api.service';
     .order-item div { display:grid; gap:3px; }
     .order-item span { color:var(--muted); font-size:.9rem; }
     .order-total { padding-top:14px; border-top:1px solid var(--line); font-size:1.05rem; }
+    .shipping-detail { display:block; margin-top:4px; color:var(--muted); font-size:.8rem; font-weight:400; }
     .order-summary small { display:block; margin-top:12px; }
     .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:12px; }
     .actions a { text-decoration:none; }

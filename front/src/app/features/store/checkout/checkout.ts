@@ -1,15 +1,15 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ProfileService } from '../../profile/services/profile.service';
 import { UserProfile } from '../../profile/models/profile.model';
 import { CartService } from '../services/cart.service';
-import { OrderApiService } from '../../purchases/services/order-api.service';
+import { OrderApiService, ShippingQuote } from '../../purchases/services/order-api.service';
 import { productImage } from '../models/product.model';
 
 @Component({
-  imports: [CurrencyPipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DecimalPipe, FormsModule, RouterLink],
   selector: 'app-store-checkout',
   templateUrl: './checkout.html',
   styleUrl: './checkout.css',
@@ -29,6 +29,8 @@ export class StoreCheckout implements OnInit {
   readonly address = signal('');
   readonly postalCode = signal('');
   readonly deliveryNote = signal('');
+  readonly shippingQuote = signal<ShippingQuote | null>(null);
+  readonly calculatingShipping = signal(false);
 
   ngOnInit(): void {
    if (this.cart.items().length === 0) {
@@ -50,7 +52,25 @@ export class StoreCheckout implements OnInit {
       return;
     }
     this.error.set(null);
-    this.step.set(2);
+    this.calculatingShipping.set(true);
+    this.orderApi.getShippingQuote({
+      address: this.address().trim(),
+      postalCode: this.postalCode().trim(),
+    }).subscribe({
+      next: (quote) => {
+        this.shippingQuote.set(quote);
+        this.calculatingShipping.set(false);
+        if (!quote.available) {
+          this.error.set(quote.message);
+          return;
+        }
+        this.step.set(2);
+      },
+      error: () => {
+        this.calculatingShipping.set(false);
+        this.error.set('No pudimos calcular el envío. Revisá los datos e intentá nuevamente.');
+      },
+    });
   }
 
   buy(): void {
@@ -60,6 +80,8 @@ export class StoreCheckout implements OnInit {
 
     this.orderApi
       .checkout({
+        address: this.address().trim(),
+        postalCode: this.postalCode().trim(),
         items: this.cart.items().map((item) => ({
           productId: item.product.id,
           quantity: item.quantity,
