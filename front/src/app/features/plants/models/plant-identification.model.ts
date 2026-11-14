@@ -9,6 +9,9 @@ export interface PlantIdentificationResponse {
     tipoPlanta: string | null;
     demandaAgua: 'baja' | 'media' | 'alta' | 'desconocida';
     luzRecomendada: string | null;
+    humedadSueloRecomendada: string | null;
+    temperaturaAmbienteRecomendada: string | null;
+    humedadAmbienteRecomendada: string | null;
     sustratoRecomendado: string | null;
     criterioRiego: string | null;
   };

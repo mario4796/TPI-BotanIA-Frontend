@@ -214,47 +214,53 @@
         }
       </div>
 
-      <!-- Métricas en 2 columnas -->
+      <!-- Requerimientos recomendados por el modelo de identificación -->
       <div class="metrics-grid">
-        <!-- Métrica 1 -->
         <div class="card metric-card solar-metric">
           <div class="metric-header">
-            <span class="metric-label">LUZ SOLAR REQUERIDA</span>
+            <span class="metric-label">LUZ RECOMENDADA</span>
             <span class="material-symbols-outlined text-amber">wb_sunny</span>
           </div>
           <div class="metric-content">
-            <span class="metric-value text-amber">{{ this.plantaActual().luz.tipo }}</span>
-            <span class="metric-sub">{{ this.plantaActual().luz.detalle }}</span>
-          </div>
-          <div class="progress-bar-bg">
-            <div
-              class="progress-bar-fill bg-amber"
-              [style]="{ width: this.plantaActual().luz.porcentaje + '%' }"
-            ></div>
+            <span class="metric-value text-amber">
+              {{ plantaActual().cuidadosRecomendados.luz || 'Sin datos' }}
+            </span>
           </div>
         </div>
 
-        <!-- Métrica 2 -->
         <div class="card metric-card humidity-metric">
           <div class="metric-header">
-            <span class="metric-label">HUMEDAD ACTUAL</span>
+            <span class="metric-label">HUMEDAD SUELO RECOMENDADA</span>
             <span class="material-symbols-outlined text-lime">water_drop</span>
           </div>
           <div class="metric-content">
-            @if (plantaActual().humedad.actual !== null) {
-              <span class="metric-value text-lime">{{ plantaActual().humedad.actual }} %</span>
-            } @else {
-              <span class="metric-value text-cyan">Sin medición</span>
-            }
-            <span class="metric-sub"
-              >Óptimo recomendado: {{ this.plantaActual().humedad.rangoOptimo }}</span
-            >
+            <span class="metric-value text-lime">
+              {{ plantaActual().cuidadosRecomendados.humedadSuelo || 'Sin datos' }}
+            </span>
           </div>
-          <div class="progress-bar-bg" [class.no-data]="plantaActual().humedad.actual === null">
-            <div
-              class="progress-bar-fill bg-lime"
-              [style]="{ width: (plantaActual().humedad.actual ?? 0) + '%' }"
-            ></div>
+        </div>
+
+        <div class="card metric-card">
+          <div class="metric-header">
+            <span class="metric-label">TEMPERATURA AMBIENTE RECOMENDADA</span>
+            <span class="material-symbols-outlined text-cyan">device_thermostat</span>
+          </div>
+          <div class="metric-content">
+            <span class="metric-value text-cyan">
+              {{ plantaActual().cuidadosRecomendados.temperaturaAmbiente || 'Sin datos' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="card metric-card">
+          <div class="metric-header">
+            <span class="metric-label">HUMEDAD AMBIENTE RECOMENDADA</span>
+            <span class="material-symbols-outlined text-lime">humidity_high</span>
+          </div>
+          <div class="metric-content">
+            <span class="metric-value text-lime">
+              {{ plantaActual().cuidadosRecomendados.humedadAmbiente || 'Sin datos' }}
+            </span>
           </div>
         </div>
       </div>

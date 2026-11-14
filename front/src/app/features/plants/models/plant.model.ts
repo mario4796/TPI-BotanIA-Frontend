@@ -115,8 +115,12 @@ export interface PlantSheetData {
   descripcion: string;
   sensor: { conectado: boolean; idUnidad?: string };
   diagnostico: { estado: string; colorTema: string };
-  luz: { tipo: string; detalle: string; porcentaje: number };
-  humedad: { actual: number | null; rangoOptimo: string };
+  cuidadosRecomendados: {
+    luz: string | null;
+    humedadSuelo: string | null;
+    temperaturaAmbiente: string | null;
+    humedadAmbiente: string | null;
+  };
   proximaFertilizacion: string;
   recomendaciones: { title: string; description: string }[];
   calendario: CalendarioItemDto[];

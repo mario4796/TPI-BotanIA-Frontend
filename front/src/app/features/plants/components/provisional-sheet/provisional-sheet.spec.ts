@@ -74,6 +74,9 @@ describe('ProvisionalSheet', () => {
         tipoPlanta: null,
         demandaAgua: 'desconocida',
         luzRecomendada: null,
+        humedadSueloRecomendada: null,
+        temperaturaAmbienteRecomendada: null,
+        humedadAmbienteRecomendada: null,
         sustratoRecomendado: null,
         criterioRiego: null,
       },
@@ -93,9 +96,15 @@ describe('ProvisionalSheet', () => {
     waterDemand.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    const [correctedName, correctedCare] = changed.mock.calls.map(([value]) => value);
+    const soilHumidity = fixture.nativeElement.querySelector('#careSoilHumidity') as HTMLInputElement;
+    soilHumidity.value = 'Dejar secar entre riegos';
+    soilHumidity.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const [correctedName, , correctedCare] = changed.mock.calls.map(([value]) => value);
     expect(correctedName?.planta).toBe('Nombre corregido');
     expect(correctedCare?.fichaPlanta.demandaAgua).toBe('baja');
+    expect(correctedCare?.fichaPlanta.humedadSueloRecomendada).toBe('Dejar secar entre riegos');
     expect(fixture.nativeElement.querySelector('.card-right .btn-primary').disabled).toBe(true);
 
     const confirmation = fixture.nativeElement.querySelector('.species-confirmation input') as HTMLInputElement;
@@ -159,6 +168,9 @@ describe('ProvisionalSheet', () => {
         tipoPlanta: null,
         demandaAgua: 'desconocida',
         luzRecomendada: null,
+        humedadSueloRecomendada: null,
+        temperaturaAmbienteRecomendada: null,
+        humedadAmbienteRecomendada: null,
         sustratoRecomendado: null,
         criterioRiego: null,
       },

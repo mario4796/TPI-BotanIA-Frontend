@@ -55,6 +55,13 @@ export function mergePlantNetResult(
           ? previous.fichaPlanta.demandaAgua
           : plantNet.fichaPlanta.demandaAgua,
       luzRecomendada: plantNet.fichaPlanta.luzRecomendada ?? previous.fichaPlanta.luzRecomendada,
+      humedadSueloRecomendada:
+        plantNet.fichaPlanta.humedadSueloRecomendada ?? previous.fichaPlanta.humedadSueloRecomendada,
+      temperaturaAmbienteRecomendada:
+        plantNet.fichaPlanta.temperaturaAmbienteRecomendada
+        ?? previous.fichaPlanta.temperaturaAmbienteRecomendada,
+      humedadAmbienteRecomendada:
+        plantNet.fichaPlanta.humedadAmbienteRecomendada ?? previous.fichaPlanta.humedadAmbienteRecomendada,
       sustratoRecomendado:
         plantNet.fichaPlanta.sustratoRecomendado ?? previous.fichaPlanta.sustratoRecomendado,
       criterioRiego: plantNet.fichaPlanta.criterioRiego ?? previous.fichaPlanta.criterioRiego,

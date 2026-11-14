@@ -130,11 +130,32 @@
         </div>
         <div class="care-list">
           <div class="care-item">
-            <label class="care-item-title" for="careLight">Luz (editable)</label>
+            <label class="care-item-title" for="careLight">Luz recomendada (editable)</label>
             <input id="careLight" class="editable-care-field"
               [value]="analysisResult?.fichaPlanta?.luzRecomendada ?? ''"
               placeholder="Sin datos; podés completarlo"
               (input)="updateCareField($event, 'luzRecomendada')">
+          </div>
+          <div class="care-item">
+            <label class="care-item-title" for="careSoilHumidity">Humedad de suelo recomendada (editable)</label>
+            <input id="careSoilHumidity" class="editable-care-field"
+              [value]="analysisResult?.fichaPlanta?.humedadSueloRecomendada ?? ''"
+              placeholder="Sin datos; podés completarlo"
+              (input)="updateCareField($event, 'humedadSueloRecomendada')">
+          </div>
+          <div class="care-item">
+            <label class="care-item-title" for="careAmbientTemperature">Temperatura ambiente recomendada (editable)</label>
+            <input id="careAmbientTemperature" class="editable-care-field"
+              [value]="analysisResult?.fichaPlanta?.temperaturaAmbienteRecomendada ?? ''"
+              placeholder="Sin datos; podés completarlo"
+              (input)="updateCareField($event, 'temperaturaAmbienteRecomendada')">
+          </div>
+          <div class="care-item">
+            <label class="care-item-title" for="careAmbientHumidity">Humedad ambiente recomendada (editable)</label>
+            <input id="careAmbientHumidity" class="editable-care-field"
+              [value]="analysisResult?.fichaPlanta?.humedadAmbienteRecomendada ?? ''"
+              placeholder="Sin datos; podés completarlo"
+              (input)="updateCareField($event, 'humedadAmbienteRecomendada')">
           </div>
           <div class="care-item">
             <label class="care-item-title" for="careSubstrate">Sustrato (editable)</label>

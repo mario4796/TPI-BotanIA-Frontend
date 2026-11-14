@@ -81,7 +81,14 @@ export class ProvisionalSheet implements OnChanges {
 
   updateCareField(
     event: Event,
-    field: 'tipoPlanta' | 'luzRecomendada' | 'sustratoRecomendado' | 'criterioRiego',
+    field:
+      | 'tipoPlanta'
+      | 'luzRecomendada'
+      | 'humedadSueloRecomendada'
+      | 'temperaturaAmbienteRecomendada'
+      | 'humedadAmbienteRecomendada'
+      | 'sustratoRecomendado'
+      | 'criterioRiego',
   ): void {
     const value = (event.target as HTMLInputElement).value;
     this.updateResult((result) => ({
@@ -131,6 +138,9 @@ export class ProvisionalSheet implements OnChanges {
         tipoPlanta: null,
         demandaAgua: 'media',
         luzRecomendada: null,
+        humedadSueloRecomendada: null,
+        temperaturaAmbienteRecomendada: null,
+        humedadAmbienteRecomendada: null,
         sustratoRecomendado: null,
         criterioRiego: null,
       },
