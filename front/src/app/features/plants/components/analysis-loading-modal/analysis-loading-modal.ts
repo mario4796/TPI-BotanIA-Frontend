@@ -9,7 +9,6 @@ import { PLANT_TIPS, PlantTip } from '../../../../utils/plants-tips';
 export class AnalysisLoadingModal implements OnInit, OnDestroy {
   @Input() title = 'Analizando tu planta';
   @Input() description = 'Estamos analizando la imagen y preparando una ficha inicial.';
-  @Input() elapsedSeconds = 0;
   @Input() cancelable = false;
   @Output() readonly cancelled = new EventEmitter<void>();
 
@@ -34,7 +33,6 @@ export class AnalysisLoadingModal implements OnInit, OnDestroy {
     if (PLANT_TIPS.length <= 1) return;
 
     this.isFading.set(true);
-
     setTimeout(() => {
       let newIndex;
       do {
@@ -43,9 +41,8 @@ export class AnalysisLoadingModal implements OnInit, OnDestroy {
 
       this.currentIndex = newIndex;
       this.currentTip.set(PLANT_TIPS[this.currentIndex]);
-
       this.isFading.set(false);
-    }, 250); 
+    }, 250);
   }
 
   ngOnDestroy(): void {

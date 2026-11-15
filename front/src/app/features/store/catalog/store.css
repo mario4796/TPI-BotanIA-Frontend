@@ -87,6 +87,7 @@
   white-space: nowrap;
   padding: 12px 20px;
   border-radius: 10px;
+  text-decoration: none;
 }
 
 .banner-benefits {
@@ -174,6 +175,7 @@
 
 .banner-visual::after {
   position: absolute;
+  z-index: 1;
   inset: 0;
   background: linear-gradient(
     90deg,
@@ -184,7 +186,11 @@
   pointer-events: none;
 }
 
-.banner-visual img {
+.banner-visual img,
+.banner-visual video {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -192,7 +198,7 @@
 
 .banner-badge {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 14px;
   left: 14px;
   padding: 7px 10px;
@@ -219,10 +225,10 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .product-card:hover {
@@ -232,6 +238,7 @@
 }
 
 .product-image-container {
+  display: block;
   width: 100%;
   height: 205px;
   overflow: hidden;
@@ -307,38 +314,72 @@
   padding-top: 12px;
 }
 
+.product-footer > div {
+  display: grid;
+  gap: 3px;
+}
+
+.product-footer small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.state-message {
+  margin: 32px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.state-message.error {
+  color: var(--danger, #b94747);
+}
+
 .price {
   color: var(--accent-text);
   font-size: 19px;
   font-weight: 700;
 }
 
-.cart-button {
+/* Botones (Modo oscuro: var(--lime) | Modo claro: var(--accent-text)) */
+.cart-button,
+.primary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 7px 12px;
   border: 0;
-  border-radius: 8px;
+  background: var(--lime);
   color: var(--accent-contrast);
-  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-  background: var(--lime);
+  transition: filter 0.2s ease, background-color 0.2s ease;
+}
+
+.cart-button {
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
 .cart-button .material-symbols-outlined {
   font-size: 17px;
 }
 
-.cart-button:hover {
+.primary-button {
+  gap: 8px;
+  padding: 12px 17px;
+  border-radius: 10px;
+}
+
+.primary-button .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.cart-button:hover,
+.primary-button:hover {
   filter: brightness(1.08);
 }
-.primary-button,
+
 .secondary-button {
   display: inline-flex;
   align-items: center;
@@ -347,26 +388,27 @@
   border-radius: 10px;
   font-weight: 600;
 }
-.primary-button {
-  padding: 12px 17px;
-  border: 0;
-  background: #2e7d32;
-  color: var(--accent-contrast);
-  transition: filter 0.2s ease;
-}
-.primary-button:hover {
-  filter: brightness(1.08);
-}
 
+/* Adaptación Tema Claro */
 :host-context([data-theme='light']) .product-card {
   background: #dde9da;
 }
 
+:host-context([data-theme='light']) .banner-kicker{
+  color: var(--cyan-text);
+}
+:host-context([data-theme='light']) .banner-title-icon,
+:host-context([data-theme='light']) .banner-badge,
+:host-context([data-theme='light']) .banner-benefits li {
+  background: var(--beige);
+}
+
 :host-context([data-theme='light']) .primary-button,
 :host-context([data-theme='light']) .cart-button {
-  background: #2e7d32;
+  background: var(--accent-text);
   color: #ffffff;
 }
+
 h1 {
   margin: 0 0 8px;
   font-size: 34px;
@@ -374,6 +416,7 @@ h1 {
   font-weight: 500;
   letter-spacing: -1.2px;
 }
+
 .page-header p:last-child,
 .section-heading p {
   margin: 0;
@@ -381,6 +424,7 @@ h1 {
   font-size: 16px;
   padding-bottom: 16px;
 }
+
 .page-header {
   margin-top: 12px;
 }
@@ -397,7 +441,6 @@ h1 {
     grid-template-columns: 1fr;
     padding: 22px;
   }
-
   .banner-visual {
     grid-row: 1;
     min-height: 230px;
@@ -408,24 +451,19 @@ h1 {
   .banner-btn {
     width: 100%;
   }
-
   .banner-content {
     padding: 8px 0 2px;
   }
-
   .banner-benefits {
     grid-template-columns: 1fr;
   }
-
   .banner-actions {
     align-items: stretch;
     flex-direction: column;
   }
-
   .banner-support {
     justify-content: center;
   }
-
   .banner-visual {
     min-height: 210px;
   }
@@ -435,12 +473,10 @@ h1 {
   .products-grid {
     grid-template-columns: 1fr;
   }
-
   .product-footer {
     align-items: stretch;
     flex-direction: column;
   }
-
   .cart-button {
     width: 100%;
     min-height: 42px;

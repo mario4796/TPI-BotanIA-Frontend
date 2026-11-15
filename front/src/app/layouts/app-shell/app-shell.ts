@@ -248,6 +248,7 @@ export class AppShell implements OnInit {
     { path: '/dispositivos', label: 'Dispositivos', icon: 'sensors', exact: true },
     { path: '/viveros', label: 'Viveros cercanos', icon: 'location_on', exact: true },
     { path: '/tienda', label: 'Tienda', icon: 'store', exact: true },
+    { path: '/compras', label: 'Mis compras', icon: 'receipt_long', exact: true },
     { path: '/ayuda', label: 'Ayuda', icon: 'help', exact: true },
   ];
 
@@ -273,7 +274,7 @@ export class AppShell implements OnInit {
   readonly mobileMenuOpen = signal(false);
 
   readonly moreMenuActive = computed(() =>
-    ['/viveros', '/tienda', '/producto', '/perfil', '/admin/usuarios', '/admin/consumos'].some((path) =>
+    ['/viveros', '/tienda', '/producto', '/compras', '/perfil', '/admin/usuarios', '/admin/consumos'].some((path) =>
       this.currentUrl().startsWith(path),
     ),
   );

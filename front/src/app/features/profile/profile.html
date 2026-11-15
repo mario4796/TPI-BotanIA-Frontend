@@ -71,8 +71,14 @@
           ><span>Teléfono <small>Opcional</small></span
           ><input type="tel" [(ngModel)]="phone"
         /></label>
-        <label><span>Ciudad</span><input type="text" [(ngModel)]="city" readonly /></label>
-        <label><span>Provincia</span><input type="text" [(ngModel)]="province" readonly /></label>
+        <label><span>Provincia</span><select [ngModel]="provinceId" (ngModelChange)="onProvinceChange($event)">
+          <option value="">Seleccionar provincia</option>
+          @for (item of provinces(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+        </select></label>
+        <label><span>Ciudad</span><select [ngModel]="localityId" [disabled]="!provinceId" (ngModelChange)="onLocalityChange($event)">
+          <option value="">Seleccionar ciudad</option>
+          @for (item of localities(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+        </select></label>
       </div>
     </section>
 

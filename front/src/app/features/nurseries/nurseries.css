@@ -222,6 +222,8 @@
 
 .map-panel {
   position: relative;
+  isolation: isolate;
+  z-index: 1;
   min-width: 0;
   min-height: 640px;
 }
@@ -238,7 +240,7 @@
 .map-notices,
 .map-callout {
   position: absolute;
-  z-index: 500;
+  z-index: 450;
   max-width: min(420px, calc(100% - 32px));
 }
 

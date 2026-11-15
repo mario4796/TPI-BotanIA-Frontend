@@ -291,7 +291,8 @@
           </div>
           <img
             class="plant-photo"
-            [src]="plantImage(impact.speciesCommonName ?? impact.plantName)"
+            [src]="plantPhotoUrl(impact.photoStorageKey)"
+            (error)="onPlantPhotoError($event)"
             [alt]="impact.plantName"
             width="256"
             height="256"

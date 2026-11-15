@@ -179,13 +179,13 @@
 :root[data-theme='dark'] app-store .banner-card,
 :root[data-theme='dark'] app-product-detail :is(.spec-item, .feature-card),
 :root[data-theme='dark'] app-profile .form-card:nth-child(2) {
-  background: var(--sky);
-  border-color: var(--sky-line);
+  background: var(--green);
+  border-color: var(--green-line);
 }
 
 :root[data-theme='dark'] app-profile :is(.preference-card, .quiet-card, .test-push-card) {
-  background: var(--violet);
-  border-color: var(--violet-line);
+  background: var(--green);
+  border-color: var(--green-line);
 }
 
 :root[data-theme='dark'] app-device-help article {

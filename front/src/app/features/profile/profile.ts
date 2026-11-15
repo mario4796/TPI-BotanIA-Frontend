@@ -1,6 +1,7 @@
 import { Component, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../auth/services/auth.store';
 import { AuthService } from '../auth/services/auth.service';
@@ -13,6 +14,9 @@ import {
 import { ProfileService } from './services/profile.service';
 import { PushNotificationService } from '../notifications/services/push-notification.service';
 import { TelegramService } from '../notifications/services/telegram.service';
+import { GeographyService } from '../locations/services/geography.service';
+import { LocationService } from '../locations/services/location.service';
+import { Locality, Province } from '../locations/models/location.model';
 
 type ProfileSection = 'personal' | 'notifications' | 'account';
 
@@ -27,6 +31,8 @@ export class Profile implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly profileService = inject(ProfileService);
   private readonly locationContext = inject(LocationContextStore);
+  private readonly geography = inject(GeographyService);
+  private readonly locationService = inject(LocationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   readonly pushService = inject(PushNotificationService);
@@ -44,6 +50,8 @@ export class Profile implements OnInit {
   readonly preferencesMessage = signal<string | null>(null);
   readonly preferencesError = signal<string | null>(null);
   readonly copiedCommand = signal<boolean>(false);
+  readonly provinces = signal<Province[]>([]);
+  readonly localities = signal<Locality[]>([]);
 
   firstName = '';
   lastName = '';
@@ -54,6 +62,8 @@ export class Profile implements OnInit {
   address = '';
   city = '';
   province = '';
+  provinceId = '';
+  localityId = '';
   temperatureUnit = 'Celsius (°C)';
   quietFrom = '22:00';
   quietTo = '08:00';
@@ -111,6 +121,9 @@ export class Profile implements OnInit {
   }
 
   ngOnInit(): void {
+    this.geography.getProvinces().subscribe({
+      next: (provinces) => this.provinces.set(provinces),
+    });
     this.profileService.getMe().subscribe({
       next: (profile) => this.applyProfile(profile),
       error: () => undefined,
@@ -123,6 +136,25 @@ export class Profile implements OnInit {
     if (this.telegramService.pendingLink() && !this.telegramLinked()) {
       this.refreshTelegramConnection(false);
     }
+  }
+
+  onProvinceChange(provinceId: string): void {
+    this.provinceId = provinceId;
+    this.localityId = '';
+    this.city = '';
+    if (!provinceId) {
+      this.localities.set([]);
+      return;
+    }
+    this.geography.getLocalities(provinceId).subscribe({
+      next: (localities) => this.localities.set(localities),
+    });
+  }
+
+  onLocalityChange(localityId: string): void {
+    this.localityId = localityId;
+    const locality = this.localities().find((item) => item.id === localityId);
+    this.city = locality?.name ?? '';
   }
 
   currentClimateLocationLabel(): string {
@@ -148,8 +180,34 @@ export class Profile implements OnInit {
     this.saveMessage.set(null);
     this.saveError.set(null);
 
-    this.profileService
-      .updateMe({
+    const activeLocation = this.locationContext.activeLocation();
+    const locationRequest = this.provinceId && this.localityId
+      && (!activeLocation
+        || activeLocation.provinceGeorefId !== this.provinceId
+        || activeLocation.localityGeorefId !== this.localityId)
+      ? this.locationService.create({
+          name: this.locationName.trim() || 'Mi domicilio',
+          provinceId: this.provinceId,
+          localityId: this.localityId,
+          isDefault: true,
+        })
+      : null;
+
+    (locationRequest
+      ? locationRequest.pipe(switchMap((location) => {
+          this.locationContext.select(location.id);
+          return this.profileService.updateMe({
+            firstName: this.firstName.trim(),
+            lastName: this.lastName.trim(),
+            email: this.email.trim(),
+            phone: this.phone.trim() || null,
+            birthDate: this.birthDate || null,
+            temperatureUnit: this.temperatureUnit,
+            locationId: location.id,
+            locationName: this.locationName.trim() || null,
+          });
+        }))
+      : this.profileService.updateMe({
         firstName: this.firstName.trim(),
         lastName: this.lastName.trim(),
         email: this.email.trim(),
@@ -158,7 +216,7 @@ export class Profile implements OnInit {
         temperatureUnit: this.temperatureUnit,
         locationId: this.locationContext.activeLocationId(),
         locationName: this.locationName.trim() || null,
-      })
+      }))
       .subscribe({
         next: (updated) => {
           this.applyProfile(updated);
@@ -313,6 +371,9 @@ export class Profile implements OnInit {
       this.locationName = activeLocation.name;
       this.city = activeLocation.city;
       this.province = activeLocation.province;
+      this.provinceId = activeLocation.provinceGeorefId;
+      this.localityId = activeLocation.localityGeorefId;
+      this.loadLocalities(activeLocation.provinceGeorefId);
     }
   }
 
@@ -331,6 +392,9 @@ export class Profile implements OnInit {
     this.locationName = activeLocation?.name ?? profile.locationName ?? '';
     this.city = activeLocation?.city ?? profile.city ?? '';
     this.province = activeLocation?.province ?? profile.province ?? '';
+    this.provinceId = activeLocation?.provinceGeorefId ?? profile.provinceGeorefId ?? '';
+    this.localityId = activeLocation?.localityGeorefId ?? profile.localityGeorefId ?? '';
+    if (this.provinceId) this.loadLocalities(this.provinceId);
 
     this.updateEmailChannelDescription(profile.email);
     this.syncTelegramChannelState(
@@ -390,6 +454,12 @@ export class Profile implements OnInit {
     telegram.enabled = enabled;
     const handle = username ? `@${username}` : 'Bot vinculado';
     telegram.status = enabled ? `${handle} · Activo` : `${handle} · Pausado`;
+  }
+
+  private loadLocalities(provinceId: string): void {
+    this.geography.getLocalities(provinceId).subscribe({
+      next: (localities) => this.localities.set(localities),
+    });
   }
 
   private updateEmailChannelDescription(email: string): void {

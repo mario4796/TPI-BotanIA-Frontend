@@ -19,7 +19,6 @@
           ? 'Pl@ntNet está comparando la imagen y LM Studio completará los cuidados faltantes si puede.'
           : 'LM Studio analiza la imagen; si no logra identificarla, Pl@ntNet la verifica.'
       "
-      [elapsedSeconds]="store.analysisElapsedSeconds()"
       [cancelable]="true"
       (cancelled)="store.cancelAnalysis()"
     />

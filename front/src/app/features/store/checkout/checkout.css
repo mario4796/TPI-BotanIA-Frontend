@@ -1,0 +1,331 @@
+:host {
+  display: block;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.checkout-header {
+  margin: 12px 0 24px;
+}
+
+.back-link,
+.back-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.back-link {
+  margin-bottom: 18px;
+}
+
+.back-step {
+  margin-bottom: 14px;
+}
+
+.back-link .material-symbols-outlined,
+.back-step .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--lime);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+}
+
+:host-context([data-theme='light']) .order-line{
+    background: var(--beige);
+}
+
+.checkout-header h1 {
+  margin: 0 0 8px;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -1.2px;
+}
+
+.checkout-header > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.checkout-card {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+/* Indicador de pasos sutil */
+.step-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.step-dot {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.step-pill.active {
+  color: var(--text);
+}
+
+.step-pill.active .step-dot {
+  background: var(--lime);
+  color: var(--accent-contrast);
+}
+
+:host-context([data-theme='light']) .step-pill.active .step-dot {
+  background: var(--accent-text);
+  color: #ffffff;
+}
+
+.step-pill.completed .step-dot {
+  background: color-mix(in srgb, var(--accent-text) 20%, transparent);
+  color: var(--accent-text);
+}
+
+.step-divider {
+  width: 24px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.checkout-step h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.step-copy {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.checkout-grid label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.checkout-grid label.full {
+  grid-column: 1 / -1;
+}
+
+.checkout-grid small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.checkout-grid input,
+.checkout-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.checkout-grid input:read-only {
+  opacity: 0.78;
+}
+
+.checkout-error {
+  margin: 16px 0 0;
+  color: var(--danger, #b94747);
+  font-size: 14px;
+}
+
+/* Botones principales (Dark: --lime + texto oscuro | Light: --accent-text + texto blanco) */
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary-button .material-symbols-outlined {
+  font-size: 18px;
+}
+
+:host-context([data-theme='light']) .primary-button {
+  background: var(--accent-text);
+  color: #ffffff;
+}
+
+.next-button,
+.buy-button {
+  margin-top: 22px;
+}
+
+.buy-button {
+  width: 100%;
+}
+
+/* Resumen del pedido (Paso 2) */
+.order-lines {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.order-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.order-line img {
+  width: 62px;
+  height: 62px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.order-line div {
+  min-width: 0;
+  flex: 1;
+}
+
+.order-line h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.order-line span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.order-line > strong {
+  color: var(--accent-text);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.totals strong {
+  color: var(--text);
+  text-align: right;
+}
+
+.shipping-distance {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.totals .total-label,
+.totals .total-value {
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.totals .total-value {
+  color: var(--accent-text);
+}
+
+@media (max-width: 640px) {
+  .checkout-card {
+    padding: 20px 16px;
+  }
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+  .checkout-grid label.full {
+    grid-column: auto;
+  }
+  .next-button {
+    width: 100%;
+  }
+}
