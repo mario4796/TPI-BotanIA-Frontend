@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { vi } from 'vitest';
 import { environment } from '../../../environments/environment';
 import { AuthStore } from '../auth/services/auth.store';
 import {
@@ -30,6 +31,7 @@ describe('PlantService persistence', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     httpTesting.verify();
     authStore.clearSession();
   });
@@ -69,6 +71,8 @@ describe('PlantService persistence', () => {
   });
 
   it('shows the next watering date as the number of hours remaining', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 15, 23, 30));
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const nextWatering = [
@@ -95,7 +99,7 @@ describe('PlantService persistence', () => {
       },
     ]);
 
-    expect(plants[0].nextWatering).toMatch(/^En \d+ hs?$/);
+    expect(plants[0].nextWatering).toBe('En 1 h');
   });
 
   it('shows watering due within the next day in hours', () => {

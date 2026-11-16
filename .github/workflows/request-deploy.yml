@@ -1,0 +1,29 @@
+name: Request BotanIA deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  request-deploy:
+    name: Request combined backend and frontend deployment
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request backend workflow on main
+        env:
+          GH_TOKEN: ${{ secrets.BACKEND_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Missing frontend repository secret BACKEND_DISPATCH_TOKEN."
+            exit 1
+          fi
+          gh workflow run deploy-azure.yml \
+            --repo mario4796/TPI-BotanIA-Backend \
+            --ref main
+          echo "Deployment requested. Check Actions in TPI-BotanIA-Backend for the result." \
+            >> "$GITHUB_STEP_SUMMARY"

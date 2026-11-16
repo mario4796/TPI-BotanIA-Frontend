@@ -95,17 +95,17 @@ La configuracion vigente esta en `front/src/app/app.routes.ts`. Las rutas princi
 
 Varias rutas contienen ejemplares o IDs fijos para la demostracion. Al integrar datos reales, parametrizarlas sin romper el recorrido visual del MVP1.
 
-## 4. Git y transicion MVP1 -> MVP2
+## 4. Git y produccion
 
-El contenido actual de `main` representa el cierre del MVP1. Antes de mezclar correcciones o funcionalidades nuevas:
+El equipo usa `main` como produccion en frontend y backend, y `dev` para integrar el desarrollo. El despliegue conjunto obtiene `main` de ambos repositorios.
 
-1. crear/preservar una rama `MVP1` que apunte exactamente al cierre aprobado del MVP1;
-2. desarrollar las correcciones y funcionalidades nuevas en una rama `MVP2` o en ramas cortas derivadas de ella;
-3. no agregar trabajo nuevo a `MVP1`, salvo una correccion excepcional acordada por el equipo;
+1. integrar a `main` solamente versiones revisadas y listas para publicar;
+2. desarrollar en `dev` o en ramas cortas derivadas de ella, y revisar el PR antes de pasar a `main`;
+3. preservar las ramas historicas como `MVP1`, si existen, sin agregarles trabajo nuevo salvo acuerdo del equipo;
 4. no hacer merges, rebases, pushes ni crear/eliminar ramas sin pedido explicito del usuario;
 5. verificar siempre la rama actual antes de modificar codigo.
 
-La politica final de merges hacia `main` debe confirmarse con el equipo. Hasta entonces, no asumir que `main` es automaticamente la rama activa del MVP2.
+Los cambios de contrato entre front y back deben coordinarse: los dos repositorios no tienen un merge atomico. El workflow del backend publica el paquete completo; el workflow del frontend solamente solicita ese despliegue. No publicar el frontend por separado sobre el mismo App Service.
 
 Convencion recomendada para trabajo del equipo:
 
