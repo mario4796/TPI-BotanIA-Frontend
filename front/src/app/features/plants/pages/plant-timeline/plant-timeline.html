@@ -6,11 +6,7 @@
     <button type="button" (click)="loadTimeline()">Reintentar</button>
   </div>
 } @else if (plant(); as plantData) {
-  <app-plant-file-header [plant]="plantData" />
-  <p class="demo-notice" role="note">
-    <span class="material-symbols-outlined" aria-hidden="true">info</span>
-    Historial de demostración: las observaciones se guardan solo en memoria.
-  </p>
+  <app-plant-file-header [plant]="plantData" [status]="currentStatus()" />
 
   <section class="timeline-panel" aria-labelledby="timeline-title">
     <header class="timeline-toolbar">
@@ -48,6 +44,12 @@
       </div>
     </header>
 
+    @if (observationError()) {
+      <p class="observation-error" role="alert">
+        No se pudo guardar la observación. Verificá tu conexión e intentá nuevamente.
+      </p>
+    }
+
     @if (filteredMilestones().length) {
       <ol class="timeline">
         @for (item of filteredMilestones(); track item.id) {
@@ -67,7 +69,7 @@
         }
       </ol>
     } @else {
-      <p class="empty">No hay hitos para este filtro en el historial del jazmín.</p>
+      <p class="empty">No hay hitos para este filtro.</p>
     }
   </section>
 }

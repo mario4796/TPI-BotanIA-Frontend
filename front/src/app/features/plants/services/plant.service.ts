@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
 import {
   CreatePlantTaskRequest,
   PlantTaskDto,
@@ -25,12 +25,14 @@ import { PlantCatalogApiService } from './plant-catalog-api.service';
 import { SeedlingApiService } from './seedling-api.service';
 import { PlantCareApiService } from './plant-care-api.service';
 import { PlantDemoService } from './plant-demo.service';
+import { PlantTimelineApiService } from './plant-timeline-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
   private readonly catalogApi = inject(PlantCatalogApiService);
   private readonly seedlingApi = inject(SeedlingApiService);
   private readonly careApi = inject(PlantCareApiService);
+  private readonly timelineApi = inject(PlantTimelineApiService);
   private readonly demo = inject(PlantDemoService);
 
   getPlants(locationId?: string): Observable<PlantCatalogItem[]> {
@@ -105,7 +107,7 @@ export class PlantService {
   }
 
   getPlantTimeline(id: string): Observable<PlantTimelineData | undefined> {
-    return this.demo.getPlantTimeline(id);
+    return this.timelineApi.getTimeline(id);
   }
 
   getEmergencyPlan(id: string): Observable<EmergencyPlanData | undefined> {
@@ -113,7 +115,7 @@ export class PlantService {
   }
 
   addObservation(plantId: string, milestoneId: string, text: string): Observable<boolean> {
-    return this.demo.addObservation(plantId, milestoneId, text);
+    return this.timelineApi.addObservation(plantId, milestoneId, text).pipe(map(() => true));
   }
 
   confirmSeedWatering(id: string): Observable<boolean> {

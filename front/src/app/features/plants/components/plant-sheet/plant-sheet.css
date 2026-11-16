@@ -955,6 +955,10 @@
   width: 100%;
 }
 
+.calendar-history-button {
+  text-align: center;
+}
+
 .mt-auto {
   margin-top: auto;
 }
@@ -1032,16 +1036,16 @@
 
 :host-context([data-theme='light']) .plant-hero-card,
 :host-context([data-theme='light']) .plant-hero-card .plant-info {
-  background-color: #DDE9DA;
+  background: #DDE9DA;
 }
 
 :host-context([data-theme='light']) .solar-metric {
-  background-color: #FFFAF0;
+  background: #FFFAF0;
   border-color: #eadfca;
 }
 
 :host-context([data-theme='light']) .humidity-metric {
-  background-color: var(--sky);
+  background: var(--sky);
   border-color: #b8dcd5;
 }
 
@@ -1051,23 +1055,23 @@
 }
 
 :host-context([data-theme='light']) .daily-care-card {
-  background-color: #DDE9DA;
+  background: #DDE9DA;
   border-color: #c2d8be;
 }
 
 :host-context([data-theme='light']) .daily-care-card .reco-item,
 :host-context([data-theme='light']) .daily-care-card .empty-cuidados {
-  background-color: #eaf3e7;
+  background: #eaf3e7;
   border-color: #c9dfc5;
 }
 
 :host-context([data-theme='light']) .calendar-card {
-  background-color: #f9f8ec;
+  background: #f9f8ec;
   border-color: #d7d9bb;
 }
 
 :host-context([data-theme='light']) .calendar-card .cal-row:hover {
-  background-color: #e5f3f5;
+  background: #e5f3f5;
   border-color: #8eb6bf;
 }
 
@@ -1081,6 +1085,6 @@
 
 :host-context([data-theme='light']) .calendar-history-button {
   border-color: #167487;
-  background-color: #167487;
-  color: #ffffff;
+  background: #167487;
+  color: #fff;
 }

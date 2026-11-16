@@ -141,3 +141,43 @@ export interface CreatedPlantDto {
   locationId: string | null;
   locationName: string | null;
 }
+
+export interface PlantTimelineObservationDto {
+  id: string;
+  author: string;
+  createdAt: string;
+  text: string;
+}
+
+export interface PlantTimelineResponse {
+  plant: {
+    name: string;
+    scientificName: string;
+    photoStorageKey: string | null;
+    photoAlt: string;
+    caseLabel: string;
+    location: string;
+    backLink: string;
+  };
+  milestones: Array<{
+    id: string;
+    occurredAt: string;
+    status: 'critical' | 'attention' | 'healthy';
+    title: string;
+    source: string;
+    actionBadge: string | null;
+    extraBadge: string | null;
+    description: string;
+    protocol: { title: string; body: string } | null;
+    hasPhoto: boolean;
+    photoStorageKey: string | null;
+    photoCaption: string | null;
+    telemetry: {
+      humidity: number | null;
+      lightPercent: number | null;
+      temperature: number | null;
+    } | null;
+    observations: PlantTimelineObservationDto[];
+    observationPlaceholder: string;
+  }>;
+}

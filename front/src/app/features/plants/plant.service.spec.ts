@@ -73,33 +73,30 @@ describe('PlantService persistence', () => {
   it('shows the next watering date as the number of hours remaining', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 15, 23, 30));
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const nextWatering = [
-      String(tomorrow.getDate()).padStart(2, '0'),
-      String(tomorrow.getMonth() + 1).padStart(2, '0'),
-      tomorrow.getFullYear(),
-    ].join('/');
-    let plants: PlantCatalogItem[] = [];
+    try {
+      let plants: PlantCatalogItem[] = [];
 
-    service.getPlants().subscribe((result) => (plants = result));
+      service.getPlants().subscribe((result) => (plants = result));
 
-    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
-      {
-        id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
-        name: 'Mi violeta',
-        scientificName: 'Viola spp.',
-        location: 'Balcón',
-        status: 'Saludable',
-        moisture: null,
-        nextWatering,
-        category: 'Flores',
-        image: 'a1b2c3.jpg',
-        alt: 'Foto de Mi violeta',
-      },
-    ]);
+      httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+        {
+          id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
+          name: 'Mi violeta',
+          scientificName: 'Viola spp.',
+          location: 'Balcón',
+          status: 'Saludable',
+          moisture: null,
+          nextWatering: '16/11/2026',
+          category: 'Flores',
+          image: 'a1b2c3.jpg',
+          alt: 'Foto de Mi violeta',
+        },
+      ]);
 
-    expect(plants[0].nextWatering).toBe('En 1 h');
+      expect(plants[0].nextWatering).toBe('En 1 h');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows watering due within the next day in hours', () => {
@@ -555,12 +552,27 @@ describe('PlantService persistence', () => {
     expect(converted?.id).toBe(id);
   });
 
-  it('serves the mocked Jazmín views for a persisted plant id', async () => {
+  it('loads the plant timeline from the backend and keeps the emergency plan as demo', async () => {
     const persistedPlantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
-    const [timeline, plan] = await Promise.all([
-      firstValueFrom(service.getPlantTimeline(persistedPlantId)),
-      firstValueFrom(service.getEmergencyPlan(persistedPlantId)),
-    ]);
+    const timelinePromise = firstValueFrom(service.getPlantTimeline(persistedPlantId));
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${persistedPlantId}/timeline`);
+
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      plant: {
+        name: 'Jazmín Chino',
+        scientificName: 'Jasminum polyanthum',
+        photoStorageKey: null,
+        photoAlt: 'Jazmín chino',
+        caseLabel: 'HISTORIAL',
+        location: 'Living ventana · En maceta',
+        backLink: `/ficha/${persistedPlantId}`,
+      },
+      milestones: [],
+    });
+
+    const timeline = await timelinePromise;
+    const plan = await firstValueFrom(service.getEmergencyPlan(persistedPlantId));
 
     expect(timeline?.plant.name).toBe('Jazmín Chino');
     expect(timeline?.plant.backLink).toBe(`/ficha/${persistedPlantId}`);

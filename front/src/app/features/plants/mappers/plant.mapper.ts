@@ -59,7 +59,7 @@ function pickOneOf<T extends string>(
   return allowed.find((item) => item.toLowerCase() === normalized);
 }
 
-function toPlantImageUrl(value: string | null | undefined): string {
+export function toPlantImageUrl(value: string | null | undefined): string {
   const image = value?.trim();
   if (!image || image === 'demo/plants/default.jpg') {
     return DEFAULT_PLANT_IMAGE;
