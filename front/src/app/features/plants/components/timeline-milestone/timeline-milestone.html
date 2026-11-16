@@ -58,7 +58,7 @@
         <header>
           <h3>
             <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
-            Feedback &amp; Observaciones del Cuidador
+            Observaciones
           </h3>
           <span class="count-badge">{{ milestone().observations.length }} {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span>
         </header>
@@ -93,34 +93,22 @@
         </form>
       </section>
 
-      <footer class="milestone-foot">
-        <div class="feedback">
-          <span>¿Te sirvió este consejo?</span>
-          <button
-            type="button"
-            [class.selected]="vote() === 'yes'"
-            [disabled]="vote() !== null"
-            [attr.aria-pressed]="vote() === 'yes'"
-            (click)="choose('yes')"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">thumb_up</span>
-            Sí
-          </button>
-          <button
-            type="button"
-            [class.selected]="vote() === 'no'"
-            [disabled]="vote() !== null"
-            [attr.aria-pressed]="vote() === 'no'"
-            (click)="choose('no')"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">thumb_down</span>
-            No
-          </button>
-        </div>
-        <p class="telemetry">
-          Telemetría: Humedad {{ milestone().telemetry.humidity }}% · Luz {{ luxLabel(milestone().telemetry.lux) }} Lux · T {{ milestone().telemetry.temperature }}°C
-        </p>
-      </footer>
+      @if (milestone().telemetry.humidity !== null || milestone().telemetry.lux !== null || milestone().telemetry.temperature !== null) {
+        <footer class="milestone-foot">
+          <p class="telemetry">
+            Telemetría:
+            @if (milestone().telemetry.humidity !== null) {
+              <span>Humedad {{ milestone().telemetry.humidity }}%</span>
+            }
+            @if (milestone().telemetry.lux !== null) {
+              <span> · Luz {{ luxLabel(milestone().telemetry.lux) }}%</span>
+            }
+            @if (milestone().telemetry.temperature !== null) {
+              <span> · T {{ milestone().telemetry.temperature }}°C</span>
+            }
+          </p>
+        </footer>
+      }
     </div>
   }
 </article>
