@@ -1,38 +1,6 @@
-import { toPlantImageUrl } from '../mappers/plant.mapper';
+import { toPlantImageUrl } from './plant.mapper';
+import { PlantTimelineResponse } from '../models/plant.dto';
 import { PlantTimelineData, TimelineMilestoneData } from '../models/plant.model';
-
-export interface PlantTimelineResponse {
-  plant: {
-    name: string;
-    scientificName: string;
-    photoStorageKey: string | null;
-    photoAlt: string;
-    caseLabel: string;
-    location: string;
-    backLink: string;
-  };
-  milestones: Array<{
-    id: string;
-    occurredAt: string;
-    status: 'critical' | 'attention' | 'healthy';
-    title: string;
-    source: string;
-    actionBadge: string | null;
-    extraBadge: string | null;
-    description: string;
-    protocol: { title: string; body: string } | null;
-    hasPhoto: boolean;
-    photoStorageKey: string | null;
-    photoCaption: string | null;
-    telemetry: {
-      humidity: number | null;
-      lightPercent: number | null;
-      temperature: number | null;
-    } | null;
-    observations: Array<{ id: string; author: string; createdAt: string; text: string }>;
-    observationPlaceholder: string;
-  }>;
-}
 
 export function toPlantTimeline(response: PlantTimelineResponse): PlantTimelineData {
   return {

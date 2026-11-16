@@ -242,6 +242,15 @@ h2 {
     text-align: center;
   }
 }
+.observation-error {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--timeline-critical-line);
+  border-radius: 10px;
+  background: var(--timeline-critical-bg);
+  color: var(--timeline-critical-text);
+  font-size: var(--font-size-body-sm);
+}
 @media (max-width: 520px) {
   .demo-notice {
     align-items: flex-start;

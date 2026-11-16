@@ -33,6 +33,7 @@ export class PlantTimeline implements OnInit {
   readonly milestones = signal<TimelineMilestoneData[]>([]);
   readonly loading = signal(true);
   readonly loadError = signal(false);
+  readonly observationError = signal(false);
 
   readonly filters: { id: TimelineFilter; label: string }[] = [
     { id: 'all', label: 'Todos' },
@@ -108,14 +109,18 @@ export class PlantTimeline implements OnInit {
   }
 
   addObservation(id: string, text: string): void {
-    this.plantService.addObservation(this.plantId, id, text).subscribe({
-      next: (added) => {
-        if (added) {
-          this.loadTimeline();
-        }
-      },
-      error: () => this.loadError.set(true),
-    });
+    this.observationError.set(false);
+    this.plantService
+      .addObservation(this.plantId, id, text)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (added) => {
+          if (added) {
+            this.loadTimeline();
+          }
+        },
+        error: () => this.observationError.set(true),
+      });
   }
 
   loadTimeline(): void {
@@ -129,6 +134,7 @@ export class PlantTimeline implements OnInit {
     const version = ++this.requestVersion;
     this.loading.set(true);
     this.loadError.set(false);
+    this.observationError.set(false);
     this.plantService
       .getPlantTimeline(plantId)
       .pipe(takeUntilDestroyed(this.destroyRef))

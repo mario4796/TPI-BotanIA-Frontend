@@ -1,7 +1,5 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import {
   CreatePlantTaskRequest,
   PlantTaskDto,
@@ -27,15 +25,15 @@ import { PlantCatalogApiService } from './plant-catalog-api.service';
 import { SeedlingApiService } from './seedling-api.service';
 import { PlantCareApiService } from './plant-care-api.service';
 import { PlantDemoService } from './plant-demo.service';
-import { PlantTimelineResponse, toPlantTimeline } from './plant-timeline.mapper';
+import { PlantTimelineApiService } from './plant-timeline-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
   private readonly catalogApi = inject(PlantCatalogApiService);
   private readonly seedlingApi = inject(SeedlingApiService);
   private readonly careApi = inject(PlantCareApiService);
+  private readonly timelineApi = inject(PlantTimelineApiService);
   private readonly demo = inject(PlantDemoService);
-  private readonly http = inject(HttpClient);
 
   getPlants(locationId?: string): Observable<PlantCatalogItem[]> {
     return this.catalogApi.getPlants(locationId);
@@ -109,9 +107,7 @@ export class PlantService {
   }
 
   getPlantTimeline(id: string): Observable<PlantTimelineData | undefined> {
-    return this.http
-      .get<PlantTimelineResponse>(`${environment.apiUrl}/plants/${id}/timeline`)
-      .pipe(map((response) => toPlantTimeline(response)));
+    return this.timelineApi.getTimeline(id);
   }
 
   getEmergencyPlan(id: string): Observable<EmergencyPlanData | undefined> {
@@ -119,9 +115,7 @@ export class PlantService {
   }
 
   addObservation(plantId: string, milestoneId: string, text: string): Observable<boolean> {
-    return this.http
-      .post(`${environment.apiUrl}/plants/${plantId}/timeline/${milestoneId}/observations`, { text })
-      .pipe(map(() => true));
+    return this.timelineApi.addObservation(plantId, milestoneId, text).pipe(map(() => true));
   }
 
   confirmSeedWatering(id: string): Observable<boolean> {

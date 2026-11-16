@@ -82,6 +82,7 @@
           <input
             [id]="'note-' + milestone().id"
             type="text"
+            maxlength="500"
             [value]="draft()"
             [placeholder]="milestone().observationPlaceholder"
             (input)="onDraftInput($event)"

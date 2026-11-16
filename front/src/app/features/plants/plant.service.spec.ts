@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { vi } from 'vitest';
 import { environment } from '../../../environments/environment';
 import { AuthStore } from '../auth/services/auth.store';
 import {
@@ -69,33 +70,32 @@ describe('PlantService persistence', () => {
   });
 
   it('shows the next watering date as the number of hours remaining', () => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const nextWatering = [
-      String(tomorrow.getDate()).padStart(2, '0'),
-      String(tomorrow.getMonth() + 1).padStart(2, '0'),
-      tomorrow.getFullYear(),
-    ].join('/');
-    let plants: PlantCatalogItem[] = [];
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(Date.UTC(2026, 10, 15, 13, 0, 0)));
+    try {
+      let plants: PlantCatalogItem[] = [];
 
-    service.getPlants().subscribe((result) => (plants = result));
+      service.getPlants().subscribe((result) => (plants = result));
 
-    httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
-      {
-        id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
-        name: 'Mi violeta',
-        scientificName: 'Viola spp.',
-        location: 'Balcón',
-        status: 'Saludable',
-        moisture: null,
-        nextWatering,
-        category: 'Flores',
-        image: 'a1b2c3.jpg',
-        alt: 'Foto de Mi violeta',
-      },
-    ]);
+      httpTesting.expectOne(`${environment.apiUrl}/plants`).flush([
+        {
+          id: '82b03dae-7750-4f10-8e30-4c521ebf16a0',
+          name: 'Mi violeta',
+          scientificName: 'Viola spp.',
+          location: 'Balcón',
+          status: 'Saludable',
+          moisture: null,
+          nextWatering: '16/11/2026',
+          category: 'Flores',
+          image: 'a1b2c3.jpg',
+          alt: 'Foto de Mi violeta',
+        },
+      ]);
 
-    expect(plants[0].nextWatering).toMatch(/^En \d+ hs?$/);
+      expect(plants[0].nextWatering).toMatch(/^En \d+ hs?$/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows watering due within the next day in hours', () => {
