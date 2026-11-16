@@ -21,7 +21,6 @@ export class TimelineMilestone {
   readonly observationAdded = output<string>();
 
   readonly draft = signal('');
-  readonly vote = signal<'yes' | 'no' | null>(null);
 
   readonly statusIcon = computed(() => {
     const icons: Record<TimelineStatus, string> = {
@@ -32,8 +31,8 @@ export class TimelineMilestone {
     return icons[this.milestone().status];
   });
 
-  luxLabel(value: number): string {
-    return value.toLocaleString('es-AR');
+  luxLabel(value: number | null): string {
+    return value == null ? '' : value.toLocaleString('es-AR');
   }
 
   onDraftInput(event: Event): void {
@@ -47,12 +46,5 @@ export class TimelineMilestone {
     }
     this.observationAdded.emit(text);
     this.draft.set('');
-  }
-
-  choose(choice: 'yes' | 'no'): void {
-    if (this.vote() !== null) {
-      return;
-    }
-    this.vote.set(choice);
   }
 }

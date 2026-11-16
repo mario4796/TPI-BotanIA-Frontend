@@ -1059,6 +1059,12 @@
   width: 100%;
 }
 
+.calendar-history-button {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
 .mt-auto {
   margin-top: auto;
 }

@@ -1,6 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PlantFile } from '../../models/plant.model';
+import { PlantFile, TimelineStatus } from '../../models/plant.model';
 
 export type { PlantFile };
 
@@ -12,4 +12,17 @@ export type { PlantFile };
 })
 export class PlantFileHeader {
   readonly plant = input.required<PlantFile>();
+  readonly status = input<TimelineStatus | null>(null);
+  readonly statusLabel = computed(() => {
+    switch (this.status()) {
+      case 'critical':
+        return 'Crítico';
+      case 'attention':
+        return 'Atención';
+      case 'healthy':
+        return 'Saludable';
+      default:
+        return 'Sin registros';
+    }
+  });
 }

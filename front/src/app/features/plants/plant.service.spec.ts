@@ -551,12 +551,27 @@ describe('PlantService persistence', () => {
     expect(converted?.id).toBe(id);
   });
 
-  it('serves the mocked Jazmín views for a persisted plant id', async () => {
+  it('loads the plant timeline from the backend and keeps the emergency plan as demo', async () => {
     const persistedPlantId = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
-    const [timeline, plan] = await Promise.all([
-      firstValueFrom(service.getPlantTimeline(persistedPlantId)),
-      firstValueFrom(service.getEmergencyPlan(persistedPlantId)),
-    ]);
+    const timelinePromise = firstValueFrom(service.getPlantTimeline(persistedPlantId));
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${persistedPlantId}/timeline`);
+
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      plant: {
+        name: 'Jazmín Chino',
+        scientificName: 'Jasminum polyanthum',
+        photoStorageKey: null,
+        photoAlt: 'Jazmín chino',
+        caseLabel: 'HISTORIAL',
+        location: 'Living ventana · En maceta',
+        backLink: `/ficha/${persistedPlantId}`,
+      },
+      milestones: [],
+    });
+
+    const timeline = await timelinePromise;
+    const plan = await firstValueFrom(service.getEmergencyPlan(persistedPlantId));
 
     expect(timeline?.plant.name).toBe('Jazmín Chino');
     expect(timeline?.plant.backLink).toBe(`/ficha/${persistedPlantId}`);

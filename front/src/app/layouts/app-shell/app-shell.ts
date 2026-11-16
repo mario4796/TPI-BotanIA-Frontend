@@ -235,7 +235,14 @@ export class AppShell implements OnInit {
         while (route.firstChild) {
           route = route.firstChild;
         }
-        return (route.data['breadcrumb'] as MenuItem[] | undefined) ?? [];
+        const items = (route.data['breadcrumb'] as MenuItem[] | undefined) ?? [];
+        const plantId = route.paramMap.get('id');
+        if (!plantId) {
+          return items;
+        }
+        return items.map((item) =>
+          item.routerLink === '/ficha/:id' ? { ...item, routerLink: `/ficha/${plantId}` } : item,
+        );
       }),
     ),
     { initialValue: [] as MenuItem[] },

@@ -219,9 +219,9 @@ export interface TimelineProtocol {
 }
 
 export interface TimelineTelemetry {
-  humidity: number;
-  lux: number;
-  temperature: number;
+  humidity: number | null;
+  lux: number | null;
+  temperature: number | null;
 }
 
 export interface TimelineMilestoneData {
@@ -236,8 +236,6 @@ export interface TimelineMilestoneData {
   description: string;
   protocol?: TimelineProtocol;
   observations: TimelineObservation[];
-  helpfulYes: number;
-  helpfulNo: number;
   telemetry: TimelineTelemetry;
   hasPhoto: boolean;
   photoUrl?: string;

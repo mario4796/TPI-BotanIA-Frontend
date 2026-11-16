@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { PlantFileHeader } from '../../components/plant-file-header/plant-file-header';
 import { TimelineMilestone } from '../../components/timeline-milestone/timeline-milestone';
@@ -21,11 +22,14 @@ type TimelineFilter = 'all' | 'critical' | 'photos';
 export class PlantTimeline implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly plantService = inject(PlantService);
-  private plantId = 'jazmin-chino';
+  private readonly destroyRef = inject(DestroyRef);
+  private plantId = '';
+  private requestVersion = 0;
+  private expandNewest = true;
 
   readonly plant = signal<PlantFile | null>(null);
   readonly filter = signal<TimelineFilter>('all');
-  readonly expandedIds = signal<Set<string>>(new Set(['hoy-critico']));
+  readonly expandedIds = signal<Set<string>>(new Set());
   readonly milestones = signal<TimelineMilestoneData[]>([]);
   readonly loading = signal(true);
   readonly loadError = signal(false);
@@ -50,13 +54,18 @@ export class PlantTimeline implements OnInit {
   });
 
   readonly hitCount = computed(() => this.filteredMilestones().length);
+  readonly currentStatus = computed(() => this.milestones()[0]?.status ?? null);
   readonly allCollapsed = computed(() =>
     this.filteredMilestones().every((item) => !this.expandedIds().has(item.id)),
   );
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      this.plantId = params.get('id') ?? 'jazmin-chino';
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.plantId = params.get('id') ?? '';
+      this.plant.set(null);
+      this.milestones.set([]);
+      this.filter.set('all');
+      this.expandNewest = true;
       this.loadTimeline();
     });
   }
@@ -110,22 +119,44 @@ export class PlantTimeline implements OnInit {
   }
 
   loadTimeline(): void {
+    const plantId = this.plantId;
+    if (!plantId) {
+      this.loading.set(false);
+      this.loadError.set(true);
+      return;
+    }
+
+    const version = ++this.requestVersion;
     this.loading.set(true);
     this.loadError.set(false);
-    this.plantService.getPlantTimeline(this.plantId).subscribe({
-      next: (timeline: PlantTimelineData | undefined) => {
-        if (!timeline) {
+    this.plantService
+      .getPlantTimeline(plantId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (timeline: PlantTimelineData | undefined) => {
+          if (version !== this.requestVersion) {
+            return;
+          }
+          if (!timeline) {
+            this.loadError.set(true);
+          } else {
+            this.plant.set(timeline.plant);
+            this.milestones.set(timeline.milestones);
+            if (this.expandNewest) {
+              const newest = timeline.milestones[0];
+              this.expandedIds.set(newest ? new Set([newest.id]) : new Set());
+              this.expandNewest = false;
+            }
+          }
+          this.loading.set(false);
+        },
+        error: () => {
+          if (version !== this.requestVersion) {
+            return;
+          }
           this.loadError.set(true);
-        } else {
-          this.plant.set(timeline.plant);
-          this.milestones.set(timeline.milestones);
-        }
-        this.loading.set(false);
-      },
-      error: () => {
-        this.loadError.set(true);
-        this.loading.set(false);
-      },
-    });
+          this.loading.set(false);
+        },
+      });
   }
 }

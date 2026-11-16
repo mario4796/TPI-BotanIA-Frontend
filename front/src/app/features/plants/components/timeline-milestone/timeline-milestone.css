@@ -23,28 +23,28 @@
   box-shadow: 0 12px 30px color-mix(in srgb, var(--page-bg) 24%, transparent);
 }
 .milestone[data-status='critical'] {
-  --tone: var(--danger);
-  --tone-soft: var(--danger);
-  --card-bg: var(--surface);
-  --card-border: color-mix(in srgb, var(--danger) 45%, var(--line));
-  --inner-bg: color-mix(in srgb, var(--danger) 8%, var(--surface));
-  --inner-border: color-mix(in srgb, var(--danger) 35%, var(--line));
+  --tone: var(--timeline-critical-text, #c9b3ed);
+  --tone-soft: var(--timeline-critical-text, #c9b3ed);
+  --card-bg: var(--timeline-critical-bg, #282238);
+  --card-border: var(--timeline-critical-line, #4d4066);
+  --inner-bg: color-mix(in srgb, var(--card-bg) 72%, var(--page-bg));
+  --inner-border: var(--card-border);
 }
 .milestone[data-status='attention'] {
-  --tone: var(--amber);
-  --tone-soft: var(--amber);
-  --card-bg: var(--surface);
-  --card-border: color-mix(in srgb, var(--amber) 42%, var(--line));
-  --inner-bg: color-mix(in srgb, var(--amber) 7%, var(--surface));
-  --inner-border: color-mix(in srgb, var(--amber) 32%, var(--line));
+  --tone: var(--timeline-attention-text, #e8c77d);
+  --tone-soft: var(--timeline-attention-text, #e8c77d);
+  --card-bg: var(--timeline-attention-bg, #30291b);
+  --card-border: var(--timeline-attention-line, #5b4b2b);
+  --inner-bg: color-mix(in srgb, var(--card-bg) 72%, var(--page-bg));
+  --inner-border: var(--card-border);
 }
 .milestone[data-status='healthy'] {
-  --tone: var(--positive);
-  --tone-soft: var(--positive);
-  --card-bg: var(--surface);
-  --card-border: color-mix(in srgb, var(--positive) 42%, var(--line));
-  --inner-bg: color-mix(in srgb, var(--positive) 7%, var(--surface));
-  --inner-border: color-mix(in srgb, var(--positive) 32%, var(--line));
+  --tone: var(--timeline-healthy-text, #b7df9b);
+  --tone-soft: var(--timeline-healthy-text, #b7df9b);
+  --card-bg: var(--timeline-healthy-bg, #192c21);
+  --card-border: var(--timeline-healthy-line, #355540);
+  --inner-bg: color-mix(in srgb, var(--card-bg) 72%, var(--page-bg));
+  --inner-border: var(--card-border);
 }
 .milestone-head {
   display: flex;
@@ -55,7 +55,7 @@
   min-height: 62px;
   padding: 14px 18px;
   border: 0;
-  background: color-mix(in srgb, var(--tone) 7%, var(--card-bg));
+  background: var(--card-bg);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -286,42 +286,6 @@
   justify-content: space-between;
   gap: 16px;
   margin-top: 14px;
-}
-.feedback {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: var(--font-size-body-sm);
-}
-.feedback button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 9px;
-  border: 1px solid var(--inner-border);
-  border-radius: 8px;
-  background: var(--inner-bg);
-  color: var(--text-soft);
-  font-size: var(--font-size-body-sm);
-}
-.feedback button .material-symbols-outlined {
-  font-size: 16px;
-}
-.feedback button.selected {
-  border-color: var(--line-strong);
-  background: var(--accent-surface);
-  color: var(--accent-text);
-}
-.feedback button.selected .material-symbols-outlined {
-  font-variation-settings: 'FILL' 1;
-}
-.feedback button:disabled {
-  opacity: 1;
-}
-.feedback button:disabled:not(.selected) {
-  opacity: 0.42;
 }
 .telemetry {
   margin: 0;

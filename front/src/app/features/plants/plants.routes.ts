@@ -46,7 +46,7 @@ export const plantsRoutes: Routes = [
     data: {
       breadcrumb: [
         { label: 'Mis plantas', routerLink: '/plantas' },
-        { label: 'Planta', routerLink: '/ficha/jazmin-chino' },
+        { label: 'Ficha de planta', routerLink: '/ficha/:id' },
         { label: 'Historial' },
       ],
     },

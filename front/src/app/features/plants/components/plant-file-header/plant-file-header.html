@@ -1,14 +1,17 @@
-<section class="file-card" [attr.aria-label]="'Ficha de ' + plant().name">
-  <img [src]="plant().photo" [alt]="plant().photoAlt" width="76" height="76" />
+<section class="file-card" [attr.aria-label]="'Historial de ' + plant().name">
+  <img [src]="plant().photo" [alt]="plant().photoAlt" width="88" height="88" />
 
   <div class="file-copy">
-    <div class="meta-row">
-      <span class="case-badge">{{ plant().caseLabel }}</span>
+    <div class="title-row">
+      <h1>
+        {{ plant().name }}
+        <i>({{ plant().scientificName }})</i>
+      </h1>
+      <span class="status-badge" [attr.data-status]="status() ?? 'unknown'">
+        <span class="status-dot" aria-hidden="true"></span>
+        {{ statusLabel() }}
+      </span>
     </div>
-    <h1>
-      {{ plant().name }}
-      <i>({{ plant().scientificName }})</i>
-    </h1>
     <p>
       <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
       <span>{{ plant().location }}</span>
