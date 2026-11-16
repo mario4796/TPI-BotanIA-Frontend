@@ -8,6 +8,7 @@ export interface AppUser {
   avatarUrl?: string | null;
   temperatureUnit?: 'celsius' | 'fahrenheit';
   planTier: 'freemium' | 'premium';
+  role?: string;
   timeZone: string;
 }
 
@@ -22,6 +23,7 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
+  confirmPassword: string;
   displayName: string;
   phone?: string | null;
   birthDate?: string | null;

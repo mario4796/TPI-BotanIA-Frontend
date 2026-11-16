@@ -4,7 +4,7 @@ import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthStore } from '../../auth/services/auth.store';
 import { LocationService } from '../../locations/services/location.service';
-import { PlantApiService } from '../../plants/services/plant-api.service';
+import { PlantCatalogApiService } from '../../plants/services/plant-catalog-api.service';
 import { DeviceDto, DeviceUpdate } from '../models/device.model';
 import { fixtureDevice } from '../models/device.fixture';
 import { DeviceApiService } from './device-api.service';
@@ -41,7 +41,7 @@ describe('DeviceStore snapshots and realtime lifecycle', () => {
         { provide: DeviceApiService, useValue: { list: () => snapshot } },
         { provide: DeviceRealtimeService, useValue: realtime },
         { provide: LocationService, useValue: { getMine: () => of([]) } },
-        { provide: PlantApiService, useValue: { getPlants: () => of([]) } },
+        { provide: PlantCatalogApiService, useValue: { getPlants: () => of([]) } },
       ],
     });
     auth = TestBed.inject(AuthStore);

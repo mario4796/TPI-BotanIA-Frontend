@@ -1,7 +1,7 @@
 <a class="skip-link" href="#main-content">Ir al contenido</a>
 <div class="app-layout">
   <aside class="sidebar">
-    <a class="brand" [class.logo-celebrating]="logoCelebrating()" routerLink="/inicio" aria-label="BotanIA, ir al inicio">
+    <a class="brand" [class.logo-celebrating]="logoCelebrating()" [routerLink]="isAdmin() ? '/admin' : '/inicio'" aria-label="BotanIA, ir al inicio">
       <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="2803" height="1082" />
       <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2428" height="937" />
       @if (logoCelebrating()) {
@@ -9,7 +9,7 @@
       }
     </a>
     <nav class="side-nav" aria-label="Navegación principal">
-      @for (item of navigation; track item.path) {
+      @for (item of navigation(); track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
           <span class="material-symbols-outlined nav-icon" aria-hidden="true">{{ item.icon }}</span>
           <span class="nav-text">{{ item.label }}</span>
@@ -66,85 +66,99 @@
 
   <main class="workspace" id="main-content" tabindex="-1">
     <div class="topbar">
-      <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
+      <p-breadcrumb styleClass="app-breadcrumb" [home]="breadcrumbHome()" [model]="breadcrumbItems()" homeAriaLabel="Ir al inicio" />
       <div class="topbar-actions">
         <div class="header-actions">
+  @if (!isAdmin()) {
   <div class="location-selector">
-    <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
-    <p-select
-      #locationSelect
-      styleClass="location-select"
-      panelStyleClass="location-select-panel"
-      [panelStyle]="{
-        background: 'var(--surface)',
-        border: '1px solid var(--line-strong)',
-        borderRadius: '12px',
-        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38)',
-        overflow: 'hidden'
-      }"
-      [options]="locationContext.locations()"
-      optionLabel="name"
-      optionValue="id"
-      [loading]="locationContext.loading()"
-      [ngModel]="locationContext.activeLocationId()"
-      (ngModelChange)="onLocationSelection($event)"
-      ariaLabel="Domicilio activo"
-      emptyMessage="No hay domicilios"
-    >
-      <ng-template #footer>
-        <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>
-          Agregar domicilio
-        </button>
-      </ng-template>
-    </p-select>
-  </div>
+  <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
+  <p-select
+    #locationSelect
+    styleClass="location-select"
+    panelStyleClass="location-select-panel"
+    [panelStyle]="{
+      zIndex: '1200',
+      background: 'var(--surface)',
+      border: '1px solid var(--line-strong)',
+      borderRadius: '12px',
+      boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38)',
+      overflow: 'hidden'
+    }"
+    [options]="locationContext.locations()"
+    optionLabel="name"
+    optionValue="id"
+    [loading]="locationContext.loading()"
+    [ngModel]="locationContext.activeLocationId()"
+    (ngModelChange)="onLocationSelection($event)"
+    ariaLabel="Domicilio activo"
+    emptyMessage="No hay domicilios"
+  >
+    <ng-template #footer>
+      <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        Agregar domicilio
+      </button>
+    </ng-template>
+  </p-select>
+</div>
   <app-notification-bell />
+  }
   <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
     <span class="material-symbols-outlined" aria-hidden="true">{{themeService.isDark() ? 'light_mode' : 'dark_mode'}}</span>
     <span>{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
   </button>
   <a routerLink="/perfil" routerLinkActive="active" class="profile-link" [attr.aria-label]="'Ir a Mi perfil de ' + userDisplayName()">
     <img class="avatar" [src]="userAvatarUrl()" alt="" width="96" height="96" />
-    <span class="profile-summary"><strong>{{ userDisplayName() }}</strong><small>Mi perfil</small></span>
+    <span class="profile-summary"><strong>{{ userDisplayName() }}</strong><small>{{ isAdmin() ? 'Administrador' : 'Mi perfil' }}</small></span>
     <span class="profile-arrow material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
   </a>
         </div>
-  <app-weather-widget />
+  @if (!isAdmin()) {
+    <app-weather-widget />
+  }
 </div>
     </div>
     <router-outlet />
   </main>
 
   <!-- Navbar Móvil -->
-  <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
-    <a [routerLink]="mobileNavigation[0].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
-      <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[0].icon }}</span>
-      <span>{{ mobileNavigation[0].label }}</span>
-    </a>
-    <a [routerLink]="mobileNavigation[1].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
-      <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[1].icon }}</span>
-      <span>{{ mobileNavigation[1].label }}</span>
-    </a>
+  <nav class="mobile-bottom-nav" [class.admin-mobile-navigation]="isAdmin()" aria-label="Navegación principal móvil">
+    @if (isAdmin()) {
+      @for (item of mobileNavigation(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    } @else {
+      <a [routerLink]="mobileNavigation()[0].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation()[0].icon }}</span>
+        <span>{{ mobileNavigation()[0].label }}</span>
+      </a>
+      <a [routerLink]="mobileNavigation()[1].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation()[1].icon }}</span>
+        <span>{{ mobileNavigation()[1].label }}</span>
+      </a>
 
-    <a routerLink="/diagnostico" routerLinkActive="active" class="mobile-camera-center-btn" aria-label="Identificar planta con cámara" (click)="closeMobileMenu()">
-      <div class="camera-fab">
-        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
-      </div>
-      <span>Cámara</span>
-    </a>
+      <a routerLink="/diagnostico" routerLinkActive="active" class="mobile-camera-center-btn" aria-label="Identificar planta con cámara" (click)="closeMobileMenu()">
+        <div class="camera-fab">
+          <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+        </div>
+        <span>Cámara</span>
+      </a>
 
-    <a [routerLink]="mobileNavigation[2].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
-      <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation[2].icon }}</span>
-      <span>{{ mobileNavigation[2].label }}</span>
-    </a>
-    <button type="button" [class.active]="mobileMenuOpen() || moreMenuActive()" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-more-menu" (click)="toggleMobileMenu()">
-      <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
-      <span>Más</span>
-    </button>
+      <a [routerLink]="mobileNavigation()[2].path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" (click)="closeMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ mobileNavigation()[2].icon }}</span>
+        <span>{{ mobileNavigation()[2].label }}</span>
+      </a>
+      <button type="button" [class.active]="mobileMenuOpen() || moreMenuActive()" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-more-menu" (click)="toggleMobileMenu()">
+        <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+        <span>Más</span>
+      </button>
+    }
   </nav>
 
-  @if (mobileMenuOpen()) {
+  @if (mobileMenuOpen() && !isAdmin()) {
     <button class="mobile-menu-backdrop" type="button" aria-label="Cerrar menú Más" (click)="closeMobileMenu()"></button>
     <section id="mobile-more-menu" class="mobile-more-menu" aria-label="Más opciones">
       <header>
@@ -154,6 +168,7 @@
       <a routerLink="/dispositivos" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">sensors</span><span><strong>Dispositivos</strong><small>Sensores y automatización</small></span></a>
       <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span></a>
       <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">store</span><span><strong>Tienda</strong><small>Productos para el cuidado</small></span></a>
+      <a routerLink="/compras" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span><span><strong>Mis compras</strong><small>Historial de pedidos</small></span></a>
       <a routerLink="/ayuda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">help</span><span><strong>Ayuda</strong><small>Preguntas frecuentes</small></span></a>
       <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>Mi perfil</strong><small>Cuenta y preferencias</small></span></a>
     </section>

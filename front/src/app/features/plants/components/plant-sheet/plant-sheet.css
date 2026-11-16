@@ -1,15 +1,9 @@
 :host {
   display: block;
-  --b-surface: var(--surface);
-  --b-surface-card: var(--surface);
-  --b-surface-hover: var(--surface-soft);
   --b-line: var(--line);
   --b-text-main: var(--text);
   --b-text-muted: var(--muted);
   --b-lime: var(--accent-text);
-  --b-lime-dim: var(--accent-surface);
-  --b-amber: var(--amber);
-  --b-cyan: var(--cyan);
 }
 
 .ficha-botanica-container {
@@ -80,19 +74,11 @@
   overflow: hidden;
 }
 
-.image-wrapper::after {
-  content: none;
-}
-
 .plant-hero-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
-}
-
-:host-context([data-theme='light']) .image-wrapper::after {
-  content: none;
 }
 
 .plant-hero-card .image-wrapper:hover img {
@@ -606,26 +592,6 @@
   font-weight: 700;
 }
 
-.metric-sub {
-  font-size: var(--font-size-body-sm);
-  line-height: 1.4;
-  color: var(--b-text-muted);
-  margin-top: 0.25rem;
-}
-
-.progress-bar-bg {
-  width: 100%;
-  height: 6px;
-  background-color: var(--surface-soft);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 10px;
-}
-
 /* --- COLUMNA DERECHA --- */
 .section-card {
   padding: 22px;
@@ -762,60 +728,10 @@
   color: var(--b-text-muted);
 }
 
-.calendar-action {
-  flex: 0 0 auto;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  padding: 6px 10px;
-  background: var(--surface);
-  color: var(--accent-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.calendar-action:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
 .calendar-task-status {
   flex: 0 0 auto;
   color: var(--muted);
   font-size: var(--font-size-body-sm);
-}
-
-.task-form {
-  display: grid;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-soft);
-}
-
-.task-form h4 {
-  margin: 0;
-  color: var(--text);
-}
-
-.task-form label {
-  display: grid;
-  gap: 5px;
-  color: var(--text-soft);
-  font-size: var(--font-size-body-sm);
-}
-
-.task-form input,
-.task-form select,
-.task-form textarea {
-  width: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  padding: 8px 10px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
 }
 
 .divider {
@@ -1000,22 +916,13 @@
 .text-amber {
   color: var(--amber);
 }
-.text-black {
-  color: var(--text) !important;
-}
-.bg-black {
-  background-color: black !important;
-}
+
 .text-cyan {
   color: var(--cyan);
 }
 
 .text-alert {
   color: var(--danger);
-}
-
-.text-healthy {
-  color: var(--positive);
 }
 
 .bg-healthy {
@@ -1025,16 +932,9 @@
 .bg-white {
   background-color: white !important;
 }
+
 .bg-alert {
   background-color: var(--danger-surface);
-}
-
-.bg-warning {
-  background-color: color-mix(in srgb, var(--amber) 16%, var(--surface));
-}
-
-.bg-lime {
-  background-color: var(--positive-surface);
 }
 
 .diagnosis-badge .status-dot.bg-healthy {
@@ -1045,10 +945,6 @@
 .diagnosis-badge .status-dot.bg-alert {
   background-color: var(--danger);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
-}
-
-.progress-bar-fill.bg-lime {
-  background-color: var(--positive);
 }
 
 .bg-amber {
@@ -1066,6 +962,7 @@
 .text-right {
   text-align: right;
 }
+
 /* Estilos para las tareas urgentes en Cuidados Diarios */
 .urgent-task {
   border-left: 4px solid var(--danger) !important;
@@ -1074,10 +971,6 @@
 
 .icon-box.bg-alert {
   background-color: var(--danger-surface);
-}
-
-.text-alert {
-  color: var(--danger);
 }
 
 /* El botón circular de CHECK que agregamos */
@@ -1157,10 +1050,6 @@
   color: #3b9a9d;
 }
 
-:host-context([data-theme='light']) .humidity-metric .progress-bar-fill {
-  background-color: #3b9a9d;
-}
-
 :host-context([data-theme='light']) .daily-care-card {
   background-color: #DDE9DA;
   border-color: #c2d8be;
@@ -1194,12 +1083,4 @@
   border-color: #167487;
   background-color: #167487;
   color: #ffffff;
-}
-
-.progress-bar-bg.no-data {
-  background-color: #c9ced0;
-}
-
-.progress-bar-bg.no-data .progress-bar-fill {
-  width: 0 !important;
 }

@@ -68,7 +68,7 @@ describe('PlantService persistence', () => {
     });
   });
 
-  it('shows the next watering date as the number of days remaining', () => {
+  it('shows the next watering date as the number of hours remaining', () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const nextWatering = [
@@ -95,7 +95,7 @@ describe('PlantService persistence', () => {
       },
     ]);
 
-    expect(plants[0].nextWatering).toBe('En 1 día');
+    expect(plants[0].nextWatering).toMatch(/^En \d+ hs?$/);
   });
 
   it('shows watering due within the next day in hours', () => {
@@ -172,6 +172,9 @@ describe('PlantService persistence', () => {
           tipoPlanta: 'Flores',
           demandaAgua: 'media',
           luzRecomendada: 'Sol parcial',
+          humedadSueloRecomendada: 'Moderada',
+          temperaturaAmbienteRecomendada: '15-25 °C',
+          humedadAmbienteRecomendada: '40-60 %',
           sustratoRecomendado: 'Drenado',
           criterioRiego: 'Comprobar la humedad.',
         },
@@ -268,7 +271,7 @@ describe('PlantService persistence', () => {
     });
   });
 
-  it('loads a saved plant detail and its photo without care recommendations', () => {
+  it('loads saved plant care recommendations and its photo', () => {
     const id = '82b03dae-7750-4f10-8e30-4c521ebf16a0';
     let registration: PlantRegistrationView | undefined;
     service.getPlantRegistration(id).subscribe((result) => (registration = result));
@@ -282,8 +285,12 @@ describe('PlantService persistence', () => {
       descripcion: 'Planta del balcón',
       sensor: { conectado: false, idUnidad: null },
       estado: 'healthy',
-      luz: { tipo: 'No especificada', detalle: 'Sin datos', porcentaje: 0 },
-      humedad: { actual: null, rangoOptimo: 'Sin datos' },
+      cuidadosRecomendados: {
+        luz: 'Luz indirecta brillante',
+        humedadSuelo: 'Moderada, dejar secar la superficie',
+        temperaturaAmbiente: '18-27 °C',
+        humedadAmbiente: '50-70 %',
+      },
       proximaFertilizacion: 'Sin planificar',
       recomendaciones: [],
       calendario: [],
@@ -292,17 +299,13 @@ describe('PlantService persistence', () => {
     expect(registration?.kind).toBe('plant');
     if (registration?.kind === 'plant') {
       expect(registration.data.nombre).toBe('Violeta del balcón');
-      expect(registration.data.luz.tipo).toBe('No especificada');
-      expect(registration.data.recomendaciones).toEqual([
-        {
-          title: 'Revisá el sustrato antes de regar',
-          description: 'Todavía no hay una medición de humedad para esta planta.',
-        },
-        {
-          title: 'Próximo cuidado registrado',
-          description: 'No hay una fertilización programada para esta planta.',
-        },
-      ]);
+      expect(registration.data.cuidadosRecomendados).toEqual({
+        luz: 'Luz indirecta brillante',
+        humedadSuelo: 'Moderada, dejar secar la superficie',
+        temperaturaAmbiente: '18-27 °C',
+        humedadAmbiente: '50-70 %',
+      });
+      expect(registration.data.recomendaciones).toEqual([]);
       expect(registration.data.imagenUrl).toBe(`${environment.apiUrl}/plants/photos/a1b2c3.jpg`);
     }
   });

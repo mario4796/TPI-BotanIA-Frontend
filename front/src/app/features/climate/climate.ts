@@ -5,6 +5,7 @@ import { map, timer } from 'rxjs';
 import { PlantClimateImpact } from './models/weather.model';
 import { WeatherService } from './services/weather.service';
 import { WeatherStore } from './services/weather.store';
+import { environment } from '../../../environments/environment';
 
 interface SeasonalCareCard {
   month: number;
@@ -346,13 +347,16 @@ export class Climate implements OnInit {
     return conditionCode < 803 ? 'cloudy' : 'cloudy';
   }
 
-  plantImage(name: string): string {
-    const images: Record<string, string> = {
-      albahaca: '/plants/Albahaca%20Dulce.jpg',
-      monstera: '/plants/plant-monstera.jpg',
-      'lengua de suegra': '/plants/Lengua%20de%20suegra.jpg',
-    };
-    return images[name.toLocaleLowerCase()] ?? '/plants/potted-plant.png';
+  plantPhotoUrl(storageKey: string | null): string {
+    return storageKey
+      ? `${environment.apiUrl}/plants/photos/${encodeURIComponent(storageKey)}`
+      : '/plants/potted-plant.png';
+  }
+
+  onPlantPhotoError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    if (image.src.endsWith('/plants/potted-plant.png')) return;
+    image.src = '/plants/potted-plant.png';
   }
 
   private loadPlantImpacts(locationId: string): void {

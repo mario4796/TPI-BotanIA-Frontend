@@ -18,6 +18,7 @@
   --accent-text: #c3ec88;
   --accent-surface: #213321;
   --accent-contrast: #192617;
+ --green: #192c21;
   --cyan: #47c7da;
   --amber: #8a6418;
   --positive: #aee28e;
@@ -51,6 +52,7 @@
   --accent-surface: #dcebd3;
   --accent-contrast: #ffffff;
   --cyan: #167487;
+  --cyan-text: #008e98;
   --beige: #f9f8ec;
   --input: #f4f8f3 ;
   --sky: #e5f3f5;
@@ -166,9 +168,10 @@ html.theme-changing *::after {
   font-weight: 600 !important;
 }
 
-:root[data-theme='light'] .eyebrow {
-  color: #356d3f !important;
+:root[data-theme='light'] .eyebrow{
+   color: var(--cyan-text) !important
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   html.theme-changing *,

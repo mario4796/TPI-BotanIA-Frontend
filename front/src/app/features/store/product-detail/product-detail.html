@@ -1,121 +1,78 @@
-<div class="product-modal-page">
-  <div class="detail-container">
-    
-    <!-- Tarjeta Principal del Producto -->
-    <div class="product-card-detail">
-
-      <!-- Columna Izquierda: Imagen y Estado -->
-      <div class="product-media-panel">
-        <a routerLink="/tienda" class="back-btn" title="Volver a la tienda">
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-          <span>Volver a la tienda</span>
-        </a>
-
-        <div class="image-wrapper">
-          <img [src]="product[0].imageUrl" [alt]="product[0].name" />
-        </div>
-
-        <div class="media-footer">
-          <div class="stock-badge">
-            <span class="stock-dot"></span>
-            <span>Stock disponible</span>
+@if (loading()) {
+  <p class="state-message">Cargando producto…</p>
+} @else if (error()) {
+  <p class="state-message error">{{ error() }}</p>
+} @else if (product(); as item) {
+  <div class="product-modal-page">
+    <div class="detail-container">
+      <div class="product-card-detail">
+        <div class="product-media-panel">
+          <a routerLink="/tienda" class="back-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            Volver a la tienda
+          </a>
+          <div class="image-wrapper">
+            <img [src]="image(item)" [alt]="item.title" />
           </div>
-          <span class="despacho-text">Despacho en 24 / 48 h</span>
-        </div>
-      </div>
-
-      <!-- Columna Derecha: Detalles del Producto -->
-      <div class="product-info-panel">
-        <p class="brand-tag">BOTANIA IOT HARDWARE</p>
-        <h1>{{ product[0].name }}</h1>
-        
-        <p class="product-price">{{ product[0].price }}</p>
-        
-        <div class="underline-accent"></div>
-
-        <p class="product-description">
-          Tu planta se mantiene hidratada y saludable incluso cuando no estás en casa. Tecnología simple para cuidar mejor.
-        </p>
-
-        <!-- Especificaciones -->
-        <div class="specs-grid">
-          <div class="spec-item">
-            <span class="material-symbols-outlined spec-icon" aria-hidden="true">select_check_box</span>
-            <div>
-              <small>Componentes</small>
-              <strong>{{ product[0].spec1 }}</strong>
-            </div>
-          </div>
-
-          <div class="spec-item">
-            <span class="material-symbols-outlined spec-icon" aria-hidden="true">psychiatry</span>
-            <div>
-              <small>Capacidad de riego</small>
-              <strong>{{ product[0].spec2 }}</strong>
+          <div class="media-footer">
+            <div class="stock-badge">
+              <span class="stock-dot"></span>
+              {{ item.stock > 0 ? 'Stock disponible' : 'Sin stock' }}
             </div>
           </div>
         </div>
 
-        <!-- Qué vas a recibir -->
-        <div class="whats-included">
-          <p class="section-label">QUÉ VAS A RECIBIR</p>
-          <div class="checklist">
-            <span><strong class="check">✓</strong> Control automático</span>
-            <span><strong class="check">✓</strong> Sensor de humedad</span>
-            <span><strong class="check">✓</strong> Guía de instalación</span>
+        <div class="product-info-panel">
+          <p class="brand-tag">BOTANIA IOT HARDWARE</p>
+          <h1>{{ item.title }}</h1>
+          <p class="product-price">{{ item.price | currency:'ARS':'symbol':'1.0-0' }}</p>
+          <div class="underline-accent"></div>
+          <p class="product-description">
+            {{ item.description || 'Una solución práctica para acompañar el cuidado de tus plantas.' }}
+          </p>
+
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="material-symbols-outlined spec-icon" aria-hidden="true">inventory_2</span>
+              <div>
+                <small>Disponibilidad</small>
+                <strong>{{ item.stock }} unidades</strong>
+              </div>
+            </div>
+            <div class="spec-item">
+              <span class="material-symbols-outlined spec-icon" aria-hidden="true">local_shipping</span>
+              <div>
+                <small>Envío</small>
+                <strong>A todo el país</strong>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <!-- Acciones de Compra -->
-        <div class="action-box">
-          <div class="quantity-selector">
-            <button type="button" class="qty-btn" aria-label="Disminuir cantidad">-</button>
-            <span class="qty-number">1</span>
-            <button type="button" class="qty-btn" aria-label="Aumentar cantidad">+</button>
+          <div class="action-box">
+            <div class="quantity-selector">
+              <button type="button" class="qty-btn" (click)="changeQuantity(-1)" aria-label="Disminuir cantidad">−</button>
+              <span class="qty-number">{{ quantity() }}</span>
+              <button type="button" class="qty-btn" (click)="changeQuantity(1)" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <button type="button" class="add-cart-btn" [disabled]="item.stock === 0" (click)="addToCart()">
+              <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+              Agregar al carrito
+            </button>
           </div>
 
-          <button type="button" class="add-cart-btn">
-            <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
-            <span>Agregar al carrito</span>
-          </button>
-        </div>
-
-        <!-- Pie de Garantías y Envíos -->
-        <div class="guarantee-footer">
-          <span>• Envío a todo el país</span>
-          <span>• Garantía 6 meses</span>
-          <span>• Compra segura</span>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Las 3 Tarjetas Inferiores de Beneficios -->
-    <div class="features-grid">
-      <div class="feature-card">
-        <span class="material-symbols-outlined feature-icon" aria-hidden="true">psychiatry</span>
-        <div>
-          <h3>Riego sin preocupaciones</h3>
-          <p>La maceta se ocupa de mantener el nivel ideal.</p>
-        </div>
-      </div>
-
-      <div class="feature-card">
-        <span class="material-symbols-outlined feature-icon" aria-hidden="true">auto_awesome</span>
-        <div>
-          <h3>Conectada a tu jardín</h3>
-          <p>Sumala a tu ecosistema BotanIA cuando quieras.</p>
-        </div>
-      </div>
-
-      <div class="feature-card">
-        <span class="material-symbols-outlined feature-icon" aria-hidden="true">published_with_changes</span>
-        <div>
-          <h3>Fácil de instalar</h3>
-          <p>Lista para usar en menos de 10 minutos.</p>
+          <div class="guarantee-footer">
+            <span>
+              <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+              Despacho en 24 / 48 h
+            </span>
+            <span>
+              <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+              Compra segura
+            </span>
+          </div>
         </div>
       </div>
     </div>
-
   </div>
-</div>
+}
+<app-cart-widget />

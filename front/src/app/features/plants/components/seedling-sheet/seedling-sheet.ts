@@ -1,7 +1,7 @@
 import { Component, computed, input, output, signal, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { SeedlingMilestone, SeedlingSheetData, CalendarioItemDto } from '../../models/plant.model';
-import { PlantApiService } from '../../services/plant-api.service';
+import { PlantCareApiService } from '../../services/plant-care-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 
 export type Plantin = SeedlingSheetData;
@@ -14,7 +14,7 @@ export type { SeedlingSheetData, CalendarioItemDto };
   styleUrl: './seedling-sheet.css',
 })
 export class SeedlingSheet {
-  private readonly plantApi = inject(PlantApiService);
+  private readonly plantApi = inject(PlantCareApiService);
 
   // Inputs de datos
   readonly seedlingInput = input.required<SeedlingSheetData>();

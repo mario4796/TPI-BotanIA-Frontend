@@ -51,22 +51,6 @@ const ESTADO_COLOR: Record<string, string> = {
   'crítico': 'alert',
 };
 
-function mockedRecommendations(dto: PlantSheetDto): PlantSheetData['recomendaciones'] {
-  return [
-    {
-      title: 'Revisá el sustrato antes de regar',
-      description:
-        dto.humedad.actual === null
-          ? 'Todavía no hay una medición de humedad para esta planta.'
-          : `La medición simulada es ${dto.humedad.actual}%. Contrastala con el estado real del sustrato antes de actuar.`,
-    },
-    {
-      title: 'Próximo cuidado registrado',
-      description: 'No hay una fertilización programada para esta planta.',
-    },
-  ];
-}
-
 function pickOneOf<T extends string>(
   value: string | null | undefined,
   allowed: readonly T[],
@@ -145,10 +129,7 @@ function formatNextWatering(value: string): string {
       return formatWateringHours(millisecondsUntilWatering, millisecondsUntilWatering < 0);
     }
 
-    const days = Math.ceil(Math.abs(millisecondsUntilWatering) / 86_400_000);
-    return millisecondsUntilWatering > 0
-      ? `En ${days} ${days === 1 ? 'día' : 'días'}`
-      : `Vencido hace ${days} ${days === 1 ? 'día' : 'días'}`;
+    return formatWateringHours(millisecondsUntilWatering, millisecondsUntilWatering < 0);
   }
 
   const [first, second, third] = dateParts.slice(1).map(Number);
@@ -170,12 +151,9 @@ function formatNextWatering(value: string): string {
   const daysUntilWatering = Math.round((dueDay - today) / 86_400_000);
 
   if (daysUntilWatering === 0) return formatWateringHours(hoursUntilEndOfToday(now));
-  if (daysUntilWatering > 0) {
-    return `En ${daysUntilWatering} ${daysUntilWatering === 1 ? 'día' : 'días'}`;
-  }
 
-  const overdueDays = Math.abs(daysUntilWatering);
-  return `Vencido hace ${overdueDays} ${overdueDays === 1 ? 'día' : 'días'}`;
+  const millisecondsUntilWatering = dueDay - now.getTime();
+  return formatWateringHours(millisecondsUntilWatering, millisecondsUntilWatering < 0);
 }
 
 export function toCatalogItem(dto: PlantCatalogItemDto): PlantCatalogItem {
@@ -193,7 +171,7 @@ export function toPlantSheet(dto: PlantSheetDto): PlantSheetData {
   const { imageUrl, estado, sensor, ...rest } = dto;
   return {
     ...rest,
-    recomendaciones: dto.recomendaciones.length ? dto.recomendaciones : mockedRecommendations(dto),
+    recomendaciones: dto.recomendaciones,
     imagenUrl: toPlantImageUrl(imageUrl),
     sensor: {
       conectado: sensor.conectado,

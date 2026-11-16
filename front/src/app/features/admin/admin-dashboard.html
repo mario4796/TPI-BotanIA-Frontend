@@ -1,0 +1,107 @@
+<header class="admin-page-header">
+  <div>
+    <p class="admin-eyebrow">BOTANIA · ADMINISTRACIÓN</p>
+    <h1>Panel de control</h1>
+    <p>Consumos de servicios y estado de las cuentas registradas.</p>
+  </div>
+  <button class="admin-button secondary" type="button" (click)="load()" [disabled]="loading()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+    Actualizar
+  </button>
+</header>
+
+@if (error()) {
+  <section class="admin-error" role="alert">
+    <span>{{ error() }}</span>
+    <button class="admin-button secondary" type="button" (click)="load()">Reintentar</button>
+  </section>
+}
+
+<section class="admin-stat-grid" aria-label="Resumen de la plataforma">
+  <article class="admin-stat-card">
+    <span class="material-symbols-outlined" aria-hidden="true">group</span>
+    <p>Cuentas registradas</p>
+    <strong>{{ loading() ? '—' : (users()?.totalUsers ?? 0) }}</strong>
+    <small>Incluye cuentas suspendidas</small>
+  </article>
+  <article class="admin-stat-card">
+    <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+    <p>Cuentas habilitadas</p>
+    <strong>{{ loading() ? '—' : (users()?.enabledUsers ?? 0) }}</strong>
+    <small>No equivale a usuarios conectados</small>
+  </article>
+  <article class="admin-stat-card">
+    <span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
+    <p>Consumo de APIs hoy</p>
+    <strong>{{ loading() ? '—' : requestsUsed() }}</strong>
+    <small>Solicitudes registradas en UTC</small>
+  </article>
+</section>
+
+<section class="admin-panel" aria-labelledby="api-usage-title">
+  <div class="admin-section-heading">
+    <div>
+      <p class="admin-eyebrow">SERVICIOS EXTERNOS</p>
+      <h2 id="api-usage-title">Consumo de APIs</h2>
+    </div>
+    <span class="admin-date">{{ apiUsage()[0]?.fecha | date: 'd MMM y' }}</span>
+  </div>
+
+  @if (loading()) {
+    <p class="admin-empty" role="status">Cargando consumos…</p>
+  } @else if (apiUsage().length === 0) {
+    <p class="admin-empty">Todavía no hay datos de consumo para hoy.</p>
+  } @else {
+    <div class="api-usage-list">
+      @for (item of apiUsage(); track item.api) {
+        <article class="api-usage-item">
+          <div class="api-usage-copy">
+            <div>
+              <h3>{{ item.api }}</h3>
+              <p>{{ item.usadas | number }} de {{ item.limite | number }} solicitudes</p>
+            </div>
+            <strong>{{ usagePercent(item) }}%</strong>
+          </div>
+          <div class="api-usage-meter" role="progressbar"
+            [attr.aria-label]="'Uso de ' + item.api"
+            [attr.aria-valuenow]="usagePercent(item)"
+            aria-valuemin="0" aria-valuemax="100">
+            <span [style.width.%]="usagePercent(item)"></span>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<section class="admin-panel">
+  <div class="admin-section-heading">
+    <div>
+      <p class="admin-eyebrow">CUENTAS</p>
+      <h2>Registros recientes</h2>
+    </div>
+    <a class="admin-link" routerLink="/admin/usuarios">Administrar usuarios <span aria-hidden="true">→</span></a>
+  </div>
+
+  @if (loading()) {
+    <p class="admin-empty" role="status">Cargando cuentas…</p>
+  } @else if (latestUsers().length === 0) {
+    <p class="admin-empty">No hay cuentas registradas.</p>
+  } @else {
+    <div class="admin-recent-users">
+      @for (user of latestUsers(); track user.id) {
+        <article class="admin-recent-user">
+          <span class="admin-user-avatar material-symbols-outlined" aria-hidden="true">person</span>
+          <div>
+            <strong>{{ user.displayName }}</strong>
+            <small>{{ user.email }}</small>
+          </div>
+          <time [attr.datetime]="user.createdAt">{{ user.createdAt | date: 'd MMM y' }}</time>
+          <span class="admin-status" [class.suspended]="user.disabledAt">
+            {{ user.disabledAt ? 'Suspendida' : 'Habilitada' }}
+          </span>
+        </article>
+      }
+    </div>
+  }
+</section>

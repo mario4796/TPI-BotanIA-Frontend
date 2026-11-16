@@ -1,0 +1,53 @@
+<section class="checkout-result" [class.success]="status === 'success'">
+  <span class="material-symbols-outlined result-icon" aria-hidden="true">{{ status === 'success' ? 'check_circle' : 'info' }}</span>
+  <p class="eyebrow">MERCADO PAGO</p>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+
+  @if (loading()) {
+    <p class="muted">Cargando el detalle de tu pedido...</p>
+  } @else if (order(); as currentOrder) {
+    <article class="order-summary">
+      <div class="order-heading">
+        <div>
+          <p class="eyebrow">PEDIDO</p>
+          <strong>#{{ currentOrder.id.slice(0, 8) }}</strong>
+        </div>
+        <span class="status">{{ statusLabel(currentOrder.status) }}</span>
+      </div>
+
+      <div class="order-items">
+        @for (item of currentOrder.items; track item.id) {
+          <div class="order-item">
+            <img [src]="itemImage(item.productId)" [alt]="itemName(item.productId)" />
+            <div>
+              <strong>{{ itemName(item.productId) }}</strong>
+              <span>{{ item.quantity }} × {{ item.unitPrice | currency:'ARS':'symbol':'1.2-2' }}</span>
+            </div>
+            <strong>{{ item.quantity * item.unitPrice | currency:'ARS':'symbol':'1.2-2' }}</strong>
+          </div>
+        }
+      </div>
+
+      <div class="order-total">
+        <div>
+          <span>Total</span>
+          @if (currentOrder.shippingAmount > 0) {
+            <small class="shipping-detail">
+              Incluye {{ currentOrder.shippingAmount | currency:'ARS':'symbol':'1.0-0' }} de envío
+            </small>
+          }
+        </div>
+        <strong>{{ currentOrder.totalAmount | currency:'ARS':'symbol':'1.2-2' }}</strong>
+      </div>
+      <small>Realizado el {{ currentOrder.createdAt | date:'dd/MM/yyyy, HH:mm' }}</small>
+    </article>
+  } @else if (status === 'success') {
+    <p class="muted">El pago fue recibido. El detalle del pedido estará disponible en “Mis compras” cuando se confirme la operación.</p>
+  }
+
+  <div class="actions">
+    <a routerLink="/compras" class="secondary-button">Ver mis compras</a>
+    <a routerLink="/tienda" class="primary-button">Volver a la tienda</a>
+  </div>
+</section>

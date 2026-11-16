@@ -1,0 +1,93 @@
+<header class="purchases-header">
+  <div>
+    <p class="eyebrow">TU HISTORIAL</p>
+    <h1>Mis compras</h1>
+    <p>Consultá el estado y el detalle de todos tus pedidos en BotanIA.</p>
+  </div>
+  <div class="header-icon" aria-hidden="true">
+    <span class="material-symbols-outlined">receipt_long</span>
+  </div>
+</header>
+
+@if (loading()) {
+  <div class="empty-state">
+    <span class="material-symbols-outlined" aria-hidden="true">hourglass_empty</span>
+    <p>Cargando tus compras…</p>
+  </div>
+} @else if (error(); as message) {
+  <div class="empty-state error" role="alert">
+    <span class="material-symbols-outlined" aria-hidden="true">error_outline</span>
+    <p>{{ message }}</p>
+  </div>
+} @else if (orders().length === 0) {
+  <div class="empty-state">
+    <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
+    <h2>Todavía no hiciste compras</h2>
+    <p>Cuando realices un pedido en la tienda, vas a poder seguirlo desde acá.</p>
+  </div>
+} @else {
+  <section class="purchases-list" aria-label="Listado de compras">
+    @for (order of orders(); track order.id) {
+      <article class="purchase-card">
+        <header class="purchase-card-header">
+          <div>
+            <p class="order-label">COMPRA REALIZADA</p>
+            @if (order.createdAt) {
+              <h2>
+                <time [attr.datetime]="order.createdAt">
+                  {{ order.createdAt | date:'dd/MM/yyyy · HH:mm' }} hs
+                </time>
+              </h2>
+            } @else {
+              <h2>Pedido en BotanIA</h2>
+            }
+          </div>
+
+          <span
+            class="status"
+            [class.pending]="order.status === 'pending'"
+            [class.rejected]="order.status === 'rejected'"
+          >
+            <span></span>
+            {{ statusLabel(order.status) }}
+          </span>
+        </header>
+
+        <div class="purchase-items">
+          @for (item of order.itemDetails; track $index) {
+            <div class="purchase-item">
+              <img [src]="item.image" [alt]="item.name" />
+              <div>
+                <h3>{{ item.name }}</h3>
+                <p>
+                  {{ item.quantity }} {{ item.quantity === 1 ? 'unidad' : 'unidades' }} ·
+                  {{ item.unitPrice | currency:'ARS':'symbol':'1.0-0' }} c/u
+                </p>
+              </div>
+              <strong>{{ item.unitPrice * item.quantity | currency:'ARS':'symbol':'1.0-0' }}</strong>
+            </div>
+          }
+        </div>
+
+        <footer class="purchase-footer">
+          <span>
+            {{ order.itemDetails.length }}
+            {{ order.itemDetails.length === 1 ? 'producto' : 'productos' }}
+          </span>
+          <div>
+            <small>Total</small>
+            <strong>{{ order.totalAmount | currency:'ARS':'symbol':'1.0-0' }}</strong>
+            @if (order.shippingAmount > 0) {
+              <small class="shipping-summary">
+                Envío {{ order.shippingAmount | currency:'ARS':'symbol':'1.0-0' }}
+                @if (order.shippingDistanceKm !== null) {
+                  · {{ order.shippingDistanceKm | number:'1.0-2' }} km
+                }
+              </small>
+            }
+          </div>
+        </footer>
+      </article>
+    }
+  </section>
+}

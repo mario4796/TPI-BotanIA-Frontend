@@ -1,0 +1,78 @@
+<header class="admin-usage-header">
+  <div>
+    <p class="admin-eyebrow">BOTANIA · ADMINISTRACIÓN</p>
+    <h1>Consumos de API</h1>
+    <p>Consultá las solicitudes registradas para cada servicio externo.</p>
+  </div>
+  <button class="admin-button" type="button" (click)="load()" [disabled]="loading()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+    Actualizar
+  </button>
+</header>
+
+<section class="admin-usage-summary" aria-label="Resumen de consumos">
+  <div><span>Servicios registrados</span><strong>{{ loading() ? '—' : usage().length }}</strong></div>
+  <div><span>Solicitudes de hoy</span><strong>{{ loading() ? '—' : (totalRequests() | number) }}</strong></div>
+  <div><span>Fecha de registro</span><strong>{{ usage()[0]?.fecha | date: 'd MMM y' }}</strong></div>
+</section>
+
+@if (error()) {
+  <p class="admin-usage-error" role="alert">{{ error() }}</p>
+}
+
+<section class="admin-usage-panel" aria-labelledby="admin-usage-title">
+  <div class="admin-usage-toolbar">
+    <div>
+      <h2 id="admin-usage-title">Detalle por servicio</h2>
+      <p>El consumo y los límites diarios se muestran según los registros del servidor.</p>
+    </div>
+    <label class="admin-search">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input type="search" placeholder="Buscar API" [value]="search()"
+        (input)="updateSearch($any($event.target).value)" />
+    </label>
+  </div>
+
+  @if (loading()) {
+    <p class="admin-usage-empty" role="status">Cargando consumos…</p>
+  } @else if (error()) {
+    <p class="admin-usage-empty">No se pudo cargar el detalle.</p>
+  } @else if (filteredUsage().length === 0) {
+    <p class="admin-usage-empty">
+      {{ search() ? 'No encontramos APIs con esa búsqueda.' : 'Todavía no hay datos de consumo para hoy.' }}
+    </p>
+  } @else {
+    <div class="admin-table-scroll">
+      <table class="admin-usage-table">
+        <thead>
+          <tr>
+            <th scope="col">API</th>
+            <th scope="col">Solicitudes usadas</th>
+            <th scope="col">Límite diario</th>
+            <th scope="col">Uso del límite</th>
+            <th scope="col">Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredUsage(); track item.api) {
+            <tr>
+              <td><strong>{{ item.api }}</strong></td>
+              <td>{{ item.usadas | number }}</td>
+              <td>{{ item.limite | number }}</td>
+              <td>
+                <div class="admin-usage-meter" role="progressbar"
+                  [attr.aria-label]="'Uso del límite de ' + item.api"
+                  [attr.aria-valuenow]="usagePercent(item)"
+                  aria-valuemin="0" aria-valuemax="100">
+                  <span [style.width.%]="usagePercent(item)"></span>
+                </div>
+                <small class="admin-usage-percent">{{ usagePercent(item) }}%</small>
+              </td>
+              <td>{{ item.fecha | date: 'd MMM y' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

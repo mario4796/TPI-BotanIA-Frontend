@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { UIChart } from '@openng/optimus-ui/chart';
-import { PlantApiService } from '../plants/services/plant-api.service';
+import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
 import { DeviceDetail } from './device-detail';
 import { fixtureDevice } from './models/device.fixture';
 import {
@@ -66,7 +66,7 @@ describe('device detail sensor alerts and brightness', () => {
         },
         { provide: DeviceStore, useValue: store },
         { provide: DeviceApiService, useValue: api },
-        { provide: PlantApiService, useValue: { getPlants: () => of([]) } },
+        { provide: PlantCatalogApiService, useValue: { getPlants: () => of([]) } },
       ],
     }).compileComponents();
   });
