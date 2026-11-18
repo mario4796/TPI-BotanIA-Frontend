@@ -5,11 +5,11 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 20px 22px;
-  border: 1px solid var(--timeline-healthy-line, var(--line-strong));
-  border-radius: 16px;
-  background: var(--timeline-healthy-bg, var(--surface));
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--page-bg) 12%, transparent);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 img {
   display: block;
@@ -19,7 +19,7 @@ img {
   object-fit: cover;
   object-position: center 40%;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--timeline-healthy-bg, var(--surface)) 70%, var(--page-bg));
+  background: transparent;
 }
 .file-copy {
   min-width: 0;
@@ -153,9 +153,6 @@ h1 i {
   }
 }
 @media (max-width: 520px) {
-  .file-card {
-    padding: 16px;
-  }
   img {
     width: 68px;
     height: 68px;

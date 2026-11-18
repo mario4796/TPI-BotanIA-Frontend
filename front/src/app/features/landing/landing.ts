@@ -123,7 +123,7 @@ export class Landing implements AfterViewInit {
     },
     {
       title: 'Plan Premium',
-      price: '$ 30.000',
+      price: '$ 8.000',
       period: 'mes',
       badge: 'Sensor IoT bonificado',
       premium: true,

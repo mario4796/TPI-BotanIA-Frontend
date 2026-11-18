@@ -330,3 +330,87 @@
     grid-template-columns: 1fr;
   }
 }
+/* ========================================================
+   MODO CLARO (LIGHT THEME) - STEP 4 AMBIENTE / ENTORNO
+   ======================================================== */
+:host-context([data-theme='light']) .step-heading > span {
+  background: var(--accent-surface, #dcebd3);
+  color: var(--accent-text, #2e7d32);
+  border: 1px solid #c2dcc0;
+  font-weight: 700;
+}
+
+:host-context([data-theme='light']) .env-card.selected {
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 2px #2e7d32;
+}
+
+:host-context([data-theme='light']) .pill-group button {
+  background: #f4f8f3;
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 500;
+}
+
+:host-context([data-theme='light']) .pill-group button:hover:not(.active) {
+  background: #e6efe4;
+  border-color: #2e7d32;
+}
+
+:host-context([data-theme='light']) .pill-group button.active {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+:host-context([data-theme='light']) .custom-input,
+:host-context([data-theme='light']) ::ng-deep .p-inputtext,
+:host-context([data-theme='light']) ::ng-deep .p-select,
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-input,
+:host-context([data-theme='light']) ::ng-deep .p-inputnumber-input {
+  background: #ffffff !important;
+  color: var(--text) !important;
+  border-color: var(--line-strong) !important;
+}
+
+:host-context([data-theme='light']) .custom-input::placeholder,
+:host-context([data-theme='light']) ::ng-deep .p-inputtext::placeholder,
+:host-context([data-theme='light']) ::ng-deep .p-select-label.p-placeholder {
+  color: var(--muted) !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-select-label,
+:host-context([data-theme='light']) ::ng-deep .p-select-dropdown,
+:host-context([data-theme='light']) ::ng-deep .p-datepicker-dropdown,
+:host-context([data-theme='light']) ::ng-deep .p-inputnumber-button {
+  color: var(--text) !important;
+}
+
+:host-context([data-theme='light']) .area-suggestion-list button {
+  background: #f4f8f3;
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+:host-context([data-theme='light']) .area-suggestion-list button.active {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+:host-context([data-theme='light']) .field-error {
+  color: var(--danger, #963d2d);
+}
+
+:host-context([data-theme='light']) .text-button {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 500;
+}
+
+:host-context([data-theme='light']) .text-button:hover {
+  background: #f4f8f3;
+}

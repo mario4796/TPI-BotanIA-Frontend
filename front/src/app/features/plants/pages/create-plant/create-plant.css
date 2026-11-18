@@ -68,40 +68,45 @@ h1 {
    MODO CLARO (LIGHT THEME)
    ======================================================== */
 :host-context([data-theme='light']) {
-  .stepper-shell {
-    background: #ffffff !important;
-    border: 1px solid #e2e9e1 !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  }
-
-  ::ng-deep .p-steplist {
-    border-bottom: 1px solid #e2e9e1 !important;
-    background: #fafcf9 !important;
-    padding: 16px 20px !important;
-    border-radius: 18px 18px 0 0;
-  }
-
-  ::ng-deep .p-step {
-    color: #627566 !important;
-    font-weight: 500;
-  }
-
-  ::ng-deep .p-step-active {
-    color: #2e7d32 !important;
-    font-weight: 700;
-  }
-
-  ::ng-deep .p-step-number {
-    background: #e5ece3 !important;
-    color: #384c3e !important;
-    border-radius: 50%;
-  }
-
-  ::ng-deep .p-step-active .p-step-number {
-    background: #2e7d32 !important;
-    color: #ffffff !important;
-  }
+  --field: var(--input, #f4f8f3);
 }
+
+:host-context([data-theme='light']) .stepper-shell {
+  background: #ffffff !important;
+  border: 1px solid #dce5db !important;
+  box-shadow: 0 4px 20px rgba(16, 36, 20, 0.04);
+  overflow: hidden;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-steplist {
+  margin: 0 -26px;
+  padding: 18px 26px !important;
+  background: #f6faf5 !important;
+  border-bottom: 1px solid #dce5db !important;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-step {
+  color: #5c7061 !important;
+  font-weight: 500;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-step-active {
+  color: #1f6e28 !important;
+  font-weight: 700;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-step-number {
+  background: #e3ece2 !important;
+  color: #2f4535 !important;
+  border: 1px solid #cddacd;
+}
+
+:host-context([data-theme='light']) ::ng-deep .p-step-active .p-step-number {
+  background: #237a2b !important;
+  border-color: #237a2b;
+  color: #ffffff !important;
+}
+
 
 /* ========================================================
    RESPONSIVE

@@ -529,8 +529,9 @@
 }
 
 :host-context([data-theme='light']) .step-number {
-  border: 0;
-  background: #f9f8ec !important;
+  background: var(--accent-surface, #dcebd3) !important;
+  color: var(--accent-text, #2e7d32) !important;
+  border: 1px solid #c2dcc0;
 }
 
 :host-context([data-theme='light']) .editable-care-field,
