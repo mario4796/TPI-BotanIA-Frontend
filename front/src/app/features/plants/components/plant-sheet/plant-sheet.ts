@@ -10,10 +10,14 @@ import {
   signal,
 } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { PlantComparisonDiagnosis, PlantSheetData, CalendarioItemDto } from '../../models/plant.model';
+import { photoHealthLabel as formatPhotoHealthLabel } from '../../models/plant-photo-labels';
+import {
+  PlantComparisonDiagnosis,
+  PlantSheetData,
+  CalendarioItemDto,
+} from '../../models/plant.model';
 import { PlantCareApiService } from '../../services/plant-care-api.service';
 import {
   PlantDiagnosisApiService,
@@ -27,7 +31,7 @@ export type { PlantSheetData };
 @Component({
   selector: 'app-plant-sheet',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
 })
@@ -48,8 +52,14 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly currentPhotoUrl = signal<string | null>(null);
   readonly photoTimeline = signal<PlantPhotoTimelineEntry[]>([]);
   readonly photoTimelineError = signal(false);
-  readonly photoActionError = signal<string | null>(null);
-  readonly photoActionPending = signal<string | null>(null);
+  readonly latestEvaluation = computed(() => {
+    return this.photoTimeline().reduce<PlantPhotoTimelineEntry | null>((latest, photo) => {
+      if (!latest || photo.capturedAt > latest.capturedAt) {
+        return photo;
+      }
+      return latest;
+    }, null);
+  });
   readonly diagnosisPanelOpen = signal(false);
   readonly taskActionType = signal<'water' | 'diagnosis'>('water');
   readonly taskTitle = signal('');
@@ -109,13 +119,16 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.diagnosisError.set(null);
     this.currentPhotoUrl.set(null);
     this.referencePhotoUrl.set(null);
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) || photo.size > 12 * 1024 * 1024) {
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) ||
+      photo.size > 12 * 1024 * 1024
+    ) {
       this.diagnosisError.set('Elegí una imagen JPG, PNG o WEBP de hasta 12 MB.');
       this.diagnosisPanelOpen.set(true);
       return;
     }
     this.currentPhotoPreview.set(URL.createObjectURL(photo));
-    const latestSavedPhoto = this.photoTimeline().at(-1);
+    const latestSavedPhoto = this.latestEvaluation();
     this.referencePhotoUrl.set(latestSavedPhoto?.url ?? this.plantaActual().imagenUrl);
     this.diagnosisPanelOpen.set(true);
     this.diagnosisLoading.set(true);
@@ -148,77 +161,12 @@ export class PlantSheet implements OnDestroy, OnInit {
     });
   }
 
-  archivePhoto(photo: PlantPhotoTimelineEntry): void {
-    if (!globalThis.confirm(`¿Archivar la foto del ${new Date(photo.capturedAt).toLocaleString()}? Podés conservarla, pero dejará de aparecer en esta línea de tiempo.`)) {
-      return;
-    }
-
-    this.updatePhoto(photo, 'archive');
-  }
-
-  deletePhoto(photo: PlantPhotoTimelineEntry): void {
-    if (!globalThis.confirm(`¿Eliminar definitivamente la foto del ${new Date(photo.capturedAt).toLocaleString()} y su diagnóstico asociado? Esta acción no se puede deshacer.`)) {
-      return;
-    }
-
-    this.updatePhoto(photo, 'delete');
-  }
-
-  private updatePhoto(photo: PlantPhotoTimelineEntry, action: 'archive' | 'delete'): void {
-    this.photoActionError.set(null);
-    this.photoActionPending.set(photo.id);
-    const request = action === 'archive'
-      ? this.plantApi.archivePlantPhoto(this.plantaActual().id, photo.id)
-      : this.plantApi.deletePlantPhoto(this.plantaActual().id, photo.id);
-
-    request.subscribe({
-      next: () => {
-        this.photoTimeline.update((photos) => photos.filter((item) => item.id !== photo.id));
-        this.photoActionPending.set(null);
-        if (this.referencePhotoUrl() === photo.url) {
-          this.referencePhotoUrl.set(null);
-        }
-        if (this.currentPhotoUrl() === photo.url) {
-          this.currentPhotoUrl.set(null);
-        }
-      },
-      error: () => {
-        this.photoActionError.set(
-          action === 'archive'
-            ? 'No se pudo archivar la foto. Intentá de nuevo.'
-            : 'No se pudo eliminar la foto y su diagnóstico. Intentá de nuevo.',
-        );
-        this.photoActionPending.set(null);
-      },
-    });
-  }
-
-  photoKindLabel(kind: string): string {
-    return kind === 'profile' ? 'Foto inicial' : kind === 'diagnosis' ? 'Seguimiento' : 'Foto';
-  }
-
   photoHealthLabel(status: PlantPhotoTimelineEntry['healthStatus']): string {
-    switch (status) {
-      case 'healthy':
-        return 'Saludable';
-      case 'recovering':
-        return 'Recuperándose';
-      case 'stable':
-        return 'Estable';
-      case 'mild_stress':
-        return 'Atención';
-      case 'worsening':
-        return 'Empeorando';
-      case 'critical':
-        return 'Crítico';
-      case 'unknown':
-      case null:
-        return 'Sin diagnóstico';
-    }
+    return formatPhotoHealthLabel(status);
   }
 
   currentPlantHealthLabel(): string {
-    const latestPhoto = this.photoTimeline().at(-1);
+    const latestPhoto = this.latestEvaluation();
     return latestPhoto
       ? this.photoHealthLabel(latestPhoto.healthStatus)
       : this.plantaActual().diagnostico.estado;
@@ -256,7 +204,7 @@ export class PlantSheet implements OnDestroy, OnInit {
   }
 
   getColorStatusDot(): string {
-    const latestPhoto = this.photoTimeline().at(-1);
+    const latestPhoto = this.latestEvaluation();
     if (latestPhoto) {
       switch (latestPhoto.healthStatus) {
         case 'healthy':
@@ -288,9 +236,10 @@ export class PlantSheet implements OnDestroy, OnInit {
 
   completarCuidado(id: string): void {
     const notification = this.notificationStore.notifications().find((item) => item.id === id);
-    const task = notification?.sourceType === 'task'
-      ? this.getTaskForNotification(notification.sourceId)
-      : undefined;
+    const task =
+      notification?.sourceType === 'task'
+        ? this.getTaskForNotification(notification.sourceId)
+        : undefined;
     this.notificationStore.markAsResolved(id);
     if (task) {
       this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
@@ -301,7 +250,7 @@ export class PlantSheet implements OnDestroy, OnInit {
   completeTask(task: CalendarioItemDto): void {
     if (task.status !== 'pending' || this.taskPendingId()) return;
     if (task.actionType !== 'water' && task.actionType !== 'diagnosis') return;
-    
+
     // Marcado optimista e instantáneo en el calendario para que cambie sin recargar
     this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     this.taskError.set(false);
@@ -311,7 +260,7 @@ export class PlantSheet implements OnDestroy, OnInit {
     // Función unificada para actualizar tanto el store como la ficha
     const onSuccess = () => {
       this.notificationStore.loadNotifications(); // Refresca las notificaciones de arriba
-      this.tasksChanged.emit();                   // Refresca el calendario y la ficha de fondo
+      this.tasksChanged.emit(); // Refresca el calendario y la ficha de fondo
     };
 
     const onError = () => {
