@@ -2,7 +2,9 @@
   <div>
     <p class="eyebrow">Hardware / Tienda oficial</p>
     <h1>Tienda oficial de BotanIA</h1>
-    <p>Adquirí módulos y extensiones oficiales compatibles con tu ecosistema de cuidado inteligente.</p>
+    <p>
+      Adquirí módulos y extensiones oficiales compatibles con tu ecosistema de cuidado inteligente.
+    </p>
   </div>
 </header>
 
@@ -60,7 +62,15 @@
 
   <div class="banner-visual" aria-hidden="true">
     <span class="banner-badge">Kit destacado</span>
-    <video src="/plants/kit-botania.mp4" autoplay loop muted playsinline></video>
+    <video
+      #kitVideo
+      src="/plants/kit-botania.mp4"
+      [muted]="true"
+      (loadedmetadata)="kitVideo.muted = true"
+      autoplay
+      loop
+      playsinline
+    ></video>
   </div>
 </section>
 
@@ -82,7 +92,7 @@
           <p class="description">{{ product.description || 'Producto oficial para tu jardín.' }}</p>
           <div class="product-footer">
             <div>
-              <span class="price">{{ product.price | currency:'ARS':'symbol':'1.0-0' }}</span>
+              <span class="price">{{ product.price | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
               <small>{{ product.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</small>
             </div>
             <button
@@ -91,7 +101,8 @@
               [disabled]="product.stock === 0"
               (click)="$event.preventDefault(); $event.stopPropagation(); addToCart(product)"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span> Añadir
+              <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
+              Añadir
             </button>
           </div>
         </div>
