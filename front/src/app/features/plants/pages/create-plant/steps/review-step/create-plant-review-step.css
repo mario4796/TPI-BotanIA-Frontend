@@ -21,3 +21,19 @@
   font-size: 12px;
   cursor: pointer;
 }
+
+/* ========================================================
+   MODO CLARO (LIGHT THEME) - STEP 3 REVISIÓN
+   ======================================================== */
+:host-context([data-theme='light']) .text-button,
+:host-context([data-theme='light']) .step-actions button {
+  background: #ffffff !important;
+  border-color: var(--line-strong) !important;
+  color: var(--text) !important;
+  font-weight: 500;
+}
+
+:host-context([data-theme='light']) .text-button:hover,
+:host-context([data-theme='light']) .step-actions button:hover {
+  background: #f4f8f3 !important;
+}

@@ -193,3 +193,41 @@
     grid-template-columns: 1fr;
   }
 }
+/* ========================================================
+   MODO CLARO (LIGHT THEME) - STEP 6 CONFIRMACIÓN
+   ======================================================== */
+:host-context([data-theme='light']) .step-heading > span {
+  background: var(--accent-surface, #dcebd3);
+  color: var(--accent-text, #2e7d32);
+  border: 1px solid #c2dcc0;
+  font-weight: 700;
+}
+
+:host-context([data-theme='light']) .review-list-item {
+  background: #f4f8f3;
+  border-color: #dce5db;
+}
+
+:host-context([data-theme='light']) .review-dt-wrap {
+  color: var(--text-soft);
+}
+
+:host-context([data-theme='light']) .review-list-item dd {
+  color: var(--text);
+  font-weight: 600;
+}
+
+:host-context([data-theme='light']) .text-button {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 500;
+}
+
+:host-context([data-theme='light']) .text-button:hover {
+  background: #f4f8f3;
+}
+
+:host-context([data-theme='light']) .save-error-text {
+  color: var(--danger, #963d2d);
+}

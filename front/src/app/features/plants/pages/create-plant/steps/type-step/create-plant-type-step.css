@@ -132,3 +132,13 @@
     min-height: 280px;
   }
 }
+
+/* ========================================================
+   MODO CLARO (LIGHT THEME) - STEP 1 TIPO
+   ======================================================== */
+:host-context([data-theme='light']) .step-heading > span {
+  background: var(--accent-surface, #dcebd3);
+  color: var(--accent-text, #2e7d32);
+  border: 1px solid #c2dcc0;
+  font-weight: 700;
+}

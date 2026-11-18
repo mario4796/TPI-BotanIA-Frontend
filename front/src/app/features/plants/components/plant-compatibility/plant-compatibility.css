@@ -25,6 +25,7 @@
   height: 39px !important;
   flex: none !important;
   border-radius: 12px !important;
+  background: #29483a;
   font-size: 12px !important;
   font-weight: 700 !important;
   color: var(--lime);
@@ -412,7 +413,7 @@
   gap: 12px;
   padding: 14px 12px;
   border-radius: 10px;
-  border: 1px solid ;
+  border: 1px solid var(--line);
   background: var(--surface-soft);
   margin-bottom: 16px;
   flex: 1;
@@ -751,6 +752,20 @@
 /* =========================================================================
    MODO CLARO (LIGHT THEME)
    ========================================================================= */
+:host-context([data-theme='light']) .step-heading > span {
+  background: var(--accent-surface, #dcebd3) !important;
+  color: var(--accent-text, #2e7d32) !important;
+  border: 1px solid #c2dcc0 !important;
+  font-weight: 700 !important;
+}
+
+:host-context([data-theme='light']) .step-heading h2 {
+  color: #132219 !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  margin: 0 0 6px !important;
+}
+
 :host-context([data-theme='light']) .zone-card {
   background: #f9f8ec;
   border-color: #ccd7cd;
@@ -762,34 +777,42 @@
   box-shadow: 0 4px 18px rgba(11, 58, 46, 0.08);
 }
 
+:host-context([data-theme='light']) .zone-card.selected {
+  border-color: #2e7d32 !important;
+  box-shadow: 0 0 0 1px #2e7d32, 0 6px 20px rgba(46, 125, 50, 0.12) !important;
+}
+
+:host-context([data-theme='light']) .selected-indicator {
+  color: #2e7d32 !important;
+}
+
+:host-context([data-theme='light']) .select-zone-btn {
+  background: #ffffff;
+  border-color: #9caf9d;
+  color: #17231b;
+}
+
+:host-context([data-theme='light']) .select-zone-btn:hover {
+  background: #dcebd3;
+  color: #2e7d32;
+  border-color: #2e7d32;
+}
+
 :host-context([data-theme='light']) .current-selection-bar {
   background: #f9f8ec;
   border-color: #ccd7cd;
 }
 
 :host-context([data-theme='light']) .species-input-panel {
-  background-color: #F9F8EC !important;
+  background-color: #f9f8ec !important;
   border-color: #ccd7cd !important;
   border-radius: 14px !important;
 }
 
 :host-context([data-theme='light']) .custom-species-input {
-  background-color: #F4F8F3 !important;
+  background-color: #f4f8f3 !important;
   border-color: #b7c9bd !important;
   color: #132219 !important;
-}
-
-:host-context([data-theme='light']) .step-heading > span {
-  background: #f9f8ec !important;
-  color: #2e7d32 !important;
-  font-weight: 700 !important;
-}
-
-:host-context([data-theme='light']) .step-heading h2 {
-  color: #132219 !important;
-  font-size: 22px !important;
-  font-weight: 500 !important;
-  margin: 0 0 6px !important;
 }
 
 :host-context([data-theme='light']) .edit-species-btn,
@@ -826,6 +849,16 @@
   color: #384c3e !important;
 }
 
+:host-context([data-theme='light']) .text-button {
+  background: #ffffff;
+  border: 1px solid #9caf9d;
+  color: #17231b;
+}
+
+:host-context([data-theme='light']) .text-button:hover {
+  background: #f4f8f3;
+}
+
 :host-context([data-theme='light']) .primary-action-btn {
   background: #2e7d32;
   color: #ffffff;
@@ -860,6 +893,12 @@
   border-color: #ccd7cd;
 }
 
+:host-context([data-theme='light']) .detail-type-pill {
+  background: #e5ece3;
+  border: 1px solid #ccd7cd;
+  color: #3d5042;
+}
+
 :host-context([data-theme='light']) .modal-backdrop {
   background: rgba(18, 38, 24, 0.34) !important;
   -webkit-backdrop-filter: blur(8px) !important;
@@ -880,6 +919,12 @@
 
 :host-context([data-theme='light']) .dialog-conflicts-list li {
   background: #f8faf8;
+}
+
+:host-context([data-theme='light']) .dialog-btn-cancel {
+  background: #f4f8f3;
+  border-color: #9caf9d;
+  color: #17231b;
 }
 
 /* Responsividad */
