@@ -10,54 +10,40 @@
     <!-- Lado Derecho: Formulario Registro -->
     <div class="form-container">
       <form class="form-box" #registerForm="ngForm" (ngSubmit)="onSubmit(registerForm)" novalidate>
-        
+
         <a routerLink="/" class="mobile-brand" aria-label="BotanIA, volver al inicio">
-          <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="300" height="116" />
-          <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="300" height="116" />
+          <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="300"
+            height="116" />
+          <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="300"
+            height="116" />
         </a>
 
         <h2>Crear cuenta</h2>
         <div class="underline-accent"></div>
 
         @if (registrationError()) {
-          <div class="error-alert" role="alert">{{ registrationError() }}</div>
+        <div class="error-alert" role="alert">{{ registrationError() }}</div>
         }
 
         <!-- Fila: Nombre y Apellido -->
         <div class="form-row">
-          <div class="input-group" [class.has-error]="(firstName.invalid && (firstName.touched || hasAttemptedSubmit()))">
-            <input 
-              pInputText
-              class="auth-text-input"
-              type="text" 
-              placeholder="Nombre" 
-              name="regFirstName" 
-              required 
-              [ngModel]="formData().firstName" 
-              (ngModelChange)="updateField('firstName', $event)" 
-              #firstName="ngModel" 
-            />
+          <div class="input-group"
+            [class.has-error]="(firstName.invalid && (firstName.touched || hasAttemptedSubmit()))">
+            <input pInputText class="auth-text-input" type="text" placeholder="Nombre" name="regFirstName" required
+              [ngModel]="formData().firstName" (ngModelChange)="updateField('firstName', $event)"
+              #firstName="ngModel" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
             @if (firstName.invalid && (firstName.touched || hasAttemptedSubmit())) {
-              <div class="field-error">El nombre es obligatorio.</div>
+            <div class="field-error">El nombre es obligatorio.</div>
             }
           </div>
 
           <div class="input-group" [class.has-error]="(lastName.invalid && (lastName.touched || hasAttemptedSubmit()))">
-            <input 
-              pInputText
-              class="auth-text-input"
-              type="text" 
-              placeholder="Apellido" 
-              name="regLastName" 
-              required 
-              [ngModel]="formData().lastName" 
-              (ngModelChange)="updateField('lastName', $event)" 
-              #lastName="ngModel" 
-            />
+            <input pInputText class="auth-text-input" type="text" placeholder="Apellido" name="regLastName" required
+              [ngModel]="formData().lastName" (ngModelChange)="updateField('lastName', $event)" #lastName="ngModel" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
             @if (lastName.invalid && (lastName.touched || hasAttemptedSubmit())) {
-              <div class="field-error">El apellido es obligatorio.</div>
+            <div class="field-error">El apellido es obligatorio.</div>
             }
           </div>
         </div>
@@ -65,82 +51,43 @@
         <!-- Fila: Email y Teléfono -->
         <div class="form-row">
           <div class="input-group" [class.has-error]="(email.touched || hasAttemptedSubmit()) && !isEmailValid()">
-            <input 
-              pInputText
-              class="auth-text-input"
-              type="email" 
-              placeholder="Correo electrónico" 
-              name="regEmail" 
-              required 
-              [ngModel]="formData().email" 
-              (ngModelChange)="updateField('email', $event)" 
-              #email="ngModel" 
-            />
+            <input pInputText class="auth-text-input" type="email" placeholder="Correo electrónico" name="regEmail"
+              required [ngModel]="formData().email" (ngModelChange)="updateField('email', $event)" #email="ngModel" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">mail</span>
             @if ((email.touched || hasAttemptedSubmit()) && !isEmailValid()) {
-              <div class="field-error">Ingresá un formato de correo válido.</div>
+            <div class="field-error">Ingresá un formato de correo válido.</div>
             }
           </div>
 
           <div class="input-group" [class.has-error]="(phone.touched || hasAttemptedSubmit()) && !isPhoneValid()">
-            <input 
-              pInputText
-              class="auth-text-input"
-              type="tel" 
-              placeholder="Teléfono (opcional)" 
-              name="regPhone" 
-              [ngModel]="formData().phone" 
-              (ngModelChange)="updateField('phone', $event)"
-              #phone="ngModel" 
-            />
+            <input pInputText class="auth-text-input" type="tel" placeholder="Teléfono (opcional)" name="regPhone"
+              [ngModel]="formData().phone" (ngModelChange)="updateField('phone', $event)" #phone="ngModel" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">call</span>
             @if ((phone.touched || hasAttemptedSubmit()) && !isPhoneValid()) {
-              <div class="field-error">Ingresá un número de teléfono válido.</div>
+            <div class="field-error">Ingresá un número de teléfono válido.</div>
             }
           </div>
         </div>
 
         <!-- Fila: Fecha de nacimiento y Provincia -->
         <div class="form-row">
-          <div class="input-group" [class.has-error]="(birthDate.touched || hasAttemptedSubmit()) && !isBirthDateValid()">
-            <p-datepicker
-              inputId="regBirthDate"
-              placeholder="Fecha de nacimiento"
-              name="regBirthDate" 
-              required 
-              dateFormat="dd/mm/yy"
-              [showIcon]="true"
-              [showButtonBar]="true"
-              [maxDate]="maxBirthDate"
-              [ngModel]="formData().birthDate"
-              (ngModelChange)="updateField('birthDate', $event)"
-              #birthDate="ngModel"
-              styleClass="auth-datepicker"
-              inputStyleClass="auth-control-input"
-              ariaLabel="Fecha de nacimiento"
-            />
+          <div class="input-group"
+            [class.has-error]="(birthDate.touched || hasAttemptedSubmit()) && !isBirthDateValid()">
+            <p-datepicker inputId="regBirthDate" placeholder="Fecha de nacimiento" name="regBirthDate" required
+              dateFormat="dd/mm/yy" [showIcon]="true" [showButtonBar]="true" [maxDate]="maxBirthDate"
+              [ngModel]="formData().birthDate" (ngModelChange)="updateField('birthDate', $event)" #birthDate="ngModel"
+              styleClass="auth-datepicker" inputStyleClass="auth-control-input" ariaLabel="Fecha de nacimiento" />
             @if ((birthDate.touched || hasAttemptedSubmit()) && !isBirthDateValid()) {
-              <div class="field-error">Introducir fecha válida mayor a 10 años</div>
+            <div class="field-error">Introducir fecha válida mayor a 10 años</div>
             }
           </div>
 
-          <div class="input-group select-group" [class.has-error]="(province.invalid && (province.touched || hasAttemptedSubmit()))">
-            <p-select
-              inputId="regProvince"
-              name="regProvince"
-              required
-              [options]="provinces()"
-              optionLabel="name"
-              optionValue="id"
-              placeholder="Provincia"
-              [ngModel]="formData().province"
-              (ngModelChange)="onProvinceChange($event)"
-              #province="ngModel"
-              [loading]="geographyLoading()"
-              styleClass="auth-select"
-              panelStyleClass="auth-select-panel"
-              ariaLabel="Provincia"
-            />
+          <div class="input-group select-group"
+            [class.has-error]="(province.invalid && (province.touched || hasAttemptedSubmit()))">
+            <p-select inputId="regProvince" name="regProvince" required [options]="provinces()" optionLabel="name"
+              optionValue="id" placeholder="Provincia" [ngModel]="formData().province"
+              (ngModelChange)="onProvinceChange($event)" #province="ngModel" [loading]="geographyLoading()"
+              styleClass="auth-select" panelStyleClass="auth-select-panel" ariaLabel="Provincia" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">map</span>
           </div>
         </div>
@@ -148,114 +95,72 @@
         <!-- Selector de Ubicación / Ciudad con Mapa -->
         <div class="form-row">
           <div class="input-group">
-            <input
-              pInputText
-              class="auth-text-input"
-              type="text"
-              placeholder="Nombre del domicilio (ej. Casa)"
-              name="regLocationName"
-              required
-              [ngModel]="formData().locationName"
-              (ngModelChange)="updateField('locationName', $event)"
-            />
+            <input pInputText class="auth-text-input" type="text" placeholder="Nombre del domicilio (ej. Casa)"
+              name="regLocationName" required [ngModel]="formData().locationName"
+              (ngModelChange)="updateField('locationName', $event)" />
             <span class="material-symbols-outlined input-icon" aria-hidden="true">home</span>
           </div>
-        <div class="location-picker-group" [class.has-error]="hasAttemptedSubmit() && !formData().city">
-          <div class="input-group location-input">
-            <p-select
-              inputId="regCity"
-              name="regCity"
-              required
-              [options]="localities()"
-              optionLabel="name"
-              optionValue="id"
-              placeholder="Ciudad / Localidad"
-              [ngModel]="formData().city"
-              (ngModelChange)="updateField('city', $event)"
-              #city="ngModel"
-              [disabled]="!formData().province || geographyLoading()"
-              [loading]="geographyLoading() && !!formData().province"
-              styleClass="auth-select"
-              panelStyleClass="auth-select-panel"
-              ariaLabel="Ciudad o localidad"
-            />
-          </div>
-          @if (hasAttemptedSubmit() && !formData().city) {
+          <div class="location-picker-group" [class.has-error]="hasAttemptedSubmit() && !formData().city">
+            <div class="input-group location-input">
+              <p-select inputId="regCity" name="regCity" required [options]="localities()" optionLabel="name"
+                optionValue="id" placeholder="Ciudad / Localidad" [ngModel]="formData().city"
+                (ngModelChange)="updateField('city', $event)" #city="ngModel"
+                [disabled]="!formData().province || geographyLoading()"
+                [loading]="geographyLoading() && !!formData().province" styleClass="auth-select"
+                panelStyleClass="auth-select-panel" ariaLabel="Ciudad o localidad" />
+            </div>
+            @if (hasAttemptedSubmit() && !formData().city) {
             <div class="field-error">Debe seleccionar o ubicar su ciudad/localidad.</div>
-          }
-          @if (showRealtimeWeatherLocation) {
+            }
+            @if (showRealtimeWeatherLocation) {
             <div class="map-preview">
               <div class="map-overlay-pin">
                 <span class="material-symbols-outlined pin-icon" aria-hidden="true">location_on</span>
                 <small>Ubicación para clima en tiempo real</small>
               </div>
             </div>
-          }
-        </div>
+            }
+          </div>
         </div>
         @if (geographyError()) {
-          <div class="validation-error">No pudimos cargar provincias y localidades desde Georef. Intentá nuevamente.</div>
+        <div class="validation-error">No pudimos cargar provincias y localidades desde Georef. Intentá nuevamente.</div>
         }
 
         <!-- Fila: Contraseña y Confirmar Contraseña -->
         <div class="form-row">
-          <div class="input-group password-input-group" [class.has-error]="(password.invalid && (password.touched || hasAttemptedSubmit()))">
-            <p-password
-              inputId="regPassword"
-              placeholder="Contraseña"
-              name="regPassword"
-              required
-              [minlength]="12"
-              [feedback]="false"
-              [toggleMask]="true"
-              [appendTo]="'body'"
-              promptLabel="Ingresá al menos 12 caracteres"
-              weakLabel="Seguridad baja"
-              mediumLabel="Seguridad media"
-              strongLabel="Seguridad alta"
-              [ngModel]="formData().password"
-              (ngModelChange)="updateField('password', $event)"
-              #password="ngModel"
-              styleClass="auth-password"
-              inputStyleClass="auth-control-input"
-              ariaLabel="Contraseña"
-            />
+          <div class="input-group password-input-group"
+            [class.has-error]="(password.invalid && (password.touched || hasAttemptedSubmit()))">
+            <p-password inputId="regPassword" placeholder="Contraseña" name="regPassword" required [minlength]="12"
+              [feedback]="false" [toggleMask]="true" [appendTo]="'body'" promptLabel="Ingresá al menos 12 caracteres"
+              weakLabel="Seguridad baja" mediumLabel="Seguridad media" strongLabel="Seguridad alta"
+              [ngModel]="formData().password" (ngModelChange)="updateField('password', $event)" #password="ngModel"
+              styleClass="auth-password" inputStyleClass="auth-control-input" ariaLabel="Contraseña" />
             <div class="password-strength" aria-live="polite">
               <div class="password-strength-track" aria-hidden="true">
-                <span
-                  class="password-strength-bar"
+                <span class="password-strength-bar"
                   [class.password-strength-bar--weak]="passwordStrength().level === 'weak'"
                   [class.password-strength-bar--medium]="passwordStrength().level === 'medium'"
                   [class.password-strength-bar--strong]="passwordStrength().level === 'strong'"
-                  [style.width.%]="passwordStrength().percentage"
-                ></span>
+                  [style.width.%]="passwordStrength().percentage"></span>
               </div>
               @if (passwordStrength().level !== 'empty') {
-                <span class="password-strength-label">Seguridad {{ passwordStrength().label.toLowerCase() }}</span>
+              <span class="password-strength-label">Seguridad {{ passwordStrength().label.toLowerCase() }}</span>
               }
             </div>
             @if (passwordErrorMessage() && (password.touched || hasAttemptedSubmit())) {
-              <div class="field-error">{{ passwordErrorMessage() }}</div>
+            <div class="field-error">{{ passwordErrorMessage() }}</div>
             }
           </div>
 
-          <div class="input-group" [class.has-error]="(confirmPassword.invalid && (confirmPassword.touched || hasAttemptedSubmit())) || (formData().password !== formData().confirmPassword && formData().confirmPassword !== '')">
-            <p-password
-              inputId="regConfirmPassword"
-              placeholder="Confirmar contraseña"
-              name="regConfirmPassword"
-              required
-              [feedback]="false"
-              [toggleMask]="true"
-              [ngModel]="formData().confirmPassword"
-              (ngModelChange)="updateField('confirmPassword', $event)"
-              #confirmPassword="ngModel"
-              styleClass="auth-password"
-              inputStyleClass="auth-control-input"
-              ariaLabel="Confirmar contraseña"
-            />
-            @if ((confirmPassword.invalid || formData().password !== formData().confirmPassword) && (confirmPassword.touched || hasAttemptedSubmit())) {
-              <div class="field-error">Las contraseñas no coinciden.</div>
+          <div class="input-group"
+            [class.has-error]="(confirmPassword.invalid && (confirmPassword.touched || hasAttemptedSubmit())) || (formData().password !== formData().confirmPassword && formData().confirmPassword !== '')">
+            <p-password inputId="regConfirmPassword" placeholder="Confirmar contraseña" name="regConfirmPassword"
+              required [feedback]="false" [toggleMask]="true" [ngModel]="formData().confirmPassword"
+              (ngModelChange)="updateField('confirmPassword', $event)" #confirmPassword="ngModel"
+              styleClass="auth-password" inputStyleClass="auth-control-input" ariaLabel="Confirmar contraseña" />
+            @if ((confirmPassword.invalid || formData().password !== formData().confirmPassword) &&
+            (confirmPassword.touched || hasAttemptedSubmit())) {
+            <div class="field-error">Las contraseñas no coinciden.</div>
             }
           </div>
         </div>
@@ -263,19 +168,23 @@
         <!-- SECCIÓN DE CHECKBOXES LEGALES -->
         <div class="legal-acceptance-group">
           <label class="checkbox-label">
-            <p-checkbox inputId="termsAccepted" name="termsAccepted" required [binary]="true" [ngModel]="formData().termsAccepted" (ngModelChange)="updateField('termsAccepted', $event)" />
-            <span>Acepto los <button type="button" class="link-button" (click)="isTermsModalOpen.set(true)">Términos y Condiciones</button>.</span>
+            <p-checkbox inputId="termsAccepted" name="termsAccepted" required [binary]="true"
+              [ngModel]="formData().termsAccepted" (ngModelChange)="updateField('termsAccepted', $event)" />
+            <span>Acepto los <button type="button" class="link-button" (click)="isTermsModalOpen.set(true)">Términos y
+                Condiciones</button>.</span>
           </label>
           @if (hasAttemptedSubmit() && !formData().termsAccepted) {
-            <div class="validation-error">Necesitás leer y aceptar los términos y condiciones.</div>
+          <div class="validation-error">Necesitás leer y aceptar los términos y condiciones.</div>
           }
 
           <label class="checkbox-label">
-            <p-checkbox inputId="privacyAccepted" name="privacyAccepted" required [binary]="true" [ngModel]="formData().privacyAccepted" (ngModelChange)="updateField('privacyAccepted', $event)" />
-            <span>Declaro haber leído la <button type="button" class="link-button" (click)="isPrivacyModalOpen.set(true)">Política de Privacidad</button>.</span>
+            <p-checkbox inputId="privacyAccepted" name="privacyAccepted" required [binary]="true"
+              [ngModel]="formData().privacyAccepted" (ngModelChange)="updateField('privacyAccepted', $event)" />
+            <span>Declaro haber leído la <button type="button" class="link-button"
+                (click)="isPrivacyModalOpen.set(true)">Política de Privacidad</button>.</span>
           </label>
           @if (hasAttemptedSubmit() && !formData().privacyAccepted) {
-            <div class="validation-error">Necesitás aceptar la política de privacidad.</div>
+          <div class="validation-error">Necesitás aceptar la política de privacidad.</div>
           }
         </div>
 
@@ -284,7 +193,10 @@
           {{ isLoading() ? 'Creando cuenta...' : 'Crear cuenta' }}
         </button>
 
-        <p class="switch-text">¿Ya tenés una cuenta?<a routerLink="/login" class="inline-link">Iniciar sesión</a></p>
+        <p class="switch-text">
+          ¿Ya tenés una cuenta?
+          <a routerLink="/login" (click)="goToLogin($event)" class="inline-link">Iniciar sesión</a>
+        </p>
 
       </form>
     </div>
@@ -292,14 +204,8 @@
 </div>
 
 <!-- Modales legales al final del HTML -->
-<app-terms-modal 
-  [isOpen]="isTermsModalOpen()" 
-  (accepted)="onTermsAcceptedFromModal()"
-  (close)="isTermsModalOpen.set(false)" 
-/>
+<app-terms-modal [isOpen]="isTermsModalOpen()" (accepted)="onTermsAcceptedFromModal()"
+  (close)="isTermsModalOpen.set(false)" />
 
-<app-privacy-modal 
-  [isOpen]="isPrivacyModalOpen()" 
-  (accepted)="onPrivacyAcceptedFromModal()"
-  (close)="isPrivacyModalOpen.set(false)" 
-/>
+<app-privacy-modal [isOpen]="isPrivacyModalOpen()" (accepted)="onPrivacyAcceptedFromModal()"
+  (close)="isPrivacyModalOpen.set(false)" />

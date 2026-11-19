@@ -164,3 +164,243 @@ h2 {margin: 0;font-size: 28px;font-weight: 500;color: #eaf1e6;}
   .mobile-brand img {display: block;width: 100%;height: auto;}
   .form-row {grid-template-columns: 1fr;gap: 0;}
 }
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.input-group input.auth-text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 42px 10px 12px;
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  background: var(--auth-field-bg);
+  color: var(--auth-field-text);
+  font-size: 14px;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.input-group input.auth-text-input:hover {
+  border-color: var(--auth-field-border-hover);
+  background: var(--auth-field-hover);
+}
+
+.input-group.has-error input.auth-text-input {
+  border-color: #ff6f6f;
+}
+
+.input-group input[type="date"] {
+  color-scheme: dark;
+}
+
+.input-group input.auth-text-input:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(195, 236, 136, 0.14);
+}
+
+.input-group input.auth-text-input::placeholder {
+  color: var(--auth-field-placeholder);
+}
+
+:host ::ng-deep .auth-datepicker,
+:host ::ng-deep .auth-password {
+  width: 100%;
+}
+
+:host ::ng-deep .auth-datepicker {
+  position: relative;
+  display: flex;
+}
+
+:host ::ng-deep .auth-control-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 42px 10px 12px;
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  background: var(--auth-field-bg);
+  color: var(--auth-field-text);
+  font-size: 14px;
+  box-shadow: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+:host ::ng-deep .auth-control-input:hover {
+  border-color: var(--auth-field-border-hover);
+  background: var(--auth-field-hover);
+}
+
+:host ::ng-deep .auth-control-input:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(195, 236, 136, 0.14);
+  outline: none;
+}
+
+:host ::ng-deep .has-error .auth-control-input {
+  border-color: #ff6f6f;
+}
+
+:host ::ng-deep .auth-datepicker .p-datepicker-dropdown {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 40px;
+  height: 42px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  color: var(--auth-field-placeholder);
+  box-shadow: none;
+}
+
+:host ::ng-deep .auth-datepicker .p-datepicker-dropdown:hover,
+:host ::ng-deep .auth-datepicker .p-datepicker-dropdown:focus-visible {
+  background: transparent;
+  color: var(--lime);
+}
+
+.input-icon {
+  position: absolute;
+  right: 12px;
+  top: 22px;
+  transform: translateY(-50%);
+  z-index: 2;
+  color: var(--auth-field-placeholder);
+  font-size: 18px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+:host ::ng-deep .auth-password {
+  position: relative;
+  display: flex;
+}
+
+:host ::ng-deep .auth-password .p-password-toggle-mask-icon {
+  right: 12px;
+  color: var(--auth-field-placeholder);
+}
+
+:host ::ng-deep .auth-select.p-select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--auth-field-border);
+  border-radius: 10px;
+  background: var(--auth-field-bg);
+  color: var(--auth-field-text);
+  box-shadow: none;
+}
+
+:host ::ng-deep .auth-select.p-select:hover {
+  border-color: var(--auth-field-border-hover);
+  background: var(--auth-field-hover);
+}
+
+:host ::ng-deep .auth-select.p-select.p-focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(195, 236, 136, 0.14);
+}
+
+:host ::ng-deep .auth-select .p-select-label {
+  padding: 11px 42px 11px 12px;
+  color: var(--auth-field-text);
+  font-size: 14px;
+}
+
+:host ::ng-deep .auth-select .p-select-label.p-placeholder {
+  color: var(--auth-field-placeholder);
+}
+
+:host ::ng-deep .auth-select .p-select-dropdown {
+  width: 40px;
+  color: var(--auth-field-placeholder);
+}
+
+:host ::ng-deep .select-group .input-icon {
+  right: 40px;
+}
+
+:host ::ng-deep .has-error .auth-select.p-select {
+  border-color: #ff6f6f;
+}
+
+:host ::ng-deep .auth-select.p-disabled {
+  opacity: 0.58;
+}
+
+.field-error {
+  position: static;
+  margin-top: 6px;
+  color: #ff5c5c;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.password-strength {
+  margin: 8px 0 0;
+}
+
+.password-strength-track {
+  height: 8px;
+  background: #2a382c;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.password-strength-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.password-strength-bar--weak {
+  background: #ff5c5c;
+}
+
+.password-strength-bar--medium {
+  background: #e8bd57;
+}
+
+.password-strength-bar--strong {
+  background: var(--lime);
+}
+
+.password-strength-label {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.location-picker-group {
+  margin-bottom: 18px;
+  position: relative;
+}
+
+.location-picker-group .location-input {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .location-picker-group.has-error .auth-select.p-select {
+  border-color: #ff6f6f;
+}

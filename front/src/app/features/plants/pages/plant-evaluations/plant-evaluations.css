@@ -93,14 +93,20 @@
   justify-content: center;
   gap: 6px;
   min-height: 36px;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--page-bg);
+  padding: 7px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
   font-size: var(--font-size-caption);
   font-weight: 650;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .evaluations-status button {
@@ -260,14 +266,70 @@
   font-size: 16px;
 }
 
+/* Botón Archivar (primero de .evaluation-actions) */
+.evaluation-actions button:not(.delete-action) {
+  border-color: color-mix(in srgb, var(--cyan) 42%, var(--line));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
+}
+
+.evaluation-actions button:not(.delete-action):hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
+  color: var(--text);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--cyan) 16%, transparent);
+}
+
+/* Botón Eliminar */
+.delete-action {
+  border-color: color-mix(in srgb, var(--danger) 48%, var(--line)) !important;
+  background: color-mix(in srgb, var(--danger-surface) 65%, var(--surface)) !important;
+  color: var(--danger) !important;
+}
+
+.delete-action:hover:not(:disabled) {
+  border-color: var(--danger) !important;
+  background: var(--danger-surface) !important;
+  color: var(--danger) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+:host-context([data-theme='light']) .evaluation-actions button:not(.delete-action) {
+  background: #ffffff;
+  border-color: #b8ccd0;
+  color: #1c322b;
+}
+
+:host-context([data-theme='light']) .evaluation-actions button:not(.delete-action):hover:not(:disabled) {
+  background: #e6f3f5;
+  border-color: #167487;
+  color: #145f6e;
+}
+
+:host-context([data-theme='light']) .delete-action {
+  background: #fff3f1 !important;
+  border-color: #e3a69b !important;
+  color: #963d2d !important;
+}
+
+:host-context([data-theme='light']) .delete-action:hover:not(:disabled) {
+  background: #ffe1db !important;
+  border-color: #963d2d !important;
+  color: #7c2d1f !important;
+}
+
+.evaluation-actions button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .evaluation-actions button:disabled {
   cursor: wait;
   opacity: 0.55;
-}
-
-.delete-action {
-  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
-  color: var(--danger);
+  transform: none;
+  box-shadow: none;
 }
 
 @media (max-width: 720px) {

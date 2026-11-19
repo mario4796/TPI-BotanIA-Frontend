@@ -53,7 +53,8 @@
   }
 }
 
-.left-col, .right-col {
+.left-col,
+.right-col {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -203,7 +204,7 @@
   margin: 0.5rem 0 0 0;
 }
 
-/* --- TARJETAS DE MÉTRICAS (Igualadas a Planta/Plantín con 22px) --- */
+/* --- TARJETAS DE MÉTRICAS --- */
 .metrics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -230,7 +231,7 @@
 }
 
 .metric-label {
- font-size: var(--font-size-overline);
+  font-size: var(--font-size-overline);
   font-weight: 700;
   color: var(--b-text-muted);
   text-transform: uppercase;
@@ -243,7 +244,7 @@
 }
 
 .metric-value {
-  font-size: 22px; /* Tamaño unificado igual a plant/seedling */
+  font-size: 22px;
   font-weight: 700;
 }
 
@@ -251,7 +252,6 @@
   font-size: var(--font-size-body-sm);
   line-height: 1.4;
   color: var(--b-text-muted);
-  line-height: 1.4;
   margin-top: 0.25rem;
 }
 
@@ -270,17 +270,20 @@
   transition: width 0.5s ease-in-out;
 }
 
-.progress-bar-fill.bg-amber { background-color: var(--b-amber); }
-.progress-bar-fill.bg-cyan { background-color: var(--b-cyan); }
+.progress-bar-fill.bg-amber {
+  background-color: var(--b-amber);
+}
 
+.progress-bar-fill.bg-cyan {
+  background-color: var(--b-cyan);
+}
 
 /* --- COLUMNA DERECHA --- */
-/* --- CORRECCIÓN DE LA TARJETA DE CONTROL DE HUMEDAD --- */
 .section-card {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem; /* Espaciado uniforme entre el header, el texto y el botón */
+  gap: 1rem;
 }
 
 .card-header {
@@ -304,7 +307,6 @@
   padding-bottom: 10px;
 }
 
-/* Botón principal unificado y con el padding correcto */
 .btn-primary-action {
   background-color: var(--b-cyan);
   color: rgba(0, 0, 0, 0.9);
@@ -339,6 +341,7 @@
 :host-context([data-theme='light']) .btn-primary-action {
   color: #ffffff;
 }
+
 /* --- CALENDARIO SEMANAL --- */
 .calendar-list {
   display: flex;
@@ -424,31 +427,61 @@
   display: inline-block;
 }
 
-.status-dot.bg-cyan { background-color: var(--b-cyan); }
-
-.pulse { animation: pulse-cyan 2s infinite; }
-
-@keyframes pulse-cyan {
-  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+.status-dot.bg-cyan {
+  background-color: var(--b-cyan);
 }
 
-.text-white { color: var(--b-text-main) !important; }
-.text-muted { color: var(--b-text-muted); }
-.text-cyan { color: var(--b-cyan); }
-.text-amber { color: var(--b-amber); }
-.text-healthy { color: var(--positive); }
-.text-right { text-align: right; }
-.w-full { width: 100%; }
+.pulse {
+  animation: pulse-cyan 2s infinite;
+}
+
+@keyframes pulse-cyan {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+.text-white {
+  color: var(--b-text-main) !important;
+}
+
+.text-muted {
+  color: var(--b-text-muted);
+}
+
+.text-cyan {
+  color: var(--b-cyan);
+}
+
+.text-amber {
+  color: var(--b-amber);
+}
+
+.text-healthy {
+  color: var(--positive);
+}
+
+.text-right {
+  text-align: right;
+}
+
+.w-full {
+  width: 100%;
+}
 
 :host-context([data-theme='light']) .plant-hero-card,
 :host-context([data-theme='light']) .plant-hero-card .plant-info {
-  background-color: #DDE9DA;
+  background-color: #dde9da;
 }
 
 :host-context([data-theme='light']) .solar-metric {
-  background-color: #FFFAF0;
+  background-color: #fffaf0;
   border-color: #eadfca;
 }
 
@@ -466,14 +499,19 @@
 }
 
 :host-context([data-theme='light']) .daily-care-card {
-  background-color: #DDE9DA;
+  background-color: #dde9da;
   border-color: #c2d8be;
 }
 
 :host-context([data-theme='light']) .daily-care-card .reco-item,
 :host-context([data-theme='light']) .daily-care-card .empty-cuidados {
-  background-color: #eaf3e7;
-  border-color: #c9dfc5;
+  background-color: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item:hover {
+  background-color: #f2f0de;
+  border-color: #c8caa8;
 }
 
 :host-context([data-theme='light']) .calendar-card {

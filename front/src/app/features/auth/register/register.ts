@@ -1,20 +1,32 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Router, RouterLink, RouterModule } from '@angular/router';
-import { DatePickerModule } from '@openng/optimus-ui/datepicker';
-import { PasswordModule } from '@openng/optimus-ui/password';
-import { InputTextModule } from '@openng/optimus-ui/inputtext';
-import { SelectModule } from '@openng/optimus-ui/select';
+import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
+import { DatePickerModule } from '@openng/optimus-ui/datepicker';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { PasswordModule } from '@openng/optimus-ui/password';
+import { SelectModule } from '@openng/optimus-ui/select';
+import gsap from 'gsap';
+import { CustomValidators } from '../../../utils/validators';
+import { Locality, Province } from '../../locations/models/location.model';
+import { GeographyService } from '../../locations/services/geography.service';
+import { LocationContextStore } from '../../locations/services/location-context.store';
+import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
+import { TermsModalComponent } from '../../terms-modal/terms-modal';
 import { RegisterRequest } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
-import { TermsModalComponent } from '../../terms-modal/terms-modal';
-import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
-import { CustomValidators } from '../../../utils/validators'
-import { GeographyService } from '../../locations/services/geography.service';
-import { Locality, Province } from '../../locations/models/location.model';
 
 type PasswordStrengthLevel = 'empty' | 'weak' | 'medium' | 'strong';
 
@@ -26,15 +38,32 @@ interface PasswordStrength {
 }
 
 @Component({
-  imports: [CommonModule, FormsModule, RouterLink, RouterModule, DatePickerModule, PasswordModule, InputTextModule, SelectModule, CheckboxModule, TermsModalComponent, PrivacyModalComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    RouterModule,
+    DatePickerModule,
+    PasswordModule,
+    InputTextModule,
+    SelectModule,
+    CheckboxModule,
+    TermsModalComponent,
+    PrivacyModalComponent,
+  ],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',
 })
-export class Register implements OnInit {
+export class Register implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly geography = inject(GeographyService);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
+
+  private gsapCtx?: gsap.Context;
+  private navigating = false;
 
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
@@ -44,14 +73,6 @@ export class Register implements OnInit {
   readonly localities = signal<Locality[]>([]);
   readonly geographyLoading = signal(false);
   readonly geographyError = signal(false);
-
-  onTermsAcceptedFromModal(): void {
-    this.updateField('termsAccepted', true);
-  }
-
-  onPrivacyAcceptedFromModal(): void {
-    this.updateField('privacyAccepted', true);
-  }
 
   readonly formData = signal({
     firstName: '',
@@ -65,12 +86,46 @@ export class Register implements OnInit {
     password: '',
     confirmPassword: '',
     termsAccepted: false,
-    privacyAccepted: false
+    privacyAccepted: false,
   });
 
   readonly isLoading = signal(false);
   readonly hasAttemptedSubmit = signal(false);
   readonly registrationError = signal('');
+
+  readonly isEmailValid = computed(() => CustomValidators.isValidEmail(this.formData().email));
+  readonly isPhoneValid = computed(() => CustomValidators.isValidPhone(this.formData().phone));
+  readonly passwordStrength = computed(() => this.getPasswordStrength(this.formData().password));
+  readonly passwordErrorMessage = computed(() =>
+    this.getPasswordErrorMessage(this.formData().password),
+  );
+  readonly isBirthDateValid = computed(() => {
+    const val = this.formData().birthDate;
+    return CustomValidators.isValidBirthDate(val) && CustomValidators.isOlderThan10Years(val);
+  });
+
+  constructor() {
+    afterNextRender(() => {
+      this.gsapCtx = gsap.context(() => {
+        gsap.from('.overlay-panel', {
+          x: 40,
+          opacity: 0,
+          duration: 0.55,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+
+        gsap.from('.form-box > :not(.submit-btn):not(.switch-text)', {
+          y: 16,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.04,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        });
+      }, this.hostRef.nativeElement);
+    });
+  }
 
   ngOnInit(): void {
     this.geographyLoading.set(true);
@@ -84,6 +139,41 @@ export class Register implements OnInit {
         this.geographyLoading.set(false);
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    this.gsapCtx?.revert();
+  }
+
+  goToLogin(event: Event): void {
+    event.preventDefault();
+    if (this.navigating) return;
+    this.navigating = true;
+
+    const root = this.hostRef.nativeElement;
+    gsap.to(root.querySelectorAll('.form-box > :not(.submit-btn):not(.switch-text)'), {
+      y: -10,
+      opacity: 0,
+      duration: 0.22,
+      ease: 'power2.in',
+    });
+    gsap.to(root.querySelector('.overlay-panel'), {
+      x: 32,
+      opacity: 0,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: () => {
+        void this.router.navigate(['/login']);
+      },
+    });
+  }
+
+  onTermsAcceptedFromModal(): void {
+    this.updateField('termsAccepted', true);
+  }
+
+  onPrivacyAcceptedFromModal(): void {
+    this.updateField('privacyAccepted', true);
   }
 
   onProvinceChange(provinceId: string): void {
@@ -104,38 +194,25 @@ export class Register implements OnInit {
     });
   }
 
-  // Computed signals puros para validar cada campo en tiempo real
-  readonly isEmailValid = computed(() => CustomValidators.isValidEmail(this.formData().email));
-  readonly isPhoneValid = computed(() => CustomValidators.isValidPhone(this.formData().phone));
-  readonly passwordStrength = computed(() => this.getPasswordStrength(this.formData().password));
-  readonly passwordErrorMessage = computed(() => this.getPasswordErrorMessage(this.formData().password));
-  readonly isBirthDateValid = computed(() => {
-    const val = this.formData().birthDate;
-    return CustomValidators.isValidBirthDate(val) && CustomValidators.isOlderThan10Years(val);
-  });
-
-  updateField(field: string, value: any) {
+  updateField(field: string, value: unknown): void {
     if (field === 'email') {
       this.registrationError.set('');
     }
-
-    this.formData.update(current => ({ ...current, [field]: value }));
+    this.formData.update((current) => ({ ...current, [field]: value }));
   }
 
   onSubmit(form: NgForm): void {
     this.hasAttemptedSubmit.set(true);
-
     const data = this.formData();
 
-    // Validar formulario general, emails, teléfono y edad mayor a 10 años
     if (
-      form.invalid || 
-      !this.isEmailValid() || 
-      !this.isPhoneValid() || 
+      form.invalid ||
+      !this.isEmailValid() ||
+      !this.isPhoneValid() ||
       !this.isBirthDateValid() ||
       this.passwordStrength().level !== 'strong' ||
-      data.password !== data.confirmPassword || 
-      !data.termsAccepted || 
+      data.password !== data.confirmPassword ||
+      !data.termsAccepted ||
       !data.privacyAccepted
     ) {
       return;
@@ -159,11 +236,10 @@ export class Register implements OnInit {
     this.authService.register(request).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.router.navigate(['/login']);
+        void this.router.navigate(['/login']);
       },
       error: (err: unknown) => {
         this.isLoading.set(false);
-
         if (err instanceof HttpErrorResponse && (err.status === 400 || err.status === 409)) {
           const message = err.error?.mensaje;
           if (typeof message === 'string' && /correo electrónico.*registrado/i.test(message)) {
@@ -171,10 +247,9 @@ export class Register implements OnInit {
             return;
           }
         }
-
         console.error('No se pudo completar el registro:', err);
         this.registrationError.set('No pudimos crear la cuenta. Reintentá.');
-      }
+      },
     });
   }
 
@@ -215,9 +290,11 @@ export class Register implements OnInit {
     if (score >= 5 && password.length >= 12 && hasRequiredCharacters && !hasCommonPattern) {
       return { level: 'strong', score, percentage: 100, label: 'Alta' };
     }
+
     if (score >= 3) {
       return { level: 'medium', score, percentage: 60, label: 'Media' };
     }
+
     return { level: 'weak', score, percentage: 30, label: 'Débil' };
   }
 

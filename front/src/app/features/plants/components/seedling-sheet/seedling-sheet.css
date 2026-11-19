@@ -187,7 +187,7 @@
   gap: 16px;
 }
 
-/* --- TARJETAS DE MÉTRICAS (Igualadas a Ficha Planta) --- */
+/* --- TARJETAS DE MÉTRICAS --- */
 .metric-card {
   min-height: 146px;
   padding: 18px;
@@ -232,7 +232,7 @@
   background-color: var(--surface-soft);
   border-radius: 10px;
   overflow: hidden;
-  margin-top: 14px; /* Separación extra para la barra */
+  margin-top: 14px;
 }
 
 .progress-bar-fill {
@@ -240,12 +240,17 @@
   border-radius: 10px;
 }
 
-/* Colores de apoyo para las métricas */
-.text-amber { color: var(--amber); }
-.text-cyan { color: var(--cyan); }
-.bg-cyan { background-color: var(--cyan); }
+.text-amber {
+  color: var(--amber);
+}
 
+.text-cyan {
+  color: var(--cyan);
+}
 
+.bg-cyan {
+  background-color: var(--cyan);
+}
 
 .progress-background {
   height: 6px;
@@ -265,12 +270,14 @@
   gap: 16px;
   padding: 20px;
 }
+
 .panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
 }
+
 .panel-header h3 {
   margin: 0;
   color: var(--seedling-text);
@@ -313,19 +320,17 @@
   color: var(--seedling-muted);
 }
 
-/* Contenedor principal de la lista */
 .timeline {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* El ítem ahora usa Flexbox robusto */
 .timeline-item {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 16px; /* Espacio fijo entre el checkbox y los textos */
+  gap: 16px;
   padding: 16px;
   border: 1px solid var(--seedling-line);
   border-radius: 12px;
@@ -334,7 +339,8 @@
   transition: all 0.2s ease;
 }
 
-.timeline-item:hover, .timeline-item.active {
+.timeline-item:hover,
+.timeline-item.active {
   border-color: color-mix(in srgb, var(--seedling-cyan) 58%, var(--line));
   background: color-mix(in srgb, var(--seedling-cyan) 7%, var(--surface));
 }
@@ -344,12 +350,8 @@
   background: color-mix(in srgb, var(--seedling-lime) 7%, var(--surface));
 }
 
-/* 
-  LA MAGIA ESTÁ ACÁ: 
-  flex: 0 0 22px evita que el checkbox se encoja o cambie de tamaño.
-*/
-.timeline-item input[type="checkbox"] {
-  flex: 0 0 22px; 
+.timeline-item input[type='checkbox'] {
+  flex: 0 0 22px;
   width: 22px;
   height: 22px;
   margin: 2px 0 0 0;
@@ -362,16 +364,14 @@
   opacity: 0.6;
 }
 
-/* Ya no necesitamos el span vacío para el check falso */
 .timeline-check {
   display: none;
 }
 
-/* Contenedor de texto fluido */
 .timeline-copy {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto; /* Ocupa todo el ancho sobrante sin aplastar al checkbox */
+  flex: 1 1 auto;
   gap: 4px;
 }
 
@@ -446,10 +446,7 @@
   font-size: var(--font-size-body-sm);
   font-weight: 700;
   cursor: pointer;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    opacity 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
 }
 
 .transplant-btn:hover:not(:disabled) {
@@ -468,6 +465,7 @@
   color: var(--muted);
   cursor: not-allowed;
 }
+
 .reco-list {
   display: flex;
   flex-direction: column;
@@ -576,7 +574,7 @@
 .empty-cuidados p {
   margin: 0;
   font-size: 13px;
-  color: var(--seedling-muted);
+  color: var(--muted);
 }
 
 /* --- CALENDARIO SEMANAL --- */
@@ -678,11 +676,21 @@
   margin: 0;
 }
 
-.text-white { color: var(--text) !important; }
-.text-healthy { color: var(--positive); }
-.text-muted { color: var(--muted); }
-.text-right { text-align: right; }
+.text-white {
+  color: var(--text) !important;
+}
 
+.text-healthy {
+  color: var(--positive);
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.text-right {
+  text-align: right;
+}
 
 @media (max-width: 1180px) {
   .seedling-layout {
@@ -732,11 +740,11 @@
 
 :host-context([data-theme='light']) .plant-card,
 :host-context([data-theme='light']) .plant-card .plant-info {
-  background-color: #DDE9DA;
+  background-color: #dde9da;
 }
 
 :host-context([data-theme='light']) .solar-metric {
-  background-color: #FFFAF0;
+  background-color: #fffaf0;
   border-color: #eadfca;
 }
 
@@ -756,14 +764,25 @@
 }
 
 :host-context([data-theme='light']) .daily-care-card {
-  background-color: #DDE9DA;
+  background-color: #dde9da;
   border-color: #c2d8be;
 }
 
 :host-context([data-theme='light']) .daily-care-card .reco-item,
 :host-context([data-theme='light']) .daily-care-card .empty-cuidados {
-  background-color: #eaf3e7;
-  border-color: #c9dfc5;
+  background-color: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item:hover {
+  background-color: #f2f0de;
+  border-color: #c8caa8;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item.urgent-task {
+  background-color: #f9f8ec !important;
+  border-color: #d7d9bb;
+  border-left: 4px solid var(--danger) !important;
 }
 
 :host-context([data-theme='light']) .calendar-card {

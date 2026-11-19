@@ -6,8 +6,21 @@ import { Product, productImage } from '../store/models/product.model';
 import { OrderApiService } from './services/order-api.service';
 import { ProductApiService } from '../store/services/product-api.service';
 
-interface PurchaseView extends Order {
-  itemDetails: Array<{ name: string; image: string; quantity: number; unitPrice: number }>;
+interface PurchaseCardView {
+  cardKey: string;
+  orderId: string;
+  createdAt?: string;
+  status: string;
+  shippingAmount: number;
+  shippingDistanceKm: number | null;
+  orderItemsCount: number;
+  item: {
+    name: string;
+    image: string;
+    quantity: number;
+    unitPrice: number;
+    subtotal: number;
+  };
 }
 
 @Component({
@@ -19,7 +32,8 @@ interface PurchaseView extends Order {
 export class Purchases implements OnInit {
   private readonly ordersApi = inject(OrderApiService);
   private readonly productsApi = inject(ProductApiService);
-  readonly orders = signal<PurchaseView[]>([]);
+
+  readonly cards = signal<PurchaseCardView[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly image = productImage;
@@ -31,7 +45,8 @@ export class Purchases implements OnInit {
     }).subscribe({
       next: ({ orders, products }) => {
         const byId = new Map(products.map((product) => [product.id, product]));
-        this.orders.set(orders.map((order) => this.toView(order, byId)));
+        const flattenedCards = orders.flatMap((order) => this.toCards(order, byId));
+        this.cards.set(flattenedCards);
         this.loading.set(false);
       },
       error: () => {
@@ -52,18 +67,28 @@ export class Purchases implements OnInit {
     );
   }
 
-  private toView(order: Order, products: Map<string, Product>): PurchaseView {
-    return {
-      ...order,
-      itemDetails: order.items.map((item) => {
-        const product = products.get(item.productId);
-        return {
+  private toCards(order: Order, products: Map<string, Product>): PurchaseCardView[] {
+    const items = order.items ?? [];
+    return items.map((item, index) => {
+      const product = products.get(item.productId);
+      const subtotal = item.unitPrice * item.quantity;
+
+      return {
+        cardKey: `${order.id}-${item.id ?? item.productId}-${index}`,
+        orderId: order.id,
+        createdAt: order.createdAt,
+        status: order.status,
+        shippingAmount: order.shippingAmount,
+        shippingDistanceKm: order.shippingDistanceKm,
+        orderItemsCount: items.length,
+        item: {
           name: product?.title ?? 'Producto BotanIA',
           image: product ? this.image(product) : '/products/kit-botania.jpg',
           quantity: item.quantity,
           unitPrice: item.unitPrice,
-        };
-      }),
-    };
+          subtotal,
+        },
+      };
+    });
   }
 }

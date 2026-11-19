@@ -90,7 +90,6 @@
   top: 1rem;
   left: 1rem;
   z-index: 2;
-  /* CRUCIAL: Debe ser mayor que 1 para que el difuminado no lo tape */
   background-color: rgba(8, 16, 11, 0.8);
   backdrop-filter: blur(8px);
   padding: 0.35rem 0.75rem;
@@ -123,7 +122,6 @@
   position: relative;
   z-index: 2;
   background-color: var(--surface);
-  /* Asegurate de que tenga el mismo color que el inicio del gradiente */
   padding: 20px 22px 22px;
   display: flex;
   flex-direction: column;
@@ -569,10 +567,7 @@
   border: 1px solid transparent;
   border-radius: 12px;
   gap: 1.25rem;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .cal-row:hover {
@@ -636,7 +631,7 @@
   border-radius: 50%;
   display: inline-block;
 }
-/* El contenedor (lo que antes era tu div rojo) */
+
 .diagnosis-action-bar {
   display: flex;
   justify-content: space-between;
@@ -745,6 +740,7 @@
     text-align: left;
   }
 }
+
 .pulse {
   animation: pulse-animation 2s infinite;
 }
@@ -753,11 +749,9 @@
   0% {
     box-shadow: 0 0 0 0 rgba(168, 213, 107, 0.4);
   }
-
   70% {
     box-shadow: 0 0 0 6px rgba(168, 213, 107, 0);
   }
-
   100% {
     box-shadow: 0 0 0 0 rgba(168, 213, 107, 0);
   }
@@ -846,7 +840,7 @@
   color: var(--muted);
   cursor: pointer;
   padding: 8px;
-  margin-left: auto; /* Lo empuja a la derecha */
+  margin-left: auto;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -901,6 +895,11 @@
   background: #dde9da;
 }
 
+:host-context([data-theme='light']) .photo-timeline {
+  background: #f9f8ec;
+  border-top-color: #d7d9bb;
+}
+
 :host-context([data-theme='light']) .daily-care-card {
   background: #dde9da;
   border-color: #c2d8be;
@@ -908,8 +907,19 @@
 
 :host-context([data-theme='light']) .daily-care-card .reco-item,
 :host-context([data-theme='light']) .daily-care-card .empty-cuidados {
-  background: #eaf3e7;
-  border-color: #c9dfc5;
+  background: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item:hover {
+  background: #f2f0de;
+  border-color: #c8caa8;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item.urgent-task {
+  background: #f9f8ec !important;
+  border-color: #d7d9bb;
+  border-left: 4px solid var(--danger) !important;
 }
 
 :host-context([data-theme='light']) .calendar-card {

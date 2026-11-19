@@ -108,32 +108,35 @@ export class Landing implements AfterViewInit {
   ];
 
   readonly plans = [
-    {
-      title: 'Plan Gratuito',
-      price: '$ 0',
-      period: 'para siempre',
-      badge: '',
-      premium: false,
-      features: [
-        'Hasta 3 macetas monitoreadas',
-        'Diagnósticos por foto con IA',
-        'Alertas meteorológicas locales',
-      ],
-      action: 'Crear cuenta gratis',
-    },
-    {
-      title: 'Plan Premium',
-      price: '$ 8.000',
-      period: 'mes',
-      badge: 'Sensor IoT bonificado',
-      premium: true,
-      features: [
-        '1 sensor IoT de humedad y luz de regalo',
-        'Macetas y jardineras ilimitadas',
-        'Escaneos diagnósticos sin límite',
-        'Automatización con mini-bombas IoT',
-      ],
-      action: 'Empezar con sensor incluido',
-    },
+   {
+    title: 'Plan Gratuito',
+    price: '$ 0',
+    period: 'para siempre',
+    badge: '',
+    premium: false,
+    features: [
+      '1 domicilio con todos sus ambientes',
+      'Identificación IA + 4 diagnósticos al mes',
+      'Alertas y notificaciones en la web',
+      'Ficha individual y calendario de riego',
+      'Acceso estándar a la tienda BotanIA',
+    ],
+    action: 'Crear cuenta gratis',
+  },
+  {
+    title: 'Plan Premium',
+    price: '$ 8.000',
+    period: 'mes',
+    badge: 'Más elegido',
+    premium: true,
+    features: [
+      'Múltiples domicilios y microclimas',
+      'Escaneos y diagnósticos IA ilimitados',
+      'Alertas en Telegram y anticipos de clima extremo',
+      'Compatibilidad de plantas y germinación',
+      '10% OFF en Kits o envío gratis en AMBA',
+    ],
+    action: 'Comenzar con Premium',
+  },
   ];
 }

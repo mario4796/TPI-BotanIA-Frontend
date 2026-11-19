@@ -31,14 +31,23 @@
             <span>Nombre y apellido</span>
             <input [value]="profile()?.displayName || ''" readonly />
           </label>
+
           <label>
             <span>Correo electrónico</span>
             <input [value]="profile()?.email || ''" readonly />
           </label>
+
           <label>
-            <span>Teléfono <small>Opcional</small></span>
-            <input [value]="profile()?.phone || 'No informado'" readonly />
+            <span>Teléfono</span>
+            <input
+              type="tel"
+              [ngModel]="phone()"
+              (ngModelChange)="phone.set($event)"
+              autocomplete="tel"
+              placeholder="Ej. 11 1234-5678"
+            />
           </label>
+
           <label class="full">
             <span>Dirección de envío</span>
             <input
@@ -48,6 +57,7 @@
               placeholder="Calle y número"
             />
           </label>
+
           <label>
             <span>Código postal</span>
             <input
@@ -57,13 +67,19 @@
               placeholder="Ej. 1425"
             />
           </label>
+
           <label>
             <span>Costo de envío</span>
             <input
-              [value]="calculatingShipping() ? 'Calculando…' : (shippingQuote()?.cost | currency:'ARS':'symbol':'1.0-0')"
+              [value]="
+                calculatingShipping()
+                  ? 'Calculando…'
+                  : (shippingQuote()?.cost | currency:'ARS':'symbol':'1.0-0')
+              "
               readonly
             />
           </label>
+
           <label class="full">
             <span>Información adicional <small>Opcional</small></span>
             <textarea
@@ -89,6 +105,7 @@
         <button class="back-step" type="button" (click)="step.set(1)">
           <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Editar datos de envío
         </button>
+
         <h2>Resumen del pedido</h2>
 
         <div class="order-lines">
@@ -107,6 +124,7 @@
         <div class="totals">
           <span>Subtotal</span>
           <strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+
           <span>Envío</span>
           <strong>
             {{ shippingQuote()?.cost | currency:'ARS':'symbol':'1.0-0' }}
@@ -114,8 +132,11 @@
               <small class="shipping-distance">({{ shippingQuote()?.distanceKm | number:'1.0-2' }} km)</small>
             }
           </strong>
+
           <span class="total-label">Total final</span>
-          <strong class="total-value">{{ cart.total() + (shippingQuote()?.cost ?? 0) | currency:'ARS':'symbol':'1.0-0' }}</strong>
+          <strong class="total-value">
+            {{ cart.total() + (shippingQuote()?.cost ?? 0) | currency:'ARS':'symbol':'1.0-0' }}
+          </strong>
         </div>
 
         @if (error()) {
