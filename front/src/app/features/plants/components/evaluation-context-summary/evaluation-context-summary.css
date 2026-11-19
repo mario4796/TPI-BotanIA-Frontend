@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.context-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-text);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.context-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.context-header .material-symbols-outlined {
+  flex: none;
+  color: var(--accent-text);
+  font-size: 20px;
+}
+
+.context-header strong {
+  display: block;
+  color: var(--text);
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
+}
+
+.context-header p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.45;
+}
+
+.contextual-summary {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.55;
+}
+
+.contextual-recommendations h4 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
+}
+
+.contextual-recommendations ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.5;
+}

@@ -131,6 +131,13 @@
                   </div>
                 </div>
                 <p class="comparison-summary">{{ result.summary }}</p>
+                @if (result.contextUsed || result.contextualSummary || (result.contextualRecommendations?.length ?? 0) > 0) {
+                  <app-evaluation-context-summary
+                    [contextUsed]="result.contextUsed ?? null"
+                    [contextualSummary]="result.contextualSummary ?? null"
+                    [contextualRecommendations]="result.contextualRecommendations ?? []"
+                  />
+                }
                 <div class="comparison-details">
                   @if (result.visibleChanges.length > 0) {
                     <div>
@@ -151,6 +158,12 @@
                     </div>
                   }
                 </div>
+                @if (result.evaluationId && (result.contextUsed?.invokedAi ?? true)) {
+                  <app-evaluation-feedback-form
+                    [evaluationId]="result.evaluationId"
+                    [plantId]="plantaActual().id"
+                  />
+                }
                 <p class="comparison-disclaimer">
                   Diagnóstico visual orientativo: los signos de plagas o enfermedades deben confirmarse revisando la planta.
                 </p>

@@ -1,3 +1,7 @@
+import type {
+  EvaluationContextUsedDto,
+  EvaluationFeedbackDto,
+} from './evaluation-feedback.model';
 import type { PlantIdentificationResponse } from './plant-identification.model';
 
 export type LifecycleStage = 'seed' | 'seedling' | 'juvenile' | 'mature';
@@ -31,6 +35,10 @@ export interface PlantComparisonDiagnosis {
   referencePhotoKind: 'profile' | 'diagnosis';
   referencePhotoCapturedAt: string;
   currentPhotoStorageKey: string;
+  evaluationId?: string | null;
+  contextualSummary?: string | null;
+  contextualRecommendations?: string[];
+  contextUsed?: EvaluationContextUsedDto | null;
 }
 
 export interface Plant {
@@ -241,6 +249,11 @@ export interface TimelineMilestoneData {
   photoUrl?: string;
   photoCaption?: string;
   observationPlaceholder: string;
+  evaluationId?: string | null;
+  feedback?: EvaluationFeedbackDto | null;
+  contextualSummary?: string | null;
+  contextualRecommendations?: string[];
+  contextUsed?: EvaluationContextUsedDto | null;
 }
 
 export interface PlantTimelineData {

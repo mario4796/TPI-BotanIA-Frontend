@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { PlantFileHeader } from '../../components/plant-file-header/plant-file-header';
 import { TimelineMilestone } from '../../components/timeline-milestone/timeline-milestone';
+import { EvaluationFeedbackDto } from '../../models/evaluation-feedback.model';
 import {
   PlantFile,
   PlantTimelineData,
@@ -27,6 +28,7 @@ export class PlantTimeline implements OnInit {
   private requestVersion = 0;
   private expandNewest = true;
 
+  readonly currentPlantId = signal('');
   readonly plant = signal<PlantFile | null>(null);
   readonly filter = signal<TimelineFilter>('all');
   readonly expandedIds = signal<Set<string>>(new Set());
@@ -63,6 +65,7 @@ export class PlantTimeline implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.plantId = params.get('id') ?? '';
+      this.currentPlantId.set(this.plantId);
       this.plant.set(null);
       this.milestones.set([]);
       this.filter.set('all');
@@ -121,6 +124,12 @@ export class PlantTimeline implements OnInit {
         },
         error: () => this.observationError.set(true),
       });
+  }
+
+  updateMilestoneFeedback(milestoneId: string, feedback: EvaluationFeedbackDto | null): void {
+    this.milestones.update((items) =>
+      items.map((item) => (item.id === milestoneId ? { ...item, feedback } : item)),
+    );
   }
 
   loadTimeline(): void {

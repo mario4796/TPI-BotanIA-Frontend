@@ -61,9 +61,11 @@
             </span>
             <app-timeline-milestone
               [milestone]="item"
+              [plantId]="currentPlantId()"
               [expanded]="isExpanded(item.id)"
               (toggled)="toggle(item.id)"
               (observationAdded)="addObservation(item.id, $event)"
+              (feedbackUpdated)="updateMilestoneFeedback(item.id, $event)"
             />
           </li>
         }

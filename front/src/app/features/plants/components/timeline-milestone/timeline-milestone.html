@@ -45,6 +45,15 @@
         </aside>
       }
 
+      @if (milestone().contextUsed || milestone().contextualSummary || (milestone().contextualRecommendations?.length ?? 0) > 0) {
+        <app-evaluation-context-summary
+          class="milestone-context"
+          [contextUsed]="milestone().contextUsed ?? null"
+          [contextualSummary]="milestone().contextualSummary ?? null"
+          [contextualRecommendations]="milestone().contextualRecommendations ?? []"
+        />
+      }
+
       @if (milestone().hasPhoto && milestone().photoUrl) {
         <figure class="evidence">
           <img [src]="milestone().photoUrl" [alt]="milestone().photoCaption || 'Evidencia fotográfica del hito'" />
@@ -52,6 +61,18 @@
             <figcaption>{{ milestone().photoCaption }}</figcaption>
           }
         </figure>
+      }
+
+      @if (milestone().evaluationId; as evaluationId) {
+        <app-evaluation-feedback-form
+          class="milestone-feedback"
+          [evaluationId]="evaluationId"
+          [plantId]="plantId()"
+          [initialFeedback]="milestone().feedback ?? null"
+          heading="¿Te sirvió este consejo?"
+          (feedbackSaved)="feedbackUpdated.emit($event)"
+          (feedbackDeleted)="feedbackUpdated.emit(null)"
+        />
       }
 
       <section class="notes" [attr.aria-label]="'Observaciones de ' + milestone().title">

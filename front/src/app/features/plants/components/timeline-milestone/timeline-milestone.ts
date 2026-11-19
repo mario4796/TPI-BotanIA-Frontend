@@ -1,5 +1,8 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { EvaluationFeedbackDto } from '../../models/evaluation-feedback.model';
 import { TimelineMilestoneData, TimelineStatus } from '../../models/plant.model';
+import { EvaluationContextSummary } from '../evaluation-context-summary/evaluation-context-summary';
+import { EvaluationFeedbackForm } from '../evaluation-feedback-form/evaluation-feedback-form';
 
 export type {
   TimelineMilestoneData,
@@ -11,14 +14,17 @@ export type {
 
 @Component({
   selector: 'app-timeline-milestone',
+  imports: [EvaluationContextSummary, EvaluationFeedbackForm],
   templateUrl: './timeline-milestone.html',
   styleUrl: './timeline-milestone.css',
 })
 export class TimelineMilestone {
   readonly milestone = input.required<TimelineMilestoneData>();
+  readonly plantId = input<string | null>(null);
   readonly expanded = input(false);
   readonly toggled = output<void>();
   readonly observationAdded = output<string>();
+  readonly feedbackUpdated = output<EvaluationFeedbackDto | null>();
 
   readonly draft = signal('');
 

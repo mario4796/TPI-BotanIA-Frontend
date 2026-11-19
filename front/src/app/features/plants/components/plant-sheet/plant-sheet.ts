@@ -13,6 +13,8 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { EvaluationContextSummary } from '../evaluation-context-summary/evaluation-context-summary';
+import { EvaluationFeedbackForm } from '../evaluation-feedback-form/evaluation-feedback-form';
 import { PlantComparisonDiagnosis, PlantSheetData, CalendarioItemDto } from '../../models/plant.model';
 import { PlantCareApiService } from '../../services/plant-care-api.service';
 import {
@@ -27,7 +29,14 @@ export type { PlantSheetData };
 @Component({
   selector: 'app-plant-sheet',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    FormsModule,
+    RouterLink,
+    EvaluationContextSummary,
+    EvaluationFeedbackForm,
+  ],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
 })

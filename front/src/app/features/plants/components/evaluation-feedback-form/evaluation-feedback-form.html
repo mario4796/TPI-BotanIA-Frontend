@@ -1,0 +1,96 @@
+<section class="feedback-panel" [attr.aria-label]="heading()">
+  <header class="feedback-head">
+    <div>
+      <h4>{{ heading() }}</h4>
+      <p>Tu respuesta queda guardada y se suma como contexto en próximas evaluaciones.</p>
+    </div>
+    @if (savedFeedback()) {
+      <span class="saved-pill">Valoración guardada</span>
+    }
+  </header>
+
+  <div class="feedback-group" role="group" aria-label="¿Te sirvió este consejo?">
+    <span class="group-label">¿Te sirvió este consejo?</span>
+    <div class="chip-row">
+      @for (option of usefulnessOptions; track option.value) {
+        <button
+          type="button"
+          class="chip-btn"
+          [class.selected]="usefulness() === option.value"
+          [attr.aria-pressed]="usefulness() === option.value"
+          [disabled]="saving() || deleting()"
+          (click)="toggleUsefulness(option.value)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">{{ option.icon }}</span>
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="feedback-group" role="group" aria-label="¿Qué pudiste aplicar?">
+    <span class="group-label">¿Pudiste aplicar las recomendaciones?</span>
+    <div class="chip-row">
+      @for (option of actionOptions; track option.value) {
+        <button
+          type="button"
+          class="chip-btn"
+          [class.selected]="actionTaken() === option.value"
+          [attr.aria-pressed]="actionTaken() === option.value"
+          [disabled]="saving() || deleting()"
+          (click)="toggleAction(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="feedback-group">
+    <div class="obs-label-row">
+      <label class="group-label" [attr.for]="'feedback-obs-' + evaluationId()">
+        ¿Qué notaste o qué hiciste? (opcional)
+      </label>
+      <span class="char-count">{{ observation().length }}/500</span>
+    </div>
+    <textarea
+      [id]="'feedback-obs-' + evaluationId()"
+      rows="2"
+      maxlength="500"
+      placeholder="Ej.: La moví al balcón y regué menos, pero siguen cayendo hojas."
+      [ngModel]="observation()"
+      [disabled]="saving() || deleting()"
+      (ngModelChange)="onObservationChange($event)"
+    ></textarea>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="feedback-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (savedMessage()) {
+    <p class="feedback-status" role="status">{{ savedMessage() }}</p>
+  }
+
+  <div class="feedback-actions">
+    <button
+      type="button"
+      class="save-btn"
+      [disabled]="!hasDraftContent() || saving() || deleting()"
+      (click)="save()"
+    >
+      {{ saving() ? 'Guardando...' : savedFeedback() ? 'Actualizar valoración' : 'Guardar valoración' }}
+    </button>
+
+    @if (savedFeedback()) {
+      <button
+        type="button"
+        class="delete-btn"
+        [disabled]="saving() || deleting()"
+        (click)="remove()"
+      >
+        {{ deleting() ? 'Quitando...' : 'Quitar valoración' }}
+      </button>
+    }
+  </div>
+</section>

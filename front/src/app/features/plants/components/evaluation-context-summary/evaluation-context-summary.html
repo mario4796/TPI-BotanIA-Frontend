@@ -1,0 +1,36 @@
+@if (hasContent()) {
+  <section class="context-card" aria-label="Contexto considerado por la evaluación">
+    @if (contextUsed(); as used) {
+      <div class="context-header">
+        <span class="material-symbols-outlined" aria-hidden="true">history_edu</span>
+        <div>
+          @if (!used.invokedAi) {
+            <strong>Evaluación sin llamada a IA</strong>
+            <p>Las fotos son idénticas, por lo que no se envió contexto al modelo.</p>
+          } @else if (sourceTags().length > 0) {
+            <strong>Contexto incluido (últimos {{ used.windowDays }} días)</strong>
+            <p>Se incluyeron: {{ sourceTags().join(' · ') }}.</p>
+          } @else {
+            <strong>Evaluación contextual sin antecedentes previos</strong>
+            <p>No había riegos, observaciones ni valoraciones previas en los últimos {{ used.windowDays }} días.</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (contextualSummary(); as summary) {
+      <p class="contextual-summary">{{ summary }}</p>
+    }
+
+    @if (contextualRecommendations().length > 0) {
+      <div class="contextual-recommendations">
+        <h4>Sugerencias ajustadas a tu historial</h4>
+        <ul>
+          @for (item of contextualRecommendations(); track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+}
