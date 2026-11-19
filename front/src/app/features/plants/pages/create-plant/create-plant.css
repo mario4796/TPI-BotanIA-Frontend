@@ -16,7 +16,7 @@
 
 h1 {
   margin: 0 0 8px;
-  font-size: 33px;
+  font-size: var(--font-size-page-title, 33px);
   line-height: 1.1;
   font-weight: 500;
   letter-spacing: -1px;
@@ -26,12 +26,12 @@ h1 {
   max-width: 820px;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-size-body-lg, 13px);
   line-height: 1.6;
 }
 
 /* ========================================================
-   STEPPER BASE
+   STEPPER BASE (DARK THEME ORIGINAL)
    ======================================================== */
 .stepper-shell {
   padding: 0 26px 26px;
@@ -52,7 +52,7 @@ h1 {
 
 :host ::ng-deep .p-step {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-body-sm, 12px);
 }
 
 :host ::ng-deep .p-step-active {
@@ -65,53 +65,72 @@ h1 {
 }
 
 /* ========================================================
-   MODO CLARO (LIGHT THEME)
+   MODO CLARO (LIGHT THEME EXACTO DE LAS FOTOS 1 Y 2)
    ======================================================== */
-:host-context([data-theme='light']) {
-  --field: var(--input, #f4f8f3);
+:host-context([data-theme='light']) .page-header .eyebrow {
+  color: #008e98;
+}
+
+:host-context([data-theme='light']) .page-header h1 {
+  color: #0b3a2e;
 }
 
 :host-context([data-theme='light']) .stepper-shell {
-  background: #ffffff !important;
-  border: 1px solid #dce5db !important;
-  box-shadow: 0 4px 20px rgba(16, 36, 20, 0.04);
-  overflow: hidden;
+  border-color: #b7c9bd !important;
+  background: #dde9da !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
 
 :host-context([data-theme='light']) ::ng-deep .p-steplist {
-  margin: 0 -26px;
-  padding: 18px 26px !important;
-  background: #f6faf5 !important;
-  border-bottom: 1px solid #dce5db !important;
+  border-bottom: 1px solid #b7c9bd !important;
+  background: #dde9da !important;
+  padding: 16px 20px !important;
+  border-radius: 18px 18px 0 0;
 }
 
 :host-context([data-theme='light']) ::ng-deep .p-step {
-  color: #5c7061 !important;
+  color: #627566 !important;
   font-weight: 500;
 }
 
 :host-context([data-theme='light']) ::ng-deep .p-step-active {
-  color: #1f6e28 !important;
+  color: #8a6418 !important;
   font-weight: 700;
 }
 
 :host-context([data-theme='light']) ::ng-deep .p-step-number {
-  background: #e3ece2 !important;
-  color: #2f4535 !important;
-  border: 1px solid #cddacd;
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+  border-radius: 50%;
 }
 
 :host-context([data-theme='light']) ::ng-deep .p-step-active .p-step-number {
-  background: #237a2b !important;
-  border-color: #237a2b;
-  color: #ffffff !important;
+  border-color: var(--lime);
+  background: var(--accent-surface);
+  color: var(--accent-text);
 }
 
+:host-context([data-theme='light']) ::ng-deep .p-stepper-separator {
+  background: var(--line);
+}
 
 /* ========================================================
    RESPONSIVE
    ======================================================== */
-@media (max-width: 768px) {
+@media (max-width: 600px) {
+  .page-header {
+    flex-direction: column;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+  .page-header p:last-child {
+    font-size: var(--font-size-body, 13px);
+  }
+
   .stepper-shell {
     padding-inline: 16px;
   }
