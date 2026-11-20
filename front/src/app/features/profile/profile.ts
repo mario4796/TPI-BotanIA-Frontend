@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -5,6 +6,7 @@ import { switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../auth/services/auth.store';
 import { AuthService } from '../auth/services/auth.service';
+import { WeatherStore } from '../climate/services/weather.store';
 import { LocationContextStore } from '../locations/services/location-context.store';
 import {
   NotificationCategoryKey,
@@ -31,6 +33,7 @@ export class Profile implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly profileService = inject(ProfileService);
   private readonly locationContext = inject(LocationContextStore);
+  private readonly weatherStore = inject(WeatherStore);
   private readonly geography = inject(GeographyService);
   private readonly locationService = inject(LocationService);
   private readonly router = inject(Router);
@@ -176,59 +179,71 @@ export class Profile implements OnInit {
   }
 
   saveProfile(): void {
-    this.saving.set(true);
     this.saveMessage.set(null);
     this.saveError.set(null);
 
+    if (this.provinceId && !this.localityId) {
+      this.saveError.set('Seleccioná una ciudad para la provincia elegida.');
+      return;
+    }
+
+    this.saving.set(true);
+
     const activeLocation = this.locationContext.activeLocation();
-    const locationRequest = this.provinceId && this.localityId
-      && (!activeLocation
-        || activeLocation.provinceGeorefId !== this.provinceId
-        || activeLocation.localityGeorefId !== this.localityId)
-      ? this.locationService.create({
-          name: this.locationName.trim() || 'Mi domicilio',
-          provinceId: this.provinceId,
-          localityId: this.localityId,
-          isDefault: true,
-        })
+    const locationChanged = Boolean(
+      this.provinceId &&
+        this.localityId &&
+        (!activeLocation ||
+          activeLocation.provinceGeorefId !== this.provinceId ||
+          activeLocation.localityGeorefId !== this.localityId),
+    );
+    const desiredLocationName = this.locationName.trim() || activeLocation?.name || 'Mi domicilio';
+    const locationRequest = locationChanged
+      ? activeLocation
+        ? this.locationService.update(activeLocation.id, {
+            name: desiredLocationName,
+            provinceId: this.provinceId,
+            localityId: this.localityId,
+            isDefault: activeLocation.isDefault,
+          })
+        : this.locationService.create({
+            name: desiredLocationName,
+            provinceId: this.provinceId,
+            localityId: this.localityId,
+            isDefault: true,
+          })
       : null;
 
     (locationRequest
-      ? locationRequest.pipe(switchMap((location) => {
-          this.locationContext.select(location.id);
-          return this.profileService.updateMe({
-            firstName: this.firstName.trim(),
-            lastName: this.lastName.trim(),
-            email: this.email.trim(),
-            phone: this.phone.trim() || null,
-            birthDate: this.birthDate || null,
-            temperatureUnit: this.temperatureUnit,
-            locationId: location.id,
-            locationName: this.locationName.trim() || null,
-          });
-        }))
-      : this.profileService.updateMe({
-        firstName: this.firstName.trim(),
-        lastName: this.lastName.trim(),
-        email: this.email.trim(),
-        phone: this.phone.trim() || null,
-        birthDate: this.birthDate || null,
-        temperatureUnit: this.temperatureUnit,
-        locationId: this.locationContext.activeLocationId(),
-        locationName: this.locationName.trim() || null,
-      }))
-      .subscribe({
-        next: (updated) => {
-          this.applyProfile(updated);
-          this.locationContext.load();
-          this.saving.set(false);
-          this.saveMessage.set('Cambios guardados correctamente.');
-        },
-        error: () => {
-          this.saving.set(false);
-          this.saveError.set('No pudimos guardar los cambios de tu perfil.');
-        },
-      });
+      ? locationRequest.pipe(
+          switchMap((location) => {
+            this.locationContext.select(location.id);
+            return this.profileService.updateMe(
+              this.buildProfileUpdateRequest(location.id, location.name),
+            );
+          }),
+        )
+      : this.profileService.updateMe(
+          this.buildProfileUpdateRequest(
+            this.locationContext.activeLocationId(),
+            this.locationName.trim() || null,
+          ),
+        )
+    ).subscribe({
+      next: (updated) => {
+        this.applyProfile(updated);
+        this.locationContext.load();
+        if (locationChanged) {
+          this.weatherStore.refresh();
+        }
+        this.saving.set(false);
+        this.saveMessage.set('Cambios guardados correctamente.');
+      },
+      error: (err: unknown) => {
+        this.saving.set(false);
+        this.saveError.set(this.extractSaveError(err));
+      },
+    });
   }
 
   async togglePush(event: Event): Promise<void> {
@@ -467,6 +482,32 @@ export class Profile implements OnInit {
     if (emailChannel && email) {
       emailChannel.description = `Envíos a ${email}`;
     }
+  }
+
+  private buildProfileUpdateRequest(locationId: string | null, locationName: string | null) {
+    return {
+      firstName: this.firstName.trim(),
+      lastName: this.lastName.trim(),
+      email: this.email.trim(),
+      phone: this.phone.trim() || null,
+      birthDate: this.birthDate || null,
+      temperatureUnit: this.temperatureUnit,
+      locationId,
+      locationName,
+    };
+  }
+
+  private extractSaveError(err: unknown): string {
+    if (err instanceof HttpErrorResponse && err.error && typeof err.error === 'object') {
+      const payload = err.error as { detail?: unknown; mensaje?: unknown };
+      if (typeof payload.detail === 'string' && payload.detail.trim()) {
+        return payload.detail;
+      }
+      if (typeof payload.mensaje === 'string' && payload.mensaje.trim()) {
+        return payload.mensaje;
+      }
+    }
+    return 'No pudimos guardar los cambios de tu perfil.';
   }
 
   private finishLogout(): void {

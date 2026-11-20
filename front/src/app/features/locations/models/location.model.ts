@@ -31,3 +31,10 @@ export interface CreateLocationRequest {
   localityId: string;
   isDefault?: boolean;
 }
+
+export interface UpdateLocationRequest {
+  name: string;
+  provinceId: string;
+  localityId: string;
+  isDefault?: boolean;
+}
