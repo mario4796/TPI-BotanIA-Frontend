@@ -54,6 +54,19 @@ export const plantsRoutes: Routes = [
       import('./pages/plant-timeline/plant-timeline').then((m) => m.PlantTimeline),
   },
   {
+    path: 'ficha/:id/evaluaciones',
+    title: 'BotanIA · Evaluaciones',
+    data: {
+      breadcrumb: [
+        { label: 'Mis plantas', routerLink: '/plantas' },
+        { label: 'Ficha de planta', routerLink: '/ficha/:id' },
+        { label: 'Evaluaciones' },
+      ],
+    },
+    loadComponent: () =>
+      import('./pages/plant-evaluations/plant-evaluations').then((m) => m.PlantEvaluations),
+  },
+  {
     path: 'ficha/:id',
     title: 'BotanIA · Ficha de planta',
     data: {
@@ -76,17 +89,16 @@ export const plantsRoutes: Routes = [
   {
     path: 'intereses',
     title: 'BotanIA · Lista de interés',
-    data: { breadcrumb: [{ label: 'Mis plantas', routerLink: '/plantas' }, { label: 'Intereses' }] },
+    data: {
+      breadcrumb: [{ label: 'Mis plantas', routerLink: '/plantas' }, { label: 'Intereses' }],
+    },
     loadComponent: () => import('./pages/interests/interests').then((m) => m.Interests),
   },
   {
     path: 'intereses/:id',
     title: 'BotanIA · Detalle de interés',
     data: {
-      breadcrumb: [
-        { label: 'Lista de interés', routerLink: '/intereses' },
-        { label: 'Detalle' },
-      ],
+      breadcrumb: [{ label: 'Lista de interés', routerLink: '/intereses' }, { label: 'Detalle' }],
     },
     loadComponent: () =>
       import('./pages/interest-detail/interest-detail').then((m) => m.InterestDetail),

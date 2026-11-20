@@ -1,20 +1,255 @@
-:host { display: block; }
-.checkout-result { display: grid; place-items: center; gap: 12px; max-width: 680px; margin: 50px auto; padding: 44px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); text-align: center; }
-.result-icon { color: var(--accent-text); font-size: 62px; }
-.checkout-result h1, .checkout-result p { margin: 0; }
-.checkout-result > p:not(.eyebrow) { color: var(--muted); }
-.muted, small { color: var(--muted); }
-.order-summary { width: 100%; margin-top: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; text-align: left; }
-.order-heading, .order-total { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.order-heading strong { font-size: 1.15rem; }
-.status { padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-text); font-size: .85rem; }
-.order-items { display: grid; gap: 12px; margin: 18px 0; }
-.order-item { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; }
-.order-item img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
-.order-item div { display: grid; gap: 3px; }
-.order-item span { color: var(--muted); font-size: .9rem; }
-.order-total { padding-top: 14px; border-top: 1px solid var(--line); font-size: 1.05rem; }
-.shipping-detail { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 400; }
-.order-summary small { display: block; margin-top: 12px; }
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
-.actions a { text-decoration: none; }
+:host {
+  display: block;
+}
+
+.checkout-result {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  max-width: 680px;
+  margin: 50px auto;
+  padding: 44px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.result-icon {
+  color: var(--accent-text);
+  font-size: 62px;
+}
+
+.checkout-result h1,
+.checkout-result p {
+  margin: 0;
+}
+
+.checkout-result > p:not(.eyebrow) {
+  color: var(--muted);
+}
+
+.muted,
+small {
+  color: var(--muted);
+}
+
+/* ========================================================
+   RECUADRO DE PEDIDO (BEIGE AMARILLENTO)
+   ======================================================== */
+.order-summary {
+  width: 100%;
+  margin-top: 12px;
+  padding: 20px;
+  border: 1px solid #d6cca8;
+  border-radius: 14px;
+  background: #f9f8ec;
+  color: #17231b;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.order-summary .eyebrow,
+.order-summary span,
+.order-summary small,
+.order-summary strong {
+  color: #17231b;
+}
+
+.order-summary .eyebrow {
+  color: #5a6650;
+}
+
+.order-summary .muted,
+.order-summary small,
+.order-summary .shipping-detail,
+.order-item span {
+  color: #4f6152;
+}
+
+.order-heading,
+.order-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.order-heading strong {
+  font-size: 1.15rem;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(46, 125, 50, 0.25);
+  background: rgba(46, 125, 50, 0.12);
+  color: #266b2b !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.order-items {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.order-item {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-item img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid #dcd3b4;
+  object-fit: cover;
+}
+
+.order-item div {
+  display: grid;
+  gap: 3px;
+}
+
+.order-item span {
+  font-size: 0.9rem;
+}
+
+.order-total {
+  padding-top: 14px;
+  border-top: 1px solid #dcd3b4;
+  font-size: 1.05rem;
+}
+
+.shipping-detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.order-summary > small {
+  display: block;
+  margin-top: 12px;
+}
+
+/* ========================================================
+   BOTONES (DARK THEME BASE)
+   ======================================================== */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.actions a {
+  text-decoration: none;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--lime);
+  color: var(--accent-contrast);
+  font-size: var(--font-size-body-sm, 13.5px);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(195, 236, 136, 0.22);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #d6f7ac;
+  box-shadow: 0 6px 20px rgba(195, 236, 136, 0.32);
+  transform: translateY(-1px);
+}
+
+.primary-button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border: 1px solid #45603e;
+  border-radius: 9px;
+  background: #1a2b20;
+  color: #d2e2c8;
+  font-size: var(--font-size-body-sm, 13.5px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #233a2b;
+  border-color: #5b7d52;
+  color: #edf2e9;
+  transform: translateY(-1px);
+}
+
+/* ========================================================
+   MODO CLARO (LIGHT THEME)
+   ======================================================== */
+:host-context([data-theme='light']) .checkout-result {
+  background: #ffffff;
+  border-color: #b7c9bd;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+:host-context([data-theme='light']) .order-summary {
+  background: #f9f8ec;
+  border-color: #d6cca8;
+  box-shadow: 0 6px 18px rgba(23, 35, 27, 0.07);
+}
+
+:host-context([data-theme='light']) .primary-button {
+  background: #2e7d32;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(46, 125, 50, 0.25);
+}
+
+:host-context([data-theme='light']) .primary-button:hover:not(:disabled) {
+  background: #355c25;
+  box-shadow: 0 6px 20px rgba(53, 92, 37, 0.28);
+}
+
+:host-context([data-theme='light']) .secondary-button {
+  background: #f4f8f3;
+  border-color: var(--line-strong, #9ebcc2);
+  color: var(--text, #132219);
+}
+
+:host-context([data-theme='light']) .secondary-button:hover:not(:disabled) {
+  background: #e3f2f5;
+  border-color: #167487;
+  color: #12677a;
+}
+
+@media (max-width: 600px) {
+  .checkout-result {
+    margin: 24px auto;
+    padding: 32px 16px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
