@@ -56,6 +56,8 @@ function toMilestone(item: PlantTimelineResponse['milestones'][number]): Timelin
     contextualSummary: item.contextualSummary ?? null,
     contextualRecommendations: item.contextualRecommendations ?? [],
     contextUsed: item.contextUsed ?? null,
+    entryType: item.entryType ?? 'assessment',
+    canAddObservation: item.canAddObservation ?? true,
   };
 }
 

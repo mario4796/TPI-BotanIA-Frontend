@@ -141,5 +141,71 @@ describe('PlantTimelineApiService', () => {
       'Esperar 48 h antes de volver a regar',
     ]);
     expect(data.milestones[0].contextUsed?.includedSensor).toBe(true);
+    expect(data.milestones[0].entryType).toBe('assessment');
+    expect(data.milestones[0].canAddObservation).toBe(true);
+  });
+
+  it('maps care event and completed task milestones with entryType and canAddObservation', async () => {
+    const promise = firstValueFrom(service.getTimeline('plant-3'));
+    const req = httpTesting.expectOne(`${environment.apiUrl}/plants/plant-3/timeline`);
+
+    req.flush({
+      plant: {
+        name: 'Albahaca',
+        scientificName: 'Ocimum basilicum',
+        photoStorageKey: null,
+        photoAlt: 'Albahaca',
+        caseLabel: 'HISTORIAL',
+        location: 'Balcón · En maceta',
+        backLink: '/ficha/plant-3',
+      },
+      milestones: [
+        {
+          id: 'care-1',
+          occurredAt: '2026-11-19T14:00:00Z',
+          status: 'healthy',
+          title: 'Cuidado registrado (Riego)',
+          source: 'Cuidado manual',
+          actionBadge: '350 ml',
+          extraBadge: 'Tarea cumplida',
+          description: 'Se registró un riego de 350 ml.',
+          protocol: null,
+          hasPhoto: false,
+          photoStorageKey: null,
+          photoCaption: null,
+          telemetry: null,
+          observations: [],
+          observationPlaceholder: '',
+          entryType: 'care',
+          canAddObservation: false,
+        },
+        {
+          id: 'task-1',
+          occurredAt: '2026-11-18T11:00:00Z',
+          status: 'healthy',
+          title: 'Tarea cumplida (Diagnóstico)',
+          source: 'Tarea programada',
+          actionBadge: 'Diagnóstico',
+          extraBadge: 'Cumplida',
+          description: 'Se completó la tarea «Revisar hojas».',
+          protocol: null,
+          hasPhoto: false,
+          photoStorageKey: null,
+          photoCaption: null,
+          telemetry: null,
+          observations: [],
+          observationPlaceholder: '',
+          entryType: 'task',
+          canAddObservation: false,
+        },
+      ],
+    });
+
+    const data = await promise;
+    expect(data.milestones).toHaveLength(2);
+    expect(data.milestones[0].entryType).toBe('care');
+    expect(data.milestones[0].canAddObservation).toBe(false);
+    expect(data.milestones[1].entryType).toBe('task');
+    expect(data.milestones[1].canAddObservation).toBe(false);
   });
 });

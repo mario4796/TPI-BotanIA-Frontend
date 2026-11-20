@@ -188,5 +188,7 @@ export interface PlantTimelineResponse {
     contextualSummary?: string | null;
     contextualRecommendations?: string[] | null;
     contextUsed?: EvaluationContextUsedDto | null;
+    entryType?: 'assessment' | 'care' | 'task';
+    canAddObservation?: boolean;
   }>;
 }

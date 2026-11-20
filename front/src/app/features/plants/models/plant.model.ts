@@ -213,6 +213,7 @@ export interface PlantFile {
 }
 
 export type TimelineStatus = 'critical' | 'attention' | 'healthy';
+export type TimelineEntryType = 'assessment' | 'care' | 'task';
 
 export interface TimelineObservation {
   id: string;
@@ -254,6 +255,8 @@ export interface TimelineMilestoneData {
   contextualSummary?: string | null;
   contextualRecommendations?: string[];
   contextUsed?: EvaluationContextUsedDto | null;
+  entryType?: TimelineEntryType;
+  canAddObservation?: boolean;
 }
 
 export interface PlantTimelineData {

@@ -12,7 +12,7 @@ import {
 } from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
 
-type TimelineFilter = 'all' | 'critical' | 'photos';
+type TimelineFilter = 'all' | 'care' | 'critical' | 'photos';
 
 @Component({
   selector: 'app-plant-timeline',
@@ -39,6 +39,7 @@ export class PlantTimeline implements OnInit {
 
   readonly filters: { id: TimelineFilter; label: string }[] = [
     { id: 'all', label: 'Todos' },
+    { id: 'care', label: 'Cuidados' },
     { id: 'critical', label: 'Alertas críticas' },
     { id: 'photos', label: 'Fotos' },
   ];
@@ -46,6 +47,10 @@ export class PlantTimeline implements OnInit {
   readonly filteredMilestones = computed(() => {
     const selected = this.filter();
     return this.milestones().filter((item) => {
+      if (selected === 'care') {
+        const entryType = item.entryType ?? 'assessment';
+        return entryType === 'care' || entryType === 'task';
+      }
       if (selected === 'critical') {
         return item.status === 'critical';
       }
@@ -57,7 +62,12 @@ export class PlantTimeline implements OnInit {
   });
 
   readonly hitCount = computed(() => this.filteredMilestones().length);
-  readonly currentStatus = computed(() => this.milestones()[0]?.status ?? null);
+  readonly currentStatus = computed(
+    () =>
+      this.milestones().find((item) => (item.entryType ?? 'assessment') === 'assessment')?.status ??
+      this.milestones()[0]?.status ??
+      null,
+  );
   readonly allCollapsed = computed(() =>
     this.filteredMilestones().every((item) => !this.expandedIds().has(item.id)),
   );

@@ -85,45 +85,49 @@
         />
       }
 
-      <section class="notes" [attr.aria-label]="'Observaciones de ' + milestone().title">
-        <header>
-          <h3>
-            <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
-            Observaciones
-          </h3>
-          <span class="count-badge">{{ milestone().observations.length }} {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span>
-        </header>
+      @if ((milestone().canAddObservation ?? true) || milestone().observations.length) {
+        <section class="notes" [attr.aria-label]="'Observaciones de ' + milestone().title">
+          <header>
+            <h3>
+              <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+              Observaciones
+            </h3>
+            <span class="count-badge">{{ milestone().observations.length }} {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span>
+          </header>
 
-        @if (milestone().observations.length) {
-          <ul>
-            @for (note of milestone().observations; track note.id) {
-              <li>
-                <div>
-                  <strong>{{ note.author }}</strong>
-                  <time>{{ note.timeLabel }}</time>
-                </div>
-                <p>“{{ note.text }}”</p>
-              </li>
-            }
-          </ul>
-        }
+          @if (milestone().observations.length) {
+            <ul>
+              @for (note of milestone().observations; track note.id) {
+                <li>
+                  <div>
+                    <strong>{{ note.author }}</strong>
+                    <time>{{ note.timeLabel }}</time>
+                  </div>
+                  <p>“{{ note.text }}”</p>
+                </li>
+              }
+            </ul>
+          }
 
-        <form class="note-form" (submit)="$event.preventDefault(); submitObservation()">
-          <label class="sr-only" [attr.for]="'note-' + milestone().id">Nueva observación</label>
-          <input
-            [id]="'note-' + milestone().id"
-            type="text"
-            maxlength="500"
-            [value]="draft()"
-            [placeholder]="milestone().observationPlaceholder"
-            (input)="onDraftInput($event)"
-          />
-          <button type="submit" [disabled]="!draft().trim()">
-            <span aria-hidden="true">+</span>
-            Registrar
-          </button>
-        </form>
-      </section>
+          @if (milestone().canAddObservation ?? true) {
+            <form class="note-form" (submit)="$event.preventDefault(); submitObservation()">
+              <label class="sr-only" [attr.for]="'note-' + milestone().id">Nueva observación</label>
+              <input
+                [id]="'note-' + milestone().id"
+                type="text"
+                maxlength="500"
+                [value]="draft()"
+                [placeholder]="milestone().observationPlaceholder"
+                (input)="onDraftInput($event)"
+              />
+              <button type="submit" [disabled]="!draft().trim()">
+                <span aria-hidden="true">+</span>
+                Registrar
+              </button>
+            </form>
+          }
+        </section>
+      }
 
       @if (milestone().telemetry.humidity !== null || milestone().telemetry.lux !== null || milestone().telemetry.temperature !== null) {
         <footer class="milestone-foot">
