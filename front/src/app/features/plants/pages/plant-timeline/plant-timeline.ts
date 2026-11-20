@@ -7,12 +7,11 @@ import { EvaluationFeedbackDto } from '../../models/evaluation-feedback.model';
 import {
   PlantFile,
   PlantTimelineData,
+  TimelineFilter,
   TimelineMilestoneData,
   TimelineStatus,
 } from '../../models/plant.model';
 import { PlantService } from '../../services/plant.service';
-
-type TimelineFilter = 'all' | 'care' | 'critical' | 'photos';
 
 @Component({
   selector: 'app-plant-timeline',
@@ -36,6 +35,8 @@ export class PlantTimeline implements OnInit {
   readonly loading = signal(true);
   readonly loadError = signal(false);
   readonly observationError = signal(false);
+  readonly exportingPdf = signal(false);
+  readonly exportError = signal(false);
 
   readonly filters: { id: TimelineFilter; label: string }[] = [
     { id: 'all', label: 'Todos' },
@@ -79,6 +80,8 @@ export class PlantTimeline implements OnInit {
       this.plant.set(null);
       this.milestones.set([]);
       this.filter.set('all');
+      this.exportingPdf.set(false);
+      this.exportError.set(false);
       this.expandNewest = true;
       this.loadTimeline();
     });
@@ -140,6 +143,51 @@ export class PlantTimeline implements OnInit {
     this.milestones.update((items) =>
       items.map((item) => (item.id === milestoneId ? { ...item, feedback } : item)),
     );
+  }
+
+  exportPdf(): void {
+    const plantId = this.plantId;
+    if (!plantId || this.exportingPdf()) {
+      return;
+    }
+
+    this.exportingPdf.set(true);
+    this.exportError.set(false);
+    this.plantService
+      .exportPlantTimelinePdf(plantId, this.filter())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          this.triggerPdfDownload(blob);
+          this.exportingPdf.set(false);
+        },
+        error: () => {
+          this.exportError.set(true);
+          this.exportingPdf.set(false);
+        },
+      });
+  }
+
+  private triggerPdfDownload(blob: Blob): void {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = this.buildPdfFileName();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private buildPdfFileName(): string {
+    const rawName = this.plant()?.name ?? 'planta';
+    const slug = rawName
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return `botania-historial-${slug || 'planta'}.pdf`;
   }
 
   loadTimeline(): void {

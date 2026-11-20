@@ -20,6 +20,7 @@ import {
   SeedSheetData,
   SeedlingMilestone,
   SeedlingSheetData,
+  TimelineFilter,
 } from '../models/plant.model';
 import { PlantCatalogApiService } from './plant-catalog-api.service';
 import { SeedlingApiService } from './seedling-api.service';
@@ -108,6 +109,10 @@ export class PlantService {
 
   getPlantTimeline(id: string): Observable<PlantTimelineData | undefined> {
     return this.timelineApi.getTimeline(id);
+  }
+
+  exportPlantTimelinePdf(id: string, filter: TimelineFilter = 'all'): Observable<Blob> {
+    return this.timelineApi.exportTimelinePdf(id, filter);
   }
 
   getEmergencyPlan(id: string): Observable<EmergencyPlanData | undefined> {

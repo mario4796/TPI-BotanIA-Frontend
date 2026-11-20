@@ -214,6 +214,7 @@ export interface PlantFile {
 
 export type TimelineStatus = 'critical' | 'attention' | 'healthy';
 export type TimelineEntryType = 'assessment' | 'care' | 'task';
+export type TimelineFilter = 'all' | 'care' | 'critical' | 'photos';
 
 export interface TimelineObservation {
   id: string;

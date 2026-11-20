@@ -208,4 +208,20 @@ describe('PlantTimelineApiService', () => {
     expect(data.milestones[1].entryType).toBe('task');
     expect(data.milestones[1].canAddObservation).toBe(false);
   });
+
+  it('requests the timeline PDF export with the selected filter', async () => {
+    const promise = firstValueFrom(service.exportTimelinePdf('plant-1/test', 'care'));
+    const req = httpTesting.expectOne(
+      `${environment.apiUrl}/plants/plant-1%2Ftest/timeline/pdf?filter=care`,
+    );
+
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('blob');
+    const pdfBlob = new Blob(['%PDF-1.4'], { type: 'application/pdf' });
+    req.flush(pdfBlob);
+
+    const result = await promise;
+    expect(result).toBeInstanceOf(Blob);
+    expect(result.type).toBe('application/pdf');
+  });
 });

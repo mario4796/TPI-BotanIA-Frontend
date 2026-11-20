@@ -4,7 +4,7 @@ import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { toPlantTimeline } from '../mappers/plant-timeline.mapper';
 import { PlantTimelineObservationDto, PlantTimelineResponse } from '../models/plant.dto';
-import { PlantTimelineData } from '../models/plant.model';
+import { PlantTimelineData, TimelineFilter } from '../models/plant.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlantTimelineApiService {
@@ -15,6 +15,13 @@ export class PlantTimelineApiService {
     return this.http
       .get<PlantTimelineResponse>(`${this.baseUrl}/${encodeURIComponent(plantId)}/timeline`)
       .pipe(map(toPlantTimeline));
+  }
+
+  exportTimelinePdf(plantId: string, filter: TimelineFilter = 'all'): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${encodeURIComponent(plantId)}/timeline/pdf`, {
+      params: { filter },
+      responseType: 'blob',
+    });
   }
 
   addObservation(
