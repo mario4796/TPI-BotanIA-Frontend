@@ -27,7 +27,7 @@ export class EvaluationFeedbackForm {
   readonly evaluationId = input.required<string>();
   readonly plantId = input<string | null>(null);
   readonly initialFeedback = input<EvaluationFeedbackDto | null>(null);
-  readonly heading = input('Contanos cómo te fue');
+  readonly heading = input('¿Te sirvió este consejo?');
 
   readonly feedbackSaved = output<EvaluationFeedbackDto>();
   readonly feedbackDeleted = output<void>();
@@ -50,6 +50,7 @@ export class EvaluationFeedbackForm {
   readonly usefulness = signal<EvaluationUsefulness | null>(null);
   readonly actionTaken = signal<EvaluationActionTaken | null>(null);
   readonly observation = signal('');
+  readonly expanded = signal(false);
   readonly saving = signal(false);
   readonly deleting = signal(false);
   readonly savedMessage = signal<string | null>(null);
@@ -62,13 +63,34 @@ export class EvaluationFeedbackForm {
       this.observation().trim().length > 0,
   );
 
+  readonly savedSummaryParts = computed(() => {
+    const saved = this.savedFeedback();
+    if (!saved) {
+      return [];
+    }
+
+    const parts: string[] = [];
+    if (saved.usefulness) {
+      const label = this.usefulnessOptions.find((o) => o.value === saved.usefulness)?.label;
+      if (label) parts.push(label);
+    }
+    if (saved.actionTaken) {
+      const label = this.actionOptions.find((o) => o.value === saved.actionTaken)?.label;
+      if (label) parts.push(label);
+    }
+    if (saved.observation?.trim()) {
+      const text = saved.observation.trim();
+      parts.push(`“${text.length > 72 ? `${text.slice(0, 69)}...` : text}”`);
+    }
+    return parts;
+  });
+
   constructor() {
     effect(() => {
       const initial = this.initialFeedback();
       this.savedFeedback.set(initial);
-      this.usefulness.set(initial?.usefulness ?? null);
-      this.actionTaken.set(initial?.actionTaken ?? null);
-      this.observation.set(initial?.observation ?? '');
+      this.syncDraftFromFeedback(initial);
+      this.expanded.set(false);
       this.errorMessage.set(null);
       this.savedMessage.set(null);
     });
@@ -77,7 +99,11 @@ export class EvaluationFeedbackForm {
   toggleUsefulness(option: EvaluationUsefulness): void {
     this.savedMessage.set(null);
     this.errorMessage.set(null);
-    this.usefulness.update((current) => (current === option ? null : option));
+    const next = this.usefulness() === option ? null : option;
+    this.usefulness.set(next);
+    if (next !== null) {
+      this.expanded.set(true);
+    }
   }
 
   toggleAction(option: EvaluationActionTaken): void {
@@ -90,6 +116,19 @@ export class EvaluationFeedbackForm {
     this.savedMessage.set(null);
     this.errorMessage.set(null);
     this.observation.set(value);
+  }
+
+  openEditor(): void {
+    this.savedMessage.set(null);
+    this.errorMessage.set(null);
+    this.expanded.set(true);
+  }
+
+  cancelEditor(): void {
+    this.errorMessage.set(null);
+    this.savedMessage.set(null);
+    this.syncDraftFromFeedback(this.savedFeedback());
+    this.expanded.set(false);
   }
 
   save(): void {
@@ -112,10 +151,9 @@ export class EvaluationFeedbackForm {
       .subscribe({
         next: (saved) => {
           this.savedFeedback.set(saved);
-          this.usefulness.set(saved.usefulness);
-          this.actionTaken.set(saved.actionTaken);
-          this.observation.set(saved.observation ?? '');
+          this.syncDraftFromFeedback(saved);
           this.saving.set(false);
+          this.expanded.set(false);
           this.savedMessage.set('Guardado · Se tendrá en cuenta en la próxima evaluación.');
           this.feedbackSaved.emit(saved);
         },
@@ -138,10 +176,9 @@ export class EvaluationFeedbackForm {
     this.feedbackApi.deleteFeedback(this.evaluationId(), this.plantId()).subscribe({
       next: () => {
         this.savedFeedback.set(null);
-        this.usefulness.set(null);
-        this.actionTaken.set(null);
-        this.observation.set('');
+        this.syncDraftFromFeedback(null);
         this.deleting.set(false);
+        this.expanded.set(false);
         this.savedMessage.set('Valoración quitada de futuras evaluaciones.');
         this.feedbackDeleted.emit();
       },
@@ -150,5 +187,11 @@ export class EvaluationFeedbackForm {
         this.errorMessage.set('No pudimos quitar la valoración. Intentá nuevamente.');
       },
     });
+  }
+
+  private syncDraftFromFeedback(feedback: EvaluationFeedbackDto | null): void {
+    this.usefulness.set(feedback?.usefulness ?? null);
+    this.actionTaken.set(feedback?.actionTaken ?? null);
+    this.observation.set(feedback?.observation ?? '');
   }
 }

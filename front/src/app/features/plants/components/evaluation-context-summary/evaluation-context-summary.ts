@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, effect, input, signal } from '@angular/core';
 import { EvaluationContextUsedDto } from '../../models/evaluation-feedback.model';
 
 @Component({
@@ -10,6 +10,16 @@ export class EvaluationContextSummary {
   readonly contextUsed = input<EvaluationContextUsedDto | null>(null);
   readonly contextualSummary = input<string | null>(null);
   readonly contextualRecommendations = input<string[]>([]);
+  readonly showRecommendations = input(false);
+  readonly defaultExpanded = input(false);
+
+  readonly expanded = signal(false);
+
+  constructor() {
+    effect(() => {
+      this.expanded.set(this.defaultExpanded());
+    });
+  }
 
   readonly sourceTags = computed(() => {
     const used = this.contextUsed();
@@ -23,29 +33,39 @@ export class EvaluationContextSummary {
     }
     if (used.previousAssessmentsCount > 0) {
       tags.push(
-        `${used.previousAssessmentsCount} ${used.previousAssessmentsCount === 1 ? 'evaluación previa' : 'evaluaciones previas'}`,
+        `${used.previousAssessmentsCount} ${used.previousAssessmentsCount === 1 ? 'revisión previa' : 'revisiones previas'}`,
       );
     }
     const feedbackTotal = used.feedbacksCount + used.observationsCount;
     if (feedbackTotal > 0) {
       tags.push(
-        `${feedbackTotal} ${feedbackTotal === 1 ? 'valoración u observación' : 'valoraciones y observaciones'}`,
+        `${feedbackTotal} ${feedbackTotal === 1 ? 'valoración' : 'valoraciones'}`,
       );
     }
     if (used.includedSensor) {
       tags.push('sensor activo');
     }
     if (used.includedWeather) {
-      tags.push('clima del domicilio');
+      tags.push('clima actual');
     }
 
     return tags;
   });
 
-  readonly hasContent = computed(
+  readonly hasExpandableDetail = computed(
     () =>
-      Boolean(this.contextUsed()) ||
       Boolean(this.contextualSummary()?.trim()) ||
-      this.contextualRecommendations().length > 0,
+      (this.showRecommendations() && this.contextualRecommendations().length > 0),
   );
+
+  readonly hasContent = computed(
+    () => Boolean(this.contextUsed()) || this.hasExpandableDetail(),
+  );
+
+  toggle(): void {
+    if (!this.hasExpandableDetail()) {
+      return;
+    }
+    this.expanded.update((current) => !current);
+  }
 }

@@ -131,11 +131,10 @@
                   </div>
                 </div>
                 <p class="comparison-summary">{{ result.summary }}</p>
-                @if (result.contextUsed || result.contextualSummary || (result.contextualRecommendations?.length ?? 0) > 0) {
+                @if (result.contextUsed || result.contextualSummary) {
                   <app-evaluation-context-summary
                     [contextUsed]="result.contextUsed ?? null"
                     [contextualSummary]="result.contextualSummary ?? null"
-                    [contextualRecommendations]="result.contextualRecommendations ?? []"
                   />
                 }
                 <div class="comparison-details">
@@ -151,10 +150,15 @@
                       <ul>@for (item of result.possibleIssues; track item) { <li>{{ item }}</li> }</ul>
                     </div>
                   }
-                  @if (result.recommendations.length > 0) {
+                  @if (comparisonRecommendations(result).length > 0) {
                     <div>
-                      <h3>Qué podés hacer</h3>
-                      <ul>@for (item of result.recommendations; track item) { <li>{{ item }}</li> }</ul>
+                      <h3>
+                        Qué podés hacer
+                        @if (usesContextualRecommendations(result)) {
+                          <small> · ajustado a tu historial</small>
+                        }
+                      </h3>
+                      <ul>@for (item of comparisonRecommendations(result); track item) { <li>{{ item }}</li> }</ul>
                     </div>
                   }
                 </div>

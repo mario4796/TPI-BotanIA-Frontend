@@ -35,23 +35,33 @@
 
       <p class="description">{{ milestone().description }}</p>
 
-      @if (milestone().protocol; as protocol) {
-        <aside class="protocol">
-          <strong>
-            <span class="material-symbols-outlined" aria-hidden="true">{{ statusIcon() === 'info' ? 'warning' : statusIcon() }}</span>
-            {{ protocol.title }}
-          </strong>
-          <p>{{ protocol.body }}</p>
-        </aside>
-      }
-
-      @if (milestone().contextUsed || milestone().contextualSummary || (milestone().contextualRecommendations?.length ?? 0) > 0) {
+      @if (milestone().contextUsed || milestone().contextualSummary) {
         <app-evaluation-context-summary
           class="milestone-context"
           [contextUsed]="milestone().contextUsed ?? null"
           [contextualSummary]="milestone().contextualSummary ?? null"
-          [contextualRecommendations]="milestone().contextualRecommendations ?? []"
         />
+      }
+
+      @if (actionRecommendations().length > 0) {
+        <aside class="protocol">
+          <strong>
+            <span class="material-symbols-outlined" aria-hidden="true">{{ statusIcon() === 'info' ? 'warning' : statusIcon() }}</span>
+            {{ milestone().protocol?.title ?? 'Qué podés hacer' }}
+            @if (usesContextualRecommendations()) {
+              <span class="protocol-context-tag">Ajustado a tu historial</span>
+            }
+          </strong>
+          @if (actionRecommendations().length === 1) {
+            <p>{{ actionRecommendations()[0] }}</p>
+          } @else {
+            <ul class="protocol-list">
+              @for (item of actionRecommendations(); track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+        </aside>
       }
 
       @if (milestone().hasPhoto && milestone().photoUrl) {

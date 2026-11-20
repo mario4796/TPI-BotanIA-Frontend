@@ -37,6 +37,19 @@ export class TimelineMilestone {
     return icons[this.milestone().status];
   });
 
+  readonly actionRecommendations = computed(() => {
+    const contextual = this.milestone().contextualRecommendations ?? [];
+    if (contextual.length > 0) {
+      return contextual;
+    }
+    const protocolBody = this.milestone().protocol?.body?.trim();
+    return protocolBody ? [protocolBody] : [];
+  });
+
+  readonly usesContextualRecommendations = computed(
+    () => (this.milestone().contextualRecommendations?.length ?? 0) > 0,
+  );
+
   luxLabel(value: number | null): string {
     return value == null ? '' : value.toLocaleString('es-AR');
   }

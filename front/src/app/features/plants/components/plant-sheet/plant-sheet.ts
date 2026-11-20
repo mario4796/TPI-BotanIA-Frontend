@@ -256,6 +256,17 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.diagnosisPanelOpen.set(false);
   }
 
+  comparisonRecommendations(result: PlantComparisonDiagnosis): string[] {
+    if (result.contextualRecommendations && result.contextualRecommendations.length > 0) {
+      return result.contextualRecommendations;
+    }
+    return result.recommendations;
+  }
+
+  usesContextualRecommendations(result: PlantComparisonDiagnosis): boolean {
+    return (result.contextualRecommendations?.length ?? 0) > 0;
+  }
+
   private revokeCurrentPhotoPreview(): void {
     const preview = this.currentPhotoPreview();
     if (preview) {
