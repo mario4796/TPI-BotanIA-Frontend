@@ -39,6 +39,8 @@ export interface PlantComparisonDiagnosis {
   contextualSummary?: string | null;
   contextualRecommendations?: string[];
   contextUsed?: EvaluationContextUsedDto | null;
+  conditionCode?: string | null;
+  conditionName?: string | null;
 }
 
 export interface Plant {

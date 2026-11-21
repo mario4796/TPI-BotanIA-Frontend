@@ -24,6 +24,10 @@
     }
   </div>
 
+  @if (plantOutbreaks().length > 0) {
+    <app-outbreak-alert-banner [outbreaks]="plantOutbreaks()" [compact]="true" />
+  }
+
   <!-- Grilla principal (7 columnas izq / 5 columnas der) -->
   <div class="ficha-grid">
     <!-- COLUMNA IZQUIERDA: Planta -->
@@ -170,6 +174,14 @@
                   </div>
                 </div>
                 <p class="comparison-summary">{{ result.summary }}</p>
+                @if (result.conditionName) {
+                  <p class="comparison-condition-pill">
+                    <span class="material-symbols-outlined" aria-hidden="true">biotech</span>
+                    <span>
+                      Posible patrón visual: <strong>{{ result.conditionName }}</strong> (orientativo)
+                    </span>
+                  </p>
+                }
                 @if (result.contextUsed || result.contextualSummary) {
                   <app-evaluation-context-summary
                     [contextUsed]="result.contextUsed ?? null"

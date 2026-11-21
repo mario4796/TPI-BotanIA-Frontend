@@ -4,6 +4,8 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 import { PlantSheetData } from '../../models/plant.model';
+import { ActiveOutbreak } from '../../models/outbreak.model';
+import { OutbreakApiService } from '../../services/outbreak-api.service';
 import { PlantCareApiService } from '../../services/plant-care-api.service';
 import {
   PlantDiagnosisApiService,
@@ -92,5 +94,56 @@ describe('PlantSheet evaluations entry', () => {
     expect(fixture.nativeElement.querySelector('.photo-timeline-list')).toBeNull();
     expect(link.textContent).toContain('Ver todas las evaluaciones');
     expect(link.getAttribute('href')).toBe('/ficha/plant-1/evaluaciones');
+  });
+
+  it('shows the compact outbreak banner when the current plant is exposed to an active outbreak', async () => {
+    const outbreak: ActiveOutbreak = {
+      id: 'outbreak-99',
+      conditionCode: 'powdery_mildew',
+      conditionName: 'Oídio',
+      conditionKind: 'fungal',
+      localityName: 'Palermo',
+      provinceName: 'CABA',
+      affectedUsersCount: 3,
+      casesCount: 3,
+      primarySpeciesName: 'Tomate',
+      weatherContext: null,
+      detectedAt: '2026-11-20T12:00:00Z',
+      lastCaseAt: '2026-11-21T12:00:00Z',
+      expiresAt: '2026-12-05T12:00:00Z',
+      preventiveTips: ['Evitá mojar el follaje al regar.'],
+      exposedPlants: [{ plantId: 'plant-1', plantName: 'Kalanchoe', exactSpeciesMatch: false }],
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [PlantSheet],
+      providers: [
+        provideRouter([]),
+        {
+          provide: PlantDiagnosisApiService,
+          useValue: { getPlantPhotoTimeline: () => of(photos) },
+        },
+        { provide: PlantCareApiService, useValue: {} },
+        {
+          provide: OutbreakApiService,
+          useValue: { getActiveOutbreaks: () => of([outbreak]) },
+        },
+        {
+          provide: NotificationStore,
+          useValue: {
+            notifications: signal([]),
+            markAsResolved: vi.fn(),
+            loadNotifications: vi.fn(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PlantSheet);
+    fixture.componentRef.setInput('plantaActual', plant);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Posible foco de Oídio en Palermo');
   });
 });
