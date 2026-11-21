@@ -46,6 +46,12 @@
   border-radius: 50%;
   background: var(--accent-text);
   color: var(--accent-contrast);
+  cursor: pointer;
+}
+
+.photo-wrap button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .photo-wrap button span {

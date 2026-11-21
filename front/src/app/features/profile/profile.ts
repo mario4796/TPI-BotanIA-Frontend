@@ -44,6 +44,9 @@ export class Profile implements OnInit {
   readonly activeSection = signal<ProfileSection>('personal');
   readonly displayName = signal<string>('');
   readonly avatarUrl = signal<string>('/profle/julian-alvarez-profile.png');
+  readonly uploadingAvatar = signal<boolean>(false);
+  readonly avatarMessage = signal<string | null>(null);
+  readonly avatarError = signal<string | null>(null);
   readonly saving = signal<boolean>(false);
   readonly saveMessage = signal<string | null>(null);
   readonly saveError = signal<string | null>(null);
@@ -178,6 +181,42 @@ export class Profile implements OnInit {
     });
   }
 
+  onAvatarSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const photo = input.files?.[0];
+    input.value = '';
+    if (!photo) {
+      return;
+    }
+
+    this.avatarMessage.set(null);
+    this.avatarError.set(null);
+
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) ||
+      photo.size === 0 ||
+      photo.size > 12 * 1024 * 1024
+    ) {
+      this.avatarError.set('Elegí una imagen JPG, PNG o WEBP de hasta 12 MB.');
+      return;
+    }
+
+    this.uploadingAvatar.set(true);
+    this.profileService.uploadAvatar(photo).subscribe({
+      next: (updated) => {
+        this.applyProfile(updated);
+        this.uploadingAvatar.set(false);
+        this.avatarMessage.set('Foto de perfil actualizada.');
+      },
+      error: (err: unknown) => {
+        this.uploadingAvatar.set(false);
+        this.avatarError.set(
+          this.extractErrorDetail(err, 'No pudimos actualizar tu foto de perfil.'),
+        );
+      },
+    });
+  }
+
   saveProfile(): void {
     this.saveMessage.set(null);
     this.saveError.set(null);
@@ -241,7 +280,9 @@ export class Profile implements OnInit {
       },
       error: (err: unknown) => {
         this.saving.set(false);
-        this.saveError.set(this.extractSaveError(err));
+        this.saveError.set(
+          this.extractErrorDetail(err, 'No pudimos guardar los cambios de tu perfil.'),
+        );
       },
     });
   }
@@ -497,7 +538,7 @@ export class Profile implements OnInit {
     };
   }
 
-  private extractSaveError(err: unknown): string {
+  private extractErrorDetail(err: unknown, fallback: string): string {
     if (err instanceof HttpErrorResponse && err.error && typeof err.error === 'object') {
       const payload = err.error as { detail?: unknown; mensaje?: unknown };
       if (typeof payload.detail === 'string' && payload.detail.trim()) {
@@ -507,7 +548,7 @@ export class Profile implements OnInit {
         return payload.mensaje;
       }
     }
-    return 'No pudimos guardar los cambios de tu perfil.';
+    return fallback;
   }
 
   private finishLogout(): void {

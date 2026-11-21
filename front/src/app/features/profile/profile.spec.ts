@@ -60,6 +60,7 @@ describe('Profile saveProfile', () => {
   let profileServiceMock: {
     getMe: ReturnType<typeof vi.fn>;
     updateMe: ReturnType<typeof vi.fn>;
+    uploadAvatar: ReturnType<typeof vi.fn>;
     getNotificationPreferences: ReturnType<typeof vi.fn>;
   };
   let locationContextMock: {
@@ -84,6 +85,7 @@ describe('Profile saveProfile', () => {
     profileServiceMock = {
       getMe: vi.fn(() => of(updatedProfile)),
       updateMe: vi.fn(() => of(updatedProfile)),
+      uploadAvatar: vi.fn(() => of(updatedProfile)),
       getNotificationPreferences: vi.fn(),
     };
     locationContextMock = {
@@ -190,5 +192,53 @@ describe('Profile saveProfile', () => {
 
     expect(component.saving()).toBe(false);
     expect(component.saveError()).toBe('Ya existe un domicilio activo con ese nombre.');
+  });
+
+  it('uploads a valid avatar image and updates the displayed avatarUrl', () => {
+    const newAvatarUrl = 'https://res.cloudinary.com/demo/image/upload/v1/botania_fotos/avatar.jpg';
+    profileServiceMock.uploadAvatar.mockReturnValue(
+      of({ ...updatedProfile, avatarUrl: newAvatarUrl }),
+    );
+    const file = new File([new Uint8Array([1, 2, 3])], 'avatar.png', { type: 'image/png' });
+    const input = { files: [file], value: 'avatar.png' } as unknown as HTMLInputElement;
+
+    component.onAvatarSelected({ target: input } as unknown as Event);
+
+    expect(profileServiceMock.uploadAvatar).toHaveBeenCalledWith(file);
+    expect(component.avatarUrl()).toBe(newAvatarUrl);
+    expect(component.uploadingAvatar()).toBe(false);
+    expect(component.avatarMessage()).toBe('Foto de perfil actualizada.');
+    expect(component.avatarError()).toBeNull();
+    expect(input.value).toBe('');
+  });
+
+  it('rejects unsupported file formats before calling the backend', () => {
+    const file = new File([new Uint8Array([1, 2, 3])], 'doc.pdf', { type: 'application/pdf' });
+    const input = { files: [file], value: 'doc.pdf' } as unknown as HTMLInputElement;
+
+    component.onAvatarSelected({ target: input } as unknown as Event);
+
+    expect(profileServiceMock.uploadAvatar).not.toHaveBeenCalled();
+    expect(component.avatarError()).toBe('Elegí una imagen JPG, PNG o WEBP de hasta 12 MB.');
+    expect(input.value).toBe('');
+  });
+
+  it('shows backend ProblemDetails detail when avatar upload fails', () => {
+    profileServiceMock.uploadAvatar.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: { detail: 'El archivo no contiene una imagen compatible.' },
+          }),
+      ),
+    );
+    const file = new File([new Uint8Array([1, 2, 3])], 'broken.jpg', { type: 'image/jpeg' });
+    const input = { files: [file], value: 'broken.jpg' } as unknown as HTMLInputElement;
+
+    component.onAvatarSelected({ target: input } as unknown as Event);
+
+    expect(component.uploadingAvatar()).toBe(false);
+    expect(component.avatarError()).toBe('El archivo no contiene una imagen compatible.');
   });
 });

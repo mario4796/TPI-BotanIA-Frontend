@@ -7,8 +7,21 @@
         width="160"
         height="160"
       />
-      <button type="button" title="Cambiar foto (demostración)">
-        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+      <input
+        #avatarInput
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        (change)="onAvatarSelected($event)"
+      />
+      <button
+        type="button"
+        [title]="uploadingAvatar() ? 'Subiendo foto…' : 'Cambiar foto de perfil'"
+        [attr.aria-label]="uploadingAvatar() ? 'Subiendo foto de perfil' : 'Cambiar foto de perfil'"
+        [disabled]="uploadingAvatar()"
+        (click)="avatarInput.click()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ uploadingAvatar() ? 'hourglass_top' : 'photo_camera' }}</span>
       </button>
     </div>
     <div>
@@ -18,6 +31,18 @@
     </div>
   </div>
 </header>
+@if (avatarMessage()) {
+  <div class="push-alert success" role="status">
+    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <span>{{ avatarMessage() }}</span>
+  </div>
+}
+@if (avatarError()) {
+  <div class="push-alert error" role="alert">
+    <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    <span>{{ avatarError() }}</span>
+  </div>
+}
 
 <nav class="profile-tabs" aria-label="Secciones del perfil">
   <button
