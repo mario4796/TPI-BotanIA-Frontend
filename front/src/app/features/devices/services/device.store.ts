@@ -11,6 +11,7 @@ import {
   displayStatus,
   sensorValue,
   sensorIssues,
+  hasFreshState,
 } from '../models/device.model';
 import { DeviceApiService, deviceError } from './device-api.service';
 import { DeviceRealtimeService } from './device-realtime.service';
@@ -193,6 +194,11 @@ export class DeviceStore implements OnDestroy {
       image: plant?.image ?? '/plants/potted-plant.png',
       sensorIssues: sensorIssues(device, this.now()),
       soilMoisture: sensorValue(device, 'soil_moisture'),
+      soilChannelsAvailable: hasFreshState(device, this.now())
+        ? device.state!.soil.filter(
+            (s) => s.valid && s.calibrated && s.percent !== null && Number.isFinite(s.percent),
+          ).length
+        : 0,
     };
   }
   private stop(): void {

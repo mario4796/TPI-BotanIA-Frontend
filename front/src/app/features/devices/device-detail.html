@@ -39,7 +39,7 @@
       current.lastSeenAt
       ? (current.lastSeenAt | date: 'dd/MM/yyyy HH:mm:ss')
       : 'Sin lecturas'
-      }}. Los valores mostrados corresponden al último registro recibido.
+      }}. Consultá el historial para ver registros anteriores; las lecturas en vivo se retomarán al reconectar.
     </p>
   </div>
 </div>
@@ -91,12 +91,13 @@
   <p class="saved-message" role="status">{{ saved() }}</p>
   }
   @if (activeTab() === 'overview') {
+  <app-device-monitor [device]="current" />
   <section class="sensor-board" aria-label="Últimas lecturas de los sensores">
     @for (sensor of sensorCards; track sensor.key) {
     @let reading = value(sensor.key);
     <article class="sensor-reading" [attr.data-sensor]="sensor.key"
       [class.sensor-unavailable]="current.status === 'online' && reading === null"
-      [class.featured-reading]="sensor.key === 'soil_moisture'">
+>
       @if (sensor.image) {
       <img [src]="sensor.image" alt="" aria-hidden="true" />
       } @else {
@@ -123,8 +124,7 @@
     <div>
       <h2>Monitoreo de tu planta</h2>
       <p>
-        El equipo mide humedad del suelo, temperatura, humedad ambiente y luz relativa. El riego y
-        el depósito quedan para una próxima etapa.
+        Este equipo permite ver cuatro sensores de suelo y el depósito, además del ambiente y la luz. Los controles de riego se incorporarán en la próxima etapa.
       </p>
       <p class="muted">
         Los porcentajes de suelo y luz requieren calibración; una lectura baja es una señal para
@@ -148,7 +148,7 @@
   </section>
   <section class="panel-2">
     <h2>¿Qué indica la barra LED?</h2>
-    <p><a routerLink="/ayuda/dispositivos">Ver guía completa de colores, botones y Wi-Fi</a></p>
+    <p><a routerLink="/ayuda/dispositivos">Ver guía de colores, pantalla y Wi-Fi</a></p>
     <ul class="led-guide">
       <li><strong>Azul en movimiento:</strong> buscando Wi-Fi.</li>
       <li><strong>Azul pulsante:</strong> portal de configuración abierto.</li>
@@ -316,31 +316,7 @@
         {{ saving() === 'plant' ? 'Guardando…' : 'Guardar asignación' }}
       </button>
     </form>
-    <form class="panel" (ngSubmit)="saveBrightness()">
-      <p class="eyebrow">Barra de luces</p>
-      <h2>Brillo del equipo</h2>
-      <p class="muted">Ajustá la intensidad entre 15 % y 50 %. Las señales permanecen activas.</p>
-      <p>
-        Último brillo informado:
-        {{
-        current.ledBrightness !== null && current.ledBrightness !== undefined
-        ? current.ledBrightness + ' %'
-        : 'Sin registro; requiere firmware actualizado'
-        }}.
-      </p>
-      <label for="led-brightness">Brillo solicitado: {{ editBrightness }} %</label>
-      <input id="led-brightness" name="brightness" type="range" min="15" max="50" step="1" [(ngModel)]="editBrightness"
-        [disabled]="brightnessSaving() || current.status !== 'online'" />
-      <button class="primary form-submit" type="submit" [disabled]="brightnessSaving() || current.status !== 'online'">
-        {{ brightnessSaving() ? 'Esperando confirmación…' : 'Aplicar brillo' }}
-      </button>
-      @if (current.status !== 'online') {
-      <p class="muted">Conectá el equipo para cambiar el brillo.</p>
-      }
-      @if (brightnessResult()) {
-      <p role="status">{{ brightnessResult() }}</p>
-      }
-    </form>
+    <app-device-monitor [device]="current" mode="settings" (refresh)="store.loadDetail(id())" />
     <article class="panel equipment-settings">
       <section class="wifi-settings" aria-labelledby="wifi-settings-title">
         <div>
@@ -368,7 +344,7 @@
     [visible]="wifiGuideOpen()" (visibleChange)="wifiGuideOpen.set($event)"
     [style]="{ width: 'min(600px, calc(100vw - 32px))' }" styleClass="custom-wifi-dialog">
     <ol class="wifi-instructions">
-      <li>Mantené el botón Wi-Fi durante cinco segundos. El ESP32 reiniciará su configuración.</li>
+      <li>En el LCD, abrí WiFi → Cambiar red y confirmá. El equipo abrirá su portal de configuración.</li>
       <li>
         Conectate a <code>BotanIA-Config</code>, clave <code>botania123</code>. El portal se indica
         con azul pulsante.

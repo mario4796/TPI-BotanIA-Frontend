@@ -100,8 +100,9 @@ describe('sensor warnings', () => {
   });
   it('reports invalid readings but ignores a disabled sensor', () => {
     const device = fixtureDevice();
+    device.sensors[0].sensorKey = 'temperature';
     device.sensors[0].quality = 'invalid';
-    expect(sensorIssues(device, Date.now())).toEqual(['Humedad del suelo']);
+    expect(sensorIssues(device, Date.now())).toEqual(['Temperatura']);
     device.sensors[0].enabled = false;
     expect(sensorIssues(device, Date.now())).toEqual([]);
   });

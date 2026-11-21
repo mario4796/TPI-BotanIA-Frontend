@@ -183,10 +183,7 @@
           class="moisture-value"
           [class.is-low]="needsAttention(device) && device.status !== 'offline'"
         >
-          <strong>{{ device.soilMoisture ?? '--' }}%</strong>
-        </div>
-        <div class="mini-gauge" aria-hidden="true">
-          <i [style.width.%]="device.soilMoisture ?? 0"></i>
+          <strong>{{ device.soilChannelsAvailable }}/4</strong><small>sensores con lectura</small>
         </div>
       </div>
 

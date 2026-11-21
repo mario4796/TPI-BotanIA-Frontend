@@ -15,6 +15,7 @@ import { DeviceReading, sensorValue, statusLabel } from './models/device.model';
 import { historySeries } from './models/device-history';
 import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
 import { PlantCatalogItem } from '../plants/models/plant.model';
+import { DeviceMonitor } from './device-monitor';
 
 @Component({
   selector: 'app-device-detail',
@@ -27,13 +28,13 @@ import { PlantCatalogItem } from '../plants/models/plant.model';
     ProgressBar,
     TableModule,
     UIChart,
+    DeviceMonitor,
   ],
   templateUrl: './device-detail.html',
   styleUrl: './device-detail.css',
 })
 export class DeviceDetail {
   readonly sensorCards = [
-    { key: 'soil_moisture', unit: '%', image: '/illustrations/devices/soil-moisture.svg' },
     { key: 'temperature', unit: '°C', image: '/illustrations/devices/temperature.svg' },
     { key: 'air_humidity', unit: '%', image: '' },
     { key: 'light', unit: '%', image: '/illustrations/devices/light-level.svg' },
@@ -171,9 +172,6 @@ export class DeviceDetail {
   private pendingHistoryRefresh = false;
   private initializedId = '';
   private range = { from: '', to: '' };
-  readonly brightnessSaving = signal(false);
-  readonly brightnessResult = signal<string | null>(null);
-  editBrightness = 20;
   editName = '';
   editLocationId = '';
   editPlantId = '';
@@ -208,7 +206,6 @@ export class DeviceDetail {
         this.historyRefreshing.set(false);
         this.activeTab.set('overview');
         this.saved.set(null);
-        this.brightnessResult.set(null);
         this.actionError.set(null);
         this.store.loadDetail(id);
       });
@@ -219,7 +216,6 @@ export class DeviceDetail {
         if (current && this.initializedId !== current.id) {
           this.initializedId = current.id;
           this.editName = current.name;
-          this.editBrightness = Math.max(15, current.ledBrightness ?? 20);
           this.editLocationId = current.locationId;
           this.editPlantId = current.plantId ?? '';
         }
@@ -284,29 +280,6 @@ export class DeviceDetail {
         error: () => {
           this.plantsLoading.set(false);
           this.plantsError.set('No pudimos cargar tus plantas. Intentá nuevamente.');
-        },
-      });
-  }
-  saveBrightness(): void {
-    const current = this.device();
-    if (!current || this.brightnessSaving() || current.status !== 'online') return;
-    const id = current.id;
-    this.brightnessSaving.set(true);
-    this.brightnessResult.set(null);
-    this.api
-      .setBrightness(id, Number(this.editBrightness))
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          this.brightnessSaving.set(false);
-          if (this.id() !== id) return;
-          this.editBrightness = result.brightness;
-          this.brightnessResult.set('El equipo confirmó el brillo de ' + result.brightness + ' %.');
-          this.store.loadDetail(id);
-        },
-        error: (error) => {
-          this.brightnessSaving.set(false);
-          if (this.id() === id) this.brightnessResult.set(deviceError(error));
         },
       });
   }

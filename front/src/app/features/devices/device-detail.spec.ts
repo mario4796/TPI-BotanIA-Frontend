@@ -17,10 +17,8 @@ import {
 import { DeviceApiService } from './services/device-api.service';
 import { DeviceStore } from './services/device.store';
 
-describe('device detail sensor alerts and brightness', () => {
-  const confirmation = new Subject<{ brightness: number }>();
+describe('device detail sensor alerts and settings', () => {
   const api = {
-    setBrightness: vi.fn(() => confirmation),
     retire: vi.fn(() => of(undefined)),
     history: vi.fn(() => of({ items: [], nextBeforeId: null } as ReadingPage)),
   };
@@ -49,7 +47,7 @@ describe('device detail sensor alerts and brightness', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.spyOn(UIChart.prototype, 'initChart').mockImplementation(() => {});
-    const device = fixtureDevice({ ledBrightness: 20 });
+    const device = fixtureDevice();
     device.sensors.push(
       { ...device.sensors[0], id: 't', sensorKey: 'temperature', available: false },
       { ...device.sensors[0], id: 'h', sensorKey: 'air_humidity', available: false },
@@ -86,24 +84,17 @@ describe('device detail sensor alerts and brightness', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.sensor-alert')).toBeNull();
   });
-
-  it('keeps the requested brightness pending until the device confirms', () => {
+  it('waits for reported configuration instead of offering obsolete brightness controls', () => {
+    devices.set([fixtureDevice({ state: null })]);
     const fixture = TestBed.createComponent(DeviceDetail);
     fixture.detectChanges();
-    const component = fixture.componentInstance;
-    component.activeTab.set('settings');
-    component.editBrightness = 30;
-    component.saveBrightness();
+    fixture.componentInstance.activeTab.set('settings');
     fixture.detectChanges();
-    expect(api.setBrightness).toHaveBeenCalledWith('device-1', 30);
-    expect(component.brightnessSaving()).toBe(true);
-    expect(component.brightnessResult()).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Esperando confirmación');
-    confirmation.next({ brightness: 30 });
-    fixture.detectChanges();
-    expect(component.brightnessSaving()).toBe(false);
-    expect(component.brightnessResult()).toContain('30 %');
+    expect(fixture.nativeElement.textContent).toContain('Esperando el estado del equipo');
+    expect(fixture.nativeElement.querySelector('#led-brightness')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#led-device')).toBeNull();
   });
+
   it('groups Wi-Fi and retirement and requires confirmation before deleting', () => {
     const fixture = TestBed.createComponent(DeviceDetail);
     fixture.detectChanges();
@@ -112,8 +103,9 @@ describe('device detail sensor alerts and brightness', () => {
     const card = fixture.nativeElement.querySelector('.equipment-settings');
     expect(card.textContent).toContain('Conexión Wi-Fi');
     expect(card.textContent).toContain('Dar de baja el equipo');
-    const range = fixture.nativeElement.querySelector('#led-brightness');
-    expect(range.min).toBe('15');
+    const range = fixture.nativeElement.querySelector('#led-device');
+    expect(range.min).toBe('0');
+    expect(fixture.nativeElement.querySelector('#led-brightness')).toBeNull();
     card.querySelector('.retirement-settings button').click();
     fixture.detectChanges();
     expect(fixture.componentInstance.retireOpen()).toBe(true);

@@ -62,10 +62,10 @@ Estado tecnico actual:
 - Plantas integra catalogo, alta, fichas, semillas e identificacion por foto con endpoints del backend. Historial, plan de rescate, observaciones y algunos flujos siguen siendo demostrativos.
 - Clima y su impacto sobre plantas consumen datos reales del backend/OpenWeather. El backend aplica la cache del proveedor; Angular mantiene un store de presentacion con refresco controlado.
 - Dispositivos integra alta por ID o QR, consultas, historial, configuracion y baja con el backend. Viveros, tienda, gran parte del dashboard, perfil y otras pantallas todavia contienen datos fijos o simulados.
-- El firmware 1.2.1 permite brillo LED de 15 a 50 % (20 % inicial), guardado en el ESP32. La web envia PUT /api/devices/{id}/lighting y espera confirmacion real; MQTT usa lighting/set y lighting/ack con correlacion y vencimiento. Las alertas de sensores son independientes del estado de conexion y se retiran con lecturas validas.
+- ESP-IDF 3.x agrega monitoreo en vivo de cuatro suelos y depósito mediante `DeviceDto.state`. La web sincroniza pantalla, indicadores, logo y sonido con el LCD por `PUT /api/devices/{id}/settings`, esperando ACK real y preservando bootId/epoch/revisión. No sobrescribir automáticamente conflictos. El backend persiste `config/state` antes del ACK; revisar migración y ACL en `TPI-BotanIA-Backend/docs/device-protocol.md` antes de desplegar. Solo se usa el contrato actual con `version: 2`; no hay endpoint ni formulario de brillo anterior. Desplegar junto con firmware rc5 y backend.
 - El historial de dispositivos usa Chart de Optimus UI con Chart.js y eje temporal numerico. Se refresca al recibir telemetria por SignalR y al reconectar, conservando paginas cargadas y cortes sin mediciones. No mostrar el banner permanente de actualizaciones activas ni botones de actualizacion manual.
 - Dispositivos recibe cambios por SignalR en `/hubs/devices`, con cookie de sesion, reconexion y resincronizacion HTTP. MQTT permanece exclusivamente entre ESP32 y backend.
-- El prototipo fisico usa `esp32-botania-01`; el alta manual y QR aceptan IDs `esp32-botania-01` a `esp32-botania-99`. El QR contiene el ID literal. Un equipo sin telemetria propia queda esperando su primera lectura, sin datos simulados. El alta no depende del plan Premium. Rele y ultrasonido quedan fuera del alcance actual.
+- El prototipo fisico usa `esp32-botania-01`; el alta manual y QR aceptan IDs `esp32-botania-01` a `esp32-botania-99`. El QR contiene el ID literal. Un equipo sin telemetria propia queda esperando su primera lectura, sin datos simulados. El alta no depende del plan Premium. El depósito se muestra en el estado del equipo; asignación e historial de cuatro plantas, perfiles y riego remoto son la siguiente etapa. Ya no se usan pulsadores externos: Wi-Fi, consulta de la barra y servicio se operan desde el LCD.
 
 No describir datos simulados como persistidos ni afirmar que existe telemetria en tiempo real. Distinguir cada flujo real, parcial y demo.
 
@@ -222,7 +222,7 @@ El hardware elegido/conversado para el producto es una NodeMCU ESP32-S3-1-N16R8 
 - medicion de nivel de deposito;
 - rele/electrovalvula de 12 V;
 - indicador RGB;
-- posible boton de configuracion y ampliaciones futuras.
+- LCD táctil para configuración y servicio; sin pulsadores externos.
 
 No fijar GPIO, tensiones, divisores, polaridad de rele ni BOM final sin revisar la placa y modulos reales. El firmware del UNO de `Prueba_MQTT` es una referencia de protocolo no bloqueante, no el firmware final del ESP32.
 

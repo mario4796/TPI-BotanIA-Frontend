@@ -23,7 +23,7 @@ export interface DeviceDto {
   lastSeenAt: string | null;
   rssi: number | null;
   sensors: DeviceSensor[];
-  ledBrightness?: number | null;
+  state?: DeviceState | null;
 }
 export interface RegisterDeviceRequest {
   externalId: string;
@@ -58,11 +58,68 @@ export interface ReadingPage {
 }
 export interface DeviceUpdate {
   deviceId: string;
-  kind: 'registered' | 'updated' | 'assignment' | 'retired' | 'telemetry' | 'status';
+  kind:
+    'registered' | 'updated' | 'assignment' | 'retired' | 'telemetry' | 'status' | 'configuration';
   at: string;
   device: DeviceDto | null;
 }
 export const PROTOTYPE_DEVICE_ID = 'esp32-botania-01';
+
+export interface DeviceSettings {
+  epoch: number;
+  revision: number;
+  ledBrightness: number;
+  logoBrightness: number;
+  screenBrightness: number;
+  logoColor: number;
+  logoEffect: number;
+  buzzer: boolean;
+  dimSec: number;
+  names: string[];
+}
+export interface DeviceState {
+  bootId: string;
+  settings: DeviceSettings;
+  configurationAt: string;
+  telemetryAt: string | null;
+  soil: {
+    channel: number;
+    name: string;
+    raw: number;
+    calibrated: boolean;
+    valid: boolean;
+    percent: number | null;
+  }[];
+  tankPercent: number | null;
+  distanceCm: number | null;
+  service: boolean;
+  pump: boolean;
+  pumpReason: string | null;
+  persistenceFault: boolean;
+}
+export type DeviceSettingsPatch = Partial<
+  Pick<
+    DeviceSettings,
+    | 'ledBrightness'
+    | 'logoBrightness'
+    | 'screenBrightness'
+    | 'logoColor'
+    | 'logoEffect'
+    | 'buzzer'
+    | 'dimSec'
+  >
+>;
+export interface DeviceSettingsRequest {
+  bootId: string;
+  epoch: number;
+  expectedRevision: number;
+  patch: DeviceSettingsPatch;
+}
+export interface DeviceSettingsResult {
+  id: string;
+  epoch: number;
+  revision: number;
+}
 
 export function normalizeDeviceId(value: string): string | null {
   const normalized = value.trim().toLowerCase();
@@ -71,6 +128,7 @@ export function normalizeDeviceId(value: string): string | null {
 export const SOIL_DRY_THRESHOLD = 30;
 
 export function sensorValue(device: DeviceDto, key: string): number | null {
+  if (!hasFreshState(device, Date.now())) return null;
   const sensor = device.sensors.find((s) => s.sensorKey === key);
   return sensor?.enabled &&
     sensor.available &&
@@ -108,11 +166,38 @@ export function sensorIssues(device: DeviceDto, now: number): string[] {
     soil_moisture: 'Humedad del suelo',
     light: 'Luminosidad',
   };
-  return device.sensors
+  const issues = device.sensors
     .filter(
       (s) =>
         s.enabled &&
+        s.sensorKey !== 'soil_moisture' &&
         (!s.available || s.quality !== 'valid' || s.value === null || !Number.isFinite(s.value)),
     )
     .map((s) => names[s.sensorKey] ?? s.sensorKey);
+  if (device.state) {
+    if (!hasFreshState(device, now)) issues.push('Esperando lecturas de plantas y depósito');
+    else {
+      for (let channel = 0; channel < 4; channel++) {
+        const soil = device.state.soil.find((s) => s.channel === channel);
+        if (
+          !soil?.calibrated ||
+          !soil.valid ||
+          soil.percent === null ||
+          !Number.isFinite(soil.percent)
+        )
+          issues.push(device.state.settings.names[channel] ?? `Sensor ${channel + 1}`);
+      }
+      if (device.state.tankPercent === null || !Number.isFinite(device.state.tankPercent))
+        issues.push('Depósito');
+    }
+  }
+  return issues;
+}
+
+export function hasFreshState(device: DeviceDto, now: number): boolean {
+  const at = device.state?.telemetryAt;
+  const age = at ? now - Date.parse(at) : NaN;
+  return (
+    displayStatus(device, now) === 'online' && Number.isFinite(age) && age >= -5000 && age <= 15000
+  );
 }
