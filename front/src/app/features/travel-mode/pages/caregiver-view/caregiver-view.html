@@ -224,9 +224,17 @@
                   <div class="tasks-container">
                     <small class="tasks-heading">Tareas del día:</small>
                     @for (task of plant.tasks; track task.id) {
-                      <div class="task-badge" [class.completed]="task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)">
+                      <div class="task-badge" [class.completed]="task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)" [class.climate-alert]="task.actionType === 'climate'">
                         <span class="material-symbols-outlined task-icon" aria-hidden="true">
-                          {{ (task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)) ? 'task_alt' : 'assignment' }}
+                          @if (task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)) {
+                            task_alt
+                          } @else if (task.actionType === 'climate') {
+                            cloudy_snowing
+                          } @else if (task.actionType === 'diagnosis') {
+                            health_and_safety
+                          } @else {
+                            water_drop
+                          }
                         </span>
                         <div class="task-info">
                           <strong>{{ task.title }}</strong>
