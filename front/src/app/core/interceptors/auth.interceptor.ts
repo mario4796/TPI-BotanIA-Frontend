@@ -18,6 +18,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
   const isApiRequest = targetsApi(request.url);
   const isAuthRequest = /\/accounts\/(login|register|recover-password)$/.test(request.url);
+  const isCaregiverRequest = /\/caregiver(\/|$)/.test(request.url);
+
+  if (isCaregiverRequest) {
+    return next(request);
+  }
+
   const authenticatedRequest = isApiRequest ? request.clone({ withCredentials: true }) : request;
 
   return next(authenticatedRequest).pipe(

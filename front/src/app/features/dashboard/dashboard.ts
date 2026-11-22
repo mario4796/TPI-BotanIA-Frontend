@@ -14,6 +14,7 @@ import { OutbreakApiService } from '../plants/services/outbreak-api.service';
 import { OutbreakAlertBanner } from '../plants/components/outbreak-alert-banner/outbreak-alert-banner';
 import { DeviceStore } from '../devices/services/device.store';
 import { LocationContextStore } from '../locations/services/location-context.store';
+import { TravelModeBanner } from '../travel-mode/components/travel-mode-banner/travel-mode-banner';
 
 interface PlantCard {
   id: string;
@@ -44,7 +45,7 @@ interface RainSummary {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, CarouselModule, OutbreakAlertBanner],
+  imports: [RouterLink, CarouselModule, OutbreakAlertBanner, TravelModeBanner],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css', './dashboard-garden.css'],
 })

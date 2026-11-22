@@ -101,6 +101,7 @@
     </ng-template>
   </p-select>
 </div>
+  <app-travel-mode-button />
   <app-notification-bell />
   }
   <button class="theme-toggle" type="button" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" [attr.title]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
@@ -166,6 +167,7 @@
         <button type="button" aria-label="Cerrar menú" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
       </header>
       <a routerLink="/dispositivos" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">sensors</span><span><strong>Dispositivos</strong><small>Sensores y automatización</small></span></a>
+      <a href="javascript:void(0)" (click)="closeMobileMenu(); travelModeStore.openModal()"><span class="material-symbols-outlined" aria-hidden="true">flight_takeoff</span><span><strong>Modo Viaje</strong><small>{{ travelModeStore.isActive() ? 'Viaje en curso' : 'Compartir con cuidador' }}</small></span></a>
       <a routerLink="/viveros" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span><strong>Viveros cercanos</strong><small>Encontrá opciones cerca tuyo</small></span></a>
       <a routerLink="/tienda" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">store</span><span><strong>Tienda</strong><small>Productos para el cuidado</small></span></a>
       <a routerLink="/compras" routerLinkActive="active" (click)="closeMobileMenu()"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span><span><strong>Mis compras</strong><small>Historial de pedidos</small></span></a>
@@ -187,5 +189,9 @@
       @if (locationFormError()) {<p class="location-dialog-error">{{ locationFormError() }}</p>}
       <footer><button type="button" class="secondary" (click)="closeLocationForm()">Cancelar</button><button type="button" class="primary" [disabled]="savingLocation()" (click)="saveLocation()">{{ savingLocation() ? 'Guardando…' : 'Agregar' }}</button></footer>
     </section>
+  }
+
+  @if (!isAdmin()) {
+    <app-travel-mode-modal />
   }
 </div>

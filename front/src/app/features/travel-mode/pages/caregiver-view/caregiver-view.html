@@ -1,0 +1,323 @@
+<div class="caregiver-page">
+  <!-- TOPBAR HEADER -->
+  <header class="caregiver-topbar">
+    <div class="topbar-container">
+      <div class="brand-group">
+        <div class="brand-logo" aria-label="BotanIA">
+          <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="130" height="40" />
+          <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="130" height="40" />
+        </div>
+        <span class="caregiver-badge">
+          <span class="material-symbols-outlined icon-badge" aria-hidden="true">volunteer_activism</span>
+          <span>MODO CUIDADOR</span>
+        </span>
+      </div>
+
+      <button
+        class="theme-toggle-btn"
+        type="button"
+        (click)="themeService.toggle()"
+        [attr.aria-label]="themeService.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}
+        </span>
+        <span class="theme-label">{{ themeService.isDark() ? 'Claro' : 'Oscuro' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="caregiver-main">
+    <!-- LOADING STATE -->
+    @if (loading()) {
+      <div class="state-container loading-state" role="status">
+        <div class="spinner-circle" aria-hidden="true"></div>
+        <h2>Cargando el jardín…</h2>
+        <p>Estamos buscando las plantas y tareas que tenés a cargo.</p>
+      </div>
+    }
+
+    <!-- ERROR STATES -->
+    @else if (errorType()) {
+      <div class="state-container error-state" role="alert">
+        @if (errorType() === 'not_found' || errorType() === 'no_token') {
+          <div class="error-icon-box">
+            <span class="material-symbols-outlined" aria-hidden="true">link_off</span>
+          </div>
+          <h2>El enlace no es válido</h2>
+          <p>{{ errorMessage() }}</p>
+          <small class="error-tip">
+            Revisá si copiaste el enlace completo o pedile al dueño de las plantas que te lo reenvíe.
+          </small>
+        } @else if (errorType() === 'expired_or_revoked') {
+          <div class="error-icon-box completed">
+            <span class="material-symbols-outlined" aria-hidden="true">flight_land</span>
+          </div>
+          <h2>Modo Viaje finalizado</h2>
+          <p>{{ errorMessage() }}</p>
+          <small class="error-tip">
+            ¡Muchas gracias por haber cuidado este jardín!
+          </small>
+        } @else {
+          <div class="error-icon-box">
+            <span class="material-symbols-outlined" aria-hidden="true">wifi_off</span>
+          </div>
+          <h2>Problemas de conexión</h2>
+          <p>{{ errorMessage() }}</p>
+          <button type="button" class="btn-retry" (click)="loadGarden()">
+            <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+            <span>Reintentar</span>
+          </button>
+        }
+      </div>
+    }
+
+    <!-- SUCCESS CONTENT -->
+    @else {
+      <!-- WELCOME HERO -->
+      <section class="caregiver-hero" aria-label="Bienvenida al cuidador">
+        <div class="hero-content">
+          <div class="hero-tag">
+            <span class="material-symbols-outlined" aria-hidden="true">spa</span>
+            <span>Acceso temporal de invitado</span>
+          </div>
+          <h1>¡Hola! Gracias por cuidar este jardín 🌿</h1>
+          <p class="hero-desc">
+            Aquí podés ver cada planta, su necesidad de agua y registrar los riegos con un toque.
+            No necesitás cuenta ni contraseña.
+          </p>
+
+          <!-- STATS CARDS -->
+          <div class="hero-stats">
+            <div class="stat-card">
+              <span class="stat-number">{{ totalPlantsCount() }}</span>
+              <span class="stat-label">Plantas registradas</span>
+            </div>
+            <div class="stat-card" [class.highlight]="pendingWaterCount() > 0">
+              <span class="stat-number">{{ pendingWaterCount() }}</span>
+              <span class="stat-label">
+                {{ pendingWaterCount() === 1 ? 'Riego pendiente' : 'Riegos pendientes' }}
+              </span>
+            </div>
+            <div class="stat-card" [class.success]="wateredTodayCount() > 0">
+              <span class="stat-number">{{ wateredTodayCount() }}</span>
+              <span class="stat-label">
+                {{ wateredTodayCount() === 1 ? 'Regada hoy' : 'Regadas hoy' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILTERS TOOLBAR -->
+      <section class="caregiver-toolbar" aria-label="Filtros de plantas">
+        <div class="area-chips" role="tablist" aria-label="Ambientes del domicilio">
+          <button
+            type="button"
+            role="tab"
+            class="area-chip"
+            [class.active]="selectedAreaId() === 'all'"
+            [attr.aria-selected]="selectedAreaId() === 'all'"
+            (click)="selectedAreaId.set('all')"
+          >
+            Todos ({{ totalPlantsCount() }})
+          </button>
+
+          @for (area of areas(); track area.id) {
+            <button
+              type="button"
+              role="tab"
+              class="area-chip"
+              [class.active]="selectedAreaId() === area.id"
+              [attr.aria-selected]="selectedAreaId() === area.id"
+              (click)="selectedAreaId.set(area.id)"
+            >
+              {{ area.name }} ({{ area.plants.length }})
+            </button>
+          }
+        </div>
+
+        <div class="toggle-filter">
+          <label class="toggle-label">
+            <input
+              type="checkbox"
+              [checked]="filterOnlyPending()"
+              (change)="filterOnlyPending.set(!filterOnlyPending())"
+            />
+            <span class="toggle-slider"></span>
+            <span class="toggle-text">Solo pendientes de riego</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- PLANTS GRID -->
+      @if (filteredPlants().length === 0) {
+        <div class="empty-plants">
+          <span class="material-symbols-outlined empty-icon" aria-hidden="true">check_circle</span>
+          <h3>¡No hay plantas en este filtro!</h3>
+          @if (filterOnlyPending()) {
+            <p>¡Todas las plantas de este sector ya fueron regadas! Muchas gracias.</p>
+            <button type="button" class="btn-clear-filter" (click)="filterOnlyPending.set(false)">
+              Ver todas las plantas
+            </button>
+          } @else {
+            <p>No se encontraron plantas asignadas a este ambiente.</p>
+          }
+        </div>
+      } @else {
+        <section class="plants-grid" aria-label="Listado de plantas">
+          @for (plant of filteredPlants(); track plant.id) {
+            <article class="plant-card" [class.is-watered]="plant.isWateredToday">
+              <!-- PHOTO & BADGES -->
+              <div class="plant-photo-wrap">
+                <img
+                  [src]="getPlantImage(plant)"
+                  [alt]="'Foto de ' + plant.name"
+                  loading="lazy"
+                  (error)="$any($event.target).src = '/assets/plant-card.jpg'"
+                />
+
+                <span class="area-tag">
+                  <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                  {{ plant.areaName }}
+                </span>
+
+                <span
+                  class="status-tag"
+                  [class.healthy]="plant.status === 'healthy' || plant.status === 'Saludable'"
+                  [class.attention]="plant.status === 'attention' || plant.status === 'Atender'"
+                >
+                  {{ plant.status === 'healthy' ? 'Saludable' : (plant.status === 'attention' ? 'Atender' : plant.status) }}
+                </span>
+              </div>
+
+              <!-- CARD BODY -->
+              <div class="plant-card-body">
+                <div class="plant-header">
+                  <h3>{{ plant.name }}</h3>
+                  @if (plant.scientificName) {
+                    <p class="scientific-name"><em>{{ plant.scientificName }}</em></p>
+                  }
+                </div>
+
+                <!-- READINGS -->
+                <div class="plant-indicators">
+                  <div class="indicator-item">
+                    <span class="material-symbols-outlined icon" aria-hidden="true">water_drop</span>
+                    <div class="indicator-texts">
+                      <small>Próximo riego</small>
+                      <strong>{{ plant.nextWatering || 'Sin programar' }}</strong>
+                    </div>
+                  </div>
+
+                  <div class="indicator-item">
+                    <span class="material-symbols-outlined icon" aria-hidden="true">humidity_mid</span>
+                    <div class="indicator-texts">
+                      <small>Humedad suelo</small>
+                      <strong>{{ formatMoisture(plant.moisture) }}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TASKS LIST -->
+                @if (plant.tasks && plant.tasks.length > 0) {
+                  <div class="tasks-container">
+                    <small class="tasks-heading">Tareas del día:</small>
+                    @for (task of plant.tasks; track task.id) {
+                      <div class="task-badge" [class.completed]="task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)">
+                        <span class="material-symbols-outlined task-icon" aria-hidden="true">
+                          {{ (task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)) ? 'task_alt' : 'assignment' }}
+                        </span>
+                        <div class="task-info">
+                          <strong>{{ task.title }}</strong>
+                          @if (task.instructions) {
+                            <p class="task-instructions">{{ task.instructions }}</p>
+                          }
+                        </div>
+
+                        <!-- Diagnosis action if applicable -->
+                        @if (task.actionType === 'diagnosis' && task.status !== 'completed') {
+                          <button
+                            type="button"
+                            class="btn-task-action"
+                            [disabled]="isWatering(plant.id)"
+                            (click)="completeDiagnosis(plant, task)"
+                          >
+                            Resolver
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+
+                <!-- NOTE INPUT (Optional) -->
+                @if (showNoteInputMap()[plant.id]) {
+                  <div class="note-box">
+                    <label for="note-{{ plant.id }}">Nota opcional para el dueño:</label>
+                    <input
+                      id="note-{{ plant.id }}"
+                      type="text"
+                      placeholder="Ej: Regada a la mañana, abundante agua"
+                      [value]="notesMap()[plant.id] || ''"
+                      (input)="setNote(plant.id, $any($event.target).value)"
+                    />
+                  </div>
+                }
+
+                <!-- ACTIONS -->
+                <div class="plant-card-actions">
+                  @if (plant.isWateredToday) {
+                    <div class="watered-banner" role="status">
+                      <span class="material-symbols-outlined check-icon" aria-hidden="true">check_circle</span>
+                      <div class="watered-text">
+                        <strong>¡Regada!</strong>
+                        <small>Riego registrado con éxito</small>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="action-buttons-row">
+                      <button
+                        type="button"
+                        class="btn-water-now"
+                        [disabled]="isWatering(plant.id)"
+                        (click)="waterPlant(plant)"
+                      >
+                        @if (isWatering(plant.id)) {
+                          <span class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span>
+                          <span>Registrando riego…</span>
+                        } @else {
+                          <span class="material-symbols-outlined icon-water" aria-hidden="true">water_drop</span>
+                          <span>Regar ahora</span>
+                        }
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-toggle-note"
+                        [title]="showNoteInputMap()[plant.id] ? 'Ocultar nota' : 'Agregar nota de cuidado'"
+                        (click)="toggleNoteInput(plant.id)"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">
+                          {{ showNoteInputMap()[plant.id] ? 'close' : 'edit_note' }}
+                        </span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </section>
+      }
+    }
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  @if (toastMessage()) {
+    <div class="toast-notification" role="status" aria-live="polite">
+      <span class="material-symbols-outlined toast-icon" aria-hidden="true">check_circle</span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+</div>
