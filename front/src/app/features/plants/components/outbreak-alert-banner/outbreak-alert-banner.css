@@ -1,0 +1,233 @@
+.outbreak-section {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.outbreak-section.outbreak-compact {
+  margin: 0 0 18px;
+}
+
+.outbreak-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 189, 87, 0.45);
+  border-left: 4px solid #e8bd57;
+  background: linear-gradient(135deg, rgba(232, 189, 87, 0.11), rgba(16, 28, 23, 0.96));
+  color: var(--text);
+}
+
+.outbreak-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.outbreak-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(232, 189, 87, 0.18);
+  color: #e8bd57;
+}
+
+.outbreak-heading {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.outbreak-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.outbreak-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: #e8bd57;
+}
+
+.outbreak-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 189, 87, 0.45);
+  background: rgba(232, 189, 87, 0.14);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.outbreak-heading h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.outbreak-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.outbreak-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.outbreak-plants {
+  display: grid;
+  gap: 8px;
+}
+
+.outbreak-plant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.plant-chip:hover,
+.plant-chip:focus-visible {
+  border-color: #e8bd57;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.plant-chip .material-symbols-outlined {
+  font-size: 16px;
+  color: var(--lime);
+}
+
+.plant-chip small {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(232, 189, 87, 0.18);
+  color: #e8bd57;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.outbreak-tips-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.outbreak-tips-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.outbreak-tips-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.outbreak-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.outbreak-disclaimer {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+:host-context([data-theme='light']) .outbreak-card {
+  background: linear-gradient(135deg, #fdf6e3, #f9f8ec);
+  border-color: #d9be78;
+  border-left-color: #8a6418;
+}
+
+:host-context([data-theme='light']) .outbreak-icon {
+  background: #f5e6bf;
+  color: #8a6418;
+}
+
+:host-context([data-theme='light']) .outbreak-eyebrow {
+  color: #7c5812;
+}
+
+:host-context([data-theme='light']) .outbreak-kind-badge {
+  background: #f5e6bf;
+  border-color: #d4b465;
+  color: #5c410d;
+}
+
+:host-context([data-theme='light']) .plant-chip {
+  background: #ffffff;
+  border-color: #c8caa8;
+}
+
+:host-context([data-theme='light']) .plant-chip small {
+  background: #f5e6bf;
+  color: #6b4b0e;
+}
+
+@media (max-width: 640px) {
+  .outbreak-card {
+    padding: 15px 16px;
+  }
+
+  .outbreak-header {
+    gap: 10px;
+  }
+
+  .outbreak-heading h3 {
+    font-size: 16px;
+  }
+}

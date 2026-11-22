@@ -116,6 +116,8 @@
   </a>
 </section>
 
+<app-outbreak-alert-banner [outbreaks]="activeOutbreaks()" />
+
 <section class="garden-hero" aria-labelledby="garden-today-title">
   <div class="garden-today">
     @if (gardenWeatherIcon(); as icon) {
