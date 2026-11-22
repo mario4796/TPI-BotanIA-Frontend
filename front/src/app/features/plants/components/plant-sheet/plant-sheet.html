@@ -10,16 +10,24 @@
         </p>
       </div>
       <!-- Encabezado: Archivar planta -->
-      <button class="btn-archive btn-archive-plant" type="button" [disabled]="archiving()"
-        (click)="archiveRequested.emit()">
+      <button
+        class="btn-archive btn-archive-plant"
+        type="button"
+        [disabled]="archiving()"
+        (click)="archiveRequested.emit()"
+      >
         <span class="material-symbols-outlined" aria-hidden="true">archive</span>
         {{ archiving() ? 'Archivando...' : 'Archivar planta' }}
       </button>
     </div>
     @if (archiveError()) {
-    <p class="comparison-error" role="alert">No se pudo archivar la planta. Intentá de nuevo.</p>
+      <p class="comparison-error" role="alert">No se pudo archivar la planta. Intentá de nuevo.</p>
     }
   </div>
+
+  @if (plantOutbreaks().length > 0) {
+    <app-outbreak-alert-banner [outbreaks]="plantOutbreaks()" [compact]="true" />
+  }
 
   <!-- Grilla principal (7 columnas izq / 5 columnas der) -->
   <div class="ficha-grid">
@@ -29,30 +37,42 @@
       <div class="card plant-hero-card">
         <div class="image-wrapper">
           <img [src]="plantaActual().imagenUrl" [alt]="plantaActual().nombre" />
-          @if (this.plantaActual().sensor.conectado) {
-          <div class="badge-overlay">
-            <span class="status-dot pulse"></span>
-            Sensor EcoNode {{ this.plantaActual().sensor.idUnidad }} · Sincronizado
-          </div>
+          @if (plantaActual().sensor.conectado) {
+            <div class="badge-overlay">
+              <span class="status-dot pulse"></span>
+              Sensor EcoNode {{ plantaActual().sensor.idUnidad }} · Sincronizado
+            </div>
           }
         </div>
 
         <div class="plant-info">
           <div class="info-header">
             <h2>
-              {{ this.plantaActual().nombre }}
-              <span>{{ this.plantaActual().nombreCientifico }}</span>
+              {{ plantaActual().nombre }}
+              <span>{{ plantaActual().nombreCientifico }}</span>
             </h2>
             <div class="diagnosis-action-bar">
-              <div class="diagnosis-badge" [class.attention]="currentPlantHealthLabel() === 'Atención'"
-                [class.critical]="currentPlantHealthLabel() === 'Crítico'">
-                <span class="status-dot bg-{{ this.getColorStatusDot() }}"></span>
+              <div
+                class="diagnosis-badge"
+                [class.attention]="currentPlantHealthLabel() === 'Atención'"
+                [class.critical]="currentPlantHealthLabel() === 'Crítico'"
+              >
+                <span class="status-dot bg-{{ getColorStatusDot() }}"></span>
                 {{ currentPlantHealthLabel() }}
               </div>
-              <input #diagnosisPhotoInput class="diagnosis-file-input" type="file"
-                accept="image/jpeg,image/png,image/webp" (change)="selectDiagnosisPhoto($event)" />
-              <button class="btn-tertiary btn-redo-diagnosis" type="button" [disabled]="diagnosisLoading()"
-                (click)="diagnosisPhotoInput.click()">
+              <input
+                #diagnosisPhotoInput
+                class="diagnosis-file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="selectDiagnosisPhoto($event)"
+              />
+              <button
+                class="btn-tertiary btn-redo-diagnosis"
+                type="button"
+                [disabled]="diagnosisLoading()"
+                (click)="diagnosisPhotoInput.click()"
+              >
                 <span class="material-symbols-outlined text-sm">refresh</span>
                 {{ diagnosisLoading() ? 'Comparando fotos...' : 'Rehacer Diagnóstico' }}
               </button>
@@ -60,169 +80,202 @@
           </div>
 
           <p class="plant-tags">
-            {{ this.plantaActual().etiquetas }}
+            {{ plantaActual().etiquetas }}
           </p>
           <p class="plant-desc">
-            {{ this.plantaActual().descripcion }}
+            {{ plantaActual().descripcion }}
           </p>
         </div>
 
         @if (diagnosisPanelOpen()) {
-        <section class="comparison-panel card" aria-labelledby="comparison-title">
-          <div class="comparison-header">
-            <div>
-              <span class="comparison-eyebrow">SEGUIMIENTO FOTOGRÁFICO</span>
-              <h2 id="comparison-title">Comparación de la planta</h2>
-              <p>Compará la foto nueva con la anterior para ver cómo cambió.</p>
+          <section class="comparison-panel card" aria-labelledby="comparison-title">
+            <div class="comparison-header">
+              <div>
+                <span class="comparison-eyebrow">SEGUIMIENTO FOTOGRÁFICO</span>
+                <h2 id="comparison-title">Comparación de la planta</h2>
+                <p>Compará la foto nueva con la anterior para ver cómo cambió.</p>
+              </div>
+              <button
+                class="comparison-close"
+                type="button"
+                aria-label="Cerrar diagnóstico"
+                (click)="closeDiagnosis()"
+              >
+                <span class="material-symbols-outlined">close</span>
+              </button>
             </div>
-            <button class="comparison-close" type="button" aria-label="Cerrar diagnóstico" (click)="closeDiagnosis()">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-          </div>
 
-          @if (currentPhotoPreview()) {
-          <div class="comparison-images">
-            <figure>
-              <img [src]="referencePhotoUrl() ?? plantaActual().imagenUrl"
-                [alt]="'Foto de referencia de ' + plantaActual().nombre" />
-              @if (diagnosis(); as result) {
-              <figcaption>{{ result.referencePhotoCapturedAt | date: 'medium' }}</figcaption>
-              } @else {
-              <figcaption>Foto de referencia</figcaption>
-              }
-            </figure>
-            <span class="material-symbols-outlined comparison-arrow" aria-hidden="true">arrow_forward</span>
-            <figure>
-              <img [src]="currentPhotoUrl() ?? currentPhotoPreview()"
-                [alt]="'Foto actual de ' + plantaActual().nombre" />
-              @if (diagnosis(); as result) {
-              <figcaption>{{ result.assessedAt | date: 'medium' }}</figcaption>
-              } @else {
-              <figcaption>Foto seleccionada</figcaption>
-              }
-            </figure>
-          </div>
-          }
+            @if (currentPhotoPreview()) {
+              <div class="comparison-images">
+                <figure>
+                  <img
+                    [src]="referencePhotoUrl() ?? plantaActual().imagenUrl"
+                    [alt]="'Foto de referencia de ' + plantaActual().nombre"
+                  />
+                  @if (diagnosis(); as result) {
+                    <figcaption>{{ result.referencePhotoCapturedAt | date: 'medium' }}</figcaption>
+                  } @else {
+                    <figcaption>Foto de referencia</figcaption>
+                  }
+                </figure>
+                <span class="material-symbols-outlined comparison-arrow" aria-hidden="true">
+                  arrow_forward
+                </span>
+                <figure>
+                  <img
+                    [src]="currentPhotoUrl() ?? currentPhotoPreview()"
+                    [alt]="'Foto actual de ' + plantaActual().nombre"
+                  />
+                  @if (diagnosis(); as result) {
+                    <figcaption>{{ result.assessedAt | date: 'medium' }}</figcaption>
+                  } @else {
+                    <figcaption>Foto seleccionada</figcaption>
+                  }
+                </figure>
+              </div>
+            }
 
-          @if (diagnosisLoading()) {
-          <div class="comparison-loading" role="status">
-            <span class="material-symbols-outlined spinning">progress_activity</span>
-            <strong>Comparando ambas fotos...</strong>
-            <p>Revisando cambios visibles, crecimiento y posibles signos de estrés o plagas.</p>
-          </div>
-          }
+            @if (diagnosisLoading()) {
+              <div class="comparison-loading" role="status">
+                <span class="material-symbols-outlined spinning">progress_activity</span>
+                <strong>Comparando ambas fotos...</strong>
+                <p>Revisando cambios visibles, crecimiento y posibles signos de estrés o plagas.</p>
+              </div>
+            }
 
-          @if (diagnosisError()) {
-          <p class="comparison-error" role="alert">{{ diagnosisError() }}</p>
-          }
+            @if (diagnosisError()) {
+              <p class="comparison-error" role="alert">{{ diagnosisError() }}</p>
+            }
 
-          @if (diagnosis(); as result) {
-          <div class="comparison-result">
-            <div class="result-status" [class.status-critical]="result.healthStatus === 'critical'"
-              [class.status-stress]="
+            @if (diagnosis(); as result) {
+              <div class="comparison-result">
+                <div
+                  class="result-status"
+                  [class.status-critical]="result.healthStatus === 'critical'"
+                  [class.status-stress]="
                     result.healthStatus === 'mild_stress' || result.healthStatus === 'worsening'
-                  " [class.status-unknown]="result.healthStatus === 'unknown'">
-              <span class="material-symbols-outlined" aria-hidden="true">
-                {{
-                result.healthStatus === 'healthy' || result.healthStatus === 'recovering'
-                ? 'eco'
-                : result.healthStatus === 'unknown'
-                ? 'help'
-                : 'health_and_safety'
-                }}
-              </span>
-              <div>
-                <strong>{{ diagnosisStatusLabel(result.healthStatus) }}</strong>
-                <span>Confianza del análisis: {{ result.confidence * 100 | number: '1.0-0' }} % ·
-                  {{ result.assessedAt | date: 'medium' }}</span>
+                  "
+                  [class.status-unknown]="result.healthStatus === 'unknown'"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    {{
+                      result.healthStatus === 'healthy' || result.healthStatus === 'recovering'
+                        ? 'eco'
+                        : result.healthStatus === 'unknown'
+                          ? 'help'
+                          : 'health_and_safety'
+                    }}
+                  </span>
+                  <div>
+                    <strong>{{ diagnosisStatusLabel(result.healthStatus) }}</strong>
+                    <span>
+                      Confianza del análisis: {{ result.confidence * 100 | number: '1.0-0' }} % ·
+                      {{ result.assessedAt | date: 'medium' }}
+                    </span>
+                  </div>
+                </div>
+                <p class="comparison-summary">{{ result.summary }}</p>
+                @if (result.conditionName) {
+                  <p class="comparison-condition-pill">
+                    <span class="material-symbols-outlined" aria-hidden="true">biotech</span>
+                    <span>
+                      Posible patrón visual: <strong>{{ result.conditionName }}</strong> (orientativo)
+                    </span>
+                  </p>
+                }
+                @if (result.contextUsed || result.contextualSummary) {
+                  <app-evaluation-context-summary
+                    [contextUsed]="result.contextUsed ?? null"
+                    [contextualSummary]="result.contextualSummary ?? null"
+                  />
+                }
+                <div class="comparison-details">
+                  @if (result.visibleChanges.length > 0) {
+                    <div>
+                      <h3>Cambios visibles</h3>
+                      <ul>
+                        @for (item of result.visibleChanges; track item) {
+                          <li>{{ item }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                  @if (result.possibleIssues.length > 0) {
+                    <div>
+                      <h3>Posibles problemas para revisar</h3>
+                      <ul>
+                        @for (item of result.possibleIssues; track item) {
+                          <li>{{ item }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                  @if (comparisonRecommendations(result).length > 0) {
+                    <div>
+                      <h3>
+                        Qué podés hacer
+                        @if (usesContextualRecommendations(result)) {
+                          <small> · ajustado a tu historial</small>
+                        }
+                      </h3>
+                      <ul>
+                        @for (item of comparisonRecommendations(result); track item) {
+                          <li>{{ item }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </div>
+                @if (result.evaluationId && (result.contextUsed?.invokedAi ?? true)) {
+                  <app-evaluation-feedback-form
+                    [evaluationId]="result.evaluationId"
+                    [plantId]="plantaActual().id"
+                  />
+                }
+                <p class="comparison-disclaimer">
+                  Diagnóstico visual orientativo: los signos de plagas o enfermedades deben
+                  confirmarse revisando la planta.
+                </p>
               </div>
-            </div>
-            <p class="comparison-summary">{{ result.summary }}</p>
-            @if (result.contextUsed || result.contextualSummary) {
-            <app-evaluation-context-summary [contextUsed]="result.contextUsed ?? null"
-              [contextualSummary]="result.contextualSummary ?? null" />
             }
-            <div class="comparison-details">
-              @if (result.visibleChanges.length > 0) {
-              <div>
-                <h3>Cambios visibles</h3>
-                <ul>
-                  @for (item of result.visibleChanges; track item) {
-                  <li>{{ item }}</li>
-                  }
-                </ul>
-              </div>
-              }
-              @if (result.possibleIssues.length > 0) {
-              <div>
-                <h3>Posibles problemas para revisar</h3>
-                <ul>
-                  @for (item of result.possibleIssues; track item) {
-                  <li>{{ item }}</li>
-                  }
-                </ul>
-              </div>
-              }
-              @if (comparisonRecommendations(result).length > 0) {
-              <div>
-                <h3>
-                  Qué podés hacer
-                  @if (usesContextualRecommendations(result)) {
-                  <small> · ajustado a tu historial</small>
-                  }
-                </h3>
-                <ul>
-                  @for (item of comparisonRecommendations(result); track item) {
-                  <li>{{ item }}</li>
-                  }
-                </ul>
-              </div>
-              }
-            </div>
-            @if (result.evaluationId && (result.contextUsed?.invokedAi ?? true)) {
-            <app-evaluation-feedback-form [evaluationId]="result.evaluationId" [plantId]="plantaActual().id" />
-            }
-            <p class="comparison-disclaimer">
-              Diagnóstico visual orientativo: los signos de plagas o enfermedades deben
-              confirmarse revisando la planta.
-            </p>
-          </div>
-          }
-        </section>
+          </section>
         }
 
         @if (photoTimeline().length > 0 || photoTimelineError()) {
-        <section class="photo-timeline card" aria-labelledby="photo-timeline-title">
-          <div class="photo-timeline-heading">
-            <div>
-              <span class="comparison-eyebrow">EVOLUCIÓN</span>
-              @if (latestEvaluation(); as latest) {
-              <h3 id="photo-timeline-title">
-                Última evaluación: {{ photoHealthLabel(latest.healthStatus) }}
-              </h3>
-              <p class="photo-timeline-summary">
-                <time [attr.datetime]="latest.capturedAt">{{
-                  latest.capturedAt | date: 'medium'
-                  }}</time>
-                · {{ photoTimeline().length }}
-                {{ photoTimeline().length === 1 ? 'foto cargada' : 'fotos cargadas' }}
-              </p>
-              } @else {
-              <h3 id="photo-timeline-title">Seguimiento fotográfico</h3>
+          <section class="photo-timeline card" aria-labelledby="photo-timeline-title">
+            <div class="photo-timeline-heading">
+              <div>
+                <span class="comparison-eyebrow">EVOLUCIÓN</span>
+                @if (latestEvaluation(); as latest) {
+                  <h3 id="photo-timeline-title">
+                    Última evaluación: {{ photoHealthLabel(latest.healthStatus) }}
+                  </h3>
+                  <p class="photo-timeline-summary">
+                    <time [attr.datetime]="latest.capturedAt">{{
+                      latest.capturedAt | date: 'medium'
+                    }}</time>
+                    · {{ photoTimeline().length }}
+                    {{ photoTimeline().length === 1 ? 'foto cargada' : 'fotos cargadas' }}
+                  </p>
+                } @else {
+                  <h3 id="photo-timeline-title">Seguimiento fotográfico</h3>
+                }
+              </div>
+              @if (photoTimeline().length > 0) {
+                <a
+                  class="btn-tertiary evaluations-link"
+                  [routerLink]="['/ficha', plantaActual().id, 'evaluaciones']"
+                >
+                  Ver todas las evaluaciones
+                </a>
               }
             </div>
-            @if (photoTimeline().length > 0) {
-            <a class="btn-tertiary evaluations-link" [routerLink]="['/ficha', plantaActual().id, 'evaluaciones']">
-              Ver todas las evaluaciones
-            </a>
+            @if (photoTimelineError()) {
+              <p class="comparison-error" role="alert">
+                No se pudo actualizar la línea de tiempo de fotos.
+              </p>
             }
-          </div>
-          @if (photoTimelineError()) {
-          <p class="comparison-error" role="alert">
-            No se pudo actualizar la línea de tiempo de fotos.
-          </p>
-          }
-        </section>
+          </section>
         }
       </div>
     </div>
@@ -237,55 +290,70 @@
         </div>
 
         <div class="reco-list">
-          <!-- Iteramos sobre las notificaciones/tareas activas reales -->
           @for (cuidado of cuidadosDiarios(); track cuidado.id) {
-          <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
-            <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
-              <span class="material-symbols-outlined" [class.text-alert]="cuidado.priority === 'urgent'">
-                {{ cuidado.icon }}
-              </span>
-            </div>
-            <div class="reco-text">
-              <h4>{{ cuidado.title }}</h4>
-              <!-- Acá SI mostramos el texto específico detallado que manda el backend -->
-              <p>{{ cuidado.body }}</p>
-            </div>
-            <!-- Botón para completar la acción -->
-            @if (
-            cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId);
-            as tarea
-            ) {
-            @if (tarea.actionType === 'water' || tarea.actionType === 'diagnosis') {
-            <button class="btn-check" type="button" [disabled]="taskPendingId() === tarea.id"
-              (click)="completeTask(tarea)" [attr.aria-label]="
+            <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
+              <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
+                <span
+                  class="material-symbols-outlined"
+                  [class.text-alert]="cuidado.priority === 'urgent'"
+                >
+                  {{ cuidado.icon }}
+                </span>
+              </div>
+              <div class="reco-text">
+                <h4>{{ cuidado.title }}</h4>
+                <p>{{ cuidado.body }}</p>
+              </div>
+              @if (
+                cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId);
+                as tarea
+              ) {
+                @if (tarea.actionType === 'water' || tarea.actionType === 'diagnosis') {
+                  <button
+                    class="btn-check"
+                    type="button"
+                    [disabled]="taskPendingId() === tarea.id"
+                    (click)="completeTask(tarea)"
+                    [attr.aria-label]="
                       tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
-                    " [attr.title]="
+                    "
+                    [attr.title]="
                       tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
-                    ">
-              <span class="material-symbols-outlined">
-                {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
-              </span>
-            </button>
-            } @else {
-            <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Descartar aviso">
-              <span class="material-symbols-outlined">check_circle</span>
-            </button>
-            }
-            } @else {
-            <button class="btn-check" (click)="completarCuidado(cuidado.id)" aria-label="Marcar como resuelta">
-              <span class="material-symbols-outlined">check_circle</span>
-            </button>
-            }
-          </div>
+                    "
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
+                    </span>
+                  </button>
+                } @else {
+                  <button
+                    class="btn-check"
+                    type="button"
+                    (click)="completarCuidado(cuidado.id)"
+                    aria-label="Descartar aviso"
+                  >
+                    <span class="material-symbols-outlined">check_circle</span>
+                  </button>
+                }
+              } @else {
+                <button
+                  class="btn-check"
+                  type="button"
+                  (click)="completarCuidado(cuidado.id)"
+                  aria-label="Marcar como resuelta"
+                >
+                  <span class="material-symbols-outlined">check_circle</span>
+                </button>
+              }
+            </div>
           } @empty {
-          <!-- Estado vacío cuando la planta está al día -->
-          <div class="empty-cuidados">
-            <span class="material-symbols-outlined text-muted">check_circle</span>
-            <div>
-              <strong>¡Todo al día!</strong>
-              <p>Tu planta no requiere cuidados de atención en este momento.</p>
+            <div class="empty-cuidados">
+              <span class="material-symbols-outlined text-muted">check_circle</span>
+              <div>
+                <strong>¡Todo al día!</strong>
+                <p>Tu planta no requiere cuidados de atención en este momento.</p>
+              </div>
             </div>
-          </div>
           }
         </div>
       </div>
@@ -298,43 +366,51 @@
         </div>
         <div class="calendar-list">
           @if (calendarioList().length === 0) {
-          <div class="calendar-empty">
-            <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
-            <div>
-              <strong>Sin tareas pendientes</strong>
-              <p>Los próximos cuidados aparecerán acá cuando los programes.</p>
+            <div class="calendar-empty">
+              <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+              <div>
+                <strong>Sin tareas pendientes</strong>
+                <p>Los próximos cuidados aparecerán acá cuando los programes.</p>
+              </div>
             </div>
-          </div>
           } @else {
-          @for (tarea of calendarioList(); track tarea.id) {
-          <div class="cal-row">
-            <span class="cal-day" [class.text-white]="tarea.esHoy">
-              {{ tarea.dia }}
-              @if (tarea.esHoy) {
-              (Hoy)
+            @for (tarea of calendarioList(); track tarea.id) {
+              <div class="cal-row">
+                <span class="cal-day" [class.text-white]="tarea.esHoy">
+                  {{ tarea.dia }}
+                  @if (tarea.esHoy) {
+                    (Hoy)
+                  }
+                </span>
+
+                <span class="cal-task text-right {{ tarea.colorTexto }}">
+                  {{ calendarTaskLabel(tarea) }}
+                </span>
+                @if (tarea.status === 'pending') {
+                  <span class="calendar-task-status text-amber" style="font-size: 0.85rem">
+                    Pendiente
+                  </span>
+                } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
+                  <span
+                    class="calendar-task-status"
+                    style="font-size: 0.85rem; color: var(--color-text-muted)"
+                  >
+                    Resuelta
+                  </span>
+                }
+              </div>
+
+              @if (!$last) {
+                <hr class="divider" />
               }
-            </span>
-
-            <span class="cal-task text-right {{ tarea.colorTexto }}">
-              {{ calendarTaskLabel(tarea) }}
-            </span>
-            @if (tarea.status === 'pending') {
-            <span class="calendar-task-status text-amber" style="font-size: 0.85rem">Pendiente</span>
-            } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
-            <span class="calendar-task-status"
-              style="font-size: 0.85rem; color: var(--color-text-muted)">Resuelta</span>
             }
-          </div>
-
-          @if (!$last) {
-          <hr class="divider" />
-          }
-          }
           }
         </div>
 
-        <a class="btn-secondary calendar-history-button w-full mt-auto"
-          [routerLink]="['/plantas', plantaActual().id, 'historial']">
+        <a
+          class="btn-secondary calendar-history-button w-full mt-auto"
+          [routerLink]="['/plantas', plantaActual().id, 'historial']"
+        >
           Ver Historial Completo
         </a>
       </div>

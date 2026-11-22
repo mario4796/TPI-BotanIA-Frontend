@@ -935,3 +935,31 @@
   background: #167487;
   color: #fff;
 }
+
+.comparison-condition-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 189, 87, 0.45);
+  background: rgba(232, 189, 87, 0.12);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.comparison-condition-pill .material-symbols-outlined {
+  font-size: 18px;
+  color: #e8bd57;
+}
+
+:host-context([data-theme='light']) .comparison-condition-pill {
+  border-color: #d4b465;
+  background: #fdf6e3;
+  color: #5c410d;
+}
+
+:host-context([data-theme='light']) .comparison-condition-pill .material-symbols-outlined {
+  color: #8a6418;
+}

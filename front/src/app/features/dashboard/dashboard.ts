@@ -1,14 +1,17 @@
 import { Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { Carousel, CarouselModule } from '@openng/optimus-ui/carousel';
-import { catchError, map, of, switchMap, timer } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of, switchMap, timer } from 'rxjs';
 import { AuthStore } from '../auth/services/auth.store';
 import { WeatherStore } from '../climate/services/weather.store';
 import { PlantService } from '../plants/services/plant.service';
 import { PlantCatalogItem, PlantHealthStatus } from '../plants/models/plant.model';
 import { PlantSummaryDto } from '../plants/models/plant.dto';
+import { ActiveOutbreak } from '../plants/models/outbreak.model';
+import { OutbreakApiService } from '../plants/services/outbreak-api.service';
+import { OutbreakAlertBanner } from '../plants/components/outbreak-alert-banner/outbreak-alert-banner';
 import { DeviceStore } from '../devices/services/device.store';
 import { LocationContextStore } from '../locations/services/location-context.store';
 
@@ -41,7 +44,7 @@ interface RainSummary {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, CarouselModule],
+  imports: [RouterLink, CarouselModule, OutbreakAlertBanner],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css', './dashboard-garden.css'],
 })
@@ -50,8 +53,10 @@ export class Dashboard implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly authStore = inject(AuthStore);
   private readonly plantService = inject(PlantService);
+  private readonly outbreakApi = inject(OutbreakApiService, { optional: true });
   readonly deviceStore = inject(DeviceStore);
   readonly locationContext = inject(LocationContextStore);
+  private readonly activeLocationId$ = toObservable(this.locationContext.activeLocationId);
   private readonly document = inject(DOCUMENT);
   readonly reducedMotion =
     this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -62,6 +67,7 @@ export class Dashboard implements OnInit {
 
   readonly livePlants = signal<PlantCatalogItem[]>([]);
   readonly livePlantSummaries = signal<PlantSummaryDto[]>([]);
+  readonly activeOutbreaks = signal<ActiveOutbreak[]>([]);
   readonly locationPlants = computed(() => {
     const locationId = this.locationContext.activeLocationId();
     return locationId ? this.livePlants().filter((plant) => plant.locationId === locationId) : [];
@@ -312,6 +318,28 @@ export class Dashboard implements OnInit {
     this.weatherStore.startAutoRefresh();
     this.weatherStore.load();
     this.loadPlants();
+    this.loadActiveOutbreaks();
+  }
+
+  private loadActiveOutbreaks(): void {
+    if (!this.outbreakApi) return;
+    this.activeLocationId$
+      .pipe(
+        distinctUntilChanged(),
+        switchMap((locationId) => {
+          if (!locationId) {
+            return of<ActiveOutbreak[]>([]);
+          }
+          return this.outbreakApi!.getActiveOutbreaks(locationId).pipe(
+            catchError((error: unknown) => {
+              console.error('No se pudieron cargar las alertas de focos activos.', error);
+              return of<ActiveOutbreak[]>([]);
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((outbreaks) => this.activeOutbreaks.set(outbreaks));
   }
 
   private loadPlants(): void {

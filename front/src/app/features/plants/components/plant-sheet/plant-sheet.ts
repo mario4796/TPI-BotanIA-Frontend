@@ -14,17 +14,21 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { EvaluationContextSummary } from '../evaluation-context-summary/evaluation-context-summary';
 import { EvaluationFeedbackForm } from '../evaluation-feedback-form/evaluation-feedback-form';
+import { OutbreakAlertBanner } from '../outbreak-alert-banner/outbreak-alert-banner';
 import { photoHealthLabel as formatPhotoHealthLabel } from '../../models/plant-photo-labels';
+import { ActiveOutbreak } from '../../models/outbreak.model';
 import {
   PlantComparisonDiagnosis,
   PlantSheetData,
   CalendarioItemDto,
 } from '../../models/plant.model';
+import { OutbreakApiService } from '../../services/outbreak-api.service';
 import { PlantCareApiService } from '../../services/plant-care-api.service';
 import {
   PlantDiagnosisApiService,
   PlantPhotoTimelineEntry,
 } from '../../services/plant-diagnosis-api.service';
+import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 
 export type PlantaFicha = PlantSheetData;
@@ -39,6 +43,7 @@ export type { PlantSheetData };
     RouterLink,
     EvaluationContextSummary,
     EvaluationFeedbackForm,
+    OutbreakAlertBanner,
   ],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
@@ -46,6 +51,8 @@ export type { PlantSheetData };
 export class PlantSheet implements OnDestroy, OnInit {
   private readonly plantApi = inject(PlantDiagnosisApiService);
   private readonly plantCareApi = inject(PlantCareApiService);
+  private readonly outbreakApi = inject(OutbreakApiService, { optional: true });
+  private readonly locationContext = inject(LocationContextStore, { optional: true });
   readonly plantaActual = input.required<PlantSheetData>();
   readonly archiving = input(false);
   readonly archiveError = input(false);
@@ -53,6 +60,7 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly archiveRequested = output<void>();
 
   readonly diagnosis = signal<PlantComparisonDiagnosis | null>(null);
+  readonly plantOutbreaks = signal<ActiveOutbreak[]>([]);
   readonly diagnosisLoading = signal(false);
   readonly diagnosisError = signal<string | null>(null);
   readonly currentPhotoPreview = signal<string | null>(null);
@@ -108,6 +116,7 @@ export class PlantSheet implements OnDestroy, OnInit {
 
   ngOnInit(): void {
     this.refreshPhotoTimeline();
+    this.refreshPlantOutbreaks();
   }
 
   ngOnDestroy(): void {
@@ -147,6 +156,8 @@ export class PlantSheet implements OnDestroy, OnInit {
         this.referencePhotoUrl.set(this.plantApi.getPlantPhotoUrl(result.referencePhotoStorageKey));
         this.currentPhotoUrl.set(this.plantApi.getPlantPhotoUrl(result.currentPhotoStorageKey));
         this.refreshPhotoTimeline();
+        this.notificationStore.loadNotifications();
+        this.refreshPlantOutbreaks();
         this.diagnosisLoading.set(false);
       },
       error: (error: unknown) => {
@@ -166,6 +177,21 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.plantApi.getPlantPhotoTimeline(this.plantaActual().id).subscribe({
       next: (photos) => this.photoTimeline.set(photos),
       error: () => this.photoTimelineError.set(true),
+    });
+  }
+
+  private refreshPlantOutbreaks(): void {
+    if (!this.outbreakApi) return;
+    const plantId = this.plantaActual().id;
+    const locationId = this.locationContext?.activeLocationId() ?? null;
+    this.outbreakApi.getActiveOutbreaks(locationId).subscribe({
+      next: (outbreaks) =>
+        this.plantOutbreaks.set(
+          outbreaks.filter((outbreak) =>
+            outbreak.exposedPlants.some((exposed) => exposed.plantId === plantId),
+          ),
+        ),
+      error: () => this.plantOutbreaks.set([]),
     });
   }
 
