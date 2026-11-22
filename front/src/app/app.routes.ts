@@ -25,6 +25,30 @@ export const routes: Routes = [
       import('./features/privacy/privacy.routes').then((m) => m.privacyRoutes),
   },
   {
+    path: 'modo-viaje/:token',
+    title: 'BotanIA · Cuidado de Plantas',
+    loadComponent: () =>
+      import('./features/travel-mode/pages/caregiver-view/caregiver-view').then(
+        (m) => m.CaregiverView,
+      ),
+  },
+  {
+    path: 'caregiver/:token',
+    title: 'BotanIA · Cuidado de Plantas',
+    loadComponent: () =>
+      import('./features/travel-mode/pages/caregiver-view/caregiver-view').then(
+        (m) => m.CaregiverView,
+      ),
+  },
+  {
+    path: 'travel-mode/caregiver',
+    title: 'BotanIA · Cuidado de Plantas',
+    loadComponent: () =>
+      import('./features/travel-mode/pages/caregiver-view/caregiver-view').then(
+        (m) => m.CaregiverView,
+      ),
+  },
+  {
     path: '',
     title: 'BotanIA · Panel general',
     loadComponent: () => import('./layouts/app-shell/app-shell').then((m) => m.AppShell),
