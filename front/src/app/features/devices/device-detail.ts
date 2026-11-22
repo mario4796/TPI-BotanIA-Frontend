@@ -52,11 +52,18 @@ export class DeviceDetail {
       new Set(
         this.store
           .devices()
-          .filter(
-            (device) =>
-              device.id !== this.device()?.id && device.status !== 'retired' && device.plantId,
-          )
-          .map((device) => device.plantId),
+          .filter((device) => device.status !== 'retired')
+          .flatMap((device) =>
+            (
+              device.assignments ??
+              (device.plantId ? [{ channel: 0, plantId: device.plantId }] : [])
+            )
+              .filter(
+                (assignment) =>
+                  device.id !== this.device()?.id || assignment.channel !== this.editChannel(),
+              )
+              .map((assignment) => assignment.plantId),
+          ),
       ),
   );
   readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
@@ -74,6 +81,20 @@ export class DeviceDetail {
   readonly wifiGuideOpen = signal(false);
   readonly retireOpen = signal(false);
   readonly plantChoices = signal<PlantCatalogItem[]>([]);
+  readonly editChannel = signal(0);
+  readonly channels = [0, 1, 2, 3];
+  readonly compatiblePlants = computed(() => {
+    const current = this.device();
+    return this.plantChoices().filter(
+      (plant) =>
+        current &&
+        plant.locationId === current.locationId &&
+        (!current.locationAreaId || plant.locationAreaId === current.locationAreaId),
+    );
+  });
+  readonly hasAssignments = computed(
+    () => !!(this.device()?.assignments?.length || this.device()?.plantId),
+  );
   readonly plantsLoading = signal(false);
   readonly plantsError = signal<string | null>(null);
   readonly history = signal<DeviceReading[]>([]);
@@ -218,6 +239,7 @@ export class DeviceDetail {
           this.editName = current.name;
           this.editLocationId = current.locationId;
           this.editPlantId = current.plantId ?? '';
+          this.editChannel.set(0);
         }
         if (current && !current.sensors.some((sensor) => sensor.id === this.selectedSensorId())) {
           this.selectedSensorId.set(
@@ -241,6 +263,7 @@ export class DeviceDetail {
     return this.device()?.sensors.find((s) => s.sensorKey === key)?.observedAt ?? null;
   }
   sensorName(key: string): string {
+    if (/^soil_moisture_[1-4]$/.test(key)) return `Humedad · Planta ${key.at(-1)}`;
     return (
       (
         {
@@ -263,6 +286,21 @@ export class DeviceDetail {
     this.editLocationId = id;
     this.editPlantId = '';
     this.loadPlants();
+  }
+  selectChannel(channel: number): void {
+    this.editChannel.set(Number(channel));
+    const current = this.device();
+    this.editPlantId =
+      current?.assignments?.find((a) => a.channel === Number(channel))?.plantId ??
+      (Number(channel) === 0 ? current?.plantId : null) ??
+      '';
+    this.actionError.set(null);
+    this.saved.set(null);
+  }
+  assignmentName(channel: number): string {
+    return (
+      this.device()?.assignments?.find((a) => a.channel === channel)?.plantName ?? 'Sin asignar'
+    );
   }
   loadPlants(): void {
     this.plantsRequest?.unsubscribe();
@@ -320,6 +358,17 @@ export class DeviceDetail {
   savePlant(): void {
     const current = this.device();
     if (!current || this.saving()) return;
+    if (this.editLocationId !== current.locationId) {
+      this.actionError.set('Guardá primero el domicilio del dispositivo.');
+      return;
+    }
+    if (
+      this.editPlantId &&
+      !this.compatiblePlants().some((plant) => plant.id === this.editPlantId)
+    ) {
+      this.actionError.set('Elegí una planta del domicilio y sector del dispositivo.');
+      return;
+    }
     if (this.editPlantId && this.occupiedPlantIds().has(this.editPlantId)) {
       this.actionError.set('Esta planta ya tiene un dispositivo asociado. Elegí otra planta.');
       return;
@@ -328,7 +377,7 @@ export class DeviceDetail {
     this.saved.set(null);
     this.actionError.set(null);
     this.api
-      .assign(current.id, this.editPlantId || null)
+      .assign(current.id, this.editPlantId || null, this.editChannel())
       .pipe(
         switchMap(() => this.api.get(current.id)),
         takeUntilDestroyed(this.destroyRef),
@@ -337,7 +386,11 @@ export class DeviceDetail {
         next: (device) => {
           this.store.upsert(device);
           this.saving.set(null);
-          this.saved.set(device.plantId ? 'Planta vinculada.' : 'Planta desvinculada.');
+          this.saved.set(
+            this.editPlantId
+              ? `Planta asignada al sensor ${this.editChannel() + 1}.`
+              : `Posición ${this.editChannel() + 1} liberada.`,
+          );
         },
         error: (error) => {
           this.saving.set(null);

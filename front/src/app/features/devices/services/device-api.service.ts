@@ -50,10 +50,10 @@ export class DeviceApiService {
       },
     );
   }
-  assign(id: string, plantId: string | null) {
+  assign(id: string, plantId: string | null, channel = 0) {
     return this.http.put<void>(
       `${this.url}/${encodeURIComponent(id)}/plant`,
-      { plantId },
+      { plantId, channel },
       { withCredentials: true },
     );
   }

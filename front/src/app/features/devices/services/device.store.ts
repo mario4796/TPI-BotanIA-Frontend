@@ -189,7 +189,9 @@ export class DeviceStore implements OnDestroy {
     return {
       ...device,
       status: displayStatus(device, this.now()),
-      plant: plant?.name ?? (device.plantId ? 'Planta asignada' : null),
+      plant: device.assignments?.length
+        ? device.assignments.map((a) => a.plantName).join(' · ')
+        : (plant?.name ?? (device.plantId ? 'Planta asignada' : null)),
       location: location ? `${location.name} · ${location.city}` : 'Domicilio registrado',
       image: plant?.image ?? '/plants/potted-plant.png',
       sensorIssues: sensorIssues(device, this.now()),

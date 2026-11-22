@@ -57,8 +57,11 @@ export class DeviceSetup implements OnDestroy {
       new Set(
         this.store
           .devices()
-          .filter((device) => device.status !== 'retired' && device.plantId)
-          .map((device) => device.plantId),
+          .filter((device) => device.status !== 'retired')
+          .flatMap(
+            (device) =>
+              device.assignments?.map((a) => a.plantId) ?? (device.plantId ? [device.plantId] : []),
+          ),
       ),
   );
   readonly loadingPlants = signal(false);

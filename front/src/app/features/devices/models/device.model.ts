@@ -19,6 +19,8 @@ export interface DeviceDto {
   locationId: string;
   locationAreaId: string | null;
   plantId: string | null;
+  assignments?: { channel: number; plantId: string; plantName: string }[];
+  namesSync?: { pending: boolean; lcdNames: string[] } | null;
   status: DeviceStatus;
   lastSeenAt: string | null;
   rssi: number | null;
@@ -170,7 +172,7 @@ export function sensorIssues(device: DeviceDto, now: number): string[] {
     .filter(
       (s) =>
         s.enabled &&
-        s.sensorKey !== 'soil_moisture' &&
+        !s.sensorKey.startsWith('soil_moisture') &&
         (!s.available || s.quality !== 'valid' || s.value === null || !Number.isFinite(s.value)),
     )
     .map((s) => names[s.sensorKey] ?? s.sensorKey);

@@ -5,6 +5,7 @@ import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { UIChart } from '@openng/optimus-ui/chart';
 import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
+import type { PlantCatalogItem } from '../plants/models/plant.model';
 import { DeviceDetail } from './device-detail';
 import { fixtureDevice } from './models/device.fixture';
 import {
@@ -19,6 +20,8 @@ import { DeviceStore } from './services/device.store';
 
 describe('device detail sensor alerts and settings', () => {
   const api = {
+    assign: vi.fn(() => of(undefined)),
+    get: vi.fn(() => of(devices()[0])),
     retire: vi.fn(() => of(undefined)),
     history: vi.fn(() => of({ items: [], nextBeforeId: null } as ReadingPage)),
   };
@@ -35,6 +38,7 @@ describe('device detail sensor alerts and settings', () => {
       synchronized: new Subject<void>(),
     },
     loadDetail: vi.fn(),
+    upsert: vi.fn((device: DeviceDto) => devices.set([device])),
     present: (device: DeviceDto) => ({
       ...device,
       plant: null,
@@ -67,6 +71,107 @@ describe('device detail sensor alerts and settings', () => {
         { provide: PlantCatalogApiService, useValue: { getPlants: () => of([]) } },
       ],
     }).compileComponents();
+  });
+
+  it('distinguishes saved assignments from names actually confirmed by the LCD', () => {
+    devices.update((rows) =>
+      rows.map((d) => ({
+        ...d,
+        status: 'offline',
+        namesSync: {
+          pending: true,
+          lcdNames: ['Albahaca', 'Planta 2', 'Planta 3', 'Planta 4'],
+        },
+      })),
+    );
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    fixture.componentInstance.tab('settings');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('cuando el equipo vuelva a conectarse');
+    expect(fixture.nativeElement.textContent).toContain('Nombre guardado para el LCD: Albahaca');
+    devices.update((rows) =>
+      rows.map((d) => ({ ...d, status: 'online', namesSync: { ...d.namesSync!, pending: true } })),
+    );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('pendientes de confirmación');
+    devices.update((rows) =>
+      rows.map((d) => ({ ...d, namesSync: { ...d.namesSync!, pending: false } })),
+    );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Nombres del LCD confirmados por el equipo',
+    );
+    expect(fixture.nativeElement.textContent).not.toContain('pendientes de confirmación');
+  });
+
+  it('offers four positions and loads each saved assignment independently', () => {
+    devices.update((rows) =>
+      rows.map((d) => ({
+        ...d,
+        assignments: [{ channel: 2, plantId: 'mint', plantName: 'Menta' }],
+      })),
+    );
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    fixture.componentInstance.tab('settings');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('#edit-device-channel option')).toHaveLength(4);
+    fixture.componentInstance.selectChannel(2);
+    expect(fixture.componentInstance.editPlantId).toBe('mint');
+    fixture.componentInstance.selectChannel(1);
+    expect(fixture.componentInstance.editPlantId).toBe('');
+  });
+
+  it('allows any sector in the saved domicile when the device has no specific sector', () => {
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    const component = fixture.componentInstance,
+      device = devices()[0];
+    devices.set([{ ...device, locationAreaId: null }]);
+    component.plantChoices.set([
+      { id: 'mint', locationId: device.locationId, locationAreaId: 'patio' },
+      { id: 'basil', locationId: device.locationId, locationAreaId: 'balcony' },
+      { id: 'other', locationId: 'other-home', locationAreaId: null },
+    ] as PlantCatalogItem[]);
+    expect(component.compatiblePlants().map((p) => p.id)).toEqual(['mint', 'basil']);
+    devices.set([{ ...device, locationAreaId: 'patio' }]);
+    expect(component.compatiblePlants().map((p) => p.id)).toEqual(['mint']);
+  });
+
+  it('sends the selected plant and fourth channel and blocks incompatible choices locally', () => {
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    const component = fixture.componentInstance,
+      device = devices()[0];
+    component.plantChoices.set([
+      { id: 'mint', locationId: device.locationId, locationAreaId: device.locationAreaId },
+    ] as PlantCatalogItem[]);
+    component.selectChannel(3);
+    component.editPlantId = 'mint';
+    component.savePlant();
+    expect(api.assign).toHaveBeenCalledWith(device.id, 'mint', 3);
+    api.assign.mockClear();
+    component.editPlantId = 'wrong';
+    component.savePlant();
+    expect(api.assign).not.toHaveBeenCalled();
+    expect(component.actionError()).toContain('domicilio');
+  });
+
+  it('blocks a plant already assigned to another position of this same device', () => {
+    devices.update((rows) =>
+      rows.map((d) => ({
+        ...d,
+        assignments: [{ channel: 1, plantId: 'mint', plantName: 'Menta' }],
+      })),
+    );
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.selectChannel(0);
+    expect(component.occupiedPlantIds().has('mint')).toBe(true);
+    component.selectChannel(1);
+    expect(component.occupiedPlantIds().has('mint')).toBe(false);
   });
 
   it('shows the missing AHT channels while keeping the equipment online and clears on recovery', () => {

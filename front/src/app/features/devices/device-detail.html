@@ -271,13 +271,13 @@
           maxlength="100" required [disabled]="saving() !== null" /></label>
       <label for="edit-device-location">Domicilio<select id="edit-device-location" name="deviceLocation"
           [ngModel]="editLocationId" (ngModelChange)="changeLocation($event)"
-          [disabled]="saving() !== null || !!current.plantId">
+          [disabled]="saving() !== null || hasAssignments()">
           @for (location of store.locations(); track location.id) {
           <option [value]="location.id">{{ location.name }} · {{ location.city }}</option>
           }
         </select></label>
-      @if (current.plantId) {
-      <p class="muted field-note">Para trasladar el equipo, desvinculá primero la planta.</p>
+      @if (hasAssignments()) {
+      <p class="muted field-note">Para trasladar el equipo, desvinculá primero sus plantas.</p>
       }
       <button class="primary form-submit" type="submit"
         [disabled]="saving() !== null || !editName.trim() || !editLocationId">
@@ -285,21 +285,43 @@
       </button>
     </form>
     <form class="panel" (ngSubmit)="savePlant()">
-      <p class="eyebrow">Tu planta</p>
+      <p class="eyebrow">Tus cuatro plantas</p>
       <h2>Asignación</h2>
-      <p class="muted">Elegí una planta del domicilio guardado para el equipo.</p>
+      <p class="muted">Cada posición corresponde al sensor de humedad del mismo número.</p>
+      @if (current.namesSync; as names) {
+      <p class="muted" role="status">
+        {{ names.pending
+          ? (current.status === 'online'
+            ? 'Nombres del LCD pendientes de confirmación del equipo.'
+            : 'Los nombres se enviarán al LCD cuando el equipo vuelva a conectarse.')
+          : 'Nombres del LCD confirmados por el equipo.' }}
+      </p>
+      }
+      <label for="edit-device-channel">Posición en el dispositivo<select id="edit-device-channel" name="deviceChannel"
+          [ngModel]="editChannel()" (ngModelChange)="selectChannel($event)" [disabled]="saving() !== null">
+          @for (channel of channels; track channel) {
+          <option [ngValue]="channel">Planta {{ channel + 1 }} · {{ assignmentName(channel) }}</option>
+          }
+        </select></label>
       <label for="edit-device-plant">Planta<select id="edit-device-plant" name="devicePlant" [(ngModel)]="editPlantId"
           [disabled]="saving() !== null || plantsLoading()">
           <option value="">Sin planta asignada</option>
-          @for (plant of plantChoices(); track plant.id) {
+          @for (plant of compatiblePlants(); track plant.id) {
           <option [value]="plant.id" [disabled]="occupiedPlantIds().has(plant.id)">
             {{ plant.name
             }}{{ occupiedPlantIds().has(plant.id) ? ' — Ya tiene dispositivo' : '' }}
           </option>
           }
         </select></label>
+      @if (current.namesSync; as names) {
+      <p class="muted">Nombre guardado para el LCD: {{ names.lcdNames[editChannel()] }}.
+        Los nombres largos se muestran abreviados en la pantalla.</p>
+      }
       @if (plantsLoading()) {
       <p role="status">Cargando plantas…</p>
+      }
+      @if (!plantsLoading() && !plantsError() && !compatiblePlants().length) {
+      <p class="muted">No hay plantas en la ubicación del equipo. Revisá el domicilio y el sector de tu planta.</p>
       }
       @if (plantsError()) {
       <p class="field-error" role="alert">

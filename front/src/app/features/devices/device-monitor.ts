@@ -86,7 +86,10 @@ export class DeviceMonitor {
           : null;
       return {
         channel,
-        name: state?.settings.names[channel] ?? `Planta ${channel + 1}`,
+        name:
+          this.device().assignments?.find((a) => a.channel === channel)?.plantName ??
+          state?.settings.names[channel] ??
+          `Planta ${channel + 1}`,
         percent,
         status: !this.fresh()
           ? 'Esperando datos nuevos'

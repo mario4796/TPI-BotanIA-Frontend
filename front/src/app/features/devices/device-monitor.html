@@ -49,10 +49,7 @@
         {{ current.telemetryAt ? 'Último estado: ' : 'Esperando el primer estado en vivo'
         }}{{ current.telemetryAt | date: 'dd/MM HH:mm:ss' }}
       </p>
-      <p class="note">
-        La asignación de plantas por canal y su historial individual se incorporarán en la siguiente
-        etapa.
-      </p>
+      <p class="note">Asigná cada planta a su sensor del 1 al 4 desde Configuración.</p>
     </section>
   } @else {
     <form class="settings-panel" (ngSubmit)="apply()">
