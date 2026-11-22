@@ -10,7 +10,6 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
@@ -22,11 +21,11 @@ import gsap from 'gsap';
 import { CustomValidators } from '../../../utils/validators';
 import { Locality, Province } from '../../locations/models/location.model';
 import { GeographyService } from '../../locations/services/geography.service';
-import { LocationContextStore } from '../../locations/services/location-context.store';
 import { PrivacyModalComponent } from '../../privacy-modal/privacy-modal';
 import { TermsModalComponent } from '../../terms-modal/terms-modal';
 import { RegisterRequest } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
+import { AuthStore } from '../services/auth.store';
 
 type PasswordStrengthLevel = 'empty' | 'weak' | 'medium' | 'strong';
 
@@ -57,11 +56,11 @@ interface PasswordStrength {
 })
 export class Register implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
+  private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly geography = inject(GeographyService);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
-
   private gsapCtx?: gsap.Context;
   private navigating = false;
 
@@ -114,7 +113,6 @@ export class Register implements OnInit, OnDestroy {
           ease: 'power3.out',
           clearProps: 'transform,opacity',
         });
-
         gsap.from('.form-box > :not(.submit-btn):not(.switch-text)', {
           y: 16,
           opacity: 0,
@@ -128,6 +126,12 @@ export class Register implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.authStore.isAuthenticated()) {
+      const dest = this.authStore.isAdmin() ? '/admin' : '/inicio';
+      void this.router.navigateByUrl(dest);
+      return;
+    }
+
     this.geographyLoading.set(true);
     this.geography.getProvinces().subscribe({
       next: (provinces) => {
@@ -149,7 +153,6 @@ export class Register implements OnInit, OnDestroy {
     event.preventDefault();
     if (this.navigating) return;
     this.navigating = true;
-
     const root = this.hostRef.nativeElement;
     gsap.to(root.querySelectorAll('.form-box > :not(.submit-btn):not(.switch-text)'), {
       y: -10,
@@ -180,7 +183,6 @@ export class Register implements OnInit, OnDestroy {
     this.formData.update((current) => ({ ...current, province: provinceId, city: '' }));
     this.localities.set([]);
     if (!provinceId) return;
-
     this.geographyLoading.set(true);
     this.geography.getLocalities(provinceId).subscribe({
       next: (localities) => {
@@ -204,7 +206,6 @@ export class Register implements OnInit, OnDestroy {
   onSubmit(form: NgForm): void {
     this.hasAttemptedSubmit.set(true);
     const data = this.formData();
-
     if (
       form.invalid ||
       !this.isEmailValid() ||
@@ -220,7 +221,6 @@ export class Register implements OnInit, OnDestroy {
 
     this.isLoading.set(true);
     this.registrationError.set('');
-
     const request: RegisterRequest = {
       email: data.email,
       password: data.password,
@@ -234,9 +234,11 @@ export class Register implements OnInit, OnDestroy {
     };
 
     this.authService.register(request).subscribe({
-      next: () => {
+      next: (response) => {
         this.isLoading.set(false);
-        void this.router.navigate(['/login']);
+        const destination =
+          response?.user?.role?.toLowerCase() === 'admin' ? '/admin' : '/inicio';
+        void this.router.navigateByUrl(destination);
       },
       error: (err: unknown) => {
         this.isLoading.set(false);
@@ -270,7 +272,6 @@ export class Register implements OnInit, OnDestroy {
     if (!password) {
       return { level: 'empty', score: 0, percentage: 0, label: 'Sin evaluar' };
     }
-
     const hasLowercase = /[a-záéíóúñ]/.test(password);
     const hasUppercase = /[A-ZÁÉÍÓÚÑ]/.test(password);
     const hasNumber = /\d/.test(password);
@@ -282,19 +283,15 @@ export class Register implements OnInit, OnDestroy {
     score += hasLowercase && hasUppercase ? 1 : 0;
     score += hasNumber ? 1 : 0;
     score += hasSymbol ? 1 : 0;
-
     if (hasCommonPattern) {
       score = Math.min(score, 1);
     }
-
     if (score >= 5 && password.length >= 12 && hasRequiredCharacters && !hasCommonPattern) {
       return { level: 'strong', score, percentage: 100, label: 'Alta' };
     }
-
     if (score >= 3) {
       return { level: 'medium', score, percentage: 60, label: 'Media' };
     }
-
     return { level: 'weak', score, percentage: 30, label: 'Débil' };
   }
 
@@ -302,7 +299,6 @@ export class Register implements OnInit, OnDestroy {
     if (!password) {
       return '';
     }
-
     const missingRequirements: string[] = [];
     if (password.length < 12) missingRequirements.push('12 caracteres como mínimo');
     if (!/[a-záéíóúñ]/.test(password)) missingRequirements.push('una minúscula');
@@ -312,7 +308,6 @@ export class Register implements OnInit, OnDestroy {
     if (this.hasCommonPasswordPattern(password)) {
       missingRequirements.push('evitar patrones comunes o repeticiones');
     }
-
     return missingRequirements.length
       ? `La contraseña necesita ${missingRequirements.join(', ')}.`
       : '';
@@ -323,7 +318,6 @@ export class Register implements OnInit, OnDestroy {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase();
-
     return (
       /password|contrasena|qwerty|admin|welcome|letmein/.test(normalized) ||
       /(?:0123|1234|2345|3456|4567|5678|6789|abcd|qwer)/.test(normalized) ||

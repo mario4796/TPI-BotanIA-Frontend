@@ -181,94 +181,15 @@
   color: var(--seedling-text);
 }
 
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-/* --- TARJETAS DE MÉTRICAS --- */
-.metric-card {
-  min-height: 146px;
-  padding: 18px;
-  gap: 14px;
-  justify-content: space-between;
-}
-
-.metric-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.metric-label {
-  font-size: var(--font-size-overline);
-  font-weight: 700;
-  color: var(--seedling-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.metric-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.metric-value {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.metric-sub {
-  font-size: var(--font-size-body-sm);
-  line-height: 1.4;
-  color: var(--seedling-muted);
-  margin-top: 0.25rem;
-}
-
-.progress-bar-bg {
-  width: 100%;
-  height: 6px;
-  background-color: var(--surface-soft);
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 14px;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 10px;
-}
-
-.text-amber {
-  color: var(--amber);
-}
-
-.text-cyan {
-  color: var(--cyan);
-}
-
-.bg-cyan {
-  background-color: var(--cyan);
-}
-
-.progress-background {
-  height: 6px;
-  overflow: hidden;
-  margin-top: 14px;
-  border-radius: 999px;
-  background: var(--surface-soft);
-}
-
-.progress-bar {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--seedling-cyan);
-}
-
+.main-column > .card,
 .side-column > .card {
   gap: 16px;
   padding: 20px;
+}
+
+.main-column > .plant-card {
+  gap: 0;
+  padding: 0;
 }
 
 .panel-header {
@@ -287,33 +208,6 @@
 
 .icon-emerald {
   color: var(--seedling-lime);
-}
-
-.green-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--seedling-lime) 34%, var(--line));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--seedling-lime) 10%, var(--surface));
-}
-
-.green-alert > span {
-  color: var(--seedling-lime);
-}
-
-.alert-text h4 {
-  margin: 0;
-  color: var(--seedling-text);
-  font-size: var(--font-size-body);
-}
-
-.alert-text p {
-  margin: 4px 0 0;
-  color: var(--text-soft);
-  font-size: var(--font-size-body-sm);
-  line-height: 1.45;
 }
 
 .icon-gray {
@@ -386,17 +280,6 @@
   color: var(--seedling-muted);
   font-size: 13px;
   line-height: 1.45;
-}
-
-.milestone-status {
-  padding-top: 2px;
-  color: var(--seedling-muted);
-  font-size: var(--font-size-caption);
-  white-space: nowrap;
-}
-
-.completed .milestone-status {
-  color: var(--seedling-lime);
 }
 
 .transplant-action {
@@ -647,22 +530,6 @@
   color: var(--seedling-muted);
 }
 
-.calendar-action {
-  flex: 0 0 auto;
-  border: 1px solid var(--seedling-line);
-  border-radius: 8px;
-  padding: 6px 10px;
-  background: var(--surface);
-  color: var(--accent-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.calendar-action:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
 .calendar-task-status {
   flex: 0 0 auto;
   color: var(--seedling-muted);
@@ -692,9 +559,32 @@
   text-align: right;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 768px) {
   .seedling-layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .main-column,
+  .side-column {
+    display: contents;
+  }
+
+  .plant-card {
+    order: 1;
+  }
+
+  .daily-care-card {
+    order: 2;
+  }
+
+  .calendar-card {
+    order: 3;
+  }
+
+  .milestones-card {
+    order: 4;
   }
 }
 
@@ -703,29 +593,22 @@
     gap: 18px;
   }
 
-  .metrics-grid {
-    grid-template-columns: 1fr;
-  }
-
   .image-container {
     height: 250px;
   }
 
   .plant-info,
+  .main-column > .card,
   .side-column > .card {
     padding: 16px;
   }
 
+  .main-column > .plant-card {
+    padding: 0;
+  }
+
   .plant-titles h2 {
     font-size: 22px;
-  }
-
-  .timeline-item {
-    grid-template-columns: 20px minmax(0, 1fr);
-  }
-
-  .milestone-status {
-    grid-column: 2;
   }
 }
 
@@ -741,26 +624,6 @@
 :host-context([data-theme='light']) .plant-card,
 :host-context([data-theme='light']) .plant-card .plant-info {
   background-color: #dde9da;
-}
-
-:host-context([data-theme='light']) .solar-metric {
-  background-color: #fffaf0;
-  border-color: #eadfca;
-}
-
-:host-context([data-theme='light']) .humidity-metric {
-  background-color: #e0f1ee;
-  border-color: #b8dcd5;
-}
-
-:host-context([data-theme='light']) .humidity-metric .text-cyan,
-:host-context([data-theme='light']) .humidity-metric .progress-bar-fill {
-  color: #3b9a9d;
-}
-
-:host-context([data-theme='light']) .humidity-metric .progress-bar-fill,
-:host-context([data-theme='light']) .humidity-metric .progress-bar {
-  background-color: #3b9a9d;
 }
 
 :host-context([data-theme='light']) .daily-care-card {

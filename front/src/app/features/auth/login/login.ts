@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   OnDestroy,
+  OnInit,
   signal,
 } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -24,13 +25,12 @@ import { AuthStore } from '../services/auth.store';
   styleUrl: './login.css',
   templateUrl: './login.html',
 })
-export class Login implements OnDestroy {
+export class Login implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly authStore = inject(AuthStore);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
-
   private gsapCtx?: gsap.Context;
   private navigating = false;
 
@@ -55,7 +55,6 @@ export class Login implements OnDestroy {
           ease: 'power3.out',
           clearProps: 'transform,opacity',
         });
-
         gsap.from('.form-box > :not(.submit-btn):not(.switch-text)', {
           y: 16,
           opacity: 0,
@@ -68,6 +67,13 @@ export class Login implements OnDestroy {
     });
   }
 
+  ngOnInit(): void {
+    if (this.authStore.isAuthenticated()) {
+      const dest = this.authStore.isAdmin() ? '/admin' : '/inicio';
+      void this.router.navigateByUrl(dest);
+    }
+  }
+
   ngOnDestroy(): void {
     this.gsapCtx?.revert();
   }
@@ -76,14 +82,13 @@ export class Login implements OnDestroy {
     event.preventDefault();
     if (this.navigating) return;
     this.navigating = true;
-
     const root = this.hostRef.nativeElement;
     gsap.to(root.querySelectorAll('.form-box > :not(.submit-btn):not(.switch-text)'), {
-  y: -10,
-  opacity: 0,
-  duration: 0.22,
-  ease: 'power2.in',
-});
+      y: -10,
+      opacity: 0,
+      duration: 0.22,
+      ease: 'power2.in',
+    });
     gsap.to(root.querySelector('.overlay-panel'), {
       x: -32,
       opacity: 0,
@@ -104,7 +109,6 @@ export class Login implements OnDestroy {
     this.isLoading.set(true);
     this.errorMessage.set('');
     this.accountSuspended.set(false);
-
     const request: LoginRequest = {
       email: this.formData.email,
       password: this.formData.password,

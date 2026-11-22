@@ -293,6 +293,10 @@
   color: #b94747;
 }
 
+:host-context([data-theme='light']) .empty-state {
+  background: var(--beige);
+}
+
 /* Adaptabilidad Tablet y Móvil */
 @media (max-width: 1050px) {
   .purchases-list {

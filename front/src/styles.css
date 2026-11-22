@@ -75,6 +75,19 @@
   color: #ffffff;
 }
 
+[data-theme='light'] .new-area-dialog input.custom-input,
+[data-theme='light'] .new-area-dialog .p-inputtext {
+  background: #f4f8f3 !important;
+  background-color: #f4f8f3 !important;
+  border-color: #b7c9bd !important;
+  color: #132219 !important;
+}
+
+[data-theme='light'] .new-area-dialog input.custom-input::placeholder,
+[data-theme='light'] .new-area-dialog .p-inputtext::placeholder {
+  color: #6b7d70 !important;
+}
+
 :root[data-theme='light'] .page-header .eyebrow,
 :root[data-theme='light'] .profile-header .eyebrow {
   color: #008e98 !important;
@@ -376,6 +389,89 @@ body .p-datepicker-panel .p-datepicker-buttonbar {
 body .p-datepicker-panel .p-datepicker-today-button,
 body .p-datepicker-panel .p-datepicker-clear-button {
   color: var(--accent-text);
+}
+
+/* ========================================================
+   BOTONES GLOBALES: TERCIARIO, ARCHIVAR Y ELIMINAR
+   (Mismo formato que primarios/secundarios: fondo liso + texto, sin borde fuerte)
+   ======================================================== */
+.btn-tertiary,
+.btn-archive,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.btn-tertiary .material-symbols-outlined,
+.btn-archive .material-symbols-outlined,
+.btn-danger .material-symbols-outlined {
+  font-size: 18px;
+}
+
+/* --- MODO OSCURO --- */
+.btn-tertiary {
+  background: #272138;
+  color: #cbb8f2;
+}
+.btn-tertiary:hover:not(:disabled) {
+  background: #332b49;
+  color: #e2d5fc;
+}
+
+.btn-archive {
+  background: #362d18;
+  color: #ebca78;
+}
+.btn-archive:hover:not(:disabled) {
+  background: #45391e;
+  color: #f6dc9b;
+}
+
+.btn-danger {
+  background: #40251f;
+  color: #efaa8f;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #522e26;
+  color: #f8c2ad;
+}
+
+/* --- MODO CLARO --- */
+:root[data-theme='light'] .btn-tertiary {
+  background: #efeaf8;
+  color: #4b3478;
+}
+:root[data-theme='light'] .btn-tertiary:hover:not(:disabled) {
+  background: #e3dbf4;
+  color: #36225c;
+}
+
+:root[data-theme='light'] .btn-archive {
+  background: #f5ebd1;
+  color: #7a5410;
+}
+:root[data-theme='light'] .btn-archive:hover:not(:disabled) {
+  background: #ede0bd;
+  color: #5e3f09;
+}
+
+:root[data-theme='light'] .btn-danger {
+  background: #ffe1db;
+  color: #a63322;
+}
+:root[data-theme='light'] .btn-danger:hover:not(:disabled) {
+  background: #ffd1c7;
+  color: #882416;
 }
 
 @media (max-width: 700px) {

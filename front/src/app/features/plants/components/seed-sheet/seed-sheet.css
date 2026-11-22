@@ -53,6 +53,35 @@
   }
 }
 
+@media (max-width: 768px) {
+  .ficha-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .left-col,
+  .right-col {
+    display: contents;
+  }
+
+  .seedling-hero-card {
+    order: 1;
+  }
+
+  .humidity-control-card {
+    order: 2;
+  }
+
+  .care-calendar-card {
+    order: 3;
+  }
+
+  .metrics-grid {
+    order: 4;
+  }
+}
+
 .left-col,
 .right-col {
   display: flex;
