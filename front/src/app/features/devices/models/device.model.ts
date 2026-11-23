@@ -20,7 +20,7 @@ export interface DeviceDto {
   locationAreaId: string | null;
   plantId: string | null;
   assignments?: { channel: number; plantId: string; plantName: string }[];
-  namesSync?: { pending: boolean; lcdNames: string[] } | null;
+  namesSync?: { pending: boolean; lcdNames: string[]; enabled?: boolean[] } | null;
   status: DeviceStatus;
   lastSeenAt: string | null;
   rssi: number | null;
@@ -78,6 +78,7 @@ export interface DeviceSettings {
   buzzer: boolean;
   dimSec: number;
   names: string[];
+  enabled?: boolean[] | null;
 }
 export interface DeviceState {
   bootId: string;
@@ -180,6 +181,12 @@ export function sensorIssues(device: DeviceDto, now: number): string[] {
     if (!hasFreshState(device, now)) issues.push('Esperando lecturas de plantas y depósito');
     else {
       for (let channel = 0; channel < 4; channel++) {
+        if (
+          device.state.settings.enabled?.[channel] === false ||
+          (device.assignments !== undefined &&
+            !device.assignments.some((a) => a.channel === channel))
+        )
+          continue;
         const soil = device.state.soil.find((s) => s.channel === channel);
         if (
           !soil?.calibrated ||

@@ -80,8 +80,13 @@ export class DeviceMonitor {
     Array.from({ length: 4 }, (_, channel) => {
       const state = this.state(),
         soil = state?.soil.find((s) => s.channel === channel);
+      const assigned =
+        this.device().assignments?.some((a) => a.channel === channel) ??
+        state?.settings.enabled?.[channel] ??
+        true;
+      const enabled = assigned && state?.settings.enabled?.[channel] !== false;
       const percent =
-        this.fresh() && soil?.valid && soil.calibrated && Number.isFinite(soil.percent)
+        enabled && this.fresh() && soil?.valid && soil.calibrated && Number.isFinite(soil.percent)
           ? soil.percent
           : null;
       return {
@@ -91,13 +96,17 @@ export class DeviceMonitor {
           state?.settings.names[channel] ??
           `Planta ${channel + 1}`,
         percent,
-        status: !this.fresh()
-          ? 'Esperando datos nuevos'
-          : !soil?.calibrated
-            ? 'Calibrar sensor en el LCD'
-            : percent === null
-              ? 'Revisar sensor'
-              : 'Lectura válida',
+        status: !assigned
+          ? 'Sin asignar · elegí una planta en Configuración'
+          : !enabled
+            ? 'Asignación pendiente de confirmación del equipo'
+            : !this.fresh()
+              ? 'Esperando datos nuevos'
+              : !soil?.calibrated
+                ? 'Actualizar firmware para usar valores predeterminados'
+                : percent === null
+                  ? 'Revisar sensor'
+                  : 'Lectura válida',
       };
     }),
   );

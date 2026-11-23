@@ -127,8 +127,8 @@
         Este equipo permite ver cuatro sensores de suelo y el depósito, además del ambiente y la luz. Los controles de riego se incorporarán en la próxima etapa.
       </p>
       <p class="muted">
-        Los porcentajes de suelo y luz requieren calibración; una lectura baja es una señal para
-        revisar la planta.
+        Suelo y luz usan valores predeterminados orientativos. Solo necesitás calibrar el depósito
+        desde el LCD. Los sensores de suelo se activan al asignar una planta.
       </p>
     </div>
   </section>
@@ -292,9 +292,9 @@
       <p class="muted" role="status">
         {{ names.pending
           ? (current.status === 'online'
-            ? 'Nombres del LCD pendientes de confirmación del equipo.'
-            : 'Los nombres se enviarán al LCD cuando el equipo vuelva a conectarse.')
-          : 'Nombres del LCD confirmados por el equipo.' }}
+            ? 'Nombres y activación pendientes de confirmación del equipo.'
+            : 'La asignación se enviará cuando el equipo vuelva a conectarse.')
+          : 'Asignación y nombres confirmados por el equipo.' }}
       </p>
       }
       <label for="edit-device-channel">Posición en el dispositivo<select id="edit-device-channel" name="deviceChannel"

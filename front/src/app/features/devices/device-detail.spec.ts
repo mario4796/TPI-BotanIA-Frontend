@@ -100,7 +100,7 @@ describe('device detail sensor alerts and settings', () => {
     );
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain(
-      'Nombres del LCD confirmados por el equipo',
+      'Asignación y nombres confirmados por el equipo',
     );
     expect(fixture.nativeElement.textContent).not.toContain('pendientes de confirmación');
   });

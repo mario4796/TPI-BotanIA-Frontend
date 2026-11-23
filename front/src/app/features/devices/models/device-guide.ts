@@ -21,9 +21,9 @@ export const DEVICE_LED_GUIDE = [
   },
   {
     "color": "#16803b",
-    "pattern": "Verde fijo con pulso al enviar",
+    "pattern": "Verde fijo",
     "meaning": "El equipo está conectado y no informa advertencias activas.",
-    "action": "El pulso indica un envío al servidor; no garantiza por sí solo la salud de una planta."
+    "action": "Los envíos al servidor no cambian el brillo. Consultá las lecturas para revisar cada planta."
   },
   {
     "color": "#ad6500",
@@ -41,7 +41,7 @@ export const DEVICE_LED_GUIDE = [
     "color": "#b5b5b5",
     "pattern": "Blanco pulsante",
     "meaning": "Está activo el modo servicio local.",
-    "action": "Configurá y calibrá desde el LCD. Salí de servicio para reanudar MQTT."
+    "action": "Calibrá solo el depósito desde el LCD. Salí de servicio para recibir asignaciones y reanudar MQTT."
   },
   {
     "color": "#00bcbc",
@@ -58,7 +58,7 @@ export const DEVICE_LED_GUIDE = [
   {
     "color": "#16803b",
     "pattern": "Un LED por planta",
-    "meaning": "Cada LED individual representa su sensor: verde en rango, ámbar seco, azul húmedo y rojo si falta una lectura o perfil válido.",
-    "action": "La interpretación depende de la calibración y del perfil de planta. El logo se personaliza aparte."
+    "meaning": "Cada LED individual representa una planta asignada: verde en rango, ámbar seco, azul húmedo y rojo sin lectura. Sin asignar queda apagado.",
+    "action": "Asigná las plantas desde Configuración. Suelo y luz usan valores orientativos predeterminados. El logo se personaliza aparte."
   }
 ] as const;

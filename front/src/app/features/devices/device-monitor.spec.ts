@@ -65,6 +65,35 @@ describe('DeviceMonitor', () => {
     expect(fixture.nativeElement.textContent).toContain('43 %');
     expect(fixture.nativeElement.querySelector('.tank-card').textContent).toContain('70 %');
   });
+  it('keeps unassigned channels silent and hides values until activation is confirmed', () => {
+    const state = reportedState();
+    state.settings.enabled = [false, false, false, false];
+    const { fixture, panel, device } = create(state);
+    expect(panel.channels().every((s) => s.percent === null)).toBe(true);
+    expect(sensorIssues(device, Date.now())).toEqual([]);
+    fixture.componentRef.setInput('device', {
+      ...device,
+      assignments: [{ channel: 2, plantId: 'mint', plantName: 'Menta' }],
+    });
+    fixture.detectChanges();
+    expect(panel.channels()[2].status).toContain('pendiente');
+    fixture.componentRef.setInput('device', {
+      ...device,
+      assignments: [{ channel: 2, plantId: 'mint', plantName: 'Menta' }],
+      state: { ...state, settings: { ...state.settings, enabled: [false, false, true, false] } },
+    });
+    fixture.detectChanges();
+    expect(panel.channels()[2].percent).toBe(42);
+    expect(panel.channels()[0].status).toContain('Sin asignar');
+    fixture.componentRef.setInput('device', {
+      ...device,
+      state: { ...state, settings: { ...state.settings, enabled: [false, false, true, false] } },
+      assignments: [],
+    });
+    fixture.detectChanges();
+    expect(panel.channels().every((s) => s.percent === null)).toBe(true);
+    expect(sensorIssues({ ...device, assignments: [] }, Date.now())).toEqual([]);
+  });
   it('binds the actual form controls to the reported settings', async () => {
     const { fixture } = create(reportedState(), 'settings');
     await fixture.whenStable();
