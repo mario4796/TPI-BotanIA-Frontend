@@ -190,5 +190,6 @@ export interface PlantTimelineResponse {
     contextUsed?: EvaluationContextUsedDto | null;
     entryType?: 'assessment' | 'care' | 'task';
     canAddObservation?: boolean;
+    careNote?: string | null;
   }>;
 }

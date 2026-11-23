@@ -58,6 +58,7 @@ function toMilestone(item: PlantTimelineResponse['milestones'][number]): Timelin
     contextUsed: item.contextUsed ?? null,
     entryType: item.entryType ?? 'assessment',
     canAddObservation: item.canAddObservation ?? true,
+    careNote: item.careNote ?? null
   };
 }
 
