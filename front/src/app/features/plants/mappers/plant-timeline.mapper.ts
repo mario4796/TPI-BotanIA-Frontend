@@ -51,6 +51,14 @@ function toMilestone(item: PlantTimelineResponse['milestones'][number]): Timelin
     photoUrl: item.photoStorageKey ? toPlantImageUrl(item.photoStorageKey) : undefined,
     photoCaption: item.photoCaption ?? undefined,
     observationPlaceholder: item.observationPlaceholder,
+    evaluationId: item.evaluationId ?? null,
+    feedback: item.feedback ?? null,
+    contextualSummary: item.contextualSummary ?? null,
+    contextualRecommendations: item.contextualRecommendations ?? [],
+    contextUsed: item.contextUsed ?? null,
+    entryType: item.entryType ?? 'assessment',
+    canAddObservation: item.canAddObservation ?? true,
+    careNote: item.careNote ?? null
   };
 }
 

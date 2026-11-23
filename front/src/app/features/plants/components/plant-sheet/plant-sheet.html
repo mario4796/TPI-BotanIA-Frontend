@@ -9,8 +9,9 @@
           guardián botánico.
         </p>
       </div>
+      <!-- Encabezado: Archivar planta -->
       <button
-        class="btn-secondary btn-archive-plant"
+        class="btn-archive btn-archive-plant"
         type="button"
         [disabled]="archiving()"
         (click)="archiveRequested.emit()"
@@ -24,6 +25,10 @@
     }
   </div>
 
+  @if (plantOutbreaks().length > 0) {
+    <app-outbreak-alert-banner [outbreaks]="plantOutbreaks()" [compact]="true" />
+  }
+
   <!-- Grilla principal (7 columnas izq / 5 columnas der) -->
   <div class="ficha-grid">
     <!-- COLUMNA IZQUIERDA: Planta -->
@@ -32,10 +37,10 @@
       <div class="card plant-hero-card">
         <div class="image-wrapper">
           <img [src]="plantaActual().imagenUrl" [alt]="plantaActual().nombre" />
-          @if (this.plantaActual().sensor.conectado) {
+          @if (plantaActual().sensor.conectado) {
             <div class="badge-overlay">
               <span class="status-dot pulse"></span>
-              Sensor EcoNode {{ this.plantaActual().sensor.idUnidad }} · Sincronizado
+              Sensor EcoNode {{ plantaActual().sensor.idUnidad }} · Sincronizado
             </div>
           }
         </div>
@@ -43,8 +48,8 @@
         <div class="plant-info">
           <div class="info-header">
             <h2>
-              {{ this.plantaActual().nombre }}
-              <span>{{ this.plantaActual().nombreCientifico }}</span>
+              {{ plantaActual().nombre }}
+              <span>{{ plantaActual().nombreCientifico }}</span>
             </h2>
             <div class="diagnosis-action-bar">
               <div
@@ -52,7 +57,7 @@
                 [class.attention]="currentPlantHealthLabel() === 'Atención'"
                 [class.critical]="currentPlantHealthLabel() === 'Crítico'"
               >
-                <span class="status-dot bg-{{ this.getColorStatusDot() }}"></span>
+                <span class="status-dot bg-{{ getColorStatusDot() }}"></span>
                 {{ currentPlantHealthLabel() }}
               </div>
               <input
@@ -63,7 +68,7 @@
                 (change)="selectDiagnosisPhoto($event)"
               />
               <button
-                class="btn-secondary btn-redo-diagnosis"
+                class="btn-tertiary btn-redo-diagnosis"
                 type="button"
                 [disabled]="diagnosisLoading()"
                 (click)="diagnosisPhotoInput.click()"
@@ -75,10 +80,10 @@
           </div>
 
           <p class="plant-tags">
-            {{ this.plantaActual().etiquetas }}
+            {{ plantaActual().etiquetas }}
           </p>
           <p class="plant-desc">
-            {{ this.plantaActual().descripcion }}
+            {{ plantaActual().descripcion }}
           </p>
         </div>
 
@@ -113,9 +118,9 @@
                     <figcaption>Foto de referencia</figcaption>
                   }
                 </figure>
-                <span class="material-symbols-outlined comparison-arrow" aria-hidden="true"
-                  >arrow_forward</span
-                >
+                <span class="material-symbols-outlined comparison-arrow" aria-hidden="true">
+                  arrow_forward
+                </span>
                 <figure>
                   <img
                     [src]="currentPhotoUrl() ?? currentPhotoPreview()"
@@ -163,13 +168,28 @@
                   </span>
                   <div>
                     <strong>{{ diagnosisStatusLabel(result.healthStatus) }}</strong>
-                    <span
-                      >Confianza del análisis: {{ result.confidence * 100 | number: '1.0-0' }} % ·
-                      {{ result.assessedAt | date: 'medium' }}</span
-                    >
+                    <span>
+                      Confianza del análisis: {{ result.confidence * 100 | number: '1.0-0' }} % ·
+                      {{ result.assessedAt | date: 'medium' }}
+                    </span>
                   </div>
                 </div>
                 <p class="comparison-summary">{{ result.summary }}</p>
+                @if (result.conditionName) {
+                  <p class="comparison-condition-pill">
+                    <span class="material-symbols-outlined" aria-hidden="true">biotech</span>
+                    <span>
+                      Posible patrón visual:
+                      <strong>{{ result.conditionName }}</strong> (orientativo)
+                    </span>
+                  </p>
+                }
+                @if (result.contextUsed || result.contextualSummary) {
+                  <app-evaluation-context-summary
+                    [contextUsed]="result.contextUsed ?? null"
+                    [contextualSummary]="result.contextualSummary ?? null"
+                  />
+                }
                 <div class="comparison-details">
                   @if (result.visibleChanges.length > 0) {
                     <div>
@@ -191,17 +211,28 @@
                       </ul>
                     </div>
                   }
-                  @if (result.recommendations.length > 0) {
+                  @if (comparisonRecommendations(result).length > 0) {
                     <div>
-                      <h3>Qué podés hacer</h3>
+                      <h3>
+                        Qué podés hacer
+                        @if (usesContextualRecommendations(result)) {
+                          <small> · ajustado a tu historial</small>
+                        }
+                      </h3>
                       <ul>
-                        @for (item of result.recommendations; track item) {
+                        @for (item of comparisonRecommendations(result); track item) {
                           <li>{{ item }}</li>
                         }
                       </ul>
                     </div>
                   }
                 </div>
+                @if (result.evaluationId && (result.contextUsed?.invokedAi ?? true)) {
+                  <app-evaluation-feedback-form
+                    [evaluationId]="result.evaluationId"
+                    [plantId]="plantaActual().id"
+                  />
+                }
                 <p class="comparison-disclaimer">
                   Diagnóstico visual orientativo: los signos de plagas o enfermedades deben
                   confirmarse revisando la planta.
@@ -233,7 +264,7 @@
               </div>
               @if (photoTimeline().length > 0) {
                 <a
-                  class="btn-secondary evaluations-link"
+                  class="btn-tertiary evaluations-link"
                   [routerLink]="['/ficha', plantaActual().id, 'evaluaciones']"
                 >
                   Ver todas las evaluaciones
@@ -260,7 +291,6 @@
         </div>
 
         <div class="reco-list">
-          <!-- Iteramos sobre las notificaciones/tareas activas reales -->
           @for (cuidado of cuidadosDiarios(); track cuidado.id) {
             <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
               <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
@@ -273,10 +303,8 @@
               </div>
               <div class="reco-text">
                 <h4>{{ cuidado.title }}</h4>
-                <!-- Acá SI mostramos el texto específico detallado que manda el backend -->
                 <p>{{ cuidado.body }}</p>
               </div>
-              <!-- Botón para completar la acción -->
               @if (
                 cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId);
                 as tarea
@@ -301,6 +329,7 @@
                 } @else {
                   <button
                     class="btn-check"
+                    type="button"
                     (click)="completarCuidado(cuidado.id)"
                     aria-label="Descartar aviso"
                   >
@@ -310,6 +339,7 @@
               } @else {
                 <button
                   class="btn-check"
+                  type="button"
                   (click)="completarCuidado(cuidado.id)"
                   aria-label="Marcar como resuelta"
                 >
@@ -318,7 +348,6 @@
               }
             </div>
           } @empty {
-            <!-- Estado vacío cuando la planta está al día -->
             <div class="empty-cuidados">
               <span class="material-symbols-outlined text-muted">check_circle</span>
               <div>
@@ -359,15 +388,25 @@
                   {{ calendarTaskLabel(tarea) }}
                 </span>
                 @if (tarea.status === 'pending') {
-                  <span class="calendar-task-status text-amber" style="font-size: 0.85rem"
-                    >Pendiente</span
-                  >
+                  <span class="calendar-task-status text-amber" style="font-size: 0.85rem">
+                    Pendiente
+                  </span>
                 } @else if (tarea.status === 'completed' || tarea.status === 'skipped') {
                   <span
                     class="calendar-task-status"
                     style="font-size: 0.85rem; color: var(--color-text-muted)"
-                    >Resuelta</span
                   >
+                    Resuelta
+                  </span>
+                }
+                @if (tarea.status === 'completed' && tarea.hasCareNote) {
+                  <span
+                    class="material-symbols-outlined care-note-icon"
+                    title="Tiene comentario en el historial"
+                    aria-label="Tiene comentario en el historial"
+                  >
+                    sticky_note_2
+                  </span>
                 }
               </div>
 

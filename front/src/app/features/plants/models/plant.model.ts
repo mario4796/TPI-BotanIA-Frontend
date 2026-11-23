@@ -1,3 +1,7 @@
+import type {
+  EvaluationContextUsedDto,
+  EvaluationFeedbackDto,
+} from './evaluation-feedback.model';
 import type { PlantIdentificationResponse } from './plant-identification.model';
 
 export type LifecycleStage = 'seed' | 'seedling' | 'juvenile' | 'mature';
@@ -31,6 +35,12 @@ export interface PlantComparisonDiagnosis {
   referencePhotoKind: 'profile' | 'diagnosis';
   referencePhotoCapturedAt: string;
   currentPhotoStorageKey: string;
+  evaluationId?: string | null;
+  contextualSummary?: string | null;
+  contextualRecommendations?: string[];
+  contextUsed?: EvaluationContextUsedDto | null;
+  conditionCode?: string | null;
+  conditionName?: string | null;
 }
 
 export interface Plant {
@@ -165,6 +175,7 @@ export interface CalendarioItemDto {
   actionType: string;
   status: string;
   dueAt: string | null;
+  hasCareNote?: boolean;
 }
 
 export interface SeedlingDevelopmentData {
@@ -205,6 +216,8 @@ export interface PlantFile {
 }
 
 export type TimelineStatus = 'critical' | 'attention' | 'healthy';
+export type TimelineEntryType = 'assessment' | 'care' | 'task';
+export type TimelineFilter = 'all' | 'care' | 'critical' | 'photos';
 
 export interface TimelineObservation {
   id: string;
@@ -241,6 +254,14 @@ export interface TimelineMilestoneData {
   photoUrl?: string;
   photoCaption?: string;
   observationPlaceholder: string;
+  evaluationId?: string | null;
+  feedback?: EvaluationFeedbackDto | null;
+  contextualSummary?: string | null;
+  contextualRecommendations?: string[];
+  contextUsed?: EvaluationContextUsedDto | null;
+  entryType?: TimelineEntryType;
+  canAddObservation?: boolean;
+  careNote?: string | null;
 }
 
 export interface PlantTimelineData {

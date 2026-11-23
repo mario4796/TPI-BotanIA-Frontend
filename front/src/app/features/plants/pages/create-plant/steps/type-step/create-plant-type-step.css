@@ -4,12 +4,19 @@
 
 .step-content {
   padding-top: 27px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .step-heading {
   display: flex;
   gap: 15px;
   margin-bottom: 23px;
+  background: transparent !important;
+}
+
+.step-heading > div {
+  background: transparent !important;
 }
 
 .step-heading > span {
@@ -25,15 +32,17 @@
 }
 
 .step-heading h2 {
-  margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 600;
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 500;
+  background: transparent !important;
 }
 
 .step-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 17px;
+  background: transparent !important;
 }
 
 .plant-options {
@@ -101,7 +110,7 @@
 .plant-option-copy > span:nth-child(2) {
   max-width: 390px;
   color: #d0dbcc;
-  font-size: 12px;
+  font-size: var(--font-size-body-sm, 12px);
   line-height: 1.55;
 }
 
@@ -115,7 +124,7 @@
   border-radius: 9px;
   background: var(--lime);
   color: var(--accent-contrast);
-  font-size: 11px;
+  font-size: var(--font-size-caption, 11px);
   font-weight: 600;
 }
 
@@ -123,22 +132,47 @@
   font-size: 16px;
 }
 
-@media (max-width: 768px) {
+/* ========================================================
+   MODO CLARO (LIGHT THEME)
+   ======================================================== */
+:host-context([data-theme='light']) .step-heading > span {
+  border: 0;
+  background: #f9f8ec !important;
+  color: #355342;
+  font-weight: 700;
+}
+
+:host-context([data-theme='light']) .step-heading h2 {
+  color: var(--text, #132219);
+}
+
+:host-context([data-theme='light']) .plant-option-action {
+  background: #2e7d32;
+  color: #ffffff;
+}
+
+@media (max-width: 800px) {
   .plant-options {
     grid-template-columns: 1fr;
   }
 
   .plant-option {
-    min-height: 280px;
+    min-height: 380px;
   }
 }
 
-/* ========================================================
-   MODO CLARO (LIGHT THEME) - STEP 1 TIPO
-   ======================================================== */
-:host-context([data-theme='light']) .step-heading > span {
-  background: var(--accent-surface, #dcebd3);
-  color: var(--accent-text, #2e7d32);
-  border: 1px solid #c2dcc0;
-  font-weight: 700;
+@media (max-width: 600px) {
+  .plant-options {
+    gap: 14px;
+  }
+
+  .plant-option {
+    min-height: 350px;
+  }
+
+  .plant-option-copy {
+    right: 20px;
+    bottom: 22px;
+    left: 20px;
+  }
 }

@@ -30,6 +30,14 @@ export class ProfileService {
     );
   }
 
+  uploadAvatar(photo: File): Observable<UserProfile> {
+    const formData = new FormData();
+    formData.append('photo', photo);
+    return this.http.put<UserProfile>(`${this.apiUrl}/me/avatar`, formData).pipe(
+      tap((profile) => this.syncAuthStore(profile)),
+    );
+  }
+
   getNotificationPreferences(): Observable<NotificationPreferences> {
     return this.http.get<NotificationPreferences>(`${this.apiUrl}/me/notification-preferences`, {
       withCredentials: true,

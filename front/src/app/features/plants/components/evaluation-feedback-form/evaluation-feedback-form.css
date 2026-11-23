@@ -1,0 +1,240 @@
+:host {
+  display: block;
+}
+
+.feedback-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.saved-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.saved-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.saved-icon {
+  flex: none;
+  color: var(--positive);
+  font-size: 19px;
+  margin-top: 1px;
+}
+
+.saved-summary strong {
+  display: block;
+  color: var(--text);
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
+}
+
+.saved-summary p {
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.compact-action-btn,
+.note-link-btn {
+  flex: none;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compact-action-btn:hover,
+.note-link-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.feedback-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.feedback-head h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--font-size-body);
+  font-weight: 650;
+}
+
+.feedback-head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.4;
+}
+
+.saved-pill {
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--positive) 45%, var(--line));
+  border-radius: 999px;
+  background: var(--positive-surface);
+  color: var(--positive);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.feedback-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.group-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+}
+
+.obs-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.char-count {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  cursor: pointer;
+}
+
+.chip-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.chip-btn.selected {
+  border-color: var(--line-strong);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.chip-btn:disabled,
+.compact-action-btn:disabled,
+.note-link-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--font-size-body-sm);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.feedback-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--font-size-caption);
+}
+
+.feedback-status {
+  margin: 0;
+  color: var(--positive);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+}
+
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.save-btn,
+.cancel-btn,
+.delete-btn {
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+
+.save-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cancel-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-soft);
+}
+
+.delete-btn {
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line));
+  background: transparent;
+  color: var(--danger);
+}
+
+.delete-btn:disabled,
+.cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (max-width: 520px) {
+  .saved-compact {
+    align-items: flex-start;
+  }
+}

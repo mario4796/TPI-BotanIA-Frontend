@@ -1,3 +1,7 @@
+import type {
+  EvaluationContextUsedDto,
+  EvaluationFeedbackDto,
+} from './evaluation-feedback.model';
 import { CalendarioItemDto, LifecycleStage } from "./plant.model";
 
 export interface PlantCatalogItemDto {
@@ -179,5 +183,13 @@ export interface PlantTimelineResponse {
     } | null;
     observations: PlantTimelineObservationDto[];
     observationPlaceholder: string;
+    evaluationId?: string | null;
+    feedback?: EvaluationFeedbackDto | null;
+    contextualSummary?: string | null;
+    contextualRecommendations?: string[] | null;
+    contextUsed?: EvaluationContextUsedDto | null;
+    entryType?: 'assessment' | 'care' | 'task';
+    canAddObservation?: boolean;
+    careNote?: string | null;
   }>;
 }

@@ -1,0 +1,98 @@
+@if (outbreaks().length > 0) {
+  <section
+    class="outbreak-section"
+    [class.outbreak-compact]="compact()"
+    aria-label="Alertas preventivas comunitarias en tu localidad"
+  >
+    @for (outbreak of outbreaks(); track outbreak.id; let i = $index) {
+      <article class="outbreak-card">
+        <div class="outbreak-header">
+          <div class="outbreak-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">warning</span>
+          </div>
+
+          <div class="outbreak-heading">
+            <div class="outbreak-badges">
+              <span class="outbreak-eyebrow">ALERTA PREVENTIVA COMUNITARIA · ANÓNIMA</span>
+              <span class="outbreak-kind-badge">{{ kindLabel(outbreak.conditionKind) }}</span>
+            </div>
+
+            <h3>
+              Posible foco de {{ outbreak.conditionName }} en {{ outbreak.localityName }}
+            </h3>
+
+            <p class="outbreak-meta">
+              <span>
+                {{ outbreak.affectedUsersCount }}
+                {{ outbreak.affectedUsersCount === 1 ? 'jardín reportó' : 'jardines reportaron' }}
+                casos recientes en tu localidad
+              </span>
+              @if (outbreak.primarySpeciesName) {
+                <span aria-hidden="true">·</span>
+                <span>Frecuente en {{ outbreak.primarySpeciesName }}</span>
+              }
+              @if (outbreak.weatherContext) {
+                <span aria-hidden="true">·</span>
+                <span>Clima: {{ outbreak.weatherContext }}</span>
+              }
+            </p>
+          </div>
+        </div>
+
+        @if (!compact() && outbreak.exposedPlants.length > 0) {
+          <div class="outbreak-plants">
+            <span class="outbreak-label">Plantas de tu jardín para revisar:</span>
+            <div class="outbreak-plant-chips">
+              @for (plant of outbreak.exposedPlants; track plant.plantId) {
+                <a
+                  class="plant-chip"
+                  [class.plant-chip-exact]="plant.exactSpeciesMatch"
+                  [routerLink]="['/ficha', plant.plantId]"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">eco</span>
+                  <span>{{ plant.plantName }}</span>
+                  @if (plant.exactSpeciesMatch) {
+                    <small>misma especie</small>
+                  }
+                </a>
+              }
+            </div>
+          </div>
+        }
+
+        @if (outbreak.preventiveTips.length > 0) {
+          <div class="outbreak-tips-block">
+            @if (compact() || outbreaks().length > 1) {
+              <button
+                class="outbreak-tips-toggle"
+                type="button"
+                [attr.aria-expanded]="isExpanded(outbreak.id, i)"
+                (click)="toggleTips(outbreak.id)"
+              >
+                <span>Recaudos preventivos sugeridos</span>
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  {{ isExpanded(outbreak.id, i) ? 'expand_less' : 'expand_more' }}
+                </span>
+              </button>
+            } @else {
+              <p class="outbreak-label">Recaudos preventivos sugeridos:</p>
+            }
+
+            @if (isExpanded(outbreak.id, i)) {
+              <ul class="outbreak-tips-list">
+                @for (tip of outbreak.preventiveTips; track tip) {
+                  <li>{{ tip }}</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+
+        <p class="outbreak-disclaimer">
+          Aviso orientativo generado de forma anónima a partir de diagnósticos de tu localidad. No
+          reemplaza la revisión visual de tus plantas.
+        </p>
+      </article>
+    }
+  </section>
+}

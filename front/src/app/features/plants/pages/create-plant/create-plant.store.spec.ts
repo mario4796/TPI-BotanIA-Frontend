@@ -8,12 +8,40 @@ import { PlantIdentificationService } from '../../services/plant-identification.
 import { PlantService } from '../../services/plant.service';
 import { SpeciesSearchService } from '../../services/species-search.service';
 import { CreatePlantStore } from './create-plant.store';
+import { PlantIdentificationResponse } from '../../models/plant-identification.model';
 
 describe('CreatePlantStore', () => {
   let store: CreatePlantStore;
+  let identificationService: {
+    analyze: ReturnType<typeof vi.fn>;
+    reidentify: ReturnType<typeof vi.fn>;
+    completeSheet: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     TestBed.resetTestingModule();
+    identificationService = {
+      analyze: vi.fn(() => of({})),
+      reidentify: vi.fn(() => of({})),
+      completeSheet: vi.fn(() => of({
+        planta: 'Tomate',
+        confianza: 'media',
+        advertencias: [],
+        habito: null,
+        diagnosticoVisual: null,
+        fichaPlanta: {
+          nombreCientifico: 'Solanum lycopersicum',
+          tipoPlanta: 'Hortaliza',
+          demandaAgua: 'media',
+          luzRecomendada: 'Sol directo',
+          humedadSueloRecomendada: 'Mantener húmedo',
+          temperaturaAmbienteRecomendada: '18-25 °C',
+          humedadAmbienteRecomendada: null,
+          sustratoRecomendado: 'Drenante',
+          criterioRiego: 'Comprobar el sustrato antes de regar',
+        },
+      } satisfies PlantIdentificationResponse)),
+    };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -42,10 +70,7 @@ describe('CreatePlantStore', () => {
         },
         {
           provide: PlantIdentificationService,
-          useValue: {
-            identifyPlant: () => of({}),
-            reidentifyPlant: () => of({}),
-          },
+          useValue: identificationService,
         },
         {
           provide: SpeciesSearchService,
@@ -80,6 +105,44 @@ describe('CreatePlantStore', () => {
     expect(store.registerType()).toBe('plant');
     expect(store.activeStep()).toBe(2);
     expect(store.typeLabel()).toBe('Planta');
+  });
+
+  it('completes a manual plant sheet with the typed species and preserves existing edits', () => {
+    store.commonName = 'Tomate';
+    store.scientificName = 'Solanum lycopersicum';
+    store.onIdentificationResultChange({
+      planta: 'Tomate',
+      confianza: 'media',
+      advertencias: [],
+      habito: null,
+      diagnosticoVisual: null,
+      fichaPlanta: {
+        nombreCientifico: 'Solanum lycopersicum',
+        tipoPlanta: null,
+        demandaAgua: 'desconocida',
+        luzRecomendada: null,
+        humedadSueloRecomendada: null,
+        temperaturaAmbienteRecomendada: null,
+        humedadAmbienteRecomendada: null,
+        sustratoRecomendado: null,
+        criterioRiego: null,
+      },
+    });
+    store.onIdentificationResultChange({
+      ...store.analysisResult()!,
+      fichaPlanta: { ...store.analysisResult()!.fichaPlanta, tipoPlanta: 'Editado manualmente' },
+    });
+
+    store.completeManualSheetWithAi();
+
+    expect(identificationService.completeSheet).toHaveBeenCalledWith(
+      'Tomate',
+      'Solanum lycopersicum',
+    );
+    expect(store.analysisResult()?.fichaPlanta.tipoPlanta).toBe('Editado manualmente');
+    expect(store.analysisResult()?.fichaPlanta.luzRecomendada).toBe('Sol directo');
+    expect(store.scientificName).toBe('Solanum lycopersicum');
+    expect(store.isAnalyzing()).toBe(false);
   });
 
   it('selectCultivation adjusts light if set to Sombra for Almácigo', () => {

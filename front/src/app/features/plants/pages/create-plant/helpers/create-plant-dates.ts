@@ -58,7 +58,10 @@ export function formatCreatePlantError(error?: HttpErrorResponse): string {
   return typeof detail === 'string' ? detail : 'No se pudo guardar la ficha. Probá de nuevo.';
 }
 
-export function formatAnalysisError(error: unknown): string {
+export function formatAnalysisError(
+  error: unknown,
+  fallbackMessage = 'No se pudo analizar la imagen. Volvé a intentarlo.',
+): string {
   if (error instanceof HttpErrorResponse) {
     const detail = error.error?.detail;
     const title = error.error?.title;
@@ -69,7 +72,7 @@ export function formatAnalysisError(error: unknown): string {
       return 'No se pudo conectar con BotanIA. Verificá que el backend esté iniciado.';
     }
   }
-  return 'No se pudo analizar la imagen. Volvé a intentarlo.';
+  return fallbackMessage;
 }
 
 function toIsoDateString(date: Date): string {

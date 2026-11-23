@@ -55,21 +55,22 @@ h2 {
   border-radius: 2px;
 }
 
+/* Alerta general en rojito */
 .login-alert {
   margin-bottom: 1rem;
   padding: 12px 14px;
-  border: 1px solid rgba(232, 189, 87, 0.4);
+  border: 1px solid rgba(255, 111, 111, 0.5);
   border-radius: 10px;
-  background: rgba(232, 189, 87, 0.12);
-  color: #e8bd57;
+  background: rgba(255, 92, 92, 0.12);
+  color: #ff8b8b;
   font-size: 13px;
   line-height: 1.5;
 }
 
 .login-alert.account-suspended {
-  border-color: rgba(255, 111, 111, 0.5);
-  background: rgba(255, 111, 111, 0.12);
-  color: #ff9a9a;
+  border-color: rgba(255, 92, 92, 0.65);
+  background: rgba(255, 92, 92, 0.16);
+  color: #ff9e9e;
 }
 
 .input-group {
@@ -100,15 +101,11 @@ h2 {
   color: var(--auth-field-placeholder);
 }
 
-/* --- COMIENZO DE AJUSTE PARA FOCO Y ERROR --- */
-
-/* Estilo normal del input cuando está focuseado */
 .input-group input.auth-text-input:focus {
   border-color: var(--lime);
-  box-shadow: 0 0 0 3px rgba(195, 236, 136, .14);
+  box-shadow: 0 0 0 3px rgba(195, 236, 136, 0.14);
 }
 
-/* Estilo visual cuando el campo es inválido y ha sido tocado o enviado */
 .input-group input.auth-text-input.ng-invalid.ng-touched,
 .input-group input.auth-text-input.ng-invalid.ng-submitted {
   border-color: #ff6f6f;
@@ -125,15 +122,17 @@ h2 {
   transition: color 0.3s ease;
 }
 
-/* El ícono también se pone rojo si el campo es inválido */
 .input-group input.auth-text-input.ng-invalid.ng-touched ~ .input-icon,
 .input-group input.auth-text-input.ng-invalid.ng-submitted ~ .input-icon {
   color: #ff6f6f;
 }
 
-/* --- FIN DE AJUSTE --- */
+:host ::ng-deep .auth-password {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
 
-:host ::ng-deep .auth-password {position: relative;display: flex;width: 100%;}
 :host ::ng-deep .auth-control-input {
   width: 100%;
   min-height: 44px;
@@ -146,15 +145,34 @@ h2 {
   box-shadow: none;
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
-:host ::ng-deep .auth-control-input:hover {border-color: var(--auth-field-border-hover);background: var(--auth-field-hover);}
-:host ::ng-deep .auth-control-input:focus {border-color: var(--lime);box-shadow: 0 0 0 3px rgba(195, 236, 136, .14);outline: none;}
-:host ::ng-deep .auth-control-input.ng-invalid.ng-touched {border-color: #ff6f6f;}
-:host ::ng-deep .auth-password .p-password-toggle-mask-icon {right: 12px;color: var(--auth-field-placeholder);}
+
+:host ::ng-deep .auth-control-input:hover {
+  border-color: var(--auth-field-border-hover);
+  background: var(--auth-field-hover);
+}
+
+:host ::ng-deep .auth-control-input:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(195, 236, 136, 0.14);
+  outline: none;
+}
+
+:host ::ng-deep .auth-control-input.ng-invalid.ng-touched {
+  border-color: #ff6f6f;
+}
+
+:host ::ng-deep .auth-password .p-password-toggle-mask-icon {
+  right: 12px;
+  color: var(--auth-field-placeholder);
+}
 
 .field-error {
+  position: static;
   margin-top: 6px;
-  color: #f87171;
-  font-size: 11px;
+  color: #ff5c5c;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
 }
 
 .form-options {
@@ -173,9 +191,20 @@ h2 {
   cursor: pointer;
 }
 
-:host ::ng-deep .checkbox-label .p-checkbox {flex: 0 0 auto;}
-:host ::ng-deep .checkbox-label .p-checkbox-box {border-color: var(--auth-field-border);background: var(--auth-field-bg);}
-:host ::ng-deep .checkbox-label .p-checkbox-checked .p-checkbox-box {border-color: var(--lime);background: var(--lime);color: #142016;}
+:host ::ng-deep .checkbox-label .p-checkbox {
+  flex: 0 0 auto;
+}
+
+:host ::ng-deep .checkbox-label .p-checkbox-box {
+  border-color: var(--auth-field-border);
+  background: var(--auth-field-bg);
+}
+
+:host ::ng-deep .checkbox-label .p-checkbox-checked .p-checkbox-box {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #142016;
+}
 
 .accent-link {
   color: var(--lime);
@@ -194,6 +223,10 @@ h2 {
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.submit-btn:hover {
+  filter: brightness(1.05);
 }
 
 .switch-text {
@@ -216,8 +249,9 @@ h2 {
   flex-direction: column;
   justify-content: center;
   padding: 0 80px 60px;
-  background: linear-gradient(140deg, rgba(24, 44, 27, 0.65) 0%, rgba(13, 23, 15, 0.78) 100%),
-              url('/login&register/imagen-login.jpg') center/cover no-repeat;
+  background:
+    linear-gradient(140deg, rgba(24, 44, 27, 0.65) 0%, rgba(13, 23, 15, 0.78) 100%),
+    url('/login&register/imagen-login.jpg') center/cover no-repeat;
 }
 
 .overlay-panel * {
@@ -271,9 +305,11 @@ h2 {
   .auth-card {
     grid-template-columns: 1fr;
   }
+
   .overlay-panel {
     display: none;
   }
+
   .form-container {
     padding: 30px 24px;
   }

@@ -86,25 +86,21 @@
   background: var(--page-bg);
 }
 
-.evaluations-status button,
-.evaluation-actions button {
+.evaluations-status button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 36px;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--page-bg);
+  margin-top: 12px;
+  padding: 7px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
   font-size: var(--font-size-caption);
   font-weight: 650;
-}
-
-.evaluations-status button {
-  margin-top: 12px;
 }
 
 .evaluation-timeline {
@@ -256,18 +252,25 @@
   padding-top: 10px;
 }
 
+.evaluation-actions .btn-archive,
+.evaluation-actions .btn-danger {
+  min-height: 36px;
+  padding: 7px 13px;
+  font-size: var(--font-size-caption);
+}
+
 .evaluation-actions .material-symbols-outlined {
   font-size: 16px;
+}
+
+.evaluation-actions button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .evaluation-actions button:disabled {
   cursor: wait;
   opacity: 0.55;
-}
-
-.delete-action {
-  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
-  color: var(--danger);
 }
 
 @media (max-width: 720px) {

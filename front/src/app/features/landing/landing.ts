@@ -1,7 +1,8 @@
-import { Component, AfterViewInit, signal, ElementRef, inject } from '@angular/core';
+import { Component, AfterViewInit, signal, ElementRef, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AuthStore } from '../auth/services/auth.store';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,9 +14,20 @@ gsap.registerPlugin(ScrollTrigger);
 })
 export class Landing implements AfterViewInit {
   private readonly elementRef = inject(ElementRef);
+  private readonly authStore = inject(AuthStore);
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
+  readonly isAuthenticated = this.authStore.isAuthenticated;
+  readonly homeRoute = computed(() =>
+    this.authStore.isAdmin() ? '/admin' : '/inicio',
+  );
+  readonly loginLink = computed(() =>
+    this.isAuthenticated() ? this.homeRoute() : '/login',
+  );
+  readonly registerLink = computed(() =>
+    this.isAuthenticated() ? this.homeRoute() : '/register',
+  );
 
   ngAfterViewInit(): void {
     const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
@@ -108,32 +120,35 @@ export class Landing implements AfterViewInit {
   ];
 
   readonly plans = [
-    {
-      title: 'Plan Gratuito',
-      price: '$ 0',
-      period: 'para siempre',
-      badge: '',
-      premium: false,
-      features: [
-        'Hasta 3 macetas monitoreadas',
-        'Diagnósticos por foto con IA',
-        'Alertas meteorológicas locales',
-      ],
-      action: 'Crear cuenta gratis',
-    },
-    {
-      title: 'Plan Premium',
-      price: '$ 8.000',
-      period: 'mes',
-      badge: 'Sensor IoT bonificado',
-      premium: true,
-      features: [
-        '1 sensor IoT de humedad y luz de regalo',
-        'Macetas y jardineras ilimitadas',
-        'Escaneos diagnósticos sin límite',
-        'Automatización con mini-bombas IoT',
-      ],
-      action: 'Empezar con sensor incluido',
-    },
+   {
+    title: 'Plan Gratuito',
+    price: '$ 0',
+    period: 'para siempre',
+    badge: '',
+    premium: false,
+    features: [
+      '1 domicilio con todos sus ambientes',
+      'Identificación IA + 4 diagnósticos al mes',
+      'Alertas y notificaciones en la web',
+      'Ficha individual y calendario de riego',
+      'Acceso estándar a la tienda BotanIA',
+    ],
+    action: 'Crear cuenta gratis',
+  },
+  {
+    title: 'Plan Premium',
+    price: '$ 8.000',
+    period: 'mes',
+    badge: 'Más elegido',
+    premium: true,
+    features: [
+      'Múltiples domicilios y microclimas',
+      'Escaneos y diagnósticos IA ilimitados',
+      'Alertas en Telegram y anticipos de clima extremo',
+      'Compatibilidad de plantas y germinación',
+      '10% OFF en Kits o envío gratis en AMBA',
+    ],
+    action: 'Comenzar con Premium',
+  },
   ];
 }

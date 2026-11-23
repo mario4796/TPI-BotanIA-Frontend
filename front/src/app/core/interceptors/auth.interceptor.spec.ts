@@ -62,4 +62,23 @@ describe('authInterceptor with cookie authentication', () => {
       queryParams: { returnUrl: '/plantas' },
     });
   });
+
+  it('does not add credentials or redirect on 401 for caregiver requests', () => {
+    http.get(`${environment.apiUrl}/caregiver/abc-123/garden`).subscribe({ error: () => undefined });
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/caregiver/abc-123/garden`);
+    expect(request.request.withCredentials).toBe(false);
+    request.flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('does not redirect on 401 from reset-password endpoint', () => {
+    http.post(`${environment.apiUrl}/accounts/reset-password`, {}).subscribe({ error: () => undefined });
+    httpTesting
+      .expectOne(`${environment.apiUrl}/accounts/reset-password`)
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });

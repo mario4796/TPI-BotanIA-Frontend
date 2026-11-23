@@ -35,66 +35,115 @@
 
       <p class="description">{{ milestone().description }}</p>
 
-      @if (milestone().protocol; as protocol) {
+      @if (milestone().careNote; as careNote) {
+        <div class="care-note-box">
+          <div class="care-note-header">
+            <span class="material-symbols-outlined" aria-hidden="true">sticky_note_2</span>
+            <span>Nota del cuidador</span>
+          </div>
+          <p class="care-note-text">{{ careNote }}</p>
+        </div>
+      }
+
+      @if (actionRecommendations().length > 0) {
         <aside class="protocol">
           <strong>
-            <span class="material-symbols-outlined" aria-hidden="true">{{ statusIcon() === 'info' ? 'warning' : statusIcon() }}</span>
-            {{ protocol.title }}
+            <span class="material-symbols-outlined" aria-hidden="true">{{
+              statusIcon() === 'info' ? 'warning' : statusIcon()
+            }}</span>
+            {{ milestone().protocol?.title ?? 'Qué podés hacer' }}
+            @if (usesContextualRecommendations()) {
+              <span class="protocol-context-tag">Ajustado a tu historial</span>
+            }
           </strong>
-          <p>{{ protocol.body }}</p>
+          @if (actionRecommendations().length === 1) {
+            <p>{{ actionRecommendations()[0] }}</p>
+          } @else {
+            <ul class="protocol-list">
+              @for (item of actionRecommendations(); track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
         </aside>
       }
 
       @if (milestone().hasPhoto && milestone().photoUrl) {
         <figure class="evidence">
-          <img [src]="milestone().photoUrl" [alt]="milestone().photoCaption || 'Evidencia fotográfica del hito'" />
+          <img
+            [src]="milestone().photoUrl"
+            [alt]="milestone().photoCaption || 'Evidencia fotográfica del hito'"
+          />
           @if (milestone().photoCaption) {
             <figcaption>{{ milestone().photoCaption }}</figcaption>
           }
         </figure>
       }
 
-      <section class="notes" [attr.aria-label]="'Observaciones de ' + milestone().title">
-        <header>
-          <h3>
-            <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
-            Observaciones
-          </h3>
-          <span class="count-badge">{{ milestone().observations.length }} {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span>
-        </header>
+      @if (milestone().evaluationId; as evaluationId) {
+        <app-evaluation-feedback-form
+          class="milestone-feedback"
+          [evaluationId]="evaluationId"
+          [plantId]="plantId()"
+          [initialFeedback]="milestone().feedback ?? null"
+          heading="¿Te sirvió este consejo?"
+          (feedbackSaved)="feedbackUpdated.emit($event)"
+          (feedbackDeleted)="feedbackUpdated.emit(null)"
+        />
+      }
 
-        @if (milestone().observations.length) {
-          <ul>
-            @for (note of milestone().observations; track note.id) {
-              <li>
-                <div>
-                  <strong>{{ note.author }}</strong>
-                  <time>{{ note.timeLabel }}</time>
-                </div>
-                <p>“{{ note.text }}”</p>
-              </li>
-            }
-          </ul>
-        }
+      @if ((milestone().canAddObservation ?? true) || milestone().observations.length) {
+        <section class="notes" [attr.aria-label]="'Observaciones de ' + milestone().title">
+          <header>
+            <h3>
+              <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+              Observaciones
+            </h3>
+            <span class="count-badge"
+              >{{ milestone().observations.length }}
+              {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span
+            >
+          </header>
 
-        <form class="note-form" (submit)="$event.preventDefault(); submitObservation()">
-          <label class="sr-only" [attr.for]="'note-' + milestone().id">Nueva observación</label>
-          <input
-            [id]="'note-' + milestone().id"
-            type="text"
-            maxlength="500"
-            [value]="draft()"
-            [placeholder]="milestone().observationPlaceholder"
-            (input)="onDraftInput($event)"
-          />
-          <button type="submit" [disabled]="!draft().trim()">
-            <span aria-hidden="true">+</span>
-            Registrar
-          </button>
-        </form>
-      </section>
+          @if (milestone().observations.length) {
+            <ul>
+              @for (note of milestone().observations; track note.id) {
+                <li>
+                  <div>
+                    <strong>{{ note.author }}</strong>
+                    <time>{{ note.timeLabel }}</time>
+                  </div>
+                  <p>“{{ note.text }}”</p>
+                </li>
+              }
+            </ul>
+          }
 
-      @if (milestone().telemetry.humidity !== null || milestone().telemetry.lux !== null || milestone().telemetry.temperature !== null) {
+          @if (milestone().canAddObservation ?? true) {
+            <form class="note-form" (submit)="$event.preventDefault(); submitObservation()">
+              <label class="sr-only" [attr.for]="'note-' + milestone().id">Nueva observación</label>
+              <input
+                [id]="'note-' + milestone().id"
+                type="text"
+                maxlength="500"
+                [value]="draft()"
+                [placeholder]="milestone().observationPlaceholder"
+                (input)="onDraftInput($event)"
+              />
+              <button type="submit" [disabled]="!draft().trim()">
+                <span aria-hidden="true">+</span>
+                Registrar
+              </button>
+            </form>
+          }
+        </section>
+      }
+
+      @if (
+        milestone().telemetry.humidity !== null ||
+        milestone().telemetry.lux !== null ||
+        milestone().telemetry.temperature !== null
+      ) {
         <footer class="milestone-foot">
           <p class="telemetry">
             Telemetría:

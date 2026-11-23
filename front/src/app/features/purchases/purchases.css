@@ -42,6 +42,11 @@
   color: var(--accent-text);
 }
 
+.multi-badge {
+  font-weight: 600;
+  color: var(--muted);
+}
+
 :host-context([data-theme='light']) .eyebrow {
   color: var(--cyan);
 }
@@ -63,13 +68,14 @@
 .purchases-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 20px;
 }
 
 .purchase-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 18px;
@@ -141,9 +147,10 @@
   color: var(--danger, #e55353);
 }
 
-/* Contenedor de Productos (transparente para mantener toda la tarjeta uniforme) */
+/* Contenedor de Producto */
 .purchase-items {
-  display: grid;
+  display: flex;
+  flex: 1 1 auto;
   background: transparent;
 }
 
@@ -151,12 +158,9 @@
   display: flex;
   align-items: center;
   gap: 18px;
+  width: 100%;
   padding: 18px 20px;
   background: transparent;
-}
-
-.purchase-item + .purchase-item {
-  border-top: 1px solid var(--line);
 }
 
 .purchase-item img {
@@ -201,7 +205,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
+  margin-top: auto;
   padding: 15px 20px;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -211,6 +217,7 @@
 .purchase-footer div {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 8px;
   margin-left: auto;
 }
@@ -257,7 +264,7 @@
   color: var(--danger, #b94747);
 }
 
-/* ADAPTACIÓN TEMA CLARO (Tarjeta completamente verde --green) */
+/* ADAPTACIÓN TEMA CLARO */
 :host-context([data-theme='light']) .purchase-card {
   background: var(--green);
   border-color: #c2d6c4;
@@ -265,8 +272,7 @@
 }
 
 :host-context([data-theme='light']) .purchase-card-header,
-:host-context([data-theme='light']) .purchase-footer,
-:host-context([data-theme='light']) .purchase-item + .purchase-item {
+:host-context([data-theme='light']) .purchase-footer {
   border-color: #c5d8c6;
 }
 
@@ -287,6 +293,10 @@
   color: #b94747;
 }
 
+:host-context([data-theme='light']) .empty-state {
+  background: var(--beige);
+}
+
 /* Adaptabilidad Tablet y Móvil */
 @media (max-width: 1050px) {
   .purchases-list {
@@ -298,36 +308,40 @@
   .purchases-header {
     align-items: flex-start;
   }
+
   .header-icon {
     display: none;
   }
+
   .purchase-card-header,
   .purchase-item,
   .purchase-footer {
     padding-left: 16px;
     padding-right: 16px;
   }
+
   .purchase-item {
     gap: 14px;
   }
+
   .purchase-item img {
     width: 72px;
     height: 72px;
-  }
-  .purchase-item > strong {
-    font-size: 14px;
-  }
-  .purchase-footer strong {
-    font-size: 18px;
   }
 
   .purchase-item h3 {
     font-size: 15px;
   }
+
   .purchase-item p {
     font-size: 13px;
   }
+
   .purchase-item > strong {
     font-size: 15px;
+  }
+
+  .purchase-footer strong {
+    font-size: 18px;
   }
 }

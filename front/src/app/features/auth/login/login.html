@@ -5,23 +5,13 @@
         <h2>Iniciar sesión</h2>
         <div class="underline-accent"></div>
 
-        <div *ngIf="errorMessage()" class="login-alert"
-          [class.account-suspended]="accountSuspended()"
-          role="alert">
+        <div *ngIf="errorMessage()" class="login-alert" [class.account-suspended]="accountSuspended()" role="alert">
           {{ errorMessage() }}
         </div>
 
         <div class="input-group">
-          <input 
-            pInputText
-            class="auth-text-input"
-            type="email" 
-            placeholder="Usuario o email" 
-            name="loginEmail" 
-            required 
-            [(ngModel)]="formData.email"
-            #emailInput="ngModel"
-          />
+          <input pInputText class="auth-text-input" type="email" placeholder="Usuario o email" name="loginEmail"
+            required [(ngModel)]="formData.email" #emailInput="ngModel" />
           <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
           <div *ngIf="emailInput.invalid && (emailInput.dirty || emailInput.touched || submitted)" class="field-error">
             Por favor, ingresá tu usuario o email.
@@ -29,20 +19,11 @@
         </div>
 
         <div class="input-group">
-          <p-password
-            inputId="loginPassword"
-            placeholder="Contraseña"
-            name="loginPassword"
-            required
-            [feedback]="false"
-            [toggleMask]="true"
-            [(ngModel)]="formData.password"
-            #passwordInput="ngModel"
-            styleClass="auth-password"
-            inputStyleClass="auth-control-input"
-            ariaLabel="Contraseña"
-          />
-          <div *ngIf="passwordInput.invalid && (passwordInput.dirty || passwordInput.touched || submitted)" class="field-error">
+          <p-password inputId="loginPassword" placeholder="Contraseña" name="loginPassword" required [feedback]="false"
+            [toggleMask]="true" [(ngModel)]="formData.password" #passwordInput="ngModel" styleClass="auth-password"
+            inputStyleClass="auth-control-input" ariaLabel="Contraseña" />
+          <div *ngIf="passwordInput.invalid && (passwordInput.dirty || passwordInput.touched || submitted)"
+            class="field-error">
             Por favor, ingresá tu contraseña.
           </div>
         </div>
@@ -59,7 +40,10 @@
           {{ isLoading() ? 'Iniciando...' : 'Iniciar sesión' }}
         </button>
 
-        <p class="switch-text">¿Nuevo en BotanIA?<a routerLink="/register" class="inline-link">Crear una cuenta</a></p>
+        <p class="switch-text">
+          ¿Nuevo en BotanIA?
+          <a routerLink="/register" (click)="goToRegister($event)" class="inline-link">Crear una cuenta</a>
+        </p>
       </form>
     </div>
 

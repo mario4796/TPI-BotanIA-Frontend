@@ -181,96 +181,24 @@
   color: var(--seedling-text);
 }
 
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-/* --- TARJETAS DE MÉTRICAS (Igualadas a Ficha Planta) --- */
-.metric-card {
-  min-height: 146px;
-  padding: 18px;
-  gap: 14px;
-  justify-content: space-between;
-}
-
-.metric-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.metric-label {
-  font-size: var(--font-size-overline);
-  font-weight: 700;
-  color: var(--seedling-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.metric-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.metric-value {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.metric-sub {
-  font-size: var(--font-size-body-sm);
-  line-height: 1.4;
-  color: var(--seedling-muted);
-  margin-top: 0.25rem;
-}
-
-.progress-bar-bg {
-  width: 100%;
-  height: 6px;
-  background-color: var(--surface-soft);
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 14px; /* Separación extra para la barra */
-}
-
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 10px;
-}
-
-/* Colores de apoyo para las métricas */
-.text-amber { color: var(--amber); }
-.text-cyan { color: var(--cyan); }
-.bg-cyan { background-color: var(--cyan); }
-
-
-
-.progress-background {
-  height: 6px;
-  overflow: hidden;
-  margin-top: 14px;
-  border-radius: 999px;
-  background: var(--surface-soft);
-}
-
-.progress-bar {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--seedling-cyan);
-}
-
+.main-column > .card,
 .side-column > .card {
   gap: 16px;
   padding: 20px;
 }
+
+.main-column > .plant-card {
+  gap: 0;
+  padding: 0;
+}
+
 .panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
 }
+
 .panel-header h3 {
   margin: 0;
   color: var(--seedling-text);
@@ -282,50 +210,21 @@
   color: var(--seedling-lime);
 }
 
-.green-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--seedling-lime) 34%, var(--line));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--seedling-lime) 10%, var(--surface));
-}
-
-.green-alert > span {
-  color: var(--seedling-lime);
-}
-
-.alert-text h4 {
-  margin: 0;
-  color: var(--seedling-text);
-  font-size: var(--font-size-body);
-}
-
-.alert-text p {
-  margin: 4px 0 0;
-  color: var(--text-soft);
-  font-size: var(--font-size-body-sm);
-  line-height: 1.45;
-}
-
 .icon-gray {
   color: var(--seedling-muted);
 }
 
-/* Contenedor principal de la lista */
 .timeline {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* El ítem ahora usa Flexbox robusto */
 .timeline-item {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 16px; /* Espacio fijo entre el checkbox y los textos */
+  gap: 16px;
   padding: 16px;
   border: 1px solid var(--seedling-line);
   border-radius: 12px;
@@ -334,7 +233,8 @@
   transition: all 0.2s ease;
 }
 
-.timeline-item:hover, .timeline-item.active {
+.timeline-item:hover,
+.timeline-item.active {
   border-color: color-mix(in srgb, var(--seedling-cyan) 58%, var(--line));
   background: color-mix(in srgb, var(--seedling-cyan) 7%, var(--surface));
 }
@@ -344,12 +244,8 @@
   background: color-mix(in srgb, var(--seedling-lime) 7%, var(--surface));
 }
 
-/* 
-  LA MAGIA ESTÁ ACÁ: 
-  flex: 0 0 22px evita que el checkbox se encoja o cambie de tamaño.
-*/
-.timeline-item input[type="checkbox"] {
-  flex: 0 0 22px; 
+.timeline-item input[type='checkbox'] {
+  flex: 0 0 22px;
   width: 22px;
   height: 22px;
   margin: 2px 0 0 0;
@@ -362,16 +258,14 @@
   opacity: 0.6;
 }
 
-/* Ya no necesitamos el span vacío para el check falso */
 .timeline-check {
   display: none;
 }
 
-/* Contenedor de texto fluido */
 .timeline-copy {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto; /* Ocupa todo el ancho sobrante sin aplastar al checkbox */
+  flex: 1 1 auto;
   gap: 4px;
 }
 
@@ -386,17 +280,6 @@
   color: var(--seedling-muted);
   font-size: 13px;
   line-height: 1.45;
-}
-
-.milestone-status {
-  padding-top: 2px;
-  color: var(--seedling-muted);
-  font-size: var(--font-size-caption);
-  white-space: nowrap;
-}
-
-.completed .milestone-status {
-  color: var(--seedling-lime);
 }
 
 .transplant-action {
@@ -446,10 +329,7 @@
   font-size: var(--font-size-body-sm);
   font-weight: 700;
   cursor: pointer;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    opacity 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
 }
 
 .transplant-btn:hover:not(:disabled) {
@@ -468,6 +348,7 @@
   color: var(--muted);
   cursor: not-allowed;
 }
+
 .reco-list {
   display: flex;
   flex-direction: column;
@@ -576,7 +457,7 @@
 .empty-cuidados p {
   margin: 0;
   font-size: 13px;
-  color: var(--seedling-muted);
+  color: var(--muted);
 }
 
 /* --- CALENDARIO SEMANAL --- */
@@ -649,22 +530,6 @@
   color: var(--seedling-muted);
 }
 
-.calendar-action {
-  flex: 0 0 auto;
-  border: 1px solid var(--seedling-line);
-  border-radius: 8px;
-  padding: 6px 10px;
-  background: var(--surface);
-  color: var(--accent-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.calendar-action:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
 .calendar-task-status {
   flex: 0 0 auto;
   color: var(--seedling-muted);
@@ -678,15 +543,48 @@
   margin: 0;
 }
 
-.text-white { color: var(--text) !important; }
-.text-healthy { color: var(--positive); }
-.text-muted { color: var(--muted); }
-.text-right { text-align: right; }
+.text-white {
+  color: var(--text) !important;
+}
 
+.text-healthy {
+  color: var(--positive);
+}
 
-@media (max-width: 1180px) {
+.text-muted {
+  color: var(--muted);
+}
+
+.text-right {
+  text-align: right;
+}
+
+@media (max-width: 768px) {
   .seedling-layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .main-column,
+  .side-column {
+    display: contents;
+  }
+
+  .plant-card {
+    order: 1;
+  }
+
+  .daily-care-card {
+    order: 2;
+  }
+
+  .calendar-card {
+    order: 3;
+  }
+
+  .milestones-card {
+    order: 4;
   }
 }
 
@@ -695,29 +593,22 @@
     gap: 18px;
   }
 
-  .metrics-grid {
-    grid-template-columns: 1fr;
-  }
-
   .image-container {
     height: 250px;
   }
 
   .plant-info,
+  .main-column > .card,
   .side-column > .card {
     padding: 16px;
   }
 
+  .main-column > .plant-card {
+    padding: 0;
+  }
+
   .plant-titles h2 {
     font-size: 22px;
-  }
-
-  .timeline-item {
-    grid-template-columns: 20px minmax(0, 1fr);
-  }
-
-  .milestone-status {
-    grid-column: 2;
   }
 }
 
@@ -732,38 +623,29 @@
 
 :host-context([data-theme='light']) .plant-card,
 :host-context([data-theme='light']) .plant-card .plant-info {
-  background-color: #DDE9DA;
-}
-
-:host-context([data-theme='light']) .solar-metric {
-  background-color: #FFFAF0;
-  border-color: #eadfca;
-}
-
-:host-context([data-theme='light']) .humidity-metric {
-  background-color: #e0f1ee;
-  border-color: #b8dcd5;
-}
-
-:host-context([data-theme='light']) .humidity-metric .text-cyan,
-:host-context([data-theme='light']) .humidity-metric .progress-bar-fill {
-  color: #3b9a9d;
-}
-
-:host-context([data-theme='light']) .humidity-metric .progress-bar-fill,
-:host-context([data-theme='light']) .humidity-metric .progress-bar {
-  background-color: #3b9a9d;
+  background-color: #dde9da;
 }
 
 :host-context([data-theme='light']) .daily-care-card {
-  background-color: #DDE9DA;
+  background-color: #dde9da;
   border-color: #c2d8be;
 }
 
 :host-context([data-theme='light']) .daily-care-card .reco-item,
 :host-context([data-theme='light']) .daily-care-card .empty-cuidados {
-  background-color: #eaf3e7;
-  border-color: #c9dfc5;
+  background-color: #f9f8ec;
+  border-color: #d7d9bb;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item:hover {
+  background-color: #f2f0de;
+  border-color: #c8caa8;
+}
+
+:host-context([data-theme='light']) .daily-care-card .reco-item.urgent-task {
+  background-color: #f9f8ec !important;
+  border-color: #d7d9bb;
+  border-left: 4px solid var(--danger) !important;
 }
 
 :host-context([data-theme='light']) .calendar-card {

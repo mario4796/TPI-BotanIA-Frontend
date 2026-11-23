@@ -1,0 +1,127 @@
+:host {
+  display: block;
+}
+
+.context-card {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-text);
+  border-radius: 11px;
+  background: var(--surface-soft);
+}
+
+.context-toggle,
+.context-static-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.context-toggle {
+  cursor: pointer;
+}
+
+.context-toggle:hover {
+  background: color-mix(in srgb, var(--accent-surface) 35%, transparent);
+}
+
+.context-summary-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.context-summary-line .material-symbols-outlined,
+.context-static-line .material-symbols-outlined {
+  flex: none;
+  color: var(--accent-text);
+  font-size: 18px;
+}
+
+.context-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.context-title strong {
+  color: var(--text);
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
+}
+
+.context-title span {
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.4;
+}
+
+.toggle-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.toggle-pill .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.context-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px 13px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+
+.contextual-summary {
+  margin: 10px 0 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.55;
+}
+
+.contextual-recommendations h4 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
+}
+
+.contextual-recommendations ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-soft);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .context-toggle {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+}

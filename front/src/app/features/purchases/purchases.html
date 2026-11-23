@@ -19,7 +19,7 @@
     <span class="material-symbols-outlined" aria-hidden="true">error_outline</span>
     <p>{{ message }}</p>
   </div>
-} @else if (orders().length === 0) {
+} @else if (cards().length === 0) {
   <div class="empty-state">
     <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
     <h2>Todavía no hiciste compras</h2>
@@ -27,15 +27,20 @@
   </div>
 } @else {
   <section class="purchases-list" aria-label="Listado de compras">
-    @for (order of orders(); track order.id) {
+    @for (card of cards(); track card.cardKey) {
       <article class="purchase-card">
         <header class="purchase-card-header">
           <div>
-            <p class="order-label">COMPRA REALIZADA</p>
-            @if (order.createdAt) {
+            <p class="order-label">
+              COMPRA REALIZADA
+              @if (card.orderItemsCount > 1) {
+                <span class="multi-badge">· Pedido #{{ card.orderId.slice(0, 8) }}</span>
+              }
+            </p>
+            @if (card.createdAt) {
               <h2>
-                <time [attr.datetime]="order.createdAt">
-                  {{ order.createdAt | date:'dd/MM/yyyy · HH:mm' }} hs
+                <time [attr.datetime]="card.createdAt">
+                  {{ card.createdAt | date:'dd/MM/yyyy · HH:mm' }} hs
                 </time>
               </h2>
             } @else {
@@ -45,43 +50,40 @@
 
           <span
             class="status"
-            [class.pending]="order.status === 'pending'"
-            [class.rejected]="order.status === 'rejected'"
+            [class.pending]="card.status === 'pending'"
+            [class.rejected]="card.status === 'rejected'"
           >
             <span></span>
-            {{ statusLabel(order.status) }}
+            {{ statusLabel(card.status) }}
           </span>
         </header>
 
         <div class="purchase-items">
-          @for (item of order.itemDetails; track $index) {
-            <div class="purchase-item">
-              <img [src]="item.image" [alt]="item.name" />
-              <div>
-                <h3>{{ item.name }}</h3>
-                <p>
-                  {{ item.quantity }} {{ item.quantity === 1 ? 'unidad' : 'unidades' }} ·
-                  {{ item.unitPrice | currency:'ARS':'symbol':'1.0-0' }} c/u
-                </p>
-              </div>
-              <strong>{{ item.unitPrice * item.quantity | currency:'ARS':'symbol':'1.0-0' }}</strong>
+          <div class="purchase-item">
+            <img [src]="card.item.image" [alt]="card.item.name" />
+            <div>
+              <h3>{{ card.item.name }}</h3>
+              <p>
+                {{ card.item.quantity }} {{ card.item.quantity === 1 ? 'unidad' : 'unidades' }} ·
+                {{ card.item.unitPrice | currency:'ARS':'symbol':'1.0-0' }} c/u
+              </p>
             </div>
-          }
+            <strong>{{ card.item.subtotal | currency:'ARS':'symbol':'1.0-0' }}</strong>
+          </div>
         </div>
 
         <footer class="purchase-footer">
           <span>
-            {{ order.itemDetails.length }}
-            {{ order.itemDetails.length === 1 ? 'producto' : 'productos' }}
+            {{ card.item.quantity }} {{ card.item.quantity === 1 ? 'unidad' : 'unidades' }}
           </span>
           <div>
-            <small>Total</small>
-            <strong>{{ order.totalAmount | currency:'ARS':'symbol':'1.0-0' }}</strong>
-            @if (order.shippingAmount > 0) {
+            <small>Subtotal</small>
+            <strong>{{ card.item.subtotal | currency:'ARS':'symbol':'1.0-0' }}</strong>
+            @if (card.shippingAmount > 0) {
               <small class="shipping-summary">
-                Envío {{ order.shippingAmount | currency:'ARS':'symbol':'1.0-0' }}
-                @if (order.shippingDistanceKm !== null) {
-                  · {{ order.shippingDistanceKm | number:'1.0-2' }} km
+                · Envío pedido {{ card.shippingAmount | currency:'ARS':'symbol':'1.0-0' }}
+                @if (card.shippingDistanceKm !== null) {
+                  ({{ card.shippingDistanceKm | number:'1.0-2' }} km)
                 }
               </small>
             }

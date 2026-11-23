@@ -1,0 +1,26 @@
+@if (locationContext.activeLocationId()) {
+  @if (store.isActive()) {
+    <button
+      class="travel-mode-badge"
+      type="button"
+      [attr.aria-label]="'Modo Viaje activo hasta el ' + store.formattedEndsAt() + '. Abrir gestión de cuidador.'"
+      title="Modo Viaje activo. Clic para ver el enlace o gestionarlo"
+      (click)="openModal()"
+    >
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span class="material-symbols-outlined icon" aria-hidden="true">flight_takeoff</span>
+      <span class="badge-text">Viaje activo (hasta {{ store.formattedShortEndsAt() }})</span>
+    </button>
+  } @else {
+    <button
+      class="travel-mode-btn"
+      type="button"
+      aria-label="Activar Modo Viaje para este domicilio"
+      title="Compartir cuidado de plantas con un amigo o vecino"
+      (click)="openModal()"
+    >
+      <span class="material-symbols-outlined icon" aria-hidden="true">flight_takeoff</span>
+      <span class="btn-text">Modo Viaje</span>
+    </button>
+  }
+}

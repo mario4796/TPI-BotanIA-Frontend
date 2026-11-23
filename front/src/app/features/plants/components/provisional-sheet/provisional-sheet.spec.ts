@@ -28,6 +28,23 @@ describe('ProvisionalSheet', () => {
     expect(duration.textContent).toContain('46.2 s');
   });
 
+  it('emits the AI completion action only when enabled and disables it while completing', () => {
+    fixture.componentRef.setInput('showCompleteWithAi', true);
+    fixture.detectChanges();
+    const completeButton = fixture.nativeElement.querySelector('.btn-secondary') as HTMLButtonElement;
+    const complete = vi.spyOn(component.completeWithAi, 'emit');
+
+    expect(completeButton.textContent).toContain('Completar estos datos con IA');
+    completeButton.click();
+    expect(complete).toHaveBeenCalledOnce();
+
+    fixture.componentRef.setInput('isCompletingWithAi', true);
+    fixture.componentRef.setInput('isAnalyzing', true);
+    fixture.detectChanges();
+    expect(completeButton.disabled).toBe(true);
+    expect(completeButton.textContent).toContain('Completando...');
+  });
+
   it('formats the step counter as a zero-padded two-digit value', () => {
     fixture.componentRef.setInput('stepNumber', 3);
     fixture.detectChanges();

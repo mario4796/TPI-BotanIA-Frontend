@@ -23,6 +23,7 @@
       (cancelled)="store.cancelAnalysis()"
     />
   }
+
   <section class="stepper-shell">
     <p-stepper [value]="store.activeStep()" [linear]="true" (valueChange)="onStepperValueChange($event)">
       <p-step-list>
@@ -30,22 +31,20 @@
           <p-step [value]="step.value" [disabled]="step.disabled">{{ step.label }}</p-step>
         }
       </p-step-list>
+
       <p-step-panels>
-        <!-- PASO 1: TIPO -->
         <p-step-panel [value]="store.stepConfig().values.type">
           <ng-template #content>
             <app-create-plant-type-step />
           </ng-template>
         </p-step-panel>
 
-        <!-- PASO 2: IDENTIFICACIÓN -->
         <p-step-panel [value]="store.stepConfig().values.ident">
           <ng-template #content>
             <app-create-plant-identification-step />
           </ng-template>
         </p-step-panel>
 
-        <!-- PASO 3: REVISIÓN (solo para plantas) -->
         @if (store.registerType() !== 'seed') {
           <p-step-panel [value]="store.stepConfig().values.review">
             <ng-template #content>
@@ -54,21 +53,18 @@
           </p-step-panel>
         }
 
-        <!-- PASO 4: AMBIENTE -->
         <p-step-panel [value]="store.stepConfig().values.env">
           <ng-template #content>
             <app-create-plant-environment-step />
           </ng-template>
         </p-step-panel>
 
-        <!-- PASO 5: COMPATIBILIDAD -->
         <p-step-panel [value]="store.stepConfig().values.compat">
           <ng-template #content>
             <app-create-plant-compatibility-step />
           </ng-template>
         </p-step-panel>
 
-        <!-- PASO 6: CONFIRMACIÓN -->
         <p-step-panel [value]="store.stepConfig().values.conf">
           <ng-template #content>
             <app-create-plant-confirmation-step />

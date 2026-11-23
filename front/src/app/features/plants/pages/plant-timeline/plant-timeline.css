@@ -141,6 +141,17 @@ h2 {
   font-size: 18px;
   color: var(--text-soft);
 }
+.ghost-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.export-pdf-button {
+  border-color: color-mix(in srgb, var(--lime) 40%, var(--line));
+  color: var(--accent-text);
+}
+.export-pdf-button .material-symbols-outlined {
+  color: var(--accent-text);
+}
 .filters button.active {
   border-color: var(--lime);
   background: var(--accent-surface);
@@ -235,7 +246,7 @@ h2 {
   }
   .filters {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .filters button {
     justify-content: center;

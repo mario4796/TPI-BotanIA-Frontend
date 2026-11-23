@@ -22,6 +22,8 @@
   </div>
 </header>
 
+<app-travel-mode-banner />
+
 <section class="summary-grid" aria-label="Resumen del jardín">
   <!-- Plantas registradas - datos reales -->
   <a class="summary-card" routerLink="/plantas">
@@ -115,6 +117,8 @@
     </small>
   </a>
 </section>
+
+<app-outbreak-alert-banner [outbreaks]="activeOutbreaks()" />
 
 <section class="garden-hero" aria-labelledby="garden-today-title">
   <div class="garden-today">

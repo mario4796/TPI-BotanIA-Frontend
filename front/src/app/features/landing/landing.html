@@ -7,7 +7,8 @@
         <img src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2803" height="1082" />
       </span>
     </a>
-    <button class="menu-toggle" type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="landing-nav" aria-label="Abrir o cerrar menú">
+    <button class="menu-toggle" type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()"
+      aria-controls="landing-nav" aria-label="Abrir o cerrar menú">
       <span class="material-symbols-outlined" aria-hidden="true">{{menuOpen() ? 'close' : 'menu'}}</span>
     </button>
     <nav id="landing-nav" [class.is-open]="menuOpen()" aria-label="Navegación de la landing">
@@ -15,7 +16,9 @@
       <a href="/#kit-botania" (click)="scrollToSection('kit-botania', $event)">Kit Botania</a>
       <a href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)">Cómo funciona</a>
       <a href="/#planes" (click)="scrollToSection('planes', $event)">Planes</a>
-      <a class="nav-login" routerLink="/login">Ingresar</a>
+      <a class="nav-login" [routerLink]="loginLink()">
+        {{ isAuthenticated() ? 'Ir a inicio' : 'Ingresar' }}
+      </a>
     </nav>
   </div>
 </header>
@@ -25,14 +28,18 @@
     <div class="hero-story">
       <p class="landing-eyebrow"><span></span> TECNOLOGÍA CON RAÍCES</p>
       <h1>Dale espacio<br />a lo que <em>crece.</em></h1>
-      <p class="hero-description"><strong>Un buen día para crecer.</strong> Tus macetas, sus fichas y cuidados inteligentes en un solo lugar. <span class="no-break">Sin complicaciones.</span></p>
+      <p class="hero-description"><strong>Un buen día para crecer.</strong> Tus macetas, sus fichas y cuidados
+        inteligentes en un solo lugar. <span class="no-break">Sin complicaciones.</span></p>
       <div class="hero-actions">
-        <a class="landing-button" routerLink="/register">Comenzá Gratis<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
-        <a class="quiet-link" href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)">Así funciona <span class="material-symbols-outlined" aria-hidden="true">south</span></a>
+        <a class="landing-button" routerLink="/register">Comenzá Gratis<span class="material-symbols-outlined"
+            aria-hidden="true">arrow_forward</span></a>
+        <a class="quiet-link" href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)">Así funciona
+          <span class="material-symbols-outlined" aria-hidden="true">south</span></a>
       </div>
     </div>
     <div class="garden-scene" aria-label="Ilustración de un potus con sus cuidados">
-      <video #plantVideo class="hero-plant-video" src="/plants/video-planta.mp4" autoplay [muted]="true" muted playsinline preload="auto"></video>
+      <video #plantVideo class="hero-plant-video" src="/plants/video-planta.mp4" autoplay [muted]="true" muted
+        playsinline preload="auto"></video>
     </div>
   </section>
 
@@ -50,12 +57,13 @@
       </div>
       <div class="benefit-grid">
         @for (benefit of benefits; track benefit.title) {
-          <article class="benefit-card animate-on-scroll">
-            <img class="feature-illustration" [src]="benefit.illustration" alt="" width="120" height="120" aria-hidden="true" />
-            <h3>{{ benefit.title }}</h3>
-            <p class="feature-caption">{{ benefit.text }}</p>
-            <span class="feature-detail">{{ benefit.detail }}</span>
-          </article>
+        <article class="benefit-card animate-on-scroll">
+          <img class="feature-illustration" [src]="benefit.illustration" alt="" width="120" height="120"
+            aria-hidden="true" />
+          <h3>{{ benefit.title }}</h3>
+          <p class="feature-caption">{{ benefit.text }}</p>
+          <span class="feature-detail">{{ benefit.detail }}</span>
+        </article>
         }
       </div>
     </div>
@@ -67,12 +75,14 @@
       <div class="section-intro centered-intro animate-on-scroll">
         <span class="kit-badge-pill"><span class="badge-dot">●</span> HARDWARE IoT &amp; AUTOMATIZACIÓN</span>
         <h2>Llevá tu jardín al siguiente nivel con el <span class="highlight-kit-title">Kit BotanIA</span></h2>
-        <p class="commercial-desc">No es solo una maceta. Es un ecosistema autónomo de código abierto diseñado para cuidar tus plantas con precisión milimétrica.</p>
+        <p class="commercial-desc">No es solo una maceta. Es un ecosistema autónomo de código abierto diseñado para
+          cuidar tus plantas con precisión milimétrica.</p>
       </div>
 
       <div class="commercial-video-wrapper animate-on-scroll">
         <div class="video-glow"></div>
-        <video class="kit-commercial-video" src="/plants/kit-botania.mp4" autoplay [muted]="true" muted loop playsinline preload="auto"></video>
+        <video class="kit-commercial-video" src="/plants/kit-botania.mp4" autoplay [muted]="true" muted loop playsinline
+          preload="auto"></video>
         <div class="video-overlay-badge">
           <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
           <span>ESP32 &amp; Sensores en vivo</span>
@@ -81,15 +91,18 @@
 
       <div class="kit-quick-specs animate-on-scroll">
         <div class="quick-spec-item">
-          <img class="quick-spec-illustration" src="/illustrations/landing/water-reservoir.svg" alt="" width="72" height="72" aria-hidden="true" />
+          <img class="quick-spec-illustration" src="/illustrations/landing/water-reservoir.svg" alt="" width="72"
+            height="72" aria-hidden="true" />
           <div><strong>1,5 litros</strong><small>Reserva de agua integrada</small></div>
         </div>
         <div class="quick-spec-item">
-          <img class="quick-spec-illustration" src="/illustrations/landing/esp32-module.svg" alt="" width="72" height="72" aria-hidden="true" />
+          <img class="quick-spec-illustration" src="/illustrations/landing/esp32-module.svg" alt="" width="72"
+            height="72" aria-hidden="true" />
           <div><strong>Módulo ESP32</strong><small>Conectividad inteligente</small></div>
         </div>
         <div class="quick-spec-item">
-          <img class="quick-spec-illustration" src="/illustrations/landing/peristaltic-pump.svg" alt="" width="72" height="72" aria-hidden="true" />
+          <img class="quick-spec-illustration" src="/illustrations/landing/peristaltic-pump.svg" alt="" width="72"
+            height="72" aria-hidden="true" />
           <div><strong>Bomba peristáltica 12 V</strong><small>Autoriego preciso y silencioso</small></div>
         </div>
       </div>
@@ -124,14 +137,15 @@
 
       <div class="steps-grid">
         @for (step of steps; track step.title; let i = $index) {
-          <article class="step-card animate-on-scroll">
-            <div class="step-top">
-              <span class="feature-detail">PASO 0{{ i + 1 }}</span>
-            </div>
-            <img class="feature-illustration step-illustration" [src]="step.illustration" alt="" width="120" height="120" aria-hidden="true" />
-            <h3>{{ step.title }}</h3>
-            <p>{{ step.text }}</p>
-          </article>
+        <article class="step-card animate-on-scroll">
+          <div class="step-top">
+            <span class="feature-detail">PASO 0{{ i + 1 }}</span>
+          </div>
+          <img class="feature-illustration step-illustration" [src]="step.illustration" alt="" width="120" height="120"
+            aria-hidden="true" />
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </article>
         }
       </div>
     </div>
@@ -145,19 +159,20 @@
       </div>
       <div class="plans-grid">
         @for (plan of plans; track plan.title) {
-          <article class="plan-card" [class.premium-plan]="plan.premium">
-            @if (plan.badge) {
-              <span class="plan-badge" [class.premium-badge]="plan.premium">{{ plan.badge }}</span>
+        <article class="plan-card" [class.premium-plan]="plan.premium">
+          @if (plan.badge) {
+          <span class="plan-badge" [class.premium-badge]="plan.premium">{{ plan.badge }}</span>
+          }
+          <h3>{{ plan.title }}</h3>
+          <p class="plan-price"><strong>{{ plan.price }}</strong><span>/ {{ plan.period }}</span></p>
+          <ul>
+            @for (feature of plan.features; track feature) {
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ feature }}</li>
             }
-            <h3>{{ plan.title }}</h3>
-            <p class="plan-price"><strong>{{ plan.price }}</strong><span>/ {{ plan.period }}</span></p>
-            <ul>
-              @for (feature of plan.features; track feature) {
-                <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ feature }}</li>
-              }
-            </ul>
-            <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/register">{{ plan.action }}</a>
-          </article>
+          </ul>
+          <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/register">{{ plan.action
+            }}</a>
+        </article>
         }
       </div>
     </div>
@@ -168,14 +183,16 @@
       <div class="newsletter-card animate-on-scroll">
         <div class="newsletter-copy">
           <h2>¿Querés recibir novedades sobre BotanIA?</h2>
-          <p>Suscribite dejando tu correo y recibí novedades de hardware abierto, tips de cultivo y acceso prioritario.</p>
+          <p>Suscribite dejando tu correo y recibí novedades de hardware abierto, tips de cultivo y acceso prioritario.
+          </p>
         </div>
         <form class="newsletter-form" (submit)="$event.preventDefault()">
           <div class="input-group">
             <span class="material-symbols-outlined" aria-hidden="true">mail</span>
             <input type="email" placeholder="tucorreo@email.com" required aria-label="Correo electrónico" />
           </div>
-          <button type="submit" class="landing-button"><span>Suscribirme</span><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
+          <button type="submit" class="landing-button"><span>Suscribirme</span><span class="material-symbols-outlined"
+              aria-hidden="true">arrow_forward</span></button>
         </form>
       </div>
     </div>
@@ -190,7 +207,8 @@
       </span>
     </a>
     <div class="social-links" aria-label="Redes sociales">
-      <a href="https://www.instagram.com/botania.app?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+      <a href="https://www.instagram.com/botania.app?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw=="
+        target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <img class="social-icon-img" src="/logo/logo-instagram.png" alt="Instagram" />
       </a>
     </div>
