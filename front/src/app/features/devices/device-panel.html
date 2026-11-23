@@ -21,7 +21,7 @@
   <a class="refresh-button device-help-button" routerLink="/ayuda/dispositivos"
     >Ayuda del equipo: Wi-Fi y colores LED</a
   >
-  <a class="primary-button add-device-button" routerLink="/dispositivos/agregar"
+  <a class="primary-button add-device-button" [routerLink]="[basePath, 'agregar']"
     ><span class="material-symbols-outlined" aria-hidden="true">add</span>Agregar dispositivo</a
   >
 </div>
@@ -114,7 +114,7 @@
       class="device-row"
       [class.needs-attention]="needsAttention(device)"
       [class.is-offline]="device.status === 'offline'"
-      [routerLink]="['/dispositivos', device.id]"
+      [routerLink]="[basePath, device.id]"
       [attr.aria-label]="'Ver detalle de ' + (device.plant ?? device.name)"
     >
       <div class="device-identity">

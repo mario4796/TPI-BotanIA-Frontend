@@ -1,4 +1,4 @@
-<a class="back-link" routerLink="/dispositivos">← Volver a dispositivos</a>
+<a class="back-link" [routerLink]="basePath">← Volver a dispositivos</a>
 @if (store.detailError()) {
 <div class="alert" role="alert">
   {{ store.detailError() }}
@@ -401,6 +401,6 @@
   } @else if (!store.detailError()) {
   <section class="panel">
     <h1>Dispositivo no encontrado</h1>
-    <a routerLink="/dispositivos">Volver al listado</a>
+    <a [routerLink]="basePath">Volver al listado</a>
   </section>
   }

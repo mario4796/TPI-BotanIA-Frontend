@@ -1,3 +1,4 @@
+import { DEVICE_BASE_PATH } from './device-navigation';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +16,7 @@ import { LocationContextStore } from '../locations/services/location-context.sto
   templateUrl: './device-panel.html',
 })
 export class DevicePanel {
+  readonly basePath = inject(DEVICE_BASE_PATH);
   readonly store = inject(DeviceStore);
   readonly locationContext = inject(LocationContextStore);
   readonly devices = computed(() =>

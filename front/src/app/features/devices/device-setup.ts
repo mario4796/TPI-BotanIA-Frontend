@@ -1,3 +1,4 @@
+import { DEVICE_BASE_PATH } from './device-navigation';
 import {
   afterNextRender,
   Component,
@@ -33,6 +34,7 @@ import { normalizeDeviceId, PROTOTYPE_DEVICE_ID } from './models/device.model';
   styleUrl: './device-setup.css',
 })
 export class DeviceSetup implements OnDestroy {
+  readonly basePath = inject(DEVICE_BASE_PATH);
   readonly store = inject(DeviceStore);
   private readonly api = inject(DeviceApiService);
   private readonly plantApi = inject(PlantCatalogApiService);
@@ -199,7 +201,7 @@ export class DeviceSetup implements OnDestroy {
         next: (device) => {
           this.store.upsert(device);
           this.saving.set(false);
-          void this.router.navigate(['/dispositivos', device.id]);
+          void this.router.navigate([this.basePath, device.id]);
         },
         error: (error) => {
           this.saving.set(false);

@@ -1,0 +1,23 @@
+<section class="demo-controls" aria-label="Demostración de dispositivos">
+  <div>
+    <strong>Dispositivos · Demo</strong>
+    <p>Datos simulados, sin ESP32. Los cambios quedan en memoria y se reinician al recargar.</p>
+  </div>
+  <nav aria-label="Vistas de demostración">
+    <a routerLink="/dispositivos-demo">Listado</a>
+    <a routerLink="/dispositivos-demo/demo-device-1">Detalle del equipo</a>
+    <a routerLink="/dispositivos-demo/agregar">Agregar equipo</a>
+  </nav>
+  <label
+    >Estado del primer equipo
+    <select #scenario (change)="data.scenario(scenario.value)">
+      <option value="normal">En línea · cuatro plantas</option>
+      <option value="tank">Depósito bajo</option>
+      <option value="sensor">Sensor con falla</option>
+      <option value="service">Modo servicio</option>
+      <option value="offline">Sin conexión</option>
+    </select>
+  </label>
+  <button type="button" (click)="data.reset(); scenario.value = 'normal'">Restablecer demo</button>
+</section>
+<router-outlet />

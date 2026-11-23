@@ -1,3 +1,4 @@
+import { DEVICE_BASE_PATH } from './device-navigation';
 import { DatePipe, DecimalPipe, DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -46,6 +47,7 @@ export class DeviceDetail {
   private readonly api = inject(DeviceApiService);
   private readonly plantApi = inject(PlantCatalogApiService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly basePath = inject(DEVICE_BASE_PATH);
   readonly store = inject(DeviceStore);
   readonly occupiedPlantIds = computed(
     () =>
@@ -409,7 +411,7 @@ export class DeviceDetail {
       .subscribe({
         next: () => {
           this.store.remove(current.id);
-          void this.router.navigate(['/dispositivos']);
+          void this.router.navigate([this.basePath]);
         },
         error: (error) => {
           this.saving.set(null);
