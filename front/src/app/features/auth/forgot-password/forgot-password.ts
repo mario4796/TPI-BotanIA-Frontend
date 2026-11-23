@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -30,9 +31,12 @@ export class ForgotPassword {
         this.successMessage = 'Si el correo está registrado, te enviamos un enlace para recuperar tu cuenta.';
         this.email = ''; // Limpiamos el input
       },
-      error: (err: Error) => {
-        console.error(err);
+      error: (err: unknown) => {
         this.isLoading = false;
+        if (err instanceof HttpErrorResponse && err.status === 429) {
+          this.errorMessage = 'Realizaste varios intentos seguidos. Esperá unos minutos antes de volver a solicitar el enlace.';
+          return;
+        }
         this.errorMessage = 'Hubo un problema al procesar la solicitud. Intentá de nuevo más tarde.';
       }
     });

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
+import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest } from '../models/auth.model';
 import { environment } from '../../../../environments/environment';
 
 @Injectable({
@@ -35,8 +35,11 @@ export class AuthService {
    * Utilizado en la ruta: /recuperar-contraseña[cite: 2]
    */
   recoverPassword(email: string): Observable<void> {
-    // El backend enviaría un mail con un token/link. Retorna void (200 OK o 202 Accepted)[cite: 2]
     return this.http.post<void>(`${this.apiUrl}/recover-password`, { email });
+  }
+
+  resetPassword(payload: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/reset-password`, payload);
   }
 
   logout(): Observable<void> {
