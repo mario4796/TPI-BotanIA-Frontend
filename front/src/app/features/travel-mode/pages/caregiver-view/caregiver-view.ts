@@ -34,28 +34,36 @@ export class CaregiverView implements OnInit {
   readonly selectedAreaId = signal<string>('all');
   readonly filterOnlyPending = signal<boolean>(false);
 
-  readonly wateringPlantIds = signal<Set<string>>(new Set());
+  readonly completingTaskIds = signal<Set<string>>(new Set());
+  readonly completedTaskIds = signal<Set<string>>(new Set());
   readonly wateredPlantIds = signal<Set<string>>(new Set());
   readonly toastMessage = signal<string | null>(null);
   private toastTimer?: ReturnType<typeof setTimeout>;
 
-  // Optional note field per plant
-  readonly notesMap = signal<Record<string, string>>({});
-  readonly showNoteInputMap = signal<Record<string, boolean>>({});
+  // Comentario por tarea
+  readonly openTaskNoteIds = signal<Set<string>>(new Set());
+  readonly taskNotesMap = signal<Record<string, string>>({});
 
   readonly allPlants = computed<EnrichedCaregiverPlant[]>(() => {
     const list: EnrichedCaregiverPlant[] = [];
     const watered = this.wateredPlantIds();
+    const completedTasks = this.completedTaskIds();
 
     for (const area of this.areas()) {
       for (const plant of area.plants) {
-        const hasCompletedWaterTask = plant.tasks.some(
+        const mappedTasks = (plant.tasks || []).map((t) => ({
+          ...t,
+          status: t.status === 'completed' || completedTasks.has(t.id) ? 'completed' : t.status,
+        }));
+
+        const hasCompletedWaterTask = mappedTasks.some(
           (t) => (t.actionType === 'water' || t.actionType === 'watering') && t.status === 'completed',
         );
         const isLocallyWatered = watered.has(plant.id);
 
         list.push({
           ...plant,
+          tasks: mappedTasks,
           areaName: area.name,
           isWateredToday: hasCompletedWaterTask || isLocallyWatered,
         });
@@ -145,35 +153,101 @@ export class CaregiverView implements OnInit {
     });
   }
 
-  waterPlant(plant: EnrichedCaregiverPlant): void {
-    const tok = this.token();
-    if (!tok || plant.isWateredToday || this.isWatering(plant.id)) return;
-
-    // Find pending water task if any
-    const pendingTask = plant.tasks.find(
-      (t) => (t.actionType === 'water' || t.actionType === 'watering') && t.status === 'pending',
+  tasksByCategory(
+    plant: EnrichedCaregiverPlant,
+    category: 'water' | 'climate' | 'diagnosis',
+  ): PlantTaskItem[] {
+    const tasks = plant.tasks || [];
+    if (category === 'water') {
+      return tasks.filter((t) => t.actionType === 'water' || t.actionType === 'watering');
+    }
+    if (category === 'climate') {
+      return tasks.filter((t) => t.actionType === 'climate');
+    }
+    return tasks.filter(
+      (t) =>
+        t.actionType !== 'water' &&
+        t.actionType !== 'watering' &&
+        t.actionType !== 'climate',
     );
+  }
 
-    const note = this.notesMap()[plant.id]?.trim() || undefined;
+  isTaskCompleted(plant: EnrichedCaregiverPlant, task: PlantTaskItem): boolean {
+    if (task.status === 'completed' || this.completedTaskIds().has(task.id)) {
+      return true;
+    }
+    if ((task.actionType === 'water' || task.actionType === 'watering') && plant.isWateredToday) {
+      return true;
+    }
+    return false;
+  }
 
-    this.setWatering(plant.id, true);
+  isCompletingTask(taskId: string): boolean {
+    return this.completingTaskIds().has(taskId);
+  }
+
+  isTaskNoteOpen(taskId: string): boolean {
+    return this.openTaskNoteIds().has(taskId);
+  }
+
+  openTaskNote(taskId: string): void {
+    const next = new Set(this.openTaskNoteIds());
+    next.add(taskId);
+    this.openTaskNoteIds.set(next);
+  }
+
+  closeTaskNote(taskId: string): void {
+    const next = new Set(this.openTaskNoteIds());
+    next.delete(taskId);
+    this.openTaskNoteIds.set(next);
+  }
+
+  setTaskNote(taskId: string, text: string): void {
+    const current = { ...this.taskNotesMap() };
+    current[taskId] = text;
+    this.taskNotesMap.set(current);
+  }
+
+  submitTaskNote(plant: EnrichedCaregiverPlant, task: PlantTaskItem): void {
+    const note = (this.taskNotesMap()[task.id] || '').trim();
+    if (!note) {
+      this.closeTaskNote(task.id);
+      return;
+    }
+
+    // Vacía el input, cierra el drawer y muestra confirmación
+    this.setTaskNote(task.id, '');
+    this.closeTaskNote(task.id);
+    this.showToast(`Comentario enviado para "${task.title}" (${plant.name}).`);
+  }
+
+  toggleTaskCheck(plant: EnrichedCaregiverPlant, task: PlantTaskItem): void {
+    const tok = this.token();
+    if (!tok || this.isTaskCompleted(plant, task) || this.isCompletingTask(task.id)) return;
+
+    const isWater = task.actionType === 'water' || task.actionType === 'watering';
+    const careType = isWater ? 'water' : task.actionType || 'diagnosis';
+    const note = this.taskNotesMap()[task.id]?.trim() || undefined;
+
+    this.setCompletingTask(task.id, true);
 
     this.caregiverService
-      .recordCare(tok, plant.id, 'water', {
-        taskId: pendingTask?.id,
-        notes: note,
-      })
+      .recordCare(tok, plant.id, careType, { taskId: task.id, notes: note })
       .subscribe({
         next: () => {
-          this.setWatering(plant.id, false);
-          this.markAsWatered(plant.id);
-          this.showToast(`¡Genial! Registraste el riego de "${plant.name}".`);
-          // Clear note input
-          this.toggleNoteInput(plant.id, false);
+          this.setCompletingTask(task.id, false);
+          this.markTaskCompleted(task.id);
+          if (isWater) {
+            this.markAsWatered(plant.id);
+            this.showToast(`¡Genial! Registraste el riego de "${plant.name}".`);
+          } else {
+            task.status = 'completed';
+            this.showToast(`Tarea "${task.title}" completada en "${plant.name}".`);
+          }
         },
         error: (err: unknown) => {
-          this.setWatering(plant.id, false);
-          let msg = 'No se pudo registrar el riego. Intentá de nuevo.';
+          this.setCompletingTask(task.id, false);
+          let msg = 'No se pudo completar la tarea. Intentá de nuevo.';
           if (err instanceof HttpErrorResponse) {
             if (err.status === 400) {
               msg = 'Este modo viaje ya finalizó o la tarea ya fue completada.';
@@ -186,55 +260,23 @@ export class CaregiverView implements OnInit {
       });
   }
 
-  completeDiagnosis(plant: EnrichedCaregiverPlant, task: PlantTaskItem): void {
-    const tok = this.token();
-    if (!tok || task.status === 'completed' || this.isWatering(plant.id)) return;
-
-    this.setWatering(plant.id, true);
-
-    this.caregiverService
-      .recordCare(tok, plant.id, 'diagnosis', { taskId: task.id })
-      .subscribe({
-        next: () => {
-          this.setWatering(plant.id, false);
-          // Mark task as completed in plant
-          task.status = 'completed';
-          this.showToast(`Revisión de "${plant.name}" completada con éxito.`);
-        },
-        error: () => {
-          this.setWatering(plant.id, false);
-          this.showToast('No se pudo completar la tarea. Intentá de nuevo.');
-        },
-      });
+  private setCompletingTask(taskId: string, value: boolean): void {
+    const current = new Set(this.completingTaskIds());
+    if (value) current.add(taskId);
+    else current.delete(taskId);
+    this.completingTaskIds.set(current);
   }
 
-  isWatering(plantId: string): boolean {
-    return this.wateringPlantIds().has(plantId);
-  }
-
-  private setWatering(plantId: string, value: boolean): void {
-    const current = new Set(this.wateringPlantIds());
-    if (value) current.add(plantId);
-    else current.delete(plantId);
-    this.wateringPlantIds.set(current);
+  private markTaskCompleted(taskId: string): void {
+    const current = new Set(this.completedTaskIds());
+    current.add(taskId);
+    this.completedTaskIds.set(current);
   }
 
   private markAsWatered(plantId: string): void {
     const current = new Set(this.wateredPlantIds());
     current.add(plantId);
     this.wateredPlantIds.set(current);
-  }
-
-  toggleNoteInput(plantId: string, open?: boolean): void {
-    const current = { ...this.showNoteInputMap() };
-    current[plantId] = open !== undefined ? open : !current[plantId];
-    this.showNoteInputMap.set(current);
-  }
-
-  setNote(plantId: string, text: string): void {
-    const current = { ...this.notesMap() };
-    current[plantId] = text;
-    this.notesMap.set(current);
   }
 
   private showToast(msg: string): void {
@@ -245,10 +287,5 @@ export class CaregiverView implements OnInit {
 
   getPlantImage(plant: CaregiverPlant): string {
     return plant.image && plant.image.trim() ? plant.image : '/assets/plant-card.jpg';
-  }
-
-  formatMoisture(moisture?: number | null): string {
-    if (moisture === null || moisture === undefined) return 'Sin sensor';
-    return `${Math.round(moisture)}%`;
   }
 }

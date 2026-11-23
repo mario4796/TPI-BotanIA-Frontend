@@ -83,7 +83,7 @@
           </div>
           <h1>¡Hola! Gracias por cuidar este jardín 🌿</h1>
           <p class="hero-desc">
-            Aquí podés ver cada planta, su necesidad de agua y registrar los riegos con un toque.
+            Aquí podés ver cada planta, su necesidad de agua y marcar las tareas como completadas tocando el check.
             No necesitás cuenta ni contraseña.
           </p>
 
@@ -99,7 +99,7 @@
                 {{ pendingWaterCount() === 1 ? 'Riego pendiente' : 'Riegos pendientes' }}
               </span>
             </div>
-            <div class="stat-card" [class.success]="wateredTodayCount() > 0">
+            <div class="stat-card stat-watered-tertiary">
               <span class="stat-number">{{ wateredTodayCount() }}</span>
               <span class="stat-label">
                 {{ wateredTodayCount() === 1 ? 'Regada hoy' : 'Regadas hoy' }}
@@ -150,7 +150,7 @@
         </div>
       </section>
 
-      <!-- PLANTS GRID -->
+      <!-- PLANTS HORIZONTAL LIST -->
       @if (filteredPlants().length === 0) {
         <div class="empty-plants">
           <span class="material-symbols-outlined empty-icon" aria-hidden="true">check_circle</span>
@@ -165,153 +165,265 @@
           }
         </div>
       } @else {
-        <section class="plants-grid" aria-label="Listado de plantas">
+        <section class="plants-list-horizontal" aria-label="Listado de plantas">
           @for (plant of filteredPlants(); track plant.id) {
-            <article class="plant-card" [class.is-watered]="plant.isWateredToday">
-              <!-- PHOTO & BADGES -->
-              <div class="plant-photo-wrap">
-                <img
-                  [src]="getPlantImage(plant)"
-                  [alt]="'Foto de ' + plant.name"
-                  loading="lazy"
-                  (error)="$any($event.target).src = '/assets/plant-card.jpg'"
-                />
+            <article class="plant-card-horizontal" [class.is-watered]="plant.isWateredToday">
+              <!-- IZQUIERDA: FOTO Y DATOS DE LA PLANTA -->
+              <div class="plant-left-panel">
+                <div class="plant-photo-wrap">
+                  <img
+                    [src]="getPlantImage(plant)"
+                    [alt]="'Foto de ' + plant.name"
+                    loading="lazy"
+                    (error)="$any($event.target).src = '/assets/plant-card.jpg'"
+                  />
 
-                <span class="area-tag">
-                  <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-                  {{ plant.areaName }}
-                </span>
+                  <span class="area-tag">
+                    <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                    {{ plant.areaName }}
+                  </span>
 
-                <span
-                  class="status-tag"
-                  [class.healthy]="plant.status === 'healthy' || plant.status === 'Saludable'"
-                  [class.attention]="plant.status === 'attention' || plant.status === 'Atender'"
-                >
-                  {{ plant.status === 'healthy' ? 'Saludable' : (plant.status === 'attention' ? 'Atender' : plant.status) }}
-                </span>
+                  <span
+                    class="status-tag"
+                    [class.healthy]="plant.status === 'healthy' || plant.status === 'Saludable'"
+                    [class.attention]="plant.status === 'attention' || plant.status === 'Atender'"
+                  >
+                    {{ plant.status === 'healthy' ? 'Saludable' : (plant.status === 'attention' ? 'Atender' : plant.status) }}
+                  </span>
+                </div>
+
+                <div class="plant-meta">
+                  <div class="plant-header">
+                    <h3>{{ plant.name }}</h3>
+                    @if (plant.scientificName) {
+                      <p class="scientific-name"><em>{{ plant.scientificName }}</em></p>
+                    }
+                  </div>
+                </div>
               </div>
 
-              <!-- CARD BODY -->
-              <div class="plant-card-body">
-                <div class="plant-header">
-                  <h3>{{ plant.name }}</h3>
-                  @if (plant.scientificName) {
-                    <p class="scientific-name"><em>{{ plant.scientificName }}</em></p>
-                  }
-                </div>
+              <!-- DERECHA: COLUMNAS DE TAREAS CON CHECK -->
+              <div class="plant-tasks-columns">
+                <!-- COLUMNA 1: TAREAS DE RIEGO -->
+                <div class="task-column">
+                  <h4 class="task-col-title">Tareas de riego</h4>
+                  <div class="task-column-body">
+                    @for (task of tasksByCategory(plant, 'water'); track task.id) {
+                      @let done = isTaskCompleted(plant, task);
+                      @let noteOpen = isTaskNoteOpen(task.id);
+                      <div class="task-slot">
+                        <div class="task-tile" [class.completed]="done">
+                          <div class="task-tile-top">
+                            <div class="task-tile-texts">
+                              <strong>{{ task.title }}</strong>
+                              @if (task.instructions) {
+                                <p class="task-instructions">{{ task.instructions }}</p>
+                              }
+                            </div>
+                            <button
+                              type="button"
+                              class="task-check-btn"
+                              [class.checked]="done"
+                              [disabled]="done || isCompletingTask(task.id)"
+                              [attr.aria-pressed]="done"
+                              [attr.aria-label]="done ? 'Tarea completada' : 'Marcar tarea como completada'"
+                              (click)="toggleTaskCheck(plant, task)"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">
+                                @if (isCompletingTask(task.id)) {
+                                  progress_activity
+                                } @else {
+                                  check
+                                }
+                              </span>
+                            </button>
+                          </div>
 
-                <!-- READINGS -->
-                <div class="plant-indicators">
-                  <div class="indicator-item">
-                    <span class="material-symbols-outlined icon" aria-hidden="true">water_drop</span>
-                    <div class="indicator-texts">
-                      <small>Próximo riego</small>
-                      <strong>{{ plant.nextWatering || 'Sin programar' }}</strong>
-                    </div>
-                  </div>
-
-                  <div class="indicator-item">
-                    <span class="material-symbols-outlined icon" aria-hidden="true">humidity_mid</span>
-                    <div class="indicator-texts">
-                      <small>Humedad suelo</small>
-                      <strong>{{ formatMoisture(plant.moisture) }}</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- TASKS LIST -->
-                @if (plant.tasks && plant.tasks.length > 0) {
-                  <div class="tasks-container">
-                    <small class="tasks-heading">Tareas del día:</small>
-                    @for (task of plant.tasks; track task.id) {
-                      <div class="task-badge" [class.completed]="task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)" [class.climate-alert]="task.actionType === 'climate'">
-                        <span class="material-symbols-outlined task-icon" aria-hidden="true">
-                          @if (task.status === 'completed' || (task.actionType === 'water' && plant.isWateredToday)) {
-                            task_alt
-                          } @else if (task.actionType === 'climate') {
-                            cloudy_snowing
-                          } @else if (task.actionType === 'diagnosis') {
-                            health_and_safety
-                          } @else {
-                            water_drop
-                          }
-                        </span>
-                        <div class="task-info">
-                          <strong>{{ task.title }}</strong>
-                          @if (task.instructions) {
-                            <p class="task-instructions">{{ task.instructions }}</p>
+                          @if (done) {
+                            <span class="task-completed-msg">
+                              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                              Completado
+                            </span>
                           }
                         </div>
 
-                        <!-- Diagnosis action if applicable -->
-                        @if (task.actionType === 'diagnosis' && task.status !== 'completed') {
-                          <button
-                            type="button"
-                            class="btn-task-action"
-                            [disabled]="isWatering(plant.id)"
-                            (click)="completeDiagnosis(plant, task)"
-                          >
-                            Resolver
-                          </button>
-                        }
+                        <div class="task-comment-outside">
+                          @if (!noteOpen) {
+                            <button
+                              type="button"
+                              class="task-comment-icon-btn"
+                              aria-label="Agregar comentario"
+                              (click)="openTaskNote(task.id)"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                            </button>
+                          } @else {
+                            <div class="task-comment-input-expand">
+                              <input
+                                type="text"
+                                placeholder="Escribí un comentario y presioná Enter..."
+                                [value]="taskNotesMap()[task.id] || ''"
+                                (input)="setTaskNote(task.id, $any($event.target).value)"
+                                (keydown.enter)="submitTaskNote(plant, task)"
+                                (keydown.escape)="closeTaskNote(task.id)"
+                                autofocus
+                              />
+                            </div>
+                          }
+                        </div>
                       </div>
+                    } @empty {
+                      <p class="task-empty-note">Sin tareas de riego pendientes.</p>
                     }
                   </div>
-                }
+                </div>
 
-                <!-- NOTE INPUT (Optional) -->
-                @if (showNoteInputMap()[plant.id]) {
-                  <div class="note-box">
-                    <label for="note-{{ plant.id }}">Nota opcional para el dueño:</label>
-                    <input
-                      id="note-{{ plant.id }}"
-                      type="text"
-                      placeholder="Ej: Regada a la mañana, abundante agua"
-                      [value]="notesMap()[plant.id] || ''"
-                      (input)="setNote(plant.id, $any($event.target).value)"
-                    />
-                  </div>
-                }
+                <!-- COLUMNA 2: TAREAS CLIMÁTICAS -->
+                <div class="task-column">
+                  <h4 class="task-col-title">Tareas climáticas</h4>
+                  <div class="task-column-body">
+                    @for (task of tasksByCategory(plant, 'climate'); track task.id) {
+                      @let done = isTaskCompleted(plant, task);
+                      @let noteOpen = isTaskNoteOpen(task.id);
+                      <div class="task-slot">
+                        <div class="task-tile" [class.completed]="done">
+                          <div class="task-tile-top">
+                            <div class="task-tile-texts">
+                              <strong>{{ task.title }}</strong>
+                              @if (task.instructions) {
+                                <p class="task-instructions">{{ task.instructions }}</p>
+                              }
+                            </div>
+                            <button
+                              type="button"
+                              class="task-check-btn"
+                              [class.checked]="done"
+                              [disabled]="done || isCompletingTask(task.id)"
+                              [attr.aria-pressed]="done"
+                              [attr.aria-label]="done ? 'Tarea completada' : 'Marcar tarea como completada'"
+                              (click)="toggleTaskCheck(plant, task)"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">
+                                @if (isCompletingTask(task.id)) {
+                                  progress_activity
+                                } @else {
+                                  check
+                                }
+                              </span>
+                            </button>
+                          </div>
 
-                <!-- ACTIONS -->
-                <div class="plant-card-actions">
-                  @if (plant.isWateredToday) {
-                    <div class="watered-banner" role="status">
-                      <span class="material-symbols-outlined check-icon" aria-hidden="true">check_circle</span>
-                      <div class="watered-text">
-                        <strong>¡Regada!</strong>
-                        <small>Riego registrado con éxito</small>
+                          @if (done) {
+                            <span class="task-completed-msg">
+                              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                              Completado
+                            </span>
+                          }
+                        </div>
+
+                        <div class="task-comment-outside">
+                          @if (!noteOpen) {
+                            <button
+                              type="button"
+                              class="task-comment-icon-btn"
+                              aria-label="Agregar comentario"
+                              (click)="openTaskNote(task.id)"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                            </button>
+                          } @else {
+                            <div class="task-comment-input-expand">
+                              <input
+                                type="text"
+                                placeholder="Escribí un comentario y presioná Enter..."
+                                [value]="taskNotesMap()[task.id] || ''"
+                                (input)="setTaskNote(task.id, $any($event.target).value)"
+                                (keydown.enter)="submitTaskNote(plant, task)"
+                                (keydown.escape)="closeTaskNote(task.id)"
+                                autofocus
+                              />
+                            </div>
+                          }
+                        </div>
                       </div>
-                    </div>
-                  } @else {
-                    <div class="action-buttons-row">
-                      <button
-                        type="button"
-                        class="btn-water-now"
-                        [disabled]="isWatering(plant.id)"
-                        (click)="waterPlant(plant)"
-                      >
-                        @if (isWatering(plant.id)) {
-                          <span class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span>
-                          <span>Registrando riego…</span>
-                        } @else {
-                          <span class="material-symbols-outlined icon-water" aria-hidden="true">water_drop</span>
-                          <span>Regar ahora</span>
-                        }
-                      </button>
+                    } @empty {
+                      <p class="task-empty-note">Sin alertas climáticas.</p>
+                    }
+                  </div>
+                </div>
 
-                      <button
-                        type="button"
-                        class="btn-toggle-note"
-                        [title]="showNoteInputMap()[plant.id] ? 'Ocultar nota' : 'Agregar nota de cuidado'"
-                        (click)="toggleNoteInput(plant.id)"
-                      >
-                        <span class="material-symbols-outlined" aria-hidden="true">
-                          {{ showNoteInputMap()[plant.id] ? 'close' : 'edit_note' }}
-                        </span>
-                      </button>
-                    </div>
-                  }
+                <!-- COLUMNA 3: TAREAS DE DIAGNÓSTICO -->
+                <div class="task-column">
+                  <h4 class="task-col-title">Tareas de diagnóstico</h4>
+                  <div class="task-column-body">
+                    @for (task of tasksByCategory(plant, 'diagnosis'); track task.id) {
+                      @let done = isTaskCompleted(plant, task);
+                      @let noteOpen = isTaskNoteOpen(task.id);
+                      <div class="task-slot">
+                        <div class="task-tile" [class.completed]="done">
+                          <div class="task-tile-top">
+                            <div class="task-tile-texts">
+                              <strong>{{ task.title }}</strong>
+                              @if (task.instructions) {
+                                <p class="task-instructions">{{ task.instructions }}</p>
+                              }
+                            </div>
+                            <button
+                              type="button"
+                              class="task-check-btn"
+                              [class.checked]="done"
+                              [disabled]="done || isCompletingTask(task.id)"
+                              [attr.aria-pressed]="done"
+                              [attr.aria-label]="done ? 'Tarea completada' : 'Marcar tarea como completada'"
+                              (click)="toggleTaskCheck(plant, task)"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">
+                                @if (isCompletingTask(task.id)) {
+                                  progress_activity
+                                } @else {
+                                  check
+                                }
+                              </span>
+                            </button>
+                          </div>
+
+                          @if (done) {
+                            <span class="task-completed-msg">
+                              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                              Completado
+                            </span>
+                          }
+                        </div>
+
+                        <div class="task-comment-outside">
+                          @if (!noteOpen) {
+                            <button
+                              type="button"
+                              class="task-comment-icon-btn"
+                              aria-label="Agregar comentario"
+                              (click)="openTaskNote(task.id)"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                            </button>
+                          } @else {
+                            <div class="task-comment-input-expand">
+                              <input
+                                type="text"
+                                placeholder="Escribí un comentario y presioná Enter..."
+                                [value]="taskNotesMap()[task.id] || ''"
+                                (input)="setTaskNote(task.id, $any($event.target).value)"
+                                (keydown.enter)="submitTaskNote(plant, task)"
+                                (keydown.escape)="closeTaskNote(task.id)"
+                                autofocus
+                              />
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    } @empty {
+                      <p class="task-empty-note">Sin revisiones pendientes.</p>
+                    }
+                  </div>
                 </div>
               </div>
             </article>
