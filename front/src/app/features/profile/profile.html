@@ -186,6 +186,18 @@
       <span>{{ telegramService.errorMessage() }}</span>
     </div>
   }
+  @if (emailService.statusMessage()) {
+    <div class="push-alert success">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ emailService.statusMessage() }}</span>
+    </div>
+  }
+  @if (emailService.errorMessage()) {
+    <div class="push-alert error">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ emailService.errorMessage() }}</span>
+    </div>
+  }
 
   <section class="channels" aria-label="Canales de notificación">
     <!-- Canal Push Web Real -->
@@ -389,6 +401,33 @@
           <span class="test-push-note">
             <span class="material-symbols-outlined" aria-hidden="true">info</span>
             Primero vinculá tu cuenta con <strong>Bot de Telegram</strong> arriba.
+          </span>
+        }
+      </div>
+    </section>
+
+    <section class="card test-push-card" aria-label="Probar correo electrónico">
+      <div class="card-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+        <div>
+          <h3>Probar Correo Electrónico (Modo Test)</h3>
+          <p>Enviá un correo manual de prueba a {{ email || 'tu cuenta registrada' }}.</p>
+        </div>
+      </div>
+      <div class="test-push-actions">
+        <button
+          type="button"
+          class="test-push-btn"
+          [disabled]="!isEmailChannelEnabled() || emailService.isLoading()"
+          (click)="testEmailNotification()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          {{ emailService.isLoading() ? 'Enviando...' : 'Enviar correo de prueba' }}
+        </button>
+        @if (!isEmailChannelEnabled()) {
+          <span class="test-push-note">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            Primero activá el canal <strong>Correo electrónico</strong> arriba.
           </span>
         }
       </div>

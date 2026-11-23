@@ -17,7 +17,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authStore = inject(AuthStore);
   const router = inject(Router);
   const isApiRequest = targetsApi(request.url);
-  const isAuthRequest = /\/accounts\/(login|register|recover-password)$/.test(request.url);
+  const isAuthRequest = /\/accounts\/(login|register|recover-password|reset-password)$/.test(request.url);
   const isCaregiverRequest = /\/caregiver(\/|$)/.test(request.url);
 
   if (isCaregiverRequest) {

@@ -72,4 +72,13 @@ describe('authInterceptor with cookie authentication', () => {
 
     expect(navigate).not.toHaveBeenCalled();
   });
+
+  it('does not redirect on 401 from reset-password endpoint', () => {
+    http.post(`${environment.apiUrl}/accounts/reset-password`, {}).subscribe({ error: () => undefined });
+    httpTesting
+      .expectOne(`${environment.apiUrl}/accounts/reset-password`)
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });

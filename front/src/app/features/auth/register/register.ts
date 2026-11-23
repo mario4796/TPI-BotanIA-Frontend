@@ -27,15 +27,6 @@ import { RegisterRequest } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 import { AuthStore } from '../services/auth.store';
 
-type PasswordStrengthLevel = 'empty' | 'weak' | 'medium' | 'strong';
-
-interface PasswordStrength {
-  level: PasswordStrengthLevel;
-  score: number;
-  percentage: number;
-  label: string;
-}
-
 @Component({
   imports: [
     CommonModule,
@@ -94,9 +85,9 @@ export class Register implements OnInit, OnDestroy {
 
   readonly isEmailValid = computed(() => CustomValidators.isValidEmail(this.formData().email));
   readonly isPhoneValid = computed(() => CustomValidators.isValidPhone(this.formData().phone));
-  readonly passwordStrength = computed(() => this.getPasswordStrength(this.formData().password));
+  readonly passwordStrength = computed(() => CustomValidators.getPasswordStrength(this.formData().password));
   readonly passwordErrorMessage = computed(() =>
-    this.getPasswordErrorMessage(this.formData().password),
+    CustomValidators.getPasswordErrorMessage(this.formData().password),
   );
   readonly isBirthDateValid = computed(() => {
     const val = this.formData().birthDate;
@@ -266,62 +257,5 @@ export class Register implements OnInit, OnDestroy {
     const date = new Date();
     date.setFullYear(date.getFullYear() - 10);
     return date;
-  }
-
-  private getPasswordStrength(password: string): PasswordStrength {
-    if (!password) {
-      return { level: 'empty', score: 0, percentage: 0, label: 'Sin evaluar' };
-    }
-    const hasLowercase = /[a-záéíóúñ]/.test(password);
-    const hasUppercase = /[A-ZÁÉÍÓÚÑ]/.test(password);
-    const hasNumber = /\d/.test(password);
-    const hasSymbol = /[^A-Za-zÁÉÍÓÚÑáéíóúñ\d\s]/.test(password);
-    const hasCommonPattern = this.hasCommonPasswordPattern(password);
-    const hasRequiredCharacters = hasLowercase && hasUppercase && hasNumber && hasSymbol;
-
-    let score = password.length >= 16 ? 3 : password.length >= 12 ? 2 : password.length >= 8 ? 1 : 0;
-    score += hasLowercase && hasUppercase ? 1 : 0;
-    score += hasNumber ? 1 : 0;
-    score += hasSymbol ? 1 : 0;
-    if (hasCommonPattern) {
-      score = Math.min(score, 1);
-    }
-    if (score >= 5 && password.length >= 12 && hasRequiredCharacters && !hasCommonPattern) {
-      return { level: 'strong', score, percentage: 100, label: 'Alta' };
-    }
-    if (score >= 3) {
-      return { level: 'medium', score, percentage: 60, label: 'Media' };
-    }
-    return { level: 'weak', score, percentage: 30, label: 'Débil' };
-  }
-
-  private getPasswordErrorMessage(password: string): string {
-    if (!password) {
-      return '';
-    }
-    const missingRequirements: string[] = [];
-    if (password.length < 12) missingRequirements.push('12 caracteres como mínimo');
-    if (!/[a-záéíóúñ]/.test(password)) missingRequirements.push('una minúscula');
-    if (!/[A-ZÁÉÍÓÚÑ]/.test(password)) missingRequirements.push('una mayúscula');
-    if (!/\d/.test(password)) missingRequirements.push('un número');
-    if (!/[^A-Za-zÁÉÍÓÚÑáéíóúñ\d\s]/.test(password)) missingRequirements.push('un símbolo');
-    if (this.hasCommonPasswordPattern(password)) {
-      missingRequirements.push('evitar patrones comunes o repeticiones');
-    }
-    return missingRequirements.length
-      ? `La contraseña necesita ${missingRequirements.join(', ')}.`
-      : '';
-  }
-
-  private hasCommonPasswordPattern(password: string): boolean {
-    const normalized = password
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-    return (
-      /password|contrasena|qwerty|admin|welcome|letmein/.test(normalized) ||
-      /(?:0123|1234|2345|3456|4567|5678|6789|abcd|qwer)/.test(normalized) ||
-      /(.)\1{2,}/.test(normalized)
-    );
   }
 }

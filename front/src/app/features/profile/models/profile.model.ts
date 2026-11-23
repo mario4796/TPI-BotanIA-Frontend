@@ -45,6 +45,11 @@ export interface TelegramTestResponse {
   message: string;
 }
 
+export interface EmailTestResponse {
+  success: boolean;
+  message: string;
+}
+
 export type NotificationCategoryKey =
   | 'weather'
   | 'plant_risks'

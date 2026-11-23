@@ -13,6 +13,7 @@ import { LocationContextStore } from '../locations/services/location-context.sto
 import { LocationService } from '../locations/services/location.service';
 import { PushNotificationService } from '../notifications/services/push-notification.service';
 import { TelegramService } from '../notifications/services/telegram.service';
+import { EmailNotificationService } from '../notifications/services/email-notification.service';
 import { UserProfile } from './models/profile.model';
 import { Profile } from './profile';
 import { ProfileService } from './services/profile.service';
@@ -72,6 +73,12 @@ describe('Profile saveProfile', () => {
   let weatherStoreMock: {
     refresh: ReturnType<typeof vi.fn>;
   };
+  let emailServiceMock: {
+    sendTestEmail: ReturnType<typeof vi.fn>;
+    isLoading: ReturnType<typeof signal<boolean>>;
+    statusMessage: ReturnType<typeof signal<string | null>>;
+    errorMessage: ReturnType<typeof signal<string | null>>;
+  };
   let component: Profile;
 
   beforeEach(() => {
@@ -97,6 +104,12 @@ describe('Profile saveProfile', () => {
     weatherStoreMock = {
       refresh: vi.fn(),
     };
+    emailServiceMock = {
+      sendTestEmail: vi.fn().mockResolvedValue({ success: true, message: 'Correo enviado' }),
+      isLoading: signal(false),
+      statusMessage: signal<string | null>(null),
+      errorMessage: signal<string | null>(null),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -111,6 +124,7 @@ describe('Profile saveProfile', () => {
         { provide: ActivatedRoute, useValue: { queryParamMap: of(new Map()) } },
         { provide: PushNotificationService, useValue: {} },
         { provide: TelegramService, useValue: { pendingLink: signal(false) } },
+        { provide: EmailNotificationService, useValue: emailServiceMock },
       ],
     });
 
@@ -240,5 +254,17 @@ describe('Profile saveProfile', () => {
 
     expect(component.uploadingAvatar()).toBe(false);
     expect(component.avatarError()).toBe('El archivo no contiene una imagen compatible.');
+  });
+
+  it('delegates test email sending and reflects channel enabled state', async () => {
+    expect(component.isEmailChannelEnabled()).toBe(true);
+    await component.testEmailNotification();
+    expect(emailServiceMock.sendTestEmail).toHaveBeenCalledTimes(1);
+
+    const emailChannel = component.otherChannels.find((channel) => channel.id === 'email');
+    if (emailChannel) {
+      emailChannel.enabled = false;
+    }
+    expect(component.isEmailChannelEnabled()).toBe(false);
   });
 });

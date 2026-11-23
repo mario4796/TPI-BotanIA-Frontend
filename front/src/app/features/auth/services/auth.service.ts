@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
+import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest } from '../models/auth.model';
 import { AuthStore } from './auth.store';
 import { environment } from '../../../../environments/environment';
 
@@ -40,6 +40,10 @@ export class AuthService {
 
   recoverPassword(email: string): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/recover-password`, { email });
+  }
+
+  resetPassword(payload: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/reset-password`, payload);
   }
 
   logout(): Observable<void> {
