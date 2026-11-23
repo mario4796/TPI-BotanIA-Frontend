@@ -498,6 +498,28 @@
   width: 100%;
 }
 
+.review-action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.review-action-buttons.single-action {
+  grid-template-columns: 1fr;
+}
+
+.btn-secondary {
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-strong);
+  box-shadow: none;
+}
+
 .mt-auto {
   margin-top: auto;
 }
@@ -544,6 +566,10 @@
 
   .plant-header,
   .care-list {
+    grid-template-columns: 1fr;
+  }
+
+  .review-action-buttons {
     grid-template-columns: 1fr;
   }
 

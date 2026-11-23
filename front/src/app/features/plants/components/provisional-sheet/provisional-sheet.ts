@@ -14,6 +14,8 @@ export class ProvisionalSheet implements OnChanges {
   @Input() plantName = '';
   @Input() scientificName = '';
   @Input() isAnalyzing = false;
+  @Input() isCompletingWithAi = false;
+  @Input() showCompleteWithAi = false;
   @Input() wasRegenerated = false;
   @Input() analysisError: string | null = null;
   @Input() stepNumber = 3;
@@ -25,6 +27,7 @@ export class ProvisionalSheet implements OnChanges {
   @Output() requestBetterPhoto = new EventEmitter<void>();
   @Output() nameChanged = new EventEmitter<string>();
   @Output() regenerate = new EventEmitter<string>();
+  @Output() completeWithAi = new EventEmitter<void>();
 
   private draftResult: PlantIdentificationResponse | null = null;
 
@@ -60,6 +63,10 @@ export class ProvisionalSheet implements OnChanges {
 
   onRegenerate(): void {
     this.regenerate.emit(this.plantName);
+  }
+
+  onCompleteWithAi(): void {
+    this.completeWithAi.emit();
   }
 
   updatePlantName(event: Event): void {

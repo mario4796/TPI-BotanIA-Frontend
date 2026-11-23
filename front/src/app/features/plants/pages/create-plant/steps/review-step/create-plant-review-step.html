@@ -6,6 +6,8 @@
     [plantName]="store.commonName || store.identificationHint()"
     [scientificName]="store.scientificName"
     [isAnalyzing]="store.isAnalyzing()"
+    [isCompletingWithAi]="store.completingManualSheet()"
+    [showCompleteWithAi]="store.identificationMethod() === 'manual'"
     [wasRegenerated]="store.analysisIsRegenerating()"
     [analysisError]="store.analysisError()"
     [stepNumber]="3"
@@ -19,6 +21,7 @@
     (speciesConfirmedChange)="store.speciesConfirmed.set($event)"
     (requestBetterPhoto)="store.goTo(store.stepConfig().values.ident)"
     (regenerate)="store.onRegenerateWithAi($event)"
+    (completeWithAi)="store.completeManualSheetWithAi()"
   />
 </div>
 <div class="step-actions">
