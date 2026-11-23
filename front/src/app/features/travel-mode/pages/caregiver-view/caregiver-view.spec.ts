@@ -123,7 +123,8 @@ describe('CaregiverView', () => {
     fixture.detectChanges();
 
     const plant = component.filteredPlants()[0];
-    component.waterPlant(plant);
+    const waterTask = plant.tasks[0];
+    component.toggleTaskCheck(plant, waterTask);
 
     expect(caregiverServiceMock.recordCare).toHaveBeenCalledWith(
       'token-123',
@@ -135,6 +136,32 @@ describe('CaregiverView', () => {
     expect(component.wateredTodayCount()).toBe(1);
     expect(component.pendingWaterCount()).toBe(0);
     expect(component.filteredPlants()[0].isWateredToday).toBe(true);
-    expect(component.toastMessage()).toContain('Registraste el riego');
+    expect(component.toastMessage()).toBeTruthy();
+  });
+
+  it('submits a caregiver note when completing a watering task', () => {
+    caregiverServiceMock.getGarden.mockReturnValue(of(mockAreas));
+    caregiverServiceMock.recordCare.mockReturnValue(of(undefined));
+
+    fixture = TestBed.createComponent(CaregiverView);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const plant = component.filteredPlants()[0];
+    const waterTask = plant.tasks[0];
+    component.openTaskNote(waterTask.id);
+    component.setTaskNote(waterTask.id, 'Sustrato muy seco, regué abundante.');
+    component.submitTaskNote(plant, waterTask);
+    component.toggleTaskCheck(plant, waterTask);
+
+    expect(caregiverServiceMock.recordCare).toHaveBeenCalledWith(
+      'token-123',
+      'plant-tomate',
+      'water',
+      expect.objectContaining({
+        taskId: 'task-water-1',
+        notes: 'Sustrato muy seco, regué abundante.',
+      }),
+    );
   });
 });

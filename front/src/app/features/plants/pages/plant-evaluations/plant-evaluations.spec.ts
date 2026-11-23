@@ -104,13 +104,13 @@ describe('PlantEvaluations', () => {
     expect(fixture.nativeElement.textContent).toContain('La próxima foto que cargues aparece acá.');
   });
 
-  it('removes a photo after the deletion is confirmed', () => {
+ it('removes a photo after the deletion is confirmed', () => {
     vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
     const deletePlantPhoto = vi.fn(() => of(undefined));
     const fixture = setup([olderPhoto, newerPhoto], deletePlantPhoto);
 
     const deleteButton = fixture.nativeElement.querySelector(
-      'button.delete-action',
+      'button.btn-danger',
     ) as HTMLButtonElement;
     deleteButton.click();
     fixture.detectChanges();
