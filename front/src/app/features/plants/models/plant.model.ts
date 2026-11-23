@@ -175,6 +175,7 @@ export interface CalendarioItemDto {
   actionType: string;
   status: string;
   dueAt: string | null;
+  hasCareNote?: boolean;
 }
 
 export interface SeedlingDevelopmentData {
