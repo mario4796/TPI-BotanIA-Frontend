@@ -51,12 +51,14 @@ describe('ResetPassword', () => {
     expect(component.newPassword()).toBe('');
   });
 
-  it('blocks submit when token is missing or passwords mismatch', () => {
+  it('blocks submit when token is missing', () => {
     const missingToken = createComponent(null);
     missingToken.onSubmit();
     expect(authServiceMock.resetPassword).not.toHaveBeenCalled();
     expect(missingToken.errorMessage()).toContain('incompleto');
+  });
 
+  it('blocks submit when passwords mismatch', () => {
     const mismatch = createComponent('tok_123');
     mismatch.newPassword.set('BotanIA#987!Segura');
     mismatch.confirmPassword.set('OtraClave#987!Segura');

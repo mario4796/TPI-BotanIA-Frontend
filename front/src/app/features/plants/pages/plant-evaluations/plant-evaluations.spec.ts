@@ -110,7 +110,7 @@ describe('PlantEvaluations', () => {
     const fixture = setup([olderPhoto, newerPhoto], deletePlantPhoto);
 
     const deleteButton = fixture.nativeElement.querySelector(
-      'button.delete-action',
+      'button[aria-label^="Eliminar foto del "]',
     ) as HTMLButtonElement;
     deleteButton.click();
     fixture.detectChanges();

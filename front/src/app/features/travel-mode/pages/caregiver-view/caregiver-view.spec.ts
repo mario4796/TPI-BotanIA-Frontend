@@ -114,7 +114,7 @@ describe('CaregiverView', () => {
     expect(component.errorMessage()).toContain('ha finalizado o fue cancelado');
   });
 
-  it('waters a plant, records care and updates status to watered', () => {
+  it('completes a watering task, records care and updates status to watered', () => {
     caregiverServiceMock.getGarden.mockReturnValue(of(mockAreas));
     caregiverServiceMock.recordCare.mockReturnValue(of(undefined));
 
@@ -122,8 +122,10 @@ describe('CaregiverView', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const plant = component.filteredPlants()[0];
-    component.waterPlant(plant);
+    const completeTaskButton = fixture.nativeElement.querySelector(
+      '.task-check-btn',
+    ) as HTMLButtonElement;
+    completeTaskButton.click();
 
     expect(caregiverServiceMock.recordCare).toHaveBeenCalledWith(
       'token-123',
