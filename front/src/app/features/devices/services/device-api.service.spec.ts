@@ -14,6 +14,26 @@ describe('DeviceApiService', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
+  it('assigns or releases only the selected physical channel with authentication cookies', () => {
+    service.assign('device', 'plant', 3).subscribe();
+    const pending = http.expectOne(`${environment.apiUrl}/devices/device/plant`);
+    expect(pending.request.body).toEqual({ plantId: 'plant', channel: 3 });
+    expect(pending.request.withCredentials).toBe(true);
+    pending.flush(null);
+    service.assign('device', null, 2).subscribe();
+    const released = http.expectOne(`${environment.apiUrl}/devices/device/plant`);
+    expect(released.request.body).toEqual({ plantId: null, channel: 2 });
+    released.flush(null);
+  });
+  it('sends versioned settings with cookies and preserves the expected revision', () => {
+    const request = { bootId: 'boot-1', epoch: 7, expectedRevision: 3, patch: { buzzer: false } };
+    service.setSettings('device', request).subscribe();
+    const pending = http.expectOne(`${environment.apiUrl}/devices/device/settings`);
+    expect(pending.request.method).toBe('PUT');
+    expect(pending.request.body).toEqual(request);
+    expect(pending.request.withCredentials).toBe(true);
+    pending.flush({ id: 'command', epoch: 7, revision: 4 });
+  });
   it('registers the literal device ID and placement using cookies', () => {
     const request = {
       externalId: 'esp32-botania-01',

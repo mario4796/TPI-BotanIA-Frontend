@@ -15,8 +15,8 @@
       encendido.
     </li>
     <li>
-      Para cambiar una red guardada, mantené el botón Wi-Fi externo 5 segundos: la barra se llena en
-      rojo, destella tres veces y el equipo se reinicia.
+      Para cambiar una red guardada, abrí WiFi → Cambiar red en el LCD y confirmá.
+      El equipo abrirá su portal de configuración; ya no se usan pulsadores externos.
     </li>
     <li>
       Desde el celular o la computadora, conectate a la red <strong>BotanIA-Config</strong>,
@@ -29,8 +29,7 @@
     </li>
   </ol>
   <p>
-    El botón RESET/EN de la placa reinicia el equipo y conserva el Wi-Fi. No es el botón externo que
-    borra la red.
+    El botón RESET/EN de la placa reinicia el equipo y conserva el Wi-Fi. Para cambiar la red usá el LCD.
   </p>
 </section>
 <section aria-labelledby="led-title">
@@ -51,9 +50,8 @@
     }
   </div>
   <p>
-    Prioridad: borrado de Wi-Fi → arranque → falla del AHT → portal → búsqueda de Wi-Fi → MQTT →
-    consulta de humedad → suelo seco → verde. Una falla del AHT puede ocultar el azul del portal
-    aunque el portal siga abierto.
+    La barra prioriza fallas graves, servicio y riego; después muestra consultas y conectividad.
+    Revisá el LCD para conocer el motivo de una alerta. El logo tiene su propio color y efecto.
   </p>
 </section>
 <section aria-labelledby="register-title">
@@ -67,7 +65,7 @@
     alta se completó y todavía no llegaron datos al backend.
   </p>
   <p>
-    El sketch lee sensores cada 5 segundos y publica cada 15 segundos. Si ya estaba registrado, no
-    hace falta volver a asociarlo al cambiar el Wi-Fi.
+    El firmware actualiza los sensores periódicamente; la frecuencia de envío se configura en el
+    servicio local del LCD. No hace falta volver a registrar el equipo al cambiar el Wi-Fi.
   </p>
 </section>

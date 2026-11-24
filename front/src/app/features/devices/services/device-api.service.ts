@@ -7,6 +7,8 @@ import {
   ReadingPage,
   RegisterDeviceRequest,
   UpdateDeviceRequest,
+  DeviceSettingsRequest,
+  DeviceSettingsResult,
 } from '../models/device.model';
 
 @Injectable({ providedIn: 'root' })
@@ -39,17 +41,19 @@ export class DeviceApiService {
       withCredentials: true,
     });
   }
-  setBrightness(id: string, brightness: number) {
-    return this.http.put<{ brightness: number }>(
-      this.url + '/' + encodeURIComponent(id) + '/lighting',
-      { brightness },
-      { withCredentials: true },
+  setSettings(id: string, request: DeviceSettingsRequest) {
+    return this.http.put<DeviceSettingsResult>(
+      `${this.url}/${encodeURIComponent(id)}/settings`,
+      request,
+      {
+        withCredentials: true,
+      },
     );
   }
-  assign(id: string, plantId: string | null) {
+  assign(id: string, plantId: string | null, channel = 0) {
     return this.http.put<void>(
       `${this.url}/${encodeURIComponent(id)}/plant`,
-      { plantId },
+      { plantId, channel },
       { withCredentials: true },
     );
   }

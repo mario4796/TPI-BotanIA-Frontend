@@ -505,12 +505,18 @@ select {
   box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
 }
 
-:host-context([data-theme='light']) ::ng-deep .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+:host-context([data-theme='light'])
+  ::ng-deep
+  .p-toggleswitch.p-toggleswitch-checked
+  .p-toggleswitch-slider {
   border-color: color-mix(in srgb, var(--positive) 65%, var(--line-strong));
   background: var(--lime) !important;
 }
 
-:host-context([data-theme='light']) ::ng-deep .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-handle {
+:host-context([data-theme='light'])
+  ::ng-deep
+  .p-toggleswitch.p-toggleswitch-checked
+  .p-toggleswitch-handle {
   background: var(--surface);
 }
 
@@ -910,4 +916,187 @@ input[type='range'] {
 .sensor-alert {
   border-color: var(--amber);
   background: color-mix(in srgb, var(--amber) 10%, var(--surface));
+}
+.device-header {
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.85rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--cyan) 14%, transparent),
+      transparent 65%
+    ),
+    var(--surface);
+}
+.device-header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.device-header h1 {
+  font-size: clamp(1.85rem, 4vw, 3rem);
+}
+.tabs {
+  gap: 0.4rem;
+}
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+.tabs button span {
+  font-size: 1.15rem;
+}
+.tabs button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--cyan));
+  outline-offset: 2px;
+}
+.readings-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+.readings-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.panel-2 summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.panel-2[open] summary {
+  margin-bottom: 0.75rem;
+}
+@media (max-width: 560px) {
+  .device-header {
+    flex-wrap: wrap;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
+}
+
+.sensor-board {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.sensor-board .sensor-reading {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding: 1rem;
+  gap: 0.6rem;
+}
+.sensor-reading img {
+  width: 40px;
+  height: 40px;
+}
+.settings-intro {
+  margin: 1.25rem 0 1rem;
+}
+.settings-intro h2,
+.settings-card-heading h3,
+.equipment-settings h3 {
+  margin: 0;
+}
+.settings-intro p {
+  color: var(--text-soft);
+  margin: 0.35rem 0 0;
+}
+.settings-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items: stretch;
+}
+.settings-layout > form {
+  display: flex;
+  flex-direction: column;
+}
+.settings-form-actions {
+  margin-block-start: auto;
+}
+.settings-layout > :is(app-device-monitor, .equipment-settings) {
+  grid-column: 1 / -1;
+}
+.settings-layout > app-device-monitor {
+  margin-bottom: 0;
+}
+.settings-layout .panel {
+  min-width: 0;
+}
+.settings-layout :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.settings-card-heading {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+.settings-card-heading > span {
+  color: var(--cyan);
+  font-size: 1.3rem;
+}
+.settings-card-heading h3,
+.equipment-settings h3 {
+  font-size: 1.1rem;
+}
+.channel-picker {
+  display: grid;
+  gap: 0.45rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
+}
+.channel-picker button {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-height: 58px;
+  padding: 0.6rem;
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+.channel-picker small {
+  color: var(--text-soft);
+}
+.channel-picker button[aria-pressed='true'] {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+}
+.channel-picker button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.channel-picker button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.assignment-status {
+  color: var(--positive);
+  font-size: 0.875rem;
+  margin: 0.75rem 0 0;
+}
+.assignment-status.pending {
+  color: var(--amber);
+}
+.equipment-settings p {
+  margin: 0.4rem 0 0;
+}
+@media (max-width: 800px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

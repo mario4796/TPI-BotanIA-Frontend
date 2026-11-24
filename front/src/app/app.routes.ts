@@ -16,13 +16,11 @@ export const routes: Routes = [
   },
   {
     path: 'terminos-condiciones',
-    loadChildren: () =>
-      import('./features/terms/terms.routes').then((m) => m.termRoutes),
+    loadChildren: () => import('./features/terms/terms.routes').then((m) => m.termRoutes),
   },
   {
     path: 'politica-privacidad',
-    loadChildren: () =>
-      import('./features/privacy/privacy.routes').then((m) => m.privacyRoutes),
+    loadChildren: () => import('./features/privacy/privacy.routes').then((m) => m.privacyRoutes),
   },
   {
     path: 'modo-viaje/:token',
@@ -107,6 +105,11 @@ export const routes: Routes = [
           import('./features/devices/devices.routes').then((m) => m.devicesRoutes),
       },
       {
+        path: 'dispositivos-demo',
+        loadChildren: () =>
+          import('./features/devices-demo/devices-demo.routes').then((m) => m.devicesDemoRoutes),
+      },
+      {
         path: 'viveros',
         loadChildren: () =>
           import('./features/nurseries/nurseries.routes').then((m) => m.nurseriesRoutes),
@@ -132,13 +135,13 @@ export const routes: Routes = [
       },
       {
         path: '',
-        loadChildren: () => import('./features/purchases/purchases.routes').then((m) => m.purchasesRoutes),
+        loadChildren: () =>
+          import('./features/purchases/purchases.routes').then((m) => m.purchasesRoutes),
       },
       {
         path: 'ayuda',
         data: { breadcrumb: [{ label: 'Ayuda' }] },
-        loadChildren: () =>
-          import('./features/help/help.routes').then((m) => m.helpRoutes),
+        loadChildren: () => import('./features/help/help.routes').then((m) => m.helpRoutes),
       },
     ],
   },

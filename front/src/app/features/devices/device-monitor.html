@@ -1,0 +1,251 @@
+@if (state(); as current) {
+  @if (mode() === 'overview') {
+    <section class="multi-monitor" aria-labelledby="multi-monitor-title">
+      <div class="section-title">
+        <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
+        <div>
+          <h2 id="multi-monitor-title">Humedad del suelo</h2>
+          <p>Lecturas de las plantas asignadas</p>
+        </div>
+        <app-device-help-tip
+          label="Cómo leer la humedad del suelo"
+          text="El porcentaje es orientativo. Comprobá el sustrato antes de regar. Podés asignar cada sensor a una planta desde Configuración."
+        />
+      </div>
+      <div class="monitor-grid">
+        <div class="soil-grid">
+          @for (soil of channels(); track soil.channel) {
+            <article
+              class="soil-card"
+              [class.low-reading]="soil.percent !== null && soil.percent < dryThreshold"
+              [class.missing-reading]="soil.percent === null"
+            >
+              <span class="channel">Sensor {{ soil.channel + 1 }}</span>
+              <h3>{{ soil.name }}</h3>
+              <strong>{{ soil.percent === null ? '—' : soil.percent + ' %' }}</strong>
+              @if (soil.percent !== null) {
+                <meter
+                  min="0"
+                  max="100"
+                  [value]="soil.percent"
+                  [attr.aria-label]="'Humedad de ' + soil.name"
+                  [attr.aria-valuetext]="
+                    soil.percent === null ? 'Sin lectura válida' : soil.percent + ' por ciento'
+                  "
+                ></meter>
+              }
+              <p>
+                {{
+                  soil.percent !== null && soil.percent < dryThreshold
+                    ? 'Humedad baja · revisá el sustrato'
+                    : soil.status
+                }}
+              </p>
+            </article>
+          }
+        </div>
+        <article class="tank-card">
+          <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+          <div>
+            <h3>Depósito de agua</h3>
+            <app-device-help-tip
+              label="Cómo se mide el depósito"
+              text="El porcentaje se calcula con la calibración del depósito. Podés calibrarlo desde la pantalla del equipo."
+            />
+            <strong>{{
+              fresh() && current.tankPercent !== null ? current.tankPercent + ' %' : '—'
+            }}</strong>
+            @if (fresh() && current.tankPercent !== null) {
+              <meter
+                min="0"
+                max="100"
+                [value]="current.tankPercent"
+                aria-label="Nivel del depósito de agua"
+              ></meter>
+            }
+            <p>
+              {{
+                !fresh()
+                  ? 'Esperando datos nuevos'
+                  : current.tankPercent === null
+                    ? 'Sin lectura válida · revisar conexión o calibración'
+                    : 'Nivel relativo al depósito calibrado'
+              }}
+            </p>
+          </div>
+        </article>
+      </div>
+      <p class="timestamp">
+        {{ current.telemetryAt ? 'Último estado: ' : 'Esperando el primer estado en vivo'
+        }}{{ current.telemetryAt | date: 'dd/MM HH:mm:ss' }}
+      </p>
+    </section>
+  } @else {
+    <form class="settings-panel" (ngSubmit)="apply()">
+      <div class="section-title">
+        <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+        <div>
+          <h2>Pantalla, luces y sonido</h2>
+          <p>Los cambios se aplican cuando el equipo los confirma.</p>
+        </div>
+      </div>
+      @if (conflict()) {
+        <p class="warning" role="alert">
+          Los ajustes cambiaron en el LCD u otra sesión. Revisá los valores actuales antes de volver
+          a editar. <button type="button" (click)="reload()">Recargar ajustes</button>
+        </p>
+      }
+      @if (!fresh()) {
+        <p class="warning" role="status">
+          Esperando una conexión reciente con el equipo para aplicar cambios.
+        </p>
+      }
+      @if (current.service) {
+        <p class="warning" role="status">
+          Salí del modo servicio desde el LCD para aplicar ajustes desde BotanIA.
+        </p>
+      }
+      @if (current.persistenceFault) {
+        <p class="warning" role="alert">
+          El equipo informó un problema al guardar sus ajustes. Revisalo desde el LCD.
+        </p>
+      }
+      <fieldset [disabled]="saving()">
+        <legend class="sr-only">Ajustes del dispositivo</legend>
+        <div class="settings-groups">
+          <section class="control-group">
+            <h3>
+              <span class="material-symbols-outlined" aria-hidden="true">desktop_windows</span>
+              Pantalla
+            </h3>
+            <label for="screen-device"
+              >Brillo de pantalla <b>{{ draft.screenBrightness }} %</b
+              ><input
+                id="screen-device"
+                name="screenBrightness"
+                type="range"
+                min="5"
+                max="100"
+                step="1"
+                [(ngModel)]="draft.screenBrightness"
+                (ngModelChange)="changed()"
+            /></label>
+            <label for="dim-device"
+              >Reposo de pantalla (segundos)<input
+                id="dim-device"
+                name="dimSec"
+                type="number"
+                min="10"
+                max="3600"
+                step="1"
+                [(ngModel)]="draft.dimSec"
+                (ngModelChange)="changed()"
+            /></label>
+
+            <p class="note">Tiempo de inactividad antes de atenuar la pantalla.</p>
+          </section>
+          <section class="control-group">
+            <div class="group-heading">
+              <h3>
+                <span class="material-symbols-outlined" aria-hidden="true">light_mode</span> Luces
+              </h3>
+              <app-device-help-tip
+                label="Qué luces se ajustan"
+                text="Los indicadores son la barra y las luces de los cuatro sensores. El brillo del logo se ajusta por separado."
+              />
+            </div>
+            <label for="led-device"
+              >Brillo de indicadores <b>{{ draft.ledBrightness }} %</b
+              ><input
+                id="led-device"
+                name="ledBrightness"
+                type="range"
+                min="0"
+                max="50"
+                step="1"
+                [(ngModel)]="draft.ledBrightness"
+                (ngModelChange)="changed()"
+            /></label>
+            <label for="logo-device"
+              >Brillo del logo <b>{{ draft.logoBrightness }} %</b
+              ><input
+                id="logo-device"
+                name="logoBrightness"
+                type="range"
+                min="0"
+                max="50"
+                step="1"
+                [(ngModel)]="draft.logoBrightness"
+                (ngModelChange)="changed()"
+            /></label>
+            <div class="setting-grid">
+              <label for="effect-device"
+                >Efecto del logo<select
+                  id="effect-device"
+                  name="logoEffect"
+                  [(ngModel)]="draft.logoEffect"
+                  (ngModelChange)="changed()"
+                >
+                  <option [ngValue]="0">Apagado</option>
+                  <option [ngValue]="1">Color fijo</option>
+                  <option [ngValue]="2">Respiración</option>
+                  <option [ngValue]="3">Arcoíris</option>
+                </select></label
+              >
+              <label for="color-device"
+                >Color del logo<input
+                  id="color-device"
+                  name="logoColor"
+                  type="color"
+                  [ngModel]="color()"
+                  (ngModelChange)="setColor($event)"
+              /></label>
+            </div>
+          </section>
+          <section class="control-group">
+            <h3>
+              <span class="material-symbols-outlined" aria-hidden="true">volume_up</span> Sonido
+            </h3>
+            <label class="sound-toggle" for="sound-device"
+              ><input
+                id="sound-device"
+                name="buzzer"
+                type="checkbox"
+                role="switch"
+                [(ngModel)]="draft.buzzer"
+                (ngModelChange)="changed()"
+              />
+              Alertas sonoras</label
+            >
+
+            <p class="note">Activá o silenciá los avisos que emite el equipo.</p>
+          </section>
+        </div>
+      </fieldset>
+      @if (error()) {
+        <p class="warning" role="alert">{{ error() }}</p>
+      }
+      @if (message()) {
+        <p class="confirmation" role="status">{{ message() }}</p>
+      }
+      <div class="actions">
+        <p class="note" role="status">
+          {{ dirty() ? 'Tenés cambios sin aplicar.' : 'Mostrando los ajustes del equipo.' }}
+        </p>
+        <button class="apply" type="submit" [disabled]="!canApply()">
+          {{ saving() ? 'Esperando confirmación…' : 'Aplicar en el equipo' }}</button
+        ><button type="button" (click)="reload()" [disabled]="saving() || !dirty()">
+          Descartar cambios
+        </button>
+      </div>
+    </form>
+  }
+} @else {
+  <section class="settings-panel" role="status">
+    <h2>Esperando el estado del equipo</h2>
+    <p class="note">
+      Encendé el ESP32 y conectalo a BotanIA. Los sensores y ajustes aparecerán cuando informe su
+      estado actual.
+    </p>
+  </section>
+}

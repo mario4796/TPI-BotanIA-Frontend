@@ -5,6 +5,7 @@ import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { UIChart } from '@openng/optimus-ui/chart';
 import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
+import type { PlantCatalogItem } from '../plants/models/plant.model';
 import { DeviceDetail } from './device-detail';
 import { fixtureDevice } from './models/device.fixture';
 import {
@@ -17,10 +18,10 @@ import {
 import { DeviceApiService } from './services/device-api.service';
 import { DeviceStore } from './services/device.store';
 
-describe('device detail sensor alerts and brightness', () => {
-  const confirmation = new Subject<{ brightness: number }>();
+describe('device detail sensor alerts and settings', () => {
   const api = {
-    setBrightness: vi.fn(() => confirmation),
+    assign: vi.fn(() => of(undefined)),
+    get: vi.fn(() => of(devices()[0])),
     retire: vi.fn(() => of(undefined)),
     history: vi.fn(() => of({ items: [], nextBeforeId: null } as ReadingPage)),
   };
@@ -37,6 +38,7 @@ describe('device detail sensor alerts and brightness', () => {
       synchronized: new Subject<void>(),
     },
     loadDetail: vi.fn(),
+    upsert: vi.fn((device: DeviceDto) => devices.set([device])),
     present: (device: DeviceDto) => ({
       ...device,
       plant: null,
@@ -49,7 +51,7 @@ describe('device detail sensor alerts and brightness', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.spyOn(UIChart.prototype, 'initChart').mockImplementation(() => {});
-    const device = fixtureDevice({ ledBrightness: 20 });
+    const device = fixtureDevice();
     device.sensors.push(
       { ...device.sensors[0], id: 't', sensorKey: 'temperature', available: false },
       { ...device.sensors[0], id: 'h', sensorKey: 'air_humidity', available: false },
@@ -71,6 +73,110 @@ describe('device detail sensor alerts and brightness', () => {
     }).compileComponents();
   });
 
+  it('distinguishes saved assignments from names actually confirmed by the LCD', () => {
+    devices.update((rows) =>
+      rows.map((d) => ({
+        ...d,
+        status: 'offline',
+        namesSync: {
+          pending: true,
+          lcdNames: ['Albahaca', 'Planta 2', 'Planta 3', 'Planta 4'],
+        },
+      })),
+    );
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    fixture.componentInstance.tab('settings');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('cuando el equipo vuelva a conectarse');
+    expect(fixture.nativeElement.textContent).toContain('Nombre guardado para el LCD: Albahaca');
+    devices.update((rows) =>
+      rows.map((d) => ({ ...d, status: 'online', namesSync: { ...d.namesSync!, pending: true } })),
+    );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('pendientes de confirmación');
+    devices.update((rows) =>
+      rows.map((d) => ({ ...d, namesSync: { ...d.namesSync!, pending: false } })),
+    );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Asignación y nombres confirmados por el equipo',
+    );
+    expect(fixture.nativeElement.textContent).not.toContain('pendientes de confirmación');
+  });
+
+  it('offers four positions and loads each saved assignment independently', () => {
+    devices.update((rows) =>
+      rows.map((d) => ({
+        ...d,
+        assignments: [{ channel: 2, plantId: 'mint', plantName: 'Menta' }],
+      })),
+    );
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    fixture.componentInstance.tab('settings');
+    fixture.detectChanges();
+    const channels = fixture.nativeElement.querySelectorAll('.channel-picker button');
+    expect(channels).toHaveLength(4);
+    channels[2].click();
+    fixture.detectChanges();
+    expect(channels[2].getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.componentInstance.editPlantId).toBe('mint');
+    channels[1].click();
+    expect(fixture.componentInstance.editPlantId).toBe('');
+  });
+
+  it('allows any sector in the saved domicile when the device has no specific sector', () => {
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    const component = fixture.componentInstance,
+      device = devices()[0];
+    devices.set([{ ...device, locationAreaId: null }]);
+    component.plantChoices.set([
+      { id: 'mint', locationId: device.locationId, locationAreaId: 'patio' },
+      { id: 'basil', locationId: device.locationId, locationAreaId: 'balcony' },
+      { id: 'other', locationId: 'other-home', locationAreaId: null },
+    ] as PlantCatalogItem[]);
+    expect(component.compatiblePlants().map((p) => p.id)).toEqual(['mint', 'basil']);
+    devices.set([{ ...device, locationAreaId: 'patio' }]);
+    expect(component.compatiblePlants().map((p) => p.id)).toEqual(['mint']);
+  });
+
+  it('sends the selected plant and fourth channel and blocks incompatible choices locally', () => {
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    const component = fixture.componentInstance,
+      device = devices()[0];
+    component.plantChoices.set([
+      { id: 'mint', locationId: device.locationId, locationAreaId: device.locationAreaId },
+    ] as PlantCatalogItem[]);
+    component.selectChannel(3);
+    component.editPlantId = 'mint';
+    component.savePlant();
+    expect(api.assign).toHaveBeenCalledWith(device.id, 'mint', 3);
+    api.assign.mockClear();
+    component.editPlantId = 'wrong';
+    component.savePlant();
+    expect(api.assign).not.toHaveBeenCalled();
+    expect(component.actionError()).toContain('domicilio');
+  });
+
+  it('blocks a plant already assigned to another position of this same device', () => {
+    devices.update((rows) =>
+      rows.map((d) => ({
+        ...d,
+        assignments: [{ channel: 1, plantId: 'mint', plantName: 'Menta' }],
+      })),
+    );
+    const fixture = TestBed.createComponent(DeviceDetail);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.selectChannel(0);
+    expect(component.occupiedPlantIds().has('mint')).toBe(true);
+    component.selectChannel(1);
+    expect(component.occupiedPlantIds().has('mint')).toBe(false);
+  });
+
   it('shows the missing AHT channels while keeping the equipment online and clears on recovery', () => {
     const fixture = TestBed.createComponent(DeviceDetail);
     fixture.detectChanges();
@@ -86,24 +192,17 @@ describe('device detail sensor alerts and brightness', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.sensor-alert')).toBeNull();
   });
-
-  it('keeps the requested brightness pending until the device confirms', () => {
+  it('waits for reported configuration instead of offering obsolete brightness controls', () => {
+    devices.set([fixtureDevice({ state: null })]);
     const fixture = TestBed.createComponent(DeviceDetail);
     fixture.detectChanges();
-    const component = fixture.componentInstance;
-    component.activeTab.set('settings');
-    component.editBrightness = 30;
-    component.saveBrightness();
+    fixture.componentInstance.activeTab.set('settings');
     fixture.detectChanges();
-    expect(api.setBrightness).toHaveBeenCalledWith('device-1', 30);
-    expect(component.brightnessSaving()).toBe(true);
-    expect(component.brightnessResult()).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Esperando confirmación');
-    confirmation.next({ brightness: 30 });
-    fixture.detectChanges();
-    expect(component.brightnessSaving()).toBe(false);
-    expect(component.brightnessResult()).toContain('30 %');
+    expect(fixture.nativeElement.textContent).toContain('Esperando el estado del equipo');
+    expect(fixture.nativeElement.querySelector('#led-brightness')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#led-device')).toBeNull();
   });
+
   it('groups Wi-Fi and retirement and requires confirmation before deleting', () => {
     const fixture = TestBed.createComponent(DeviceDetail);
     fixture.detectChanges();
@@ -112,8 +211,9 @@ describe('device detail sensor alerts and brightness', () => {
     const card = fixture.nativeElement.querySelector('.equipment-settings');
     expect(card.textContent).toContain('Conexión Wi-Fi');
     expect(card.textContent).toContain('Dar de baja el equipo');
-    const range = fixture.nativeElement.querySelector('#led-brightness');
-    expect(range.min).toBe('15');
+    const range = fixture.nativeElement.querySelector('#led-device');
+    expect(range.min).toBe('0');
+    expect(fixture.nativeElement.querySelector('#led-brightness')).toBeNull();
     card.querySelector('.retirement-settings button').click();
     fixture.detectChanges();
     expect(fixture.componentInstance.retireOpen()).toBe(true);

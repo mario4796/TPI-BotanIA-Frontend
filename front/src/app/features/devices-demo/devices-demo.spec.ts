@@ -1,0 +1,84 @@
+import { signal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AuthStore } from '../auth/services/auth.store';
+import { DeviceStore } from '../devices/services/device.store';
+import { devicesDemoRoutes } from './devices-demo.routes';
+import { DevicesDemoData } from './devices-demo.data';
+
+// Exercise the actual device components against route-scoped simulation providers.
+describe('Devices demo workspace', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'dispositivos-demo', children: devicesDemoRoutes }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthStore, useValue: { currentUser: signal({ id: 'demo-user' }) } },
+      ],
+    });
+  });
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+    TestBed.resetTestingModule();
+  });
+
+  it('renders the real list, detail and setup without HTTP and keeps navigation in demo', async () => {
+    const harness = await RouterTestingHarness.create('/dispositivos-demo');
+    expect(harness.routeNativeElement?.textContent).toContain('Casa demo');
+    expect(harness.routeNativeElement?.querySelectorAll('.device-row').length).toBe(3);
+    const garden = harness.routeNativeElement?.querySelector(
+      'a[href="/dispositivos-demo/demo-device-1"] .device-identity h3',
+    );
+    expect(garden?.textContent?.trim()).toBe('Jardín interior');
+    expect(
+      harness.routeNativeElement?.querySelector('.device-row')?.getAttribute('href'),
+    ).toContain('/dispositivos-demo/');
+    await harness.navigateByUrl('/dispositivos-demo/demo-device-1');
+    expect(harness.routeNativeElement?.textContent).toContain('Jardín interior');
+    expect(harness.routeNativeElement?.querySelector('.soil-card h3')?.textContent?.trim()).toBe(
+      'Monstera',
+    );
+    await harness.navigateByUrl('/dispositivos-demo/agregar');
+    expect(harness.routeNativeElement?.querySelector('.back-link')?.getAttribute('href')).toBe(
+      '/dispositivos-demo',
+    );
+  });
+
+  it('keeps settings, history and deletion local and restores sample data', async () => {
+    const harness = await RouterTestingHarness.create('/dispositivos-demo');
+    const injector = harness.routeDebugElement!.injector;
+    const data = injector.get(DevicesDemoData);
+    const store = injector.get(DeviceStore);
+    const device = data.rows()[0];
+    data
+      .setSettings(device.id, {
+        bootId: device.state!.bootId,
+        epoch: 1,
+        expectedRevision: 1,
+        patch: { screenBrightness: 30 },
+      })
+      .subscribe();
+    store.loadDetail(device.id);
+    expect(
+      store.devices().find((row) => row.id === device.id)!.state!.settings.screenBrightness,
+    ).toBe(30);
+    data
+      .history(
+        device.id,
+        device.sensors[0].id,
+        new Date(Date.now() - 86400000).toISOString(),
+        new Date().toISOString(),
+      )
+      .subscribe((page) => expect(page.items.length).toBe(96));
+    data.retire(device.id).subscribe();
+    data.reset();
+    expect(store.devices().length).toBe(3);
+    expect(data.rows()[0].state!.settings.screenBrightness).toBe(80);
+    data.scenario('sensor');
+    expect(store.present(data.rows()[0]).sensorIssues).toContain('Temperatura');
+  });
+});

@@ -21,7 +21,7 @@
   <a class="refresh-button device-help-button" routerLink="/ayuda/dispositivos"
     >Ayuda del equipo: Wi-Fi y colores LED</a
   >
-  <a class="primary-button add-device-button" routerLink="/dispositivos/agregar"
+  <a class="primary-button add-device-button" [routerLink]="[basePath, 'agregar']"
     ><span class="material-symbols-outlined" aria-hidden="true">add</span>Agregar dispositivo</a
   >
 </div>
@@ -114,15 +114,15 @@
       class="device-row"
       [class.needs-attention]="needsAttention(device)"
       [class.is-offline]="device.status === 'offline'"
-      [routerLink]="['/dispositivos', device.id]"
-      [attr.aria-label]="'Ver detalle de ' + (device.plant ?? device.name)"
+      [routerLink]="[basePath, device.id]"
+      [attr.aria-label]="'Ver detalle de ' + device.name"
     >
       <div class="device-identity">
         <div class="device-image-wrapper">
-          <img [src]="device.image" [alt]="device.plant ?? 'Dispositivo sin planta'" />
+          <img [src]="device.image" alt="" />
         </div>
         <div class="device-identity-copy">
-          <h3>{{ device.plant ?? device.name }}</h3>
+          <h3>{{ device.name }}</h3>
           @if (device.sensorIssues.length) {
             <span class="sensor-issue-note"
               >Sin lectura válida: {{ device.sensorIssues.join(', ') }}</span
@@ -183,10 +183,7 @@
           class="moisture-value"
           [class.is-low]="needsAttention(device) && device.status !== 'offline'"
         >
-          <strong>{{ device.soilMoisture ?? '--' }}%</strong>
-        </div>
-        <div class="mini-gauge" aria-hidden="true">
-          <i [style.width.%]="device.soilMoisture ?? 0"></i>
+          <strong>{{ device.soilChannelsAvailable }}/4</strong><small>sensores con lectura</small>
         </div>
       </div>
 

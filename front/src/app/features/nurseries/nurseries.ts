@@ -58,8 +58,9 @@ export class Nurseries {
     const nursery = this.selected();
     return nursery !== null && nursery.reviewCount === 0 ? nursery : null;
   });
-  readonly highlightedReview = computed(() => this.reviews()?.reviews[0] ?? null);
-  readonly otherReviews = computed(() => this.reviews()?.reviews.slice(1) ?? []);
+  readonly mapsLink = computed(() =>
+    this.externalUrl(this.reviews()?.googleMapsUri ?? this.selected()?.googleMapsUri),
+  );
   readonly empty = computed(() => {
     const data = this.nearby();
     return data !== null && data.nurseries.length === 0 && !this.loading();
@@ -94,6 +95,26 @@ export class Nurseries {
 
   reviewLabel(count: number): string {
     return count === 1 ? '1 opinión' : `${count} opiniones`;
+  }
+
+  starRow(rating: number): boolean[] {
+    const stars = Math.min(5, Math.max(0, Math.round(rating)));
+    return [0, 1, 2, 3, 4].map((index) => index < stars);
+  }
+
+  starsLabel(rating: number): string {
+    const stars = Math.min(5, Math.max(0, Math.round(rating)));
+    return stars === 1 ? '1 estrella de 5' : `${stars} estrellas de 5`;
+  }
+
+  externalUrl(value: string | null | undefined): string | null {
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+    } catch {
+      return null;
+    }
   }
 
   select(nursery: NurserySummary): void {
