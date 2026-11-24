@@ -1,23 +1,44 @@
-<section class="demo-controls" aria-label="Demostración de dispositivos">
-  <div>
-    <strong>Dispositivos · Demo</strong>
-    <p>Datos simulados, sin ESP32. Los cambios quedan en memoria y se reinician al recargar.</p>
+<section class="demo-controls" aria-labelledby="demo-title">
+  <div class="demo-heading">
+    <span class="demo-icon material-symbols-outlined" aria-hidden="true">science</span>
+    <div>
+      <h2 id="demo-title">Dispositivos · Demo</h2>
+      <p>Datos simulados. Los cambios se reinician al recargar.</p>
+    </div>
   </div>
   <nav aria-label="Vistas de demostración">
-    <a routerLink="/dispositivos-demo">Listado</a>
-    <a routerLink="/dispositivos-demo/demo-device-1">Detalle del equipo</a>
-    <a routerLink="/dispositivos-demo/agregar">Agregar equipo</a>
+    <a
+      routerLink="/dispositivos-demo"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Listado</a
+    >
+    <a
+      routerLink="/dispositivos-demo/demo-device-1"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      >Equipo de ejemplo</a
+    >
+    <a
+      routerLink="/dispositivos-demo/agregar"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      >Agregar equipo</a
+    >
   </nav>
-  <label
-    >Estado del primer equipo
-    <select #scenario (change)="data.scenario(scenario.value)">
+  <div class="demo-actions">
+    <label for="demo-scenario">Estado del equipo de ejemplo</label>
+    <select id="demo-scenario" #scenario (change)="data.scenario(scenario.value)">
       <option value="normal">En línea · cuatro plantas</option>
       <option value="tank">Depósito bajo</option>
       <option value="sensor">Sensor con falla</option>
-      <option value="service">Modo servicio</option>
       <option value="offline">Sin conexión</option>
     </select>
-  </label>
-  <button type="button" (click)="data.reset(); scenario.value = 'normal'">Restablecer demo</button>
+    <button type="button" (click)="data.reset(); scenario.value = 'normal'">
+      <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+      Restablecer demo
+    </button>
+  </div>
 </section>
 <router-outlet />

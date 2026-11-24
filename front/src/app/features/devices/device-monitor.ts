@@ -1,3 +1,4 @@
+import { DeviceHelpTip } from './device-help-tip';
 import { DatePipe } from '@angular/common';
 import {
   Component,
@@ -19,6 +20,7 @@ import {
   DeviceSettingsPatch,
   DeviceState,
   hasFreshState,
+  SOIL_DRY_THRESHOLD,
 } from './models/device.model';
 import { DeviceApiService, deviceError } from './services/device-api.service';
 
@@ -34,11 +36,12 @@ const editable = [
 
 @Component({
   selector: 'app-device-monitor',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, DeviceHelpTip],
   templateUrl: './device-monitor.html',
   styleUrl: './device-monitor.css',
 })
 export class DeviceMonitor {
+  readonly dryThreshold = SOIL_DRY_THRESHOLD;
   readonly device = input.required<DeviceDto>();
   readonly mode = input<'overview' | 'settings'>('overview');
   readonly refresh = output<void>();

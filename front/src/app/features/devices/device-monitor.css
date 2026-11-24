@@ -72,7 +72,6 @@ meter {
   margin-bottom: 10px;
 }
 .tank-card {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -197,6 +196,113 @@ select:focus-visible {
   .settings-panel {
     padding: 14px;
   }
+  .soil-grid,
+  .setting-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.section-title > app-device-help-tip {
+  margin-inline-start: auto;
+}
+.soil-card {
+  background: var(--surface-soft);
+}
+.soil-card.low-reading {
+  border-color: color-mix(in srgb, var(--amber) 60%, var(--line));
+}
+.soil-card.low-reading strong {
+  color: var(--amber);
+}
+.soil-card.missing-reading strong {
+  color: var(--text-soft);
+}
+.tank-card > div {
+  flex: 1;
+}
+.tank-card h3 {
+  display: inline;
+}
+
+:host {
+  container-type: inline-size;
+}
+.monitor-grid,
+.settings-groups {
+  display: grid;
+  gap: 0.85rem;
+}
+.soil-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tank-card {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, var(--line));
+}
+.tank-card strong {
+  font-size: clamp(1.85rem, 4vw, 2.6rem);
+}
+.tank-card meter {
+  height: 16px;
+}
+.section-title > span,
+.control-group h3 > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.65rem;
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+  font-size: 1.25rem;
+}
+.control-group {
+  min-width: 0;
+  padding: 0.85rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+}
+.control-group h3,
+.group-heading {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0;
+}
+.control-group h3 {
+  font-size: 1rem;
+}
+.control-group label:last-child {
+  margin-bottom: 0;
+}
+.control-group input,
+.control-group select {
+  min-width: 0;
+}
+.control-group .note {
+  margin-top: 0.55rem;
+}
+.actions .note {
+  flex: 1 0 190px;
+}
+@container (min-width: 660px) {
+  .monitor-grid {
+    grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  }
+  .tank-card {
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .tank-card > div {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .settings-groups {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.85fr);
+  }
+}
+@container (max-width: 320px) {
   .soil-grid,
   .setting-grid {
     grid-template-columns: minmax(0, 1fr);

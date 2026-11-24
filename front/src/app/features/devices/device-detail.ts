@@ -1,3 +1,4 @@
+import { DeviceHelpTip } from './device-help-tip';
 import { DEVICE_BASE_PATH } from './device-navigation';
 import { DatePipe, DecimalPipe, DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
@@ -30,6 +31,7 @@ import { DeviceMonitor } from './device-monitor';
     TableModule,
     UIChart,
     DeviceMonitor,
+    DeviceHelpTip,
   ],
   templateUrl: './device-detail.html',
   styleUrl: './device-detail.css',

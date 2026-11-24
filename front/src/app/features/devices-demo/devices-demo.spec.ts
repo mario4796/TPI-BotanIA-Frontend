@@ -30,12 +30,18 @@ describe('Devices demo workspace', () => {
     const harness = await RouterTestingHarness.create('/dispositivos-demo');
     expect(harness.routeNativeElement?.textContent).toContain('Casa demo');
     expect(harness.routeNativeElement?.querySelectorAll('.device-row').length).toBe(3);
+    const garden = harness.routeNativeElement?.querySelector(
+      'a[href="/dispositivos-demo/demo-device-1"] .device-identity h3',
+    );
+    expect(garden?.textContent?.trim()).toBe('Jardín interior');
     expect(
       harness.routeNativeElement?.querySelector('.device-row')?.getAttribute('href'),
     ).toContain('/dispositivos-demo/');
     await harness.navigateByUrl('/dispositivos-demo/demo-device-1');
     expect(harness.routeNativeElement?.textContent).toContain('Jardín interior');
-    expect(harness.routeNativeElement?.textContent).toContain('Monstera');
+    expect(harness.routeNativeElement?.querySelector('.soil-card h3')?.textContent?.trim()).toBe(
+      'Monstera',
+    );
     await harness.navigateByUrl('/dispositivos-demo/agregar');
     expect(harness.routeNativeElement?.querySelector('.back-link')?.getAttribute('href')).toBe(
       '/dispositivos-demo',

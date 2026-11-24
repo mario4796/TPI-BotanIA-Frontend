@@ -115,14 +115,14 @@
       [class.needs-attention]="needsAttention(device)"
       [class.is-offline]="device.status === 'offline'"
       [routerLink]="[basePath, device.id]"
-      [attr.aria-label]="'Ver detalle de ' + (device.plant ?? device.name)"
+      [attr.aria-label]="'Ver detalle de ' + device.name"
     >
       <div class="device-identity">
         <div class="device-image-wrapper">
-          <img [src]="device.image" [alt]="device.plant ?? 'Dispositivo sin planta'" />
+          <img [src]="device.image" alt="" />
         </div>
         <div class="device-identity-copy">
-          <h3>{{ device.plant ?? device.name }}</h3>
+          <h3>{{ device.name }}</h3>
           @if (device.sensorIssues.length) {
             <span class="sensor-issue-note"
               >Sin lectura válida: {{ device.sensorIssues.join(', ') }}</span

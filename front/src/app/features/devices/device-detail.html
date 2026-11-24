@@ -15,6 +15,27 @@
   <span class="status" [class.offline]="current.status === 'offline' || current.status === 'fault'"><i></i>{{
     statusLabel(current.status) }}</span>
 </header>
+  <nav class="tabs" aria-label="Secciones del dispositivo">
+    <button type="button" [class.active]="activeTab() === 'overview'"
+      [attr.aria-current]="activeTab() === 'overview' ? 'page' : null" (click)="tab('overview')">
+      <span class="material-symbols-outlined" aria-hidden="true">monitoring</span> Estado actual
+    </button>
+    <button type="button" [class.active]="activeTab() === 'history'"
+      [attr.aria-current]="activeTab() === 'history' ? 'page' : null" (click)="tab('history')">
+      <span class="material-symbols-outlined" aria-hidden="true">history</span> Historial
+    </button>
+    <button type="button" [class.active]="activeTab() === 'settings'"
+      [attr.aria-current]="activeTab() === 'settings' ? 'page' : null" (click)="tab('settings')">
+      <span class="material-symbols-outlined" aria-hidden="true">tune</span> Configuración
+    </button>
+  </nav>
+  @if (actionError()) {
+  <p class="alert" role="alert">{{ actionError() }}</p>
+  }
+  @if (saved()) {
+  <p class="saved-message" role="status">{{ saved() }}</p>
+  }
+  @if (activeTab() === 'overview') {
 @if (current.status === 'provisioning') {
 <div class="alert" role="status">
   <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
@@ -70,28 +91,11 @@
   </div>
   </div>
   }
-  <nav class="tabs" aria-label="Secciones del dispositivo">
-    <button type="button" [class.active]="activeTab() === 'overview'"
-      [attr.aria-current]="activeTab() === 'overview' ? 'page' : null" (click)="tab('overview')">
-      Estado actual
-    </button>
-    <button type="button" [class.active]="activeTab() === 'history'"
-      [attr.aria-current]="activeTab() === 'history' ? 'page' : null" (click)="tab('history')">
-      Historial
-    </button>
-    <button type="button" [class.active]="activeTab() === 'settings'"
-      [attr.aria-current]="activeTab() === 'settings' ? 'page' : null" (click)="tab('settings')">
-      Configuración
-    </button>
-  </nav>
-  @if (actionError()) {
-  <p class="alert" role="alert">{{ actionError() }}</p>
-  }
-  @if (saved()) {
-  <p class="saved-message" role="status">{{ saved() }}</p>
-  }
-  @if (activeTab() === 'overview') {
   <app-device-monitor [device]="current" />
+  <div class="readings-heading">
+    <h2>Ambiente y luz</h2>
+    <app-device-help-tip label="Qué mide el equipo" text="Estas lecturas son del lugar donde está el equipo. La luz se muestra en una escala relativa de 0 a 100 %." />
+  </div>
   <section class="sensor-board" aria-label="Últimas lecturas de los sensores">
     @for (sensor of sensorCards; track sensor.key) {
     @let reading = value(sensor.key);
@@ -107,7 +111,7 @@
         <small>{{ sensorName(sensor.key) }}</small><strong>{{ reading !== null ? (reading | number: '1.0-1') : '—'
           }}<span class="reading-unit">{{ reading !== null ? sensor.unit : '' }}</span></strong>
         <p>
-          {{ reading === null ? 'Sin lectura válida · revisar sensor' : 'Última lectura' }}
+          {{ reading !== null ? 'Última lectura' : current.status === 'online' ? 'Sin lectura válida' : 'Esperando una lectura nueva' }}
           @if (observedAt(sensor.key); as at) {
           <br />{{ at | date: 'dd/MM HH:mm:ss' }}
           }
@@ -119,19 +123,6 @@
     </article>
     }
   </section>
-  <section class="panel monitor-note">
-    <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
-    <div>
-      <h2>Monitoreo de tu planta</h2>
-      <p>
-        Este equipo permite ver cuatro sensores de suelo y el depósito, además del ambiente y la luz. Los controles de riego se incorporarán en la próxima etapa.
-      </p>
-      <p class="muted">
-        Suelo y luz usan valores predeterminados orientativos. Solo necesitás calibrar el depósito
-        desde el LCD. Los sensores de suelo se activan al asignar una planta.
-      </p>
-    </div>
-  </section>
   <section class="connection-strip" aria-label="Conectividad del equipo">
     <div class="connection-heading">
       <span class="material-symbols-outlined" aria-hidden="true">hub</span>
@@ -139,15 +130,15 @@
         <small>Equipo</small><strong>{{ statusLabel(current.status) }}</strong>
       </div>
     </div>
-    <span><small>Señal Wi-Fi registrada</small><strong>{{ current.rssi !== null ? current.rssi + ' dBm' : 'Sin registro'
+    <span><small>Señal Wi-Fi <app-device-help-tip label="Cómo leer la señal Wi-Fi" text="El valor está en dBm. Cuanto más cerca de cero, más fuerte es la señal. Si el equipo se desconecta seguido, probá acercarlo al router." /></small><strong>{{ current.rssi !== null ? current.rssi + ' dBm' : 'Sin registro'
         }}</strong></span>
     <span><small>Última comunicación</small><strong>{{
         current.lastSeenAt ? (current.lastSeenAt | date: 'dd/MM HH:mm:ss') : 'Sin registro'
         }}</strong></span>
     <span><small>Firmware</small><strong>{{ current.firmwareVersion ?? 'Sin registro' }}</strong></span>
   </section>
-  <section class="panel-2">
-    <h2>¿Qué indica la barra LED?</h2>
+  <details class="panel-2">
+    <summary>¿Qué indica la barra LED?</summary>
     <p><a routerLink="/ayuda/dispositivos">Ver guía de colores, pantalla y Wi-Fi</a></p>
     <ul class="led-guide">
       <li><strong>Azul en movimiento:</strong> buscando Wi-Fi.</li>
@@ -157,7 +148,7 @@
       <li><strong>Ámbar pulsante:</strong> humedad del suelo baja.</li>
       <li><strong>Rojo:</strong> revisar un sensor o restablecimiento de Wi-Fi.</li>
     </ul>
-  </section>
+  </details>
   }
   @if (activeTab() === 'history') {
   <section class="panel chart-panel">
@@ -263,10 +254,17 @@
     <button class="secondary" type="button" (click)="store.loadOptions()">Reintentar</button>
   </p>
   }
-  <section class="settings-layout">
-    <form class="panel" (ngSubmit)="saveDetails()">
-      <p class="eyebrow">Identificación</p>
-      <h2>Información general</h2>
+  <div class="settings-intro">
+    <h2>Configuración del equipo</h2>
+    <p>Administrá las plantas conectadas, la pantalla y el domicilio del equipo.</p>
+  </div>
+  <section class="settings-layout" aria-label="Ajustes del dispositivo">
+    <form class="panel device-identity-settings" (ngSubmit)="saveDetails()">
+      <div class="settings-card-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+        <h3>Nombre y domicilio</h3>
+        <app-device-help-tip label="Cómo cambiar el domicilio" text="Si el equipo tiene plantas asignadas, desvinculalas antes de trasladarlo a otro domicilio." />
+      </div>
       <label for="edit-device-name">Nombre<input id="edit-device-name" name="deviceName" [(ngModel)]="editName"
           maxlength="100" required [disabled]="saving() !== null" /></label>
       <label for="edit-device-location">Domicilio<select id="edit-device-location" name="deviceLocation"
@@ -279,17 +277,29 @@
       @if (hasAssignments()) {
       <p class="muted field-note">Para trasladar el equipo, desvinculá primero sus plantas.</p>
       }
-      <button class="primary form-submit" type="submit"
-        [disabled]="saving() !== null || !editName.trim() || !editLocationId">
-        {{ saving() === 'details' ? 'Guardando…' : 'Guardar datos' }}
-      </button>
+      <div class="settings-form-actions">
+        <button class="primary form-submit" type="submit"
+          [disabled]="saving() !== null || !editName.trim() || !editLocationId">
+          {{ saving() === 'details' ? 'Guardando…' : 'Guardar datos' }}
+        </button>
+      </div>
     </form>
-    <form class="panel" (ngSubmit)="savePlant()">
-      <p class="eyebrow">Tus cuatro plantas</p>
-      <h2>Asignación</h2>
-      <p class="muted">Cada posición corresponde al sensor de humedad del mismo número.</p>
+    <form class="panel plant-assignment-settings" (ngSubmit)="savePlant()">
+      <div class="settings-card-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
+        <h3>Plantas monitoreadas</h3>
+        <app-device-help-tip label="Cómo asignar una planta" text="Elegí el número que figura en la entrada física del sensor y luego la planta que querés medir." />
+      </div>
+      <div class="channel-picker" role="group" aria-label="Sensor que querés configurar">
+        @for (channel of channels; track channel) {
+          <button type="button" [attr.aria-pressed]="editChannel() === channel" (click)="selectChannel(channel)" [disabled]="saving() !== null">
+            <small>Sensor {{ channel + 1 }}</small>
+            <strong>{{ assignmentName(channel) }}</strong>
+          </button>
+        }
+      </div>
       @if (current.namesSync; as names) {
-      <p class="muted" role="status">
+      <p class="assignment-status" [class.pending]="names.pending" role="status">
         {{ names.pending
           ? (current.status === 'online'
             ? 'Nombres y activación pendientes de confirmación del equipo.'
@@ -297,13 +307,7 @@
           : 'Asignación y nombres confirmados por el equipo.' }}
       </p>
       }
-      <label for="edit-device-channel">Posición en el dispositivo<select id="edit-device-channel" name="deviceChannel"
-          [ngModel]="editChannel()" (ngModelChange)="selectChannel($event)" [disabled]="saving() !== null">
-          @for (channel of channels; track channel) {
-          <option [ngValue]="channel">Planta {{ channel + 1 }} · {{ assignmentName(channel) }}</option>
-          }
-        </select></label>
-      <label for="edit-device-plant">Planta<select id="edit-device-plant" name="devicePlant" [(ngModel)]="editPlantId"
+      <label for="edit-device-plant">Planta del sensor {{ editChannel() + 1 }}<select id="edit-device-plant" name="devicePlant" [(ngModel)]="editPlantId"
           [disabled]="saving() !== null || plantsLoading()">
           <option value="">Sin planta asignada</option>
           @for (plant of compatiblePlants(); track plant.id) {
@@ -329,20 +333,22 @@
         <button class="secondary" type="button" (click)="loadPlants()">Reintentar</button>
       </p>
       }
-      <button class="primary form-submit" type="submit" [disabled]="
-            saving() !== null ||
-            plantsLoading() ||
-            !!plantsError() ||
-            editLocationId !== current.locationId
-          ">
-        {{ saving() === 'plant' ? 'Guardando…' : 'Guardar asignación' }}
-      </button>
+      <div class="settings-form-actions">
+        <button class="primary form-submit" type="submit" [disabled]="
+              saving() !== null ||
+              plantsLoading() ||
+              !!plantsError() ||
+              editLocationId !== current.locationId
+            ">
+          {{ saving() === 'plant' ? 'Guardando…' : 'Guardar asignación' }}
+        </button>
+      </div>
     </form>
     <app-device-monitor [device]="current" mode="settings" (refresh)="store.loadDetail(id())" />
     <article class="panel equipment-settings">
       <section class="wifi-settings" aria-labelledby="wifi-settings-title">
         <div>
-          <h2 id="wifi-settings-title">Conexión Wi-Fi</h2>
+          <h3 id="wifi-settings-title">Conexión Wi-Fi</h3>
           <p class="muted">La red se cambia desde el portal local del ESP32.</p>
         </div>
         <button class="secondary" type="button" (click)="wifiGuideOpen.set(true)">
@@ -350,7 +356,7 @@
         </button>
       </section>
       <section class="retirement-settings" aria-labelledby="retirement-settings-title">
-        <h2 id="retirement-settings-title">Dar de baja el equipo</h2>
+        <h3 id="retirement-settings-title">Dar de baja el equipo</h3>
         <p class="muted">
           El equipo dejará de aparecer en tu lista. Conservamos sus mediciones y podés volver a
           agregar el mismo ID en tu cuenta.

@@ -146,7 +146,6 @@ export class DevicesDemoData implements OnDestroy {
         if (i !== 0) return d;
         const next = createDevice(0);
         if (value === 'offline') next.status = 'offline';
-        if (value === 'service') next.state!.service = true;
         if (value === 'tank') next.state!.tankPercent = 8;
         if (value === 'sensor') {
           next.state!.soil[1].valid = false;

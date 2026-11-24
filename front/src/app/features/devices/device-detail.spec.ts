@@ -116,10 +116,13 @@ describe('device detail sensor alerts and settings', () => {
     fixture.detectChanges();
     fixture.componentInstance.tab('settings');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('#edit-device-channel option')).toHaveLength(4);
-    fixture.componentInstance.selectChannel(2);
+    const channels = fixture.nativeElement.querySelectorAll('.channel-picker button');
+    expect(channels).toHaveLength(4);
+    channels[2].click();
+    fixture.detectChanges();
+    expect(channels[2].getAttribute('aria-pressed')).toBe('true');
     expect(fixture.componentInstance.editPlantId).toBe('mint');
-    fixture.componentInstance.selectChannel(1);
+    channels[1].click();
     expect(fixture.componentInstance.editPlantId).toBe('');
   });
 
