@@ -34,8 +34,8 @@ export class PlantDetail implements OnInit {
   readonly convertingSeed = signal(false);
   readonly seedConversionError = signal(false);
   readonly seedWateringError = signal(false);
-  readonly uploadingSeedlingPhoto = signal(false);
-  readonly seedlingPhotoUploadError = signal(false);
+  readonly uploadingPhoto = signal(false);
+  readonly photoUploadError = signal(false);
   readonly savingSeedlingProgress = signal(false);
   readonly seedlingProgressSaveError = signal(false);
   readonly transplantingSeedling = signal(false);
@@ -89,23 +89,23 @@ export class PlantDetail implements OnInit {
     });
   }
 
-  uploadSeedlingPhoto(photo: File): void {
-    const seedlingId = this.seedling()?.id;
-    if (!seedlingId || this.uploadingSeedlingPhoto()) return;
+ uploadProfilePhoto(photo: File): void {
+  const id = this.plant()?.id ?? this.seedling()?.id;
+  if (!id || this.uploadingPhoto()) return;
 
-    this.uploadingSeedlingPhoto.set(true);
-    this.seedlingPhotoUploadError.set(false);
-    this.plantService.uploadSeedlingPhoto(seedlingId, photo).subscribe({
-      next: (seedling) => {
-        this.seedling.set(seedling);
-        this.uploadingSeedlingPhoto.set(false);
-      },
-      error: () => {
-        this.uploadingSeedlingPhoto.set(false);
-        this.seedlingPhotoUploadError.set(true);
-      },
-    });
-  }
+  this.uploadingPhoto.set(true);
+  this.photoUploadError.set(false);
+  this.plantService.uploadProfilePhoto(id, photo).subscribe({
+    next: () => {
+      this.uploadingPhoto.set(false);
+      this.refreshRegistrationSilently();
+    },
+    error: () => {
+      this.uploadingPhoto.set(false);
+      this.photoUploadError.set(true);
+    },
+  });
+}
 
   updateSeedlingProgress(completedMilestones: SeedlingMilestone[]): void {
     const seedlingId = this.seedling()?.id;
@@ -175,7 +175,7 @@ export class PlantDetail implements OnInit {
     this.seed.set(null);
     this.seedling.set(null);
     this.seedConversionError.set(false);
-    this.seedlingPhotoUploadError.set(false);
+    this.photoUploadError.set(false);
     this.seedlingProgressSaveError.set(false);
     this.seedlingTransplantError.set(false);
     this.plantService.getPlantRegistration(id).subscribe({

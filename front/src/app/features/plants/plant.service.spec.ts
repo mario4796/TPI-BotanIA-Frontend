@@ -387,37 +387,20 @@ describe('PlantService persistence', () => {
     }
   });
 
-  it('uploads a seedling photo as multipart form data and maps the updated sheet', () => {
+  it('uploads a profile photo as multipart form data through the shared plant photos endpoint', () => {
     const id = '42b03dae-7750-4f10-8e30-4c521ebf16a0';
     const photo = new File(['photo bytes'], 'tomate.jpg', { type: 'image/jpeg' });
-    let updated: SeedlingSheetData | undefined;
+    let completed = false;
 
-    service.uploadSeedlingPhoto(id, photo).subscribe((result) => (updated = result));
+    service.uploadProfilePhoto(id, photo).subscribe(() => (completed = true));
 
-    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/seeds/${id}/photos`);
+    const request = httpTesting.expectOne(`${environment.apiUrl}/plants/${id}/photos`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBeInstanceOf(FormData);
     expect((request.request.body as FormData).get('photo')).toBe(photo);
-    request.flush({
-      id,
-      name: 'Tomate brotado',
-      scientificName: 'Solanum lycopersicum',
-      location: 'Almácigo',
-      sproutDate: '2026-10-01',
-      imageUrl: 'seedling-photo.jpg',
-      moisture: null,
-      acclimationStage: 'cotyledons',
-      desarrolloSeedling: {
-        cotyledonsUnfolded: false,
-        trueLeavesAppeared: false,
-        stemHardened: false,
-        daysUntilAcclimationComplete: 14,
-        transplantedAt: null,
-      },
-      calendario: [],
-    });
+    request.flush(null);
 
-    expect(updated?.image).toBe(`${environment.apiUrl}/plants/photos/seedling-photo.jpg`);
+    expect(completed).toBe(true);
   });
 
   it('persists completed seedling milestones', () => {

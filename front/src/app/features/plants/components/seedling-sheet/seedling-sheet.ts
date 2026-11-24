@@ -3,6 +3,7 @@ import { finalize } from 'rxjs';
 import { SeedlingMilestone, SeedlingSheetData, CalendarioItemDto } from '../../models/plant.model';
 import { PlantCareApiService } from '../../services/plant-care-api.service';
 import { NotificationStore } from '../../../notifications/services/notification.store';
+import { ProfilePhotoButton } from '../profile-photo-button/profile-photo-button';
 
 export type Plantin = SeedlingSheetData;
 export type { SeedlingSheetData, CalendarioItemDto };
@@ -10,6 +11,7 @@ export type { SeedlingSheetData, CalendarioItemDto };
 @Component({
   selector: 'app-seedling-sheet',
   standalone: true,
+  imports: [ProfilePhotoButton],
   templateUrl: './seedling-sheet.html',
   styleUrl: './seedling-sheet.css',
 })

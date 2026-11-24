@@ -41,14 +41,6 @@ export class SeedlingApiService {
       .pipe(map(toCatalogItem));
   }
 
-  uploadSeedlingPhoto(id: string, photo: File): Observable<SeedlingSheetData> {
-    const formData = new FormData();
-    formData.append('photo', photo);
-    return this.http
-      .post<SeedlingSheetDto>(`${this.baseUrl}/seeds/${encodeURIComponent(id)}/photos`, formData)
-      .pipe(map(toSeedlingSheet));
-  }
-
   updateSeedlingProgress(
     id: string,
     completedMilestones: SeedlingMilestone[],
