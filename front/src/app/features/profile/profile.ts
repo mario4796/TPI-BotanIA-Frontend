@@ -16,6 +16,7 @@ import {
 import { ProfileService } from './services/profile.service';
 import { PushNotificationService } from '../notifications/services/push-notification.service';
 import { TelegramService } from '../notifications/services/telegram.service';
+import { EmailNotificationService } from '../notifications/services/email-notification.service';
 import { GeographyService } from '../locations/services/geography.service';
 import { LocationService } from '../locations/services/location.service';
 import { Locality, Province } from '../locations/models/location.model';
@@ -40,6 +41,7 @@ export class Profile implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly pushService = inject(PushNotificationService);
   readonly telegramService = inject(TelegramService);
+  readonly emailService = inject(EmailNotificationService);
 
   readonly activeSection = signal<ProfileSection>('personal');
   readonly displayName = signal<string>('');
@@ -359,6 +361,14 @@ export class Profile implements OnInit {
 
   async testTelegramNotification(): Promise<void> {
     await this.telegramService.sendTestMessage();
+  }
+
+  isEmailChannelEnabled(): boolean {
+    return Boolean(this.otherChannels.find((channel) => channel.id === 'email')?.enabled);
+  }
+
+  async testEmailNotification(): Promise<void> {
+    await this.emailService.sendTestEmail();
   }
 
   saveNotificationPreferences(): void {

@@ -4,84 +4,70 @@
 </a>
 
 @if (loading()) {
-  <p class="evaluations-status" role="status">Cargando las evaluaciones...</p>
+<p class="evaluations-status" role="status">Cargando las evaluaciones...</p>
 } @else if (loadError()) {
-  <div class="evaluations-status" role="alert">
-    <p>No se pudo cargar el historial de fotos.</p>
-    <button type="button" (click)="load()">Reintentar</button>
-  </div>
+<div class="evaluations-status" role="alert">
+  <p>No se pudo cargar el historial de fotos.</p>
+  <button type="button" (click)="load()">Reintentar</button>
+</div>
 } @else if (notFound()) {
-  <div class="evaluations-status">
-    <p>No encontramos la ficha de esta planta.</p>
-    <a routerLink="/plantas">Volver a mis plantas</a>
-  </div>
+<div class="evaluations-status">
+  <p>No encontramos la ficha de esta planta.</p>
+  <a routerLink="/plantas">Volver a mis plantas</a>
+</div>
 } @else {
-  <header class="evaluations-header">
-    <span class="evaluations-eyebrow">Evaluaciones</span>
-    <h1>{{ plantName() }}</h1>
-    <p>Fotos que fuiste cargando para seguir cómo evoluciona.</p>
-  </header>
+<header class="evaluations-header">
+  <span class="evaluations-eyebrow">Evaluaciones</span>
+  <h1>{{ plantName() }}</h1>
+  <p>Fotos que fuiste cargando para seguir cómo evoluciona.</p>
+</header>
 
-  @if (photoActionError()) {
-    <p class="evaluations-error" role="alert">{{ photoActionError() }}</p>
+@if (photoActionError()) {
+<p class="evaluations-error" role="alert">{{ photoActionError() }}</p>
+}
+
+@if (photos().length === 0) {
+<p class="evaluations-empty">
+  Todavía no hay fotos de evaluación. Cuando cargues una desde la ficha, va a aparecer en esta
+  línea de tiempo.
+</p>
+} @else {
+<ol class="evaluation-timeline">
+  @for (photo of photos(); track photo.id; let last = $last) {
+  <li class="evaluation-step" [class.is-last]="last" [attr.data-tone]="photoHealthTone(photo.healthStatus)">
+    <span class="axis" aria-hidden="true"><span class="dot"></span></span>
+    <article class="evaluation-card">
+      <img [src]="photo.url" [alt]="photo.altText" />
+      <div class="evaluation-copy">
+        <strong>{{ photoKindLabel(photo.kind) }}</strong>
+        <time [attr.datetime]="photo.capturedAt">{{
+          photo.capturedAt | date: 'medium'
+          }}</time>
+        <span class="evaluation-status">Estado: {{ photoHealthLabel(photo.healthStatus) }}</span>
+        @if (photo.healthSummary) {
+        <p>{{ photo.healthSummary }}</p>
+        }
+        <div class="evaluation-actions">
+          <button type="button" class="btn-archive" [disabled]="photoActionPending() === photo.id"
+            [attr.aria-label]="'Archivar foto del ' + (photo.capturedAt | date: 'medium')"
+            (click)="archivePhoto(photo)">
+            <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+            Archivar
+          </button>
+          <button type="button" class="btn-danger" [disabled]="photoActionPending() === photo.id"
+            [attr.aria-label]="'Eliminar foto del ' + (photo.capturedAt | date: 'medium')" (click)="deletePhoto(photo)">
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </article>
+  </li>
   }
+</ol>
 
-  @if (photos().length === 0) {
-    <p class="evaluations-empty">
-      Todavía no hay fotos de evaluación. Cuando cargues una desde la ficha, va a aparecer en esta
-      línea de tiempo.
-    </p>
-  } @else {
-    <ol class="evaluation-timeline">
-      @for (photo of photos(); track photo.id; let last = $last) {
-        <li
-          class="evaluation-step"
-          [class.is-last]="last"
-          [attr.data-tone]="photoHealthTone(photo.healthStatus)"
-        >
-          <span class="axis" aria-hidden="true"><span class="dot"></span></span>
-          <article class="evaluation-card">
-            <img [src]="photo.url" [alt]="photo.altText" />
-            <div class="evaluation-copy">
-              <strong>{{ photoKindLabel(photo.kind) }}</strong>
-              <time [attr.datetime]="photo.capturedAt">{{
-                photo.capturedAt | date: 'medium'
-              }}</time>
-              <span class="evaluation-status"
-                >Estado: {{ photoHealthLabel(photo.healthStatus) }}</span
-              >
-              @if (photo.healthSummary) {
-                <p>{{ photo.healthSummary }}</p>
-              }
-              <div class="evaluation-actions">
-                <button
-                  type="button"
-                  [disabled]="photoActionPending() === photo.id"
-                  [attr.aria-label]="'Archivar foto del ' + (photo.capturedAt | date: 'medium')"
-                  (click)="archivePhoto(photo)"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">archive</span>
-                  Archivar
-                </button>
-                <button
-                  type="button"
-                  class="delete-action"
-                  [disabled]="photoActionPending() === photo.id"
-                  [attr.aria-label]="'Eliminar foto del ' + (photo.capturedAt | date: 'medium')"
-                  (click)="deletePhoto(photo)"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                  Eliminar
-                </button>
-              </div>
-            </div>
-          </article>
-        </li>
-      }
-    </ol>
-
-    @if (showNextPhotoHint()) {
-      <p class="evaluations-hint">La próxima foto que cargues aparece acá.</p>
-    }
-  }
+@if (showNextPhotoHint()) {
+<p class="evaluations-hint">La próxima foto que cargues aparece acá.</p>
+}
+}
 }

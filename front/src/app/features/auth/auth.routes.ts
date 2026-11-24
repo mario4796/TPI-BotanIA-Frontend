@@ -16,4 +16,9 @@ export const authRoutes: Routes = [
     title: 'BotanIA · Recuperar contraseña',
     loadComponent: () => import('./forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
+  {
+    path: 'restablecer-contraseña',
+    title: 'BotanIA · Restablecer contraseña',
+    loadComponent: () => import('./reset-password/reset-password').then((m) => m.ResetPassword),
+  },
 ];

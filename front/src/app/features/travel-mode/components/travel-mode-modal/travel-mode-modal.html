@@ -1,0 +1,245 @@
+@if (store.modalOpen()) {
+  <button class="modal-backdrop" type="button" aria-label="Cerrar ventana de Modo Viaje" (click)="close()"></button>
+
+  <div class="modal-wrapper" role="dialog" aria-modal="true" [attr.aria-labelledby]="store.isActive() ? 'active-title' : 'new-title'">
+    <section class="travel-modal-card">
+      <header class="modal-header">
+        <div class="header-titles">
+          <span class="eyebrow-badge">
+            <span class="material-symbols-outlined icon-small" aria-hidden="true">
+              {{ store.isActive() ? 'flight_takeoff' : 'flight' }}
+            </span>
+            {{ store.isActive() ? 'MODO VIAJE ACTIVO' : 'MODO VIAJE' }}
+          </span>
+          <h2 [id]="store.isActive() ? 'active-title' : 'new-title'">
+            {{ store.isActive() ? 'Enlace de cuidador activo' : 'Cuidá tus plantas mientras viajás' }}
+          </h2>
+          <p class="subtitle">
+            Domicilio: <strong>{{ activeLocationName() }}</strong>
+          </p>
+        </div>
+        <button class="close-btn" type="button" aria-label="Cerrar" (click)="close()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      @if (store.error()) {
+        <div class="alert-box error" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span>{{ store.error() }}</span>
+        </div>
+      }
+
+      <!-- VIEW 1: MODO VIAJE NO ACTIVO (CONFIGURAR Y GENERAR ENLACE) -->
+      @if (!store.isActive()) {
+        <div class="modal-body">
+          <div class="feature-intro">
+            <div class="intro-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
+            </div>
+            <div class="intro-text">
+              <p>
+                Compartí un enlace seguro y temporal con quien vaya a cuidar tus plantas.
+                <strong>No necesita registrarse ni instalar nada</strong>: podrá ver las plantas de
+                {{ activeLocationName() }} y marcar los riegos con un toque.
+              </p>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label class="section-label" id="days-label">
+              <span class="material-symbols-outlined icon-muted" aria-hidden="true">calendar_month</span>
+              ¿Cuántos días vas a estar de viaje?
+            </label>
+
+            <div class="preset-chips" role="group" aria-labelledby="days-label">
+              <button
+                type="button"
+                class="chip-btn"
+                [class.selected]="selectedPresetDays() === 3"
+                (click)="setPreset(3)"
+              >
+                3 días
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                [class.selected]="selectedPresetDays() === 7"
+                (click)="setPreset(7)"
+              >
+                7 días (1 sem.)
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                [class.selected]="selectedPresetDays() === 14"
+                (click)="setPreset(14)"
+              >
+                14 días (2 sem.)
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                [class.selected]="selectedPresetDays() === 30"
+                (click)="setPreset(30)"
+              >
+                30 días (1 mes)
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                [class.selected]="selectedPresetDays() === 'custom'"
+                (click)="setPreset('custom')"
+              >
+                Personalizado
+              </button>
+            </div>
+
+            @if (selectedPresetDays() === 'custom') {
+              <div class="custom-days-row">
+                <label for="custom-days-input">Cantidad de días:</label>
+                <input
+                  id="custom-days-input"
+                  type="number"
+                  min="1"
+                  max="365"
+                  [ngModel]="customDays()"
+                  (ngModelChange)="customDays.set($event)"
+                  placeholder="Ej: 10"
+                />
+              </div>
+            }
+
+            <div class="date-preview-card">
+              <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+              <div>
+                <small>FECHA DE FINALIZACIÓN ESTIMADA</small>
+                <strong>Hasta el {{ estimatedEndDate() }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="close()">Cancelar</button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="store.actionLoading() || !locationContext.activeLocationId()"
+            (click)="startTravelMode()"
+          >
+            @if (store.actionLoading()) {
+              <span class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span>
+              <span>Generando enlace…</span>
+            } @else {
+              <span class="material-symbols-outlined" aria-hidden="true">link</span>
+              <span>Activar y generar enlace</span>
+            }
+          </button>
+        </footer>
+      }
+
+      <!-- VIEW 2: MODO VIAJE ACTIVO (VER ENLACE, COMPARTIR, REVOCAR) -->
+      @if (store.isActive()) {
+        <div class="modal-body">
+          <div class="active-badge-card">
+            <div class="pulse-indicator" aria-hidden="true">
+              <span class="dot"></span>
+              <span class="ring"></span>
+            </div>
+            <div class="active-badge-info">
+              <span class="status-text">Viaje en curso</span>
+              <strong>Vence el {{ store.formattedEndsAt() }}</strong>
+              <small>{{ store.remainingDays() }} día{{ store.remainingDays() !== 1 ? 's' : '' }} restante{{ store.remainingDays() !== 1 ? 's' : '' }}</small>
+            </div>
+          </div>
+
+          <div class="share-box">
+            <label class="share-label" for="share-link-input">
+              <span class="material-symbols-outlined icon-muted" aria-hidden="true">share</span>
+              Enlace para tu cuidador
+            </label>
+
+            <div class="link-input-group">
+              <input
+                id="share-link-input"
+                type="text"
+                readonly
+                [value]="store.fullShareUrl()"
+                (focus)="$any($event.target).select()"
+              />
+              <button
+                type="button"
+                class="btn-copy"
+                [class.copied]="copied()"
+                [title]="copied() ? '¡Copiado!' : 'Copiar enlace al portapapeles'"
+                (click)="copyShareLink()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  {{ copied() ? 'check' : 'content_copy' }}
+                </span>
+                <span>{{ copied() ? '¡Copiado!' : 'Copiar' }}</span>
+              </button>
+            </div>
+
+            <div class="share-actions">
+              <button type="button" class="btn-whatsapp" (click)="shareViaWhatsApp()">
+                <svg viewBox="0 0 24 24" class="wa-icon" aria-hidden="true" fill="currentColor">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.89 9.885m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                </svg>
+                <span>Compartir por WhatsApp</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="caregiver-perks">
+            <div class="perk-item">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>El cuidador accede directo sin crear cuenta ni contraseña.</span>
+            </div>
+            <div class="perk-item">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>Solo puede ver este domicilio y registrar riegos de tus plantas.</span>
+            </div>
+          </div>
+
+          @if (!confirmingCancel()) {
+            <div class="cancel-trigger-section">
+              <button type="button" class="btn-cancel-mode" (click)="askConfirmCancel()">
+                <span class="material-symbols-outlined" aria-hidden="true">cancel</span>
+                <span>Finalizar Modo Viaje antes de tiempo</span>
+              </button>
+            </div>
+          } @else {
+            <div class="cancel-confirm-box" role="alert">
+              <div class="confirm-message">
+                <span class="material-symbols-outlined warning-icon" aria-hidden="true">warning</span>
+                <div>
+                  <strong>¿Estás seguro de finalizar el Modo Viaje?</strong>
+                  <p>El enlace dejará de funcionar inmediatamente para tu cuidador.</p>
+                </div>
+              </div>
+              <div class="confirm-actions">
+                <button type="button" class="btn-abort" [disabled]="store.actionLoading()" (click)="abortCancel()">
+                  Mantener activo
+                </button>
+                <button
+                  type="button"
+                  class="btn-danger-confirm"
+                  [disabled]="store.actionLoading()"
+                  (click)="confirmCancel()"
+                >
+                  {{ store.actionLoading() ? 'Cancelando…' : 'Sí, finalizar ahora' }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-primary" (click)="close()">Listo</button>
+        </footer>
+      }
+    </section>
+  </div>
+}

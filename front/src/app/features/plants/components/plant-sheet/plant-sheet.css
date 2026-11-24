@@ -643,17 +643,8 @@
 
 .btn-redo-diagnosis {
   width: auto;
-  padding: 9px 14px;
-  border-radius: 9px;
-  color: var(--accent-text);
-  font-size: var(--font-size-body-sm);
   text-transform: none;
   letter-spacing: 0;
-}
-
-.btn-redo-diagnosis:hover {
-  border-color: var(--line-strong);
-  background-color: var(--accent-surface);
 }
 
 .page-header-row {
@@ -672,7 +663,6 @@
 
 .btn-archive-plant {
   flex-shrink: 0;
-  color: var(--b-text-muted);
 }
 
 .btn-archive-plant:disabled {

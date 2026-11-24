@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { filter, map, startWith } from 'rxjs';
 import {
@@ -22,10 +22,24 @@ import { GeographyService } from '../../features/locations/services/geography.se
 import { Locality, Province } from '../../features/locations/models/location.model';
 import { AuthStore } from '../../features/auth/services/auth.store';
 import { ProfileService } from '../../features/profile/services/profile.service';
+import { TravelModeButton } from '../../features/travel-mode/components/travel-mode-button/travel-mode-button';
+import { TravelModeModal } from '../../features/travel-mode/components/travel-mode-modal/travel-mode-modal';
+import { TravelModeStore } from '../../features/travel-mode/services/travel-mode.store';
 
 @Component({
   selector: 'app-shell',
-  imports: [BreadcrumbModule, SelectModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, WeatherWidget, NotificationBell],
+  imports: [
+    BreadcrumbModule,
+    SelectModule,
+    FormsModule,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    WeatherWidget,
+    NotificationBell,
+    TravelModeButton,
+    TravelModeModal,
+  ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })
@@ -52,6 +66,7 @@ export class AppShell implements OnInit {
   private readonly authStore = inject(AuthStore);
   readonly isAdmin = this.authStore.isAdmin;
   private readonly profileService = inject(ProfileService);
+  readonly travelModeStore = inject(TravelModeStore);
   readonly locationFormOpen = signal(false);
   readonly provinces = signal<Province[]>([]);
   readonly localities = signal<Locality[]>([]);
@@ -66,6 +81,17 @@ export class AppShell implements OnInit {
   readonly userAvatarUrl = computed(
     () => this.authStore.currentUser()?.avatarUrl || '/profle/julian-alvarez-profile.png',
   );
+
+  constructor() {
+    effect(() => {
+      const locationId = this.locationContext.activeLocationId();
+      if (locationId && !this.isAdmin()) {
+        this.travelModeStore.load(locationId);
+      } else {
+        this.travelModeStore.clear();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => {

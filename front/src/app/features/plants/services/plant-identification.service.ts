@@ -19,6 +19,13 @@ export class PlantIdentificationService {
     return this.sendAnalysis(`${this.endpoint}/analyze/reidentify`, photo);
   }
 
+  completeSheet(commonName: string, scientificName?: string): Observable<PlantIdentificationResponse> {
+    return this.http.post<PlantIdentificationResponse>(`${this.endpoint}/complete-sheet`, {
+      commonName,
+      scientificName,
+    });
+  }
+
   private sendAnalysis(
     endpoint: string,
     photo: File,

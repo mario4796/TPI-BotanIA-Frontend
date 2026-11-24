@@ -117,8 +117,7 @@
 }
 
 .panel-2 {
-  padding-left: 20px;
-  padding-right: 20px;
+  padding: 16px 20px;
   margin-top: 18px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -133,7 +132,8 @@
   color: var(--cyan);
 }
 
-.panel h2 {
+.panel h2,
+.panel-2 h2 {
   margin: 0 0 10px;
 }
 
@@ -213,7 +213,7 @@
 }
 
 :host ::ng-deep .sensor-progress.p-progressbar > .p-progressbar-value {
-  background: linear-gradient(90deg, var(--cyan), var(--lime));
+  background: var(--lime);
 }
 
 .primary,
@@ -355,6 +355,140 @@ select {
   background: var(--lime);
 }
 
+/* =========================================
+   MODO OSCURO (COLORES LISOS SIN DEGRADÉ)
+   ========================================= */
+:host-context([data-theme='dark']) .sensor-board,
+:host:not([data-theme='light']) .sensor-board {
+  border-color: #2b4232;
+  background: #101b14;
+}
+
+:host-context([data-theme='dark']) .sensor-reading[data-sensor='soil_moisture'],
+:host-context([data-theme='dark']) .sensor-reading.featured-reading,
+:host:not([data-theme='light']) .sensor-reading[data-sensor='soil_moisture'],
+:host:not([data-theme='light']) .sensor-reading.featured-reading {
+  background: #132c33;
+}
+
+:host-context([data-theme='dark']) .sensor-reading[data-sensor='temperature'],
+:host:not([data-theme='light']) .sensor-reading[data-sensor='temperature'] {
+  background: #2c1b1b;
+}
+
+:host-context([data-theme='dark']) .sensor-reading[data-sensor='air_humidity'],
+:host:not([data-theme='light']) .sensor-reading[data-sensor='air_humidity'] {
+  background: #22192e;
+}
+
+:host-context([data-theme='dark']) .sensor-reading[data-sensor='light'],
+:host:not([data-theme='light']) .sensor-reading[data-sensor='light'] {
+  background: #2b2314;
+}
+
+:host-context([data-theme='dark']) .panel,
+:host:not([data-theme='light']) .panel {
+  border-color: #36331d;
+  background: #222014;
+}
+
+:host-context([data-theme='dark']) .connection-strip,
+:host:not([data-theme='light']) .connection-strip {
+  border-color: #22444d;
+  background: #12282f;
+}
+
+:host-context([data-theme='dark']) .connection-heading > span,
+:host:not([data-theme='light']) .connection-heading > span {
+  color: var(--cyan);
+}
+
+:host-context([data-theme='dark']) .panel-2,
+:host:not([data-theme='light']) .panel-2 {
+  border-color: #264431;
+  background: #14271b;
+}
+
+:host-context([data-theme='dark']) .panel-2 p,
+:host-context([data-theme='dark']) .led-guide strong,
+:host:not([data-theme='light']) .panel-2 p,
+:host:not([data-theme='light']) .led-guide strong {
+  color: var(--lime);
+}
+
+:host-context([data-theme='dark']) .secondary,
+:host:not([data-theme='light']) .secondary {
+  background: var(--lime);
+  color: #000000;
+}
+
+:host-context([data-theme='light']) .alert:not(.sensor-alert),
+:host-context([data-theme='light']) .demo-banner {
+  background: #f9f8ec !important;
+  border-color: #cbe0ce !important;
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) .alert:not(.sensor-alert) strong {
+  color: #132219;
+}
+
+:host-context([data-theme='light']) .alert:not(.sensor-alert) p {
+  color: #3d5042;
+}
+
+:host-context([data-theme='light']) .panel {
+  border-color: #cbe0ce;
+  background: #f9f8ec;
+}
+
+:host-context([data-theme='light']) .panel-2 {
+  border-color: #cbe0ce;
+  background: #f3f8f1;
+}
+
+:host-context([data-theme='light']) .panel-2 p,
+:host-context([data-theme='light']) .led-guide strong {
+  color: #167487;
+}
+
+:host-context([data-theme='light']) .sensor-board {
+  border-color: #cbe0ce;
+  background: #f9f8ec;
+}
+
+:host-context([data-theme='light']) .sensor-reading[data-sensor='soil_moisture'],
+:host-context([data-theme='light']) .sensor-reading.featured-reading {
+  background: #e3f2f5;
+}
+
+:host-context([data-theme='light']) .sensor-reading[data-sensor='temperature'] {
+  background: #f8e9e4;
+}
+
+:host-context([data-theme='light']) .sensor-reading[data-sensor='air_humidity'] {
+  background: #eeeaf8;
+}
+
+:host-context([data-theme='light']) .sensor-reading[data-sensor='light'] {
+  background: #faf2e1;
+}
+
+:host-context([data-theme='light']) .connection-strip {
+  border-color: #cbe0ce;
+  background: #e3f2f5;
+}
+
+:host-context([data-theme='light']) .connection-heading > span {
+  color: #167487;
+}
+
+:host-context([data-theme='light']) .secondary {
+  border-color: #167487;
+  background: #167487;
+  color: #ffffff;
+}
+
 :host-context([data-theme='light']) ::ng-deep input.p-inputtext.p-variant-filled {
   border-color: var(--line-strong);
   background: var(--surface-strong);
@@ -426,16 +560,6 @@ select {
   justify-content: flex-end;
   gap: 10px;
   width: 100%;
-}
-
-.danger-action {
-  min-height: 44px;
-  padding: 10px 17px;
-  border: 1px solid var(--red);
-  border-radius: 10px;
-  background: var(--danger-surface);
-  color: var(--red);
-  font-weight: 800;
 }
 
 @keyframes wifi-button-pulse {

@@ -2,6 +2,10 @@
   display: block;
 }
 
+.step-number {
+  font-size: 12px !important; 
+}
+
 .step-content {
   padding-top: 27px;
   width: 100%;
@@ -36,10 +40,7 @@
   color: var(--text-soft) !important;
 }
 
-:host-context([data-theme='light']) .text-button:hover {
-  color: #132219 !important;
-  background: #f0f4ef !important;
-}
+
 
 @media (max-width: 600px) {
   .step-actions {

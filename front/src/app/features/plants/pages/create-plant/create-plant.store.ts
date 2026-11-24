@@ -78,6 +78,7 @@ export class CreatePlantStore implements OnDestroy {
 
   readonly isDragging = signal(false);
   readonly isAnalyzing = signal(false);
+  readonly completingManualSheet = signal(false);
   readonly analysisIsRegenerating = signal(false);
   readonly analysisElapsedSeconds = signal(0);
   readonly analysisDurationSeconds = signal<number | null>(null);
@@ -432,6 +433,56 @@ export class CreatePlantStore implements OnDestroy {
     this.runPlantAnalysis(suggestedName, true);
   }
 
+  completeManualSheetWithAi(): void {
+    const commonName = this.commonName.trim();
+    if (!commonName || this.isAnalyzing()) return;
+
+    const analysisStartedAt = this.beginAnalysis(false);
+    this.completingManualSheet.set(true);
+    this.analysisSubscription = this.plantIdentificationService
+      .completeSheet(commonName, this.scientificName.trim() || undefined)
+      .subscribe({
+        next: (result) => {
+          this.analysisSubscription = undefined;
+          this.analysisDurationSeconds.set(
+            Number(((performance.now() - analysisStartedAt) / 1000).toFixed(1)),
+          );
+          this.stopAnalysisTimer();
+
+          const completedResult = this.mergeManualSheetResult(
+            this.analysisResult(),
+            result,
+            commonName,
+          );
+          const previousResult = this.analysisResult();
+          if (
+            previousResult &&
+            (previousResult.planta !== completedResult.planta ||
+              previousResult.fichaPlanta.nombreCientifico !==
+                completedResult.fichaPlanta.nombreCientifico)
+          ) {
+            this.speciesConfirmed.set(false);
+          }
+          this.analysisResult.set(completedResult);
+          this.commonName = commonName;
+          this.scientificName = completedResult.fichaPlanta.nombreCientifico ?? '';
+          this.identificationHint.set(commonName);
+          this.revision.set(true);
+          this.completingManualSheet.set(false);
+          this.isAnalyzing.set(false);
+        },
+        error: (error: unknown) => {
+          this.analysisSubscription = undefined;
+          this.stopAnalysisTimer();
+          this.completingManualSheet.set(false);
+          this.isAnalyzing.set(false);
+          this.analysisError.set(
+            formatAnalysisError(error, 'No se pudo completar la ficha con IA. Volvé a intentarlo.'),
+          );
+        },
+      });
+  }
+
   private runPlantAnalysis(suggestedName: string, detailed: boolean): void {
     const photo = this.aiSelectedFile();
     if (!photo || this.isAnalyzing()) return;
@@ -493,6 +544,7 @@ export class CreatePlantStore implements OnDestroy {
     this.analysisSubscription = undefined;
     this.stopAnalysisTimer();
     this.isAnalyzing.set(false);
+    this.completingManualSheet.set(false);
     this.analysisIsRegenerating.set(false);
     this.analysisElapsedSeconds.set(0);
   }
@@ -730,6 +782,62 @@ export class CreatePlantStore implements OnDestroy {
     this.saveError.set(true);
     this.saveErrorMessage.set(formatCreatePlantError(error));
     console.error('No se pudo guardar la ficha.', error);
+  }
+
+  private mergeManualSheetResult(
+    current: PlantIdentificationResponse | null,
+    suggested: PlantIdentificationResponse,
+    commonName: string,
+  ): PlantIdentificationResponse {
+    const existingSheet = current?.fichaPlanta;
+    const suggestedSheet = suggested.fichaPlanta;
+    const keepExistingText = (value: string | null | undefined, fallback: string | null) =>
+      value?.trim() ? value : fallback;
+
+    return {
+      ...suggested,
+      planta: keepExistingText(current?.planta, commonName),
+      confianza: current?.confianza ?? suggested.confianza,
+      advertencias: [...new Set([...(current?.advertencias ?? []), ...suggested.advertencias])],
+      habito: current?.habito ?? suggested.habito,
+      diagnosticoVisual: current?.diagnosticoVisual ?? suggested.diagnosticoVisual,
+      fichaPlanta: {
+        ...suggestedSheet,
+        nombreCientifico: keepExistingText(
+          existingSheet?.nombreCientifico,
+          suggestedSheet.nombreCientifico,
+        ),
+        tipoPlanta: keepExistingText(existingSheet?.tipoPlanta, suggestedSheet.tipoPlanta),
+        demandaAgua:
+          existingSheet && existingSheet.demandaAgua !== 'desconocida'
+            ? existingSheet.demandaAgua
+            : suggestedSheet.demandaAgua,
+        luzRecomendada: keepExistingText(
+          existingSheet?.luzRecomendada,
+          suggestedSheet.luzRecomendada,
+        ),
+        humedadSueloRecomendada: keepExistingText(
+          existingSheet?.humedadSueloRecomendada,
+          suggestedSheet.humedadSueloRecomendada,
+        ),
+        temperaturaAmbienteRecomendada: keepExistingText(
+          existingSheet?.temperaturaAmbienteRecomendada,
+          suggestedSheet.temperaturaAmbienteRecomendada,
+        ),
+        humedadAmbienteRecomendada: keepExistingText(
+          existingSheet?.humedadAmbienteRecomendada,
+          suggestedSheet.humedadAmbienteRecomendada,
+        ),
+        sustratoRecomendado: keepExistingText(
+          existingSheet?.sustratoRecomendado,
+          suggestedSheet.sustratoRecomendado,
+        ),
+        criterioRiego: keepExistingText(
+          existingSheet?.criterioRiego,
+          suggestedSheet.criterioRiego,
+        ),
+      },
+    };
   }
 
   private stopAnalysisTimer(): void {

@@ -1,7 +1,8 @@
-import { Component, AfterViewInit, signal, ElementRef, inject } from '@angular/core';
+import { Component, AfterViewInit, signal, ElementRef, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AuthStore } from '../auth/services/auth.store';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,9 +14,20 @@ gsap.registerPlugin(ScrollTrigger);
 })
 export class Landing implements AfterViewInit {
   private readonly elementRef = inject(ElementRef);
+  private readonly authStore = inject(AuthStore);
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
+  readonly isAuthenticated = this.authStore.isAuthenticated;
+  readonly homeRoute = computed(() =>
+    this.authStore.isAdmin() ? '/admin' : '/inicio',
+  );
+  readonly loginLink = computed(() =>
+    this.isAuthenticated() ? this.homeRoute() : '/login',
+  );
+  readonly registerLink = computed(() =>
+    this.isAuthenticated() ? this.homeRoute() : '/register',
+  );
 
   ngAfterViewInit(): void {
     const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');

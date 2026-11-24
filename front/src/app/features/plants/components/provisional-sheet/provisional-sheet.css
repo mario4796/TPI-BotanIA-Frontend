@@ -54,9 +54,32 @@
   border-radius: 12px;
   background: var(--accent-surface);
   color: var(--accent-text);
-  font-size: var(--font-size-body-sm);
+  font-size: 12px;
   font-weight: 700;
 }
+
+.step-heading,
+.step-heading-copy,
+.step-heading h2,
+.step-heading p {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+
+.card,
+.card-left,
+.card-right {
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+}
+
+:host(:not([data-theme='light'])) .card-right,
+:host-context(:not([data-theme='light'])) .card-right {
+  background: var(--green) !important;
+  background-color: var(--green) !important;
+}
+
 
 .step-heading h2 {
   margin: 0 0 6px;
@@ -78,7 +101,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 20px;
-  align-items: stretch; /* Mantiene ambas tarjetas a la misma altura exactas */
+  align-items: stretch;
 }
 
 .card {
@@ -130,17 +153,15 @@
   object-position: center;
 }
 
-.card-left .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-}
-
+.card-left .form-group,
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.card-left .form-group {
+  margin: 0;
 }
 
 .form-label {
@@ -245,7 +266,7 @@
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
-.better-photo-button:hover {
+.photo-guidance .better-photo-button:hover {
   transform: translateY(-1px);
 }
 
@@ -307,7 +328,7 @@
 }
 
 .editable-care-field:focus {
- outline: none;
+  outline: none;
   border-color: var(--focus-ring);
 }
 
@@ -334,7 +355,6 @@
   line-height: 1.4;
 }
 
-/* Grilla de estadísticas */
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -376,7 +396,6 @@
   font-weight: 600;
 }
 
-/* Cuidados en 2 columnas */
 .care-section,
 .warnings-section {
   display: flex;
@@ -397,7 +416,7 @@
 }
 
 .care-item:last-child {
-  grid-column: span 2; /* Criterio de riego ocupa el ancho total */
+  grid-column: span 2;
 }
 
 .care-item-title {
@@ -474,24 +493,56 @@
   margin-top: auto;
 }
 
-.action-container .btn {
+.action-container .btn,
+.action-container > div {
   width: 100%;
 }
 
-.action-container > div {
-  width: 100%;
+.review-action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.review-action-buttons.single-action {
+  grid-template-columns: 1fr;
+}
+
+.btn-secondary {
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-strong);
+  box-shadow: none;
 }
 
 .mt-auto {
   margin-top: auto;
 }
 
-/* Colores utilitarios */
-.text-cyan { color: var(--cyan); }
-.text-amber { color: var(--amber); }
-.text-lime { color: var(--lime); }
-.text-muted { color: var(--muted); }
-.text-center { text-align: center; }
+.text-cyan {
+  color: var(--cyan);
+}
+
+.text-amber {
+  color: var(--amber);
+}
+
+.text-lime {
+  color: var(--lime);
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.text-center {
+  text-align: center;
+}
 
 /* ========================================================
    RESPONSIVIDAD
@@ -512,10 +563,16 @@
   .analysis-duration {
     margin-left: 54px;
   }
+
   .plant-header,
   .care-list {
     grid-template-columns: 1fr;
   }
+
+  .review-action-buttons {
+    grid-template-columns: 1fr;
+  }
+
   .plant-header .identification-source,
   .plant-header .plant-diagnosis,
   .care-item:last-child {
@@ -523,15 +580,18 @@
   }
 }
 
+/* ========================================================
+   MODO CLARO
+   ======================================================== */
 :host-context([data-theme='light']) .card-left,
 :host-context([data-theme='light']) .card-right {
   background: #f9f8ec !important;
 }
 
 :host-context([data-theme='light']) .step-number {
-  background: var(--accent-surface, #dcebd3) !important;
-  color: var(--accent-text, #2e7d32) !important;
-  border: 1px solid #c2dcc0;
+  background: #f9f8ec !important;
+  color: #355342 !important;
+  border: 1px solid #ccd7cd !important;
 }
 
 :host-context([data-theme='light']) .editable-care-field,

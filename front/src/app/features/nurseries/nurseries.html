@@ -59,26 +59,50 @@
               </p>
             }
 
-            @if (reviewsLoading()) {
-              <p class="review-status">Cargando la opinión...</p>
-            } @else if (reviewsError(); as reviewMessage) {
-              <p class="review-status">{{ reviewMessage }}</p>
-            } @else if (highlightedReview(); as review) {
-              <blockquote class="review-highlight">
-                <p>“{{ review.comment }}”</p>
-                <footer>— {{ review.authorName }}</footer>
-              </blockquote>
+            @if (mapsLink(); as mapsUri) {
+              <a class="maps-link" [href]="mapsUri" target="_blank" rel="noopener noreferrer">
+                Ver en Google Maps
+                <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              </a>
             }
 
-            @if (otherReviews().length > 0) {
-              <ul class="other-reviews">
-                @for (review of otherReviews(); track review.id) {
-                  <li>
-                    <p>“{{ review.comment }}”</p>
-                    <small>— {{ review.authorName }}</small>
-                  </li>
+            @if (reviewsLoading()) {
+              <p class="review-status">Cargando las opiniones...</p>
+            } @else if (reviewsError(); as reviewMessage) {
+              <p class="review-status">{{ reviewMessage }}</p>
+            } @else if (reviews(); as data) {
+              <section class="google-reviews" aria-label="Opiniones de Google">
+                <h3>Opiniones de Google</h3>
+                @if (data.reviews.length === 0) {
+                  <p class="review-status">Google no compartió el texto de estas opiniones.</p>
+                } @else {
+                  <ul>
+                    @for (review of data.reviews; track review.id) {
+                      <li class="google-review">
+                        <p class="review-stars" [attr.aria-label]="starsLabel(review.rating)">
+                          @for (filled of starRow(review.rating); track $index) {
+                            <span [class.is-filled]="filled" aria-hidden="true">{{
+                              filled ? '★' : '☆'
+                            }}</span>
+                          }
+                        </p>
+                        @if (review.comment) {
+                          <p class="review-comment">“{{ review.comment }}”</p>
+                        }
+                        <p class="review-author">
+                          @if (externalUrl(review.authorUri); as authorUrl) {
+                            <a [href]="authorUrl" target="_blank" rel="noopener noreferrer">{{
+                              review.authorName
+                            }}</a>
+                          } @else {
+                            {{ review.authorName }}
+                          }
+                        </p>
+                      </li>
+                    }
+                  </ul>
                 }
-              </ul>
+              </section>
             }
 
             <button type="button" class="close-panel" (click)="close()">Volver al mapa</button>
@@ -123,6 +147,12 @@
             </div>
           }
           <p class="review-status">Todavía no hay opiniones.</p>
+          @if (mapsLink(); as mapsUri) {
+            <a class="maps-link" [href]="mapsUri" target="_blank" rel="noopener noreferrer">
+              Ver en Google Maps
+              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+            </a>
+          }
           <button type="button" class="close-panel" (click)="close()">Cerrar</button>
         </article>
       }

@@ -61,8 +61,8 @@
         <button type="button" class="btn btn-primary btn-full"
           [disabled]="isAnalyzing"
           (click)="onRegenerate()">
-          <span>{{ isAnalyzing ? 'Regenerando ficha...' : 'Regenerar ficha' }}</span>
-          <span class="material-symbols-outlined" aria-hidden="true">{{ isAnalyzing ? 'progress_activity' : 'arrow_forward' }}</span>
+          <span>{{ isAnalyzing && !isCompletingWithAi ? 'Regenerando ficha...' : 'Regenerar ficha' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ isAnalyzing && !isCompletingWithAi ? 'progress_activity' : 'arrow_forward' }}</span>
         </button>
         @if (analysisError) {
           <p class="analysis-error" role="alert">{{ analysisError }}</p>
@@ -191,9 +191,19 @@
         </label>
       }
       <div class="action-container mt-auto">
-        <div>
+        <div class="review-action-buttons" [class.single-action]="!showCompleteWithAi">
+          @if (showCompleteWithAi) {
+            <button type="button" class="btn btn-secondary btn-full"
+              [disabled]="isAnalyzing"
+              (click)="onCompleteWithAi()">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ isCompletingWithAi ? 'progress_activity' : 'auto_awesome' }}
+              </span>
+              <span>{{ isCompletingWithAi ? 'Completando...' : 'Completar estos datos con IA' }}</span>
+            </button>
+          }
           <button type="button" class="btn btn-primary btn-full"
-            [disabled]="requiresSpeciesConfirmation && !speciesConfirmed" (click)="onContinuar()">
+            [disabled]="isAnalyzing || (requiresSpeciesConfirmation && !speciesConfirmed)" (click)="onContinuar()">
             <span>Continuar</span>
             <span class="material-symbols-outlined">arrow_forward</span>
           </button>

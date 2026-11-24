@@ -54,17 +54,29 @@ describe('NurseryApiService', () => {
       nurseryId,
       name: 'Vivero orgánico EcoSemilla',
       rating: 4.5,
-      reviewCount: 1,
+      reviewCount: 39,
+      googleMapsUri: 'https://maps.google.com/?cid=1',
       reviews: [
         {
           id: 'b1111111-1111-4111-8111-111111111111',
           authorName: 'Mariana R.',
+          authorUri: 'https://maps.google.com/contrib/mariana',
           rating: 5,
           comment: 'Buena variedad.',
           createdAt: '2026-10-02T18:30:00Z',
         },
+        {
+          id: 'c1111111-1111-4111-8111-111111111111',
+          authorName: 'Luis G.',
+          authorUri: 'https://maps.google.com/contrib/luis',
+          rating: 1,
+          comment: 'Plantas en mal estado.',
+          createdAt: '2026-09-12T15:00:00Z',
+        },
       ],
     });
-    expect(body?.reviews[0].authorName).toBe('Mariana R.');
+    expect(body?.googleMapsUri).toBe('https://maps.google.com/?cid=1');
+    expect(body?.reviews[0].authorUri).toBe('https://maps.google.com/contrib/mariana');
+    expect(body?.reviews[1].rating).toBe(1);
   });
 });

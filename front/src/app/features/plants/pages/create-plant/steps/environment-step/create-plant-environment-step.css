@@ -49,7 +49,6 @@
   background: transparent !important;
 }
 
-/* Tarjetas visuales de entorno */
 .env-visual-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -165,7 +164,6 @@
   font-size: var(--font-size-caption, 11.5px);
 }
 
-/* Grilla Píldoras + Vista Previa */
 .pills-container-grid {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
@@ -232,7 +230,6 @@
   color: var(--lime);
 }
 
-/* Tarjeta visual derecha */
 .env-preview-card {
   isolation: isolate;
   position: relative;
@@ -303,7 +300,6 @@
   line-height: 1.4;
 }
 
-/* Formulario moderno */
 .modern-form-grid {
   margin-top: 24px;
 }
@@ -433,7 +429,6 @@
   border-color: var(--lime);
 }
 
-/* Datepicker integrado */
 :host ::ng-deep .env-input-group p-datepicker {
   display: flex;
   flex: 1;
@@ -483,7 +478,6 @@
   color: var(--muted);
 }
 
-/* Modal Nuevo Ambiente */
 .area-modal-description {
   margin: 0 0 20px;
   color: var(--text-soft);
@@ -528,7 +522,6 @@
   align-items: center;
 }
 
-/* Botones de navegación */
 .step-actions {
   display: flex;
   justify-content: space-between;
@@ -586,9 +579,9 @@
    MODO CLARO (LIGHT THEME)
    ======================================================== */
 :host-context([data-theme='light']) .step-heading > span {
-  border: 0;
+  border: 1px solid #ccd7cd !important;
   background: #f9f8ec !important;
-  color: #355342;
+  color: #355342 !important;
   font-weight: 700;
 }
 
@@ -638,11 +631,17 @@
 }
 
 :host-context([data-theme='light']) .custom-input,
+:host-context([data-theme='light']) ::ng-deep .custom-input,
 :host-context([data-theme='light']) ::ng-deep .env-input-group .p-inputtext,
 :host-context([data-theme='light']) ::ng-deep .env-input-group .optimus-datepicker-wrapper {
-  border-color: #9ebcc2 !important;
+  border-color: #b7c9bd !important;
   background: #f4f8f3 !important;
-  color: var(--text) !important;
+  color: #132219 !important;
+}
+
+:host-context([data-theme='light']) .custom-input::placeholder,
+:host-context([data-theme='light']) ::ng-deep .custom-input::placeholder {
+  color: #6b7d70 !important;
 }
 
 :host-context([data-theme='light']) ::ng-deep .env-input-group .optimus-datepicker-wrapper input {
@@ -672,6 +671,16 @@
 
 :host-context([data-theme='light']) .text-button {
   color: var(--text-soft) !important;
+}
+:host-context([data-theme='light']) input.custom-input,
+:host-context([data-theme='light']) .custom-input,
+:host-context([data-theme='light']) ::ng-deep .custom-input,
+:host-context([data-theme='light']) ::ng-deep .env-input-group .p-inputtext,
+:host-context([data-theme='light']) ::ng-deep .env-input-group .optimus-datepicker-wrapper {
+  border-color: #b7c9bd !important;
+  background: #f4f8f3 !important;
+  background-color: #f4f8f3 !important;
+  color: #132219 !important;
 }
 
 @media (max-width: 980px) {

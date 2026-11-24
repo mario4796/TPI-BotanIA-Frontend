@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
-import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
+import { Observable, tap } from 'rxjs';
+import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest } from '../models/auth.model';
+import { AuthStore } from './auth.store';
 import { environment } from '../../../../environments/environment';
 
 @Injectable({
@@ -10,36 +10,47 @@ import { environment } from '../../../../environments/environment';
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-
-  // Apuntamos al esquema "accounts" que definiste en la base de datos[cite: 3]
+  private readonly authStore = inject(AuthStore);
   private readonly apiUrl = `${environment.apiUrl}/accounts`;
 
-  /**
-   * Inicia sesión con credenciales existentes.
-   * Utilizado en la ruta: /login[cite: 2]
-   */
   login(credentials: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials);
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/login`, credentials)
+      .pipe(
+        tap((response) => {
+          if (response?.user) {
+            this.authStore.setSession(response.user, credentials.rememberMe);
+          }
+        }),
+      );
   }
 
-  /**
-   * Registra un nuevo usuario en la plataforma.
-   * Utilizado en la ruta: /register[cite: 2]
-   */
   register(userData: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, userData);
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/register`, userData)
+      .pipe(
+        tap((response) => {
+          // Deja la sesión iniciada y persistida en localStorage (remember = true)
+          if (response?.user) {
+            this.authStore.setSession(response.user, true);
+          }
+        }),
+      );
   }
 
-  /**
-   * Solicita el blanqueo de contraseña.
-   * Utilizado en la ruta: /recuperar-contraseña[cite: 2]
-   */
   recoverPassword(email: string): Observable<void> {
-    // El backend enviaría un mail con un token/link. Retorna void (200 OK o 202 Accepted)[cite: 2]
     return this.http.post<void>(`${this.apiUrl}/recover-password`, { email });
   }
 
+  resetPassword(payload: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/reset-password`, payload);
+  }
+
   logout(): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/logout`, null);
+    return this.http.post<void>(`${this.apiUrl}/logout`, null).pipe(
+      tap(() => {
+        this.authStore.clearSession();
+      }),
+    );
   }
 }
