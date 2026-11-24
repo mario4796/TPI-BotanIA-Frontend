@@ -179,41 +179,85 @@
   color: var(--muted);
 }
 
-.review-highlight {
-  margin: 16px 0 0;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--amber) 24%, var(--surface));
-  color: var(--text);
+.maps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.review-highlight p,
-.other-reviews p {
-  margin: 0;
-  line-height: 1.5;
+.maps-link .material-symbols-outlined {
+  font-size: 16px;
 }
 
-.review-highlight footer,
-.other-reviews small {
-  display: block;
-  margin-top: 8px;
-  color: var(--text-soft);
-  text-align: right;
+.google-reviews {
+  margin-top: 16px;
 }
 
-.other-reviews {
+.google-reviews h3 {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.google-reviews ul {
   display: grid;
-  gap: 10px;
-  margin: 12px 0 0;
+  gap: 12px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.other-reviews li {
-  padding-top: 10px;
+.google-review {
+  padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+
+.google-review:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.review-stars {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 6px;
+  color: color-mix(in srgb, var(--amber) 42%, var(--muted));
+  font-size: 16px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.review-stars .is-filled {
+  color: var(--amber);
+}
+
+.review-comment {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.review-author {
+  margin: 8px 0 0;
   color: var(--text-soft);
   font-size: 14px;
+  text-align: right;
+}
+
+.review-author a {
+  color: var(--cyan);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .review-status {
@@ -346,7 +390,6 @@
 :host ::ng-deep .home-pin .material-symbols-outlined {
   font-size: 20px;
 }
-
 
 @media (max-width: 900px) {
   .nurseries-page.compressed .nurseries-layout {

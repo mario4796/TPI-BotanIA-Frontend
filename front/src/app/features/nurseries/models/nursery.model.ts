@@ -18,6 +18,7 @@ export interface NurserySummary {
   rating: number | null;
   reviewCount: number;
   isNearest: boolean;
+  googleMapsUri: string | null;
 }
 
 export interface NearbyNurseries {
@@ -29,6 +30,7 @@ export interface NearbyNurseries {
 export interface NurseryReview {
   id: string;
   authorName: string;
+  authorUri: string | null;
   rating: number;
   comment: string;
   createdAt: string;
@@ -40,4 +42,5 @@ export interface NurseryReviews {
   rating: number | null;
   reviewCount: number;
   reviews: NurseryReview[];
+  googleMapsUri: string | null;
 }
