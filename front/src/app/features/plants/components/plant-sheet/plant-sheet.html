@@ -43,6 +43,11 @@
               Sensor EcoNode {{ plantaActual().sensor.idUnidad }} · Sincronizado
             </div>
           }
+          <app-profile-photo-button
+            [isUploading]="isUploadingPhoto()"
+            [uploadError]="photoUploadError()"
+            (photoSelected)="photoSelected.emit($event)"
+          />
         </div>
 
         <div class="plant-info">

@@ -1,0 +1,18 @@
+<label class="photo-upload" [class.is-uploading]="isUploading()">
+  <input
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    [disabled]="isUploading()"
+    (change)="onPhotoSelected($event)"
+  />
+  <span class="material-symbols-outlined" aria-hidden="true">
+    {{ isUploading() ? 'hourglass_top' : 'add_a_photo' }}
+  </span>
+  {{ isUploading() ? 'Subiendo foto...' : label() }}
+</label>
+
+@if (selectionError()) {
+  <p class="photo-upload-error">{{ selectionError() }}</p>
+} @else if (uploadError()) {
+  <p class="photo-upload-error">No se pudo subir la foto. Intentá de nuevo.</p>
+}

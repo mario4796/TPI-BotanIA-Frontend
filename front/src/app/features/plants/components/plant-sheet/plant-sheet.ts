@@ -30,6 +30,7 @@ import {
 } from '../../services/plant-diagnosis-api.service';
 import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { NotificationStore } from '../../../notifications/services/notification.store';
+import { ProfilePhotoButton } from '../profile-photo-button/profile-photo-button';
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };
@@ -44,6 +45,7 @@ export type { PlantSheetData };
     EvaluationContextSummary,
     EvaluationFeedbackForm,
     OutbreakAlertBanner,
+    ProfilePhotoButton,
   ],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
@@ -54,6 +56,9 @@ export class PlantSheet implements OnDestroy, OnInit {
   private readonly outbreakApi = inject(OutbreakApiService, { optional: true });
   private readonly locationContext = inject(LocationContextStore, { optional: true });
   readonly plantaActual = input.required<PlantSheetData>();
+  readonly isUploadingPhoto = input(false);  
+  readonly photoUploadError = input(false);
+  readonly photoSelected = output<File>();
   readonly archiving = input(false);
   readonly archiveError = input(false);
   readonly tasksChanged = output<void>();
