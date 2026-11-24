@@ -35,18 +35,22 @@
 
       <p class="description">{{ milestone().description }}</p>
 
-      @if (milestone().contextUsed || milestone().contextualSummary) {
-        <app-evaluation-context-summary
-          class="milestone-context"
-          [contextUsed]="milestone().contextUsed ?? null"
-          [contextualSummary]="milestone().contextualSummary ?? null"
-        />
+      @if (milestone().careNote; as careNote) {
+        <div class="care-note-box">
+          <div class="care-note-header">
+            <span class="material-symbols-outlined" aria-hidden="true">sticky_note_2</span>
+            <span>Nota del cuidador</span>
+          </div>
+          <p class="care-note-text">{{ careNote }}</p>
+        </div>
       }
 
       @if (actionRecommendations().length > 0) {
         <aside class="protocol">
           <strong>
-            <span class="material-symbols-outlined" aria-hidden="true">{{ statusIcon() === 'info' ? 'warning' : statusIcon() }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">{{
+              statusIcon() === 'info' ? 'warning' : statusIcon()
+            }}</span>
             {{ milestone().protocol?.title ?? 'Qué podés hacer' }}
             @if (usesContextualRecommendations()) {
               <span class="protocol-context-tag">Ajustado a tu historial</span>
@@ -66,7 +70,10 @@
 
       @if (milestone().hasPhoto && milestone().photoUrl) {
         <figure class="evidence">
-          <img [src]="milestone().photoUrl" [alt]="milestone().photoCaption || 'Evidencia fotográfica del hito'" />
+          <img
+            [src]="milestone().photoUrl"
+            [alt]="milestone().photoCaption || 'Evidencia fotográfica del hito'"
+          />
           @if (milestone().photoCaption) {
             <figcaption>{{ milestone().photoCaption }}</figcaption>
           }
@@ -92,7 +99,10 @@
               <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
               Observaciones
             </h3>
-            <span class="count-badge">{{ milestone().observations.length }} {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span>
+            <span class="count-badge"
+              >{{ milestone().observations.length }}
+              {{ milestone().observations.length === 1 ? 'NOTA' : 'NOTAS' }}</span
+            >
           </header>
 
           @if (milestone().observations.length) {
@@ -129,7 +139,11 @@
         </section>
       }
 
-      @if (milestone().telemetry.humidity !== null || milestone().telemetry.lux !== null || milestone().telemetry.temperature !== null) {
+      @if (
+        milestone().telemetry.humidity !== null ||
+        milestone().telemetry.lux !== null ||
+        milestone().telemetry.temperature !== null
+      ) {
         <footer class="milestone-foot">
           <p class="telemetry">
             Telemetría:

@@ -27,7 +27,9 @@ export class CaregiverView implements OnInit {
 
   readonly token = signal<string>('');
   readonly loading = signal<boolean>(true);
-  readonly errorType = signal<'not_found' | 'expired_or_revoked' | 'network' | 'no_token' | null>(null);
+  readonly errorType = signal<'not_found' | 'expired_or_revoked' | 'network' | 'no_token' | null>(
+    null,
+  );
   readonly errorMessage = signal<string>('');
 
   readonly areas = signal<CaregiverArea[]>([]);
@@ -57,7 +59,8 @@ export class CaregiverView implements OnInit {
         }));
 
         const hasCompletedWaterTask = mappedTasks.some(
-          (t) => (t.actionType === 'water' || t.actionType === 'watering') && t.status === 'completed',
+          (t) =>
+            (t.actionType === 'water' || t.actionType === 'watering') && t.status === 'completed',
         );
         const isLocallyWatered = watered.has(plant.id);
 
@@ -85,17 +88,17 @@ export class CaregiverView implements OnInit {
     }
 
     if (onlyPending) {
-      list = list.filter((p) => !p.isWateredToday);
+      list = list.filter((p) => this.hasPendingWater(p));
     }
 
     return list;
   });
 
-  readonly totalPlantsCount = computed(() => this.allPlants().length);
-
   readonly pendingWaterCount = computed(() => {
-    return this.allPlants().filter((p) => !p.isWateredToday).length;
+    return this.allPlants().filter((p) => this.hasPendingWater(p)).length;
   });
+
+  readonly totalPlantsCount = computed(() => this.allPlants().length);
 
   readonly wateredTodayCount = computed(() => {
     return this.allPlants().filter((p) => p.isWateredToday).length;
@@ -103,8 +106,7 @@ export class CaregiverView implements OnInit {
 
   ngOnInit(): void {
     const routeToken =
-      this.route.snapshot.paramMap.get('token') ||
-      this.route.snapshot.queryParamMap.get('token');
+      this.route.snapshot.paramMap.get('token') || this.route.snapshot.queryParamMap.get('token');
 
     if (!routeToken || !routeToken.trim()) {
       this.errorType.set('no_token');
@@ -159,17 +161,19 @@ export class CaregiverView implements OnInit {
   ): PlantTaskItem[] {
     const tasks = plant.tasks || [];
     if (category === 'water') {
-      return tasks.filter((t) => t.actionType === 'water' || t.actionType === 'watering');
+      return tasks
+        .filter((t) => t.actionType === 'water' || t.actionType === 'watering')
+        .slice(0, 1);
     }
     if (category === 'climate') {
-      return tasks.filter((t) => t.actionType === 'climate');
+      return tasks.filter((t) => t.actionType === 'climate').slice(0, 1);
     }
-    return tasks.filter(
-      (t) =>
-        t.actionType !== 'water' &&
-        t.actionType !== 'watering' &&
-        t.actionType !== 'climate',
-    );
+    return tasks
+      .filter(
+        (t) =>
+          t.actionType !== 'water' && t.actionType !== 'watering' && t.actionType !== 'climate',
+      )
+      .slice(0, 1);
   }
 
   isTaskCompleted(plant: EnrichedCaregiverPlant, task: PlantTaskItem): boolean {
@@ -210,15 +214,12 @@ export class CaregiverView implements OnInit {
 
   submitTaskNote(plant: EnrichedCaregiverPlant, task: PlantTaskItem): void {
     const note = (this.taskNotesMap()[task.id] || '').trim();
-    if (!note) {
-      this.closeTaskNote(task.id);
-      return;
-    }
-
-    // Vacía el input, cierra el drawer y muestra confirmación
-    this.setTaskNote(task.id, '');
     this.closeTaskNote(task.id);
-    this.showToast(`Comentario enviado para "${task.title}" (${plant.name}).`);
+    if (note) {
+      this.showToast(
+        `Nota guardada. Tocá el check para enviarla al completar "${task.title}" (${plant.name}).`,
+      );
+    }
   }
 
   toggleTaskCheck(plant: EnrichedCaregiverPlant, task: PlantTaskItem): void {
@@ -226,7 +227,13 @@ export class CaregiverView implements OnInit {
     if (!tok || this.isTaskCompleted(plant, task) || this.isCompletingTask(task.id)) return;
 
     const isWater = task.actionType === 'water' || task.actionType === 'watering';
-    const careType = isWater ? 'water' : task.actionType || 'diagnosis';
+    const isClimate = task.actionType === 'climate';
+    const category: 'water' | 'climate' | 'diagnosis' = isWater
+      ? 'water'
+      : isClimate
+        ? 'climate'
+        : 'diagnosis';
+    const careType = isWater ? 'water' : isClimate ? 'climate' : task.actionType || 'diagnosis';
     const note = this.taskNotesMap()[task.id]?.trim() || undefined;
 
     this.setCompletingTask(task.id, true);
@@ -236,12 +243,14 @@ export class CaregiverView implements OnInit {
       .subscribe({
         next: () => {
           this.setCompletingTask(task.id, false);
-          this.markTaskCompleted(task.id);
+          // Marca como completadas todas las tareas de esa categoría en esta planta
+          for (const sameCategoryTask of this.tasksByCategory(plant, category)) {
+            this.markTaskCompleted(sameCategoryTask.id);
+          }
           if (isWater) {
             this.markAsWatered(plant.id);
             this.showToast(`¡Genial! Registraste el riego de "${plant.name}".`);
           } else {
-            task.status = 'completed';
             this.showToast(`Tarea "${task.title}" completada en "${plant.name}".`);
           }
         },
@@ -287,5 +296,12 @@ export class CaregiverView implements OnInit {
 
   getPlantImage(plant: CaregiverPlant): string {
     return plant.image && plant.image.trim() ? plant.image : '/assets/plant-card.jpg';
+  }
+
+  hasPendingWater(plant: EnrichedCaregiverPlant): boolean {
+    const waterTasks = (plant.tasks || []).filter(
+      (t) => t.actionType === 'water' || t.actionType === 'watering',
+    );
+    return waterTasks.some((t) => !this.isTaskCompleted(plant, t));
   }
 }

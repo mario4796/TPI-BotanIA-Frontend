@@ -152,7 +152,7 @@ function formatNextWatering(value: string): string {
 
   if (daysUntilWatering === 0) return formatWateringHours(hoursUntilEndOfToday(now));
 
-  const millisecondsUntilWatering = dueDay - now.getTime();
+  const millisecondsUntilWatering = parsedDate.getTime() - now.getTime();
   return formatWateringHours(millisecondsUntilWatering, millisecondsUntilWatering < 0);
 }
 

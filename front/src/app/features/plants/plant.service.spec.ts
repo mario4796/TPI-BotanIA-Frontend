@@ -31,6 +31,7 @@ describe('PlantService persistence', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     httpTesting.verify();
     authStore.clearSession();
   });
@@ -70,8 +71,8 @@ describe('PlantService persistence', () => {
   });
 
   it('shows the next watering date as the number of hours remaining', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(Date.UTC(2026, 10, 15, 13, 0, 0)));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 15, 23, 30));
     try {
       let plants: PlantCatalogItem[] = [];
 
@@ -92,7 +93,7 @@ describe('PlantService persistence', () => {
         },
       ]);
 
-      expect(plants[0].nextWatering).toMatch(/^En \d+ hs?$/);
+      expect(plants[0].nextWatering).toBe('En 1 h');
     } finally {
       vi.useRealTimers();
     }

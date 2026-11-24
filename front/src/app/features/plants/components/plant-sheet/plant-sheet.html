@@ -179,7 +179,8 @@
                   <p class="comparison-condition-pill">
                     <span class="material-symbols-outlined" aria-hidden="true">biotech</span>
                     <span>
-                      Posible patrón visual: <strong>{{ result.conditionName }}</strong> (orientativo)
+                      Posible patrón visual:
+                      <strong>{{ result.conditionName }}</strong> (orientativo)
                     </span>
                   </p>
                 }
@@ -396,6 +397,15 @@
                     style="font-size: 0.85rem; color: var(--color-text-muted)"
                   >
                     Resuelta
+                  </span>
+                }
+                @if (tarea.status === 'completed' && tarea.hasCareNote) {
+                  <span
+                    class="material-symbols-outlined care-note-icon"
+                    title="Tiene comentario en el historial"
+                    aria-label="Tiene comentario en el historial"
+                  >
+                    sticky_note_2
                   </span>
                 }
               </div>

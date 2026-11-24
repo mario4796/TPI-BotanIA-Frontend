@@ -4,11 +4,25 @@
     <div class="topbar-container">
       <div class="brand-group">
         <div class="brand-logo" aria-label="BotanIA">
-          <img class="theme-logo--dark" src="/logos/Botania-logo - modo oscuro.svg" alt="BotanIA" width="130" height="40" />
-          <img class="theme-logo--light" src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="130" height="40" />
+          <img
+            class="theme-logo--dark"
+            src="/logos/Botania-logo - modo oscuro.svg"
+            alt="BotanIA"
+            width="130"
+            height="40"
+          />
+          <img
+            class="theme-logo--light"
+            src="/logos/Botania-logo - modo claro.svg"
+            alt="BotanIA"
+            width="130"
+            height="40"
+          />
         </div>
         <span class="caregiver-badge">
-          <span class="material-symbols-outlined icon-badge" aria-hidden="true">volunteer_activism</span>
+          <span class="material-symbols-outlined icon-badge" aria-hidden="true"
+            >volunteer_activism</span
+          >
           <span>MODO CUIDADOR</span>
         </span>
       </div>
@@ -47,7 +61,8 @@
           <h2>El enlace no es válido</h2>
           <p>{{ errorMessage() }}</p>
           <small class="error-tip">
-            Revisá si copiaste el enlace completo o pedile al dueño de las plantas que te lo reenvíe.
+            Revisá si copiaste el enlace completo o pedile al dueño de las plantas que te lo
+            reenvíe.
           </small>
         } @else if (errorType() === 'expired_or_revoked') {
           <div class="error-icon-box completed">
@@ -55,9 +70,7 @@
           </div>
           <h2>Modo Viaje finalizado</h2>
           <p>{{ errorMessage() }}</p>
-          <small class="error-tip">
-            ¡Muchas gracias por haber cuidado este jardín!
-          </small>
+          <small class="error-tip"> ¡Muchas gracias por haber cuidado este jardín! </small>
         } @else {
           <div class="error-icon-box">
             <span class="material-symbols-outlined" aria-hidden="true">wifi_off</span>
@@ -83,8 +96,8 @@
           </div>
           <h1>¡Hola! Gracias por cuidar este jardín 🌿</h1>
           <p class="hero-desc">
-            Aquí podés ver cada planta, su necesidad de agua y marcar las tareas como completadas tocando el check.
-            No necesitás cuenta ni contraseña.
+            Aquí podés ver cada planta, su necesidad de agua y marcar las tareas como completadas
+            tocando el check. No necesitás cuenta ni contraseña.
           </p>
 
           <!-- STATS CARDS -->
@@ -188,7 +201,13 @@
                     [class.healthy]="plant.status === 'healthy' || plant.status === 'Saludable'"
                     [class.attention]="plant.status === 'attention' || plant.status === 'Atender'"
                   >
-                    {{ plant.status === 'healthy' ? 'Saludable' : (plant.status === 'attention' ? 'Atender' : plant.status) }}
+                    {{
+                      plant.status === 'healthy'
+                        ? 'Saludable'
+                        : plant.status === 'attention'
+                          ? 'Atender'
+                          : plant.status
+                    }}
                   </span>
                 </div>
 
@@ -196,7 +215,9 @@
                   <div class="plant-header">
                     <h3>{{ plant.name }}</h3>
                     @if (plant.scientificName) {
-                      <p class="scientific-name"><em>{{ plant.scientificName }}</em></p>
+                      <p class="scientific-name">
+                        <em>{{ plant.scientificName }}</em>
+                      </p>
                     }
                   </div>
                 </div>
@@ -226,7 +247,9 @@
                               [class.checked]="done"
                               [disabled]="done || isCompletingTask(task.id)"
                               [attr.aria-pressed]="done"
-                              [attr.aria-label]="done ? 'Tarea completada' : 'Marcar tarea como completada'"
+                              [attr.aria-label]="
+                                done ? 'Tarea completada' : 'Marcar tarea como completada'
+                              "
                               (click)="toggleTaskCheck(plant, task)"
                             >
                               <span class="material-symbols-outlined" aria-hidden="true">
@@ -241,7 +264,9 @@
 
                           @if (done) {
                             <span class="task-completed-msg">
-                              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                              <span class="material-symbols-outlined" aria-hidden="true"
+                                >check_circle</span
+                              >
                               Completado
                             </span>
                           }
@@ -255,7 +280,9 @@
                               aria-label="Agregar comentario"
                               (click)="openTaskNote(task.id)"
                             >
-                              <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                              <span class="material-symbols-outlined" aria-hidden="true"
+                                >edit_note</span
+                              >
                             </button>
                           } @else {
                             <div class="task-comment-input-expand">
@@ -284,7 +311,6 @@
                   <div class="task-column-body">
                     @for (task of tasksByCategory(plant, 'climate'); track task.id) {
                       @let done = isTaskCompleted(plant, task);
-                      @let noteOpen = isTaskNoteOpen(task.id);
                       <div class="task-slot">
                         <div class="task-tile" [class.completed]="done">
                           <div class="task-tile-top">
@@ -300,7 +326,9 @@
                               [class.checked]="done"
                               [disabled]="done || isCompletingTask(task.id)"
                               [attr.aria-pressed]="done"
-                              [attr.aria-label]="done ? 'Tarea completada' : 'Marcar tarea como completada'"
+                              [attr.aria-label]="
+                                done ? 'Tarea completada' : 'Marcar tarea como completada'
+                              "
                               (click)="toggleTaskCheck(plant, task)"
                             >
                               <span class="material-symbols-outlined" aria-hidden="true">
@@ -315,34 +343,11 @@
 
                           @if (done) {
                             <span class="task-completed-msg">
-                              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                              <span class="material-symbols-outlined" aria-hidden="true"
+                                >check_circle</span
+                              >
                               Completado
                             </span>
-                          }
-                        </div>
-
-                        <div class="task-comment-outside">
-                          @if (!noteOpen) {
-                            <button
-                              type="button"
-                              class="task-comment-icon-btn"
-                              aria-label="Agregar comentario"
-                              (click)="openTaskNote(task.id)"
-                            >
-                              <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
-                            </button>
-                          } @else {
-                            <div class="task-comment-input-expand">
-                              <input
-                                type="text"
-                                placeholder="Escribí un comentario y presioná Enter..."
-                                [value]="taskNotesMap()[task.id] || ''"
-                                (input)="setTaskNote(task.id, $any($event.target).value)"
-                                (keydown.enter)="submitTaskNote(plant, task)"
-                                (keydown.escape)="closeTaskNote(task.id)"
-                                autofocus
-                              />
-                            </div>
                           }
                         </div>
                       </div>
@@ -358,7 +363,6 @@
                   <div class="task-column-body">
                     @for (task of tasksByCategory(plant, 'diagnosis'); track task.id) {
                       @let done = isTaskCompleted(plant, task);
-                      @let noteOpen = isTaskNoteOpen(task.id);
                       <div class="task-slot">
                         <div class="task-tile" [class.completed]="done">
                           <div class="task-tile-top">
@@ -374,7 +378,9 @@
                               [class.checked]="done"
                               [disabled]="done || isCompletingTask(task.id)"
                               [attr.aria-pressed]="done"
-                              [attr.aria-label]="done ? 'Tarea completada' : 'Marcar tarea como completada'"
+                              [attr.aria-label]="
+                                done ? 'Tarea completada' : 'Marcar tarea como completada'
+                              "
                               (click)="toggleTaskCheck(plant, task)"
                             >
                               <span class="material-symbols-outlined" aria-hidden="true">
@@ -389,34 +395,11 @@
 
                           @if (done) {
                             <span class="task-completed-msg">
-                              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                              <span class="material-symbols-outlined" aria-hidden="true"
+                                >check_circle</span
+                              >
                               Completado
                             </span>
-                          }
-                        </div>
-
-                        <div class="task-comment-outside">
-                          @if (!noteOpen) {
-                            <button
-                              type="button"
-                              class="task-comment-icon-btn"
-                              aria-label="Agregar comentario"
-                              (click)="openTaskNote(task.id)"
-                            >
-                              <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
-                            </button>
-                          } @else {
-                            <div class="task-comment-input-expand">
-                              <input
-                                type="text"
-                                placeholder="Escribí un comentario y presioná Enter..."
-                                [value]="taskNotesMap()[task.id] || ''"
-                                (input)="setTaskNote(task.id, $any($event.target).value)"
-                                (keydown.enter)="submitTaskNote(plant, task)"
-                                (keydown.escape)="closeTaskNote(task.id)"
-                                autofocus
-                              />
-                            </div>
                           }
                         </div>
                       </div>

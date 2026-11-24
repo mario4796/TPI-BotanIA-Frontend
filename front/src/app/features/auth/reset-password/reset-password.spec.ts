@@ -12,6 +12,7 @@ describe('ResetPassword', () => {
   };
 
   function createComponent(tokenParam: string | null): ResetPassword {
+    TestBed.resetTestingModule();
     authServiceMock = {
       resetPassword: vi.fn(() => of(void 0)),
     };

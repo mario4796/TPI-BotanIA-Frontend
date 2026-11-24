@@ -175,6 +175,7 @@ export interface CalendarioItemDto {
   actionType: string;
   status: string;
   dueAt: string | null;
+  hasCareNote?: boolean;
 }
 
 export interface SeedlingDevelopmentData {
@@ -260,6 +261,7 @@ export interface TimelineMilestoneData {
   contextUsed?: EvaluationContextUsedDto | null;
   entryType?: TimelineEntryType;
   canAddObservation?: boolean;
+  careNote?: string | null;
 }
 
 export interface PlantTimelineData {
