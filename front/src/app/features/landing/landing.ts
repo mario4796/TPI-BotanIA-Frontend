@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AuthStore } from '../auth/services/auth.store';
+import { LandingPremiumModal } from './landing-premium-modal';
 
 gsap.registerPlugin(ScrollTrigger);
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink],
+  imports: [RouterLink, LandingPremiumModal],
   templateUrl: './landing.html',
   styleUrls: ['./landing.css', './landing-illustrations.css'],
 })
@@ -18,6 +19,8 @@ export class Landing implements AfterViewInit {
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
+  readonly isPremiumModalOpen = signal(false);
+  readonly isMercadoPagoLoading = signal(false);
   readonly isAuthenticated = this.authStore.isAuthenticated;
   readonly homeRoute = computed(() =>
     this.authStore.isAdmin() ? '/admin' : '/inicio',
@@ -28,6 +31,19 @@ export class Landing implements AfterViewInit {
   readonly registerLink = computed(() =>
     this.isAuthenticated() ? this.homeRoute() : '/register',
   );
+
+  openPremiumModal(): void {
+    this.isPremiumModalOpen.set(true);
+  }
+
+  closePremiumModal(): void {
+    this.isPremiumModalOpen.set(false);
+    this.isMercadoPagoLoading.set(false);
+  }
+
+  onContinueToMercadoPago(): void {
+    // Lo conectamos a Mercado Pago más adelante
+  }
 
   ngAfterViewInit(): void {
     const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
@@ -82,11 +98,11 @@ export class Landing implements AfterViewInit {
       detail: 'Reconoce +1.400 especies',
     },
     {
-    illustration: '/illustrations/landing/precise-watering.svg',
-    title: 'Riego sin adivinanzas',
-    text: 'Te avisamos los días exactos en los que tenés que regar según las necesidades de cada especie.',
-    detail: 'Frecuencia personalizada',
-  },
+      illustration: '/illustrations/landing/precise-watering.svg',
+      title: 'Riego sin adivinanzas',
+      text: 'Te avisamos los días exactos en los que tenés que regar según las necesidades de cada especie.',
+      detail: 'Frecuencia personalizada',
+    },
     {
       illustration: '/illustrations/landing/light-climate.svg',
       title: 'El lugar perfecto',
@@ -120,35 +136,35 @@ export class Landing implements AfterViewInit {
   ];
 
   readonly plans = [
-   {
-    title: 'Plan Gratuito',
-    price: '$ 0',
-    period: 'para siempre',
-    badge: '',
-    premium: false,
-    features: [
-      '1 domicilio con todos sus ambientes',
-      'Identificación IA + 4 diagnósticos al mes',
-      'Alertas y notificaciones en la web',
-      'Ficha individual y calendario de riego',
-      'Acceso estándar a la tienda BotanIA',
-    ],
-    action: 'Crear cuenta gratis',
-  },
-  {
-    title: 'Plan Premium',
-    price: '$ 8.000',
-    period: 'mes',
-    badge: 'Más elegido',
-    premium: true,
-    features: [
-      'Múltiples domicilios y microclimas',
-      'Escaneos y diagnósticos IA ilimitados',
-      'Alertas en Telegram y anticipos de clima extremo',
-      'Compatibilidad de plantas y germinación',
-      '10% OFF en Kits o envío gratis en AMBA',
-    ],
-    action: 'Comenzar con Premium',
-  },
+    {
+      title: 'Plan Gratuito',
+      price: '$ 0',
+      period: 'para siempre',
+      badge: '',
+      premium: false,
+      features: [
+        '1 domicilio con todos sus ambientes',
+        'Identificación IA + 4 diagnósticos al mes',
+        'Alertas y notificaciones en la web',
+        'Ficha individual y calendario de riego',
+        'Acceso estándar a la tienda BotanIA',
+      ],
+      action: 'Crear cuenta gratis',
+    },
+    {
+      title: 'Plan Premium',
+      price: '$ 8.000',
+      period: 'mes',
+      badge: 'Más elegido',
+      premium: true,
+      features: [
+        'Múltiples domicilios y microclimas',
+        'Escaneos y diagnósticos IA ilimitados',
+        'Alertas en Telegram y anticipos de clima extremo',
+        'Compatibilidad de plantas y germinación',
+        '10% OFF en Kits o envío gratis en AMBA',
+      ],
+      action: 'Comenzar con Premium',
+    },
   ];
 }

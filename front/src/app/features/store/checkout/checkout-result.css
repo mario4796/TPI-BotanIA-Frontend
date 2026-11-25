@@ -12,6 +12,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
+  color: var(--text);
   text-align: center;
 }
 
@@ -35,36 +36,29 @@ small {
 }
 
 /* ========================================================
-   RECUADRO DE PEDIDO (BEIGE AMARILLENTO)
+   RECUADRO DE PEDIDO (DARK THEME BASE)
    ======================================================== */
 .order-summary {
   width: 100%;
   margin-top: 12px;
   padding: 20px;
-  border: 1px solid #d6cca8;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: #f9f8ec;
-  color: #17231b;
+  background: var(--surface-soft);
+  color: var(--text);
   text-align: left;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-}
-
-.order-summary .eyebrow,
-.order-summary span,
-.order-summary small,
-.order-summary strong {
-  color: #17231b;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 
 .order-summary .eyebrow {
-  color: #5a6650;
+  color: var(--accent-text);
 }
 
 .order-summary .muted,
 .order-summary small,
 .order-summary .shipping-detail,
 .order-item span {
-  color: #4f6152;
+  color: var(--muted);
 }
 
 .order-heading,
@@ -82,9 +76,9 @@ small {
 .status {
   padding: 5px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(46, 125, 50, 0.25);
-  background: rgba(46, 125, 50, 0.12);
-  color: #266b2b !important;
+  border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+  background: var(--positive-surface);
+  color: var(--positive);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -106,7 +100,7 @@ small {
   width: 48px;
   height: 48px;
   border-radius: 8px;
-  border: 1px solid #dcd3b4;
+  border: 1px solid var(--line);
   object-fit: cover;
 }
 
@@ -121,7 +115,7 @@ small {
 
 .order-total {
   padding-top: 14px;
-  border-top: 1px solid #dcd3b4;
+  border-top: 1px solid var(--line);
   font-size: 1.05rem;
 }
 
@@ -208,15 +202,23 @@ small {
    MODO CLARO (LIGHT THEME)
    ======================================================== */
 :host-context([data-theme='light']) .checkout-result {
-  background: #ffffff;
-  border-color: #b7c9bd;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 0 4px 20px rgba(23, 35, 27, 0.06);
 }
 
 :host-context([data-theme='light']) .order-summary {
-  background: #f9f8ec;
-  border-color: #d6cca8;
-  box-shadow: 0 6px 18px rgba(23, 35, 27, 0.07);
+  background: #f4f8f3;
+  border-color: var(--line);
+  box-shadow: 0 4px 14px rgba(23, 35, 27, 0.05);
+}
+
+:host-context([data-theme='light']) .order-item img {
+  border-color: var(--line);
+}
+
+:host-context([data-theme='light']) .order-total {
+  border-top-color: var(--line);
 }
 
 :host-context([data-theme='light']) .primary-button {
@@ -231,15 +233,14 @@ small {
 }
 
 :host-context([data-theme='light']) .secondary-button {
-  background: #f4f8f3;
-  border-color: var(--line-strong, #9ebcc2);
-  color: var(--text, #132219);
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #ffffff;
 }
 
 :host-context([data-theme='light']) .secondary-button:hover:not(:disabled) {
-  background: #e3f2f5;
-  border-color: #167487;
-  color: #12677a;
+  filter: brightness(0.94);
+  transform: translateY(-1px);
 }
 
 @media (max-width: 600px) {

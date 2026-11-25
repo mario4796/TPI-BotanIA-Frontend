@@ -170,8 +170,13 @@
             <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ feature }}</li>
             }
           </ul>
-          <a class="landing-button" [class.secondary-button]="!plan.premium" routerLink="/register">{{ plan.action
-            }}</a>
+          @if (plan.premium) {
+          <button class="landing-button" type="button" (click)="openPremiumModal()">
+            {{ plan.action }}
+          </button>
+          } @else {
+          <a class="landing-button secondary-button" routerLink="/register">{{ plan.action }}</a>
+          }
         </article>
         }
       </div>
@@ -224,3 +229,10 @@
     <span class="footer-note">Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
   </div>
 </footer>
+
+<app-landing-premium-modal
+  [open]="isPremiumModalOpen()"
+  [loading]="isMercadoPagoLoading()"
+  (close)="closePremiumModal()"
+  (continueToMercadoPago)="onContinueToMercadoPago()"
+/>
