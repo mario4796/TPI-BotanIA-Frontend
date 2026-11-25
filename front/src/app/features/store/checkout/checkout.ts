@@ -2,6 +2,7 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { PlanEntitlementsStore } from '../../../core/plans/plan-entitlements.store';
 import { ProfileService } from '../../profile/services/profile.service';
 import { UserProfile } from '../../profile/models/profile.model';
 import { CartService } from '../services/cart.service';
@@ -16,6 +17,7 @@ import { productImage } from '../models/product.model';
 })
 export class StoreCheckout implements OnInit {
   private readonly profileService = inject(ProfileService);
+  private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
   private readonly orderApi = inject(OrderApiService);
   private readonly router = inject(Router);
 
@@ -39,6 +41,7 @@ export class StoreCheckout implements OnInit {
       return;
     }
 
+    this.planEntitlements?.refresh();
     this.profileService.getMe().subscribe({
       next: (profile) => {
         this.profile.set(profile);

@@ -3,12 +3,16 @@ export interface OrderItem {
   orderId: string;
   productId: string;
   quantity: number;
+  originalUnitPrice?: number;
   unitPrice: number;
 }
 
 export interface Order {
   id: string;
   userId: string;
+  subtotalAmount?: number;
+  discountPercent?: number;
+  discountAmount?: number;
   totalAmount: number;
   shippingAddress: string;
   shippingPostalCode: string;

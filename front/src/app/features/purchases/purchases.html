@@ -65,6 +65,9 @@
               <h3>{{ card.item.name }}</h3>
               <p>
                 {{ card.item.quantity }} {{ card.item.quantity === 1 ? 'unidad' : 'unidades' }} ·
+                @if (card.item.originalUnitPrice > card.item.unitPrice) {
+                  <s>{{ card.item.originalUnitPrice | currency:'ARS':'symbol':'1.0-0' }}</s>
+                }
                 {{ card.item.unitPrice | currency:'ARS':'symbol':'1.0-0' }} c/u
               </p>
             </div>
@@ -79,6 +82,11 @@
           <div>
             <small>Subtotal</small>
             <strong>{{ card.item.subtotal | currency:'ARS':'symbol':'1.0-0' }}</strong>
+            @if (card.discountAmount > 0) {
+              <small class="discount-summary">
+                · {{ card.discountPercent }}% OFF Premium (−{{ card.discountAmount | currency:'ARS':'symbol':'1.0-0' }} en el pedido)
+              </small>
+            }
             @if (card.shippingAmount > 0) {
               <small class="shipping-summary">
                 · Envío pedido {{ card.shippingAmount | currency:'ARS':'symbol':'1.0-0' }}

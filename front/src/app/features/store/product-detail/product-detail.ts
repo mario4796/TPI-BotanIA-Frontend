@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { PlanEntitlementsStore } from '../../../core/plans/plan-entitlements.store';
 import { CartWidget } from '../components/cart-widget/cart-widget';
 import { Product, productImage } from '../models/product.model';
 import { CartService } from '../services/cart.service';
@@ -15,6 +16,7 @@ import { ProductApiService } from '../services/product-api.service';
 export class ProductDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(ProductApiService);
+  private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
   readonly cart = inject(CartService);
   readonly product = signal<Product | null>(null);
   readonly loading = signal(true);
@@ -23,6 +25,7 @@ export class ProductDetail implements OnInit {
   readonly image = productImage;
 
   ngOnInit(): void {
+    this.planEntitlements?.refresh();
     
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {

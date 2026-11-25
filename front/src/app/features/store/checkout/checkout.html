@@ -114,16 +114,29 @@
               <img [src]="image(item.product)" [alt]="item.product.title" />
               <div>
                 <h3>{{ item.product.title }}</h3>
-                <span>{{ item.quantity }} × {{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</span>
+                @if (cart.isPremiumDiscountActive()) {
+                  <span>
+                    {{ item.quantity }} ×
+                    <s>{{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</s>
+                    {{ cart.unitPriceFor(item.product.price) | currency:'ARS':'symbol':'1.0-0' }}
+                  </span>
+                } @else {
+                  <span>{{ item.quantity }} × {{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</span>
+                }
               </div>
-              <strong>{{ item.product.price * item.quantity | currency:'ARS':'symbol':'1.0-0' }}</strong>
+              <strong>{{ cart.unitPriceFor(item.product.price) * item.quantity | currency:'ARS':'symbol':'1.0-0' }}</strong>
             </article>
           }
         </div>
 
         <div class="totals">
           <span>Subtotal</span>
-          <strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+          <strong>{{ cart.subtotal() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+
+          @if (cart.isPremiumDiscountActive() && cart.discountAmount() > 0) {
+            <span class="discount-label">Descuento Premium (-{{ cart.discountPercent() }}%)</span>
+            <strong class="discount-value">−{{ cart.discountAmount() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+          }
 
           <span>Envío</span>
           <strong>

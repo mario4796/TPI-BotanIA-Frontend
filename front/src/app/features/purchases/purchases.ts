@@ -11,6 +11,8 @@ interface PurchaseCardView {
   orderId: string;
   createdAt?: string;
   status: string;
+  discountPercent: number;
+  discountAmount: number;
   shippingAmount: number;
   shippingDistanceKm: number | null;
   orderItemsCount: number;
@@ -18,6 +20,7 @@ interface PurchaseCardView {
     name: string;
     image: string;
     quantity: number;
+    originalUnitPrice: number;
     unitPrice: number;
     subtotal: number;
   };
@@ -78,6 +81,8 @@ export class Purchases implements OnInit {
         orderId: order.id,
         createdAt: order.createdAt,
         status: order.status,
+        discountPercent: order.discountPercent ?? 0,
+        discountAmount: order.discountAmount ?? 0,
         shippingAmount: order.shippingAmount,
         shippingDistanceKm: order.shippingDistanceKm,
         orderItemsCount: items.length,
@@ -85,6 +90,7 @@ export class Purchases implements OnInit {
           name: product?.title ?? 'Producto BotanIA',
           image: product ? this.image(product) : '/products/kit-botania.jpg',
           quantity: item.quantity,
+          originalUnitPrice: item.originalUnitPrice && item.originalUnitPrice > 0 ? item.originalUnitPrice : item.unitPrice,
           unitPrice: item.unitPrice,
           subtotal,
         },
