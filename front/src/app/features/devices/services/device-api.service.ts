@@ -9,6 +9,8 @@ import {
   UpdateDeviceRequest,
   DeviceSettingsRequest,
   DeviceSettingsResult,
+  DeviceWateringRequest,
+  DeviceWateringCommand,
 } from '../models/device.model';
 
 @Injectable({ providedIn: 'root' })
@@ -54,6 +56,20 @@ export class DeviceApiService {
     return this.http.put<void>(
       `${this.url}/${encodeURIComponent(id)}/plant`,
       { plantId, channel },
+      { withCredentials: true },
+    );
+  }
+  configureWatering(id: string, request: DeviceWateringRequest) {
+    return this.http.put<DeviceSettingsResult>(
+      `${this.url}/${encodeURIComponent(id)}/watering`,
+      request,
+      { withCredentials: true },
+    );
+  }
+  wateringCommand(id: string, action: 'start' | 'stop' | 'retry', request: DeviceWateringCommand) {
+    return this.http.post<DeviceSettingsResult>(
+      `${this.url}/${encodeURIComponent(id)}/watering/${action}`,
+      request,
       { withCredentials: true },
     );
   }

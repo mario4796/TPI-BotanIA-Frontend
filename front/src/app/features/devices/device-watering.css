@@ -1,0 +1,23 @@
+.watering-status {
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 10px;
+}
+.watering-actions {
+  margin: 20px 0 14px;
+}
+form {
+  margin: 18px 0;
+}
+
+@container (min-width: 900px) {
+  .setting-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 480px) {
+  .setting-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

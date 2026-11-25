@@ -79,6 +79,7 @@ export interface DeviceSettings {
   dimSec: number;
   names: string[];
   enabled?: boolean[] | null;
+  watering?: DeviceWateringSettings | null;
 }
 export interface DeviceState {
   bootId: string;
@@ -99,6 +100,45 @@ export interface DeviceState {
   pump: boolean;
   pumpReason: string | null;
   persistenceFault: boolean;
+  watering?: DeviceWateringRuntime | null;
+}
+export interface DeviceWateringSettings {
+  automatic: boolean;
+  armed: boolean;
+  configured: boolean;
+  pumpPlant: number;
+  soilMin: number;
+  soilMax: number;
+  pulseMs: number;
+  restMs: number;
+  tankCalibrated: boolean;
+}
+export interface DeviceWateringRuntime {
+  bootComplete: boolean;
+  hardwareEnabled: boolean;
+  status: 'idle' | 'running' | 'blocked' | 'interrupted' | 'completed' | 'cancelled';
+  code: string;
+  retryAvailable: boolean;
+  retryDurationMs: number;
+  cooldownMs: number;
+}
+export interface DeviceWateringRequest {
+  bootId: string;
+  epoch: number;
+  expectedRevision: number;
+  automatic: boolean;
+  armed: boolean;
+  pumpPlant: number;
+  soilMin: number;
+  soilMax: number;
+  pulseMs: number;
+  restMs: number;
+}
+export interface DeviceWateringCommand {
+  bootId: string;
+  epoch: number;
+  expectedRevision: number;
+  durationMs?: number;
 }
 export type DeviceSettingsPatch = Partial<
   Pick<

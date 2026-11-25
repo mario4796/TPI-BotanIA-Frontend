@@ -94,6 +94,23 @@ describe('DeviceMonitor', () => {
     expect(panel.channels().every((s) => s.percent === null)).toBe(true);
     expect(sensorIssues({ ...device, assignments: [] }, Date.now())).toEqual([]);
   });
+  it('requires confirmation to mute and keeps the current value when cancelled', () => {
+    const { panel, fixture } = create(reportedState(), 'settings');
+    const event = new MouseEvent('click', { cancelable: true });
+    panel.confirmSoundDisable(event);
+    fixture.detectChanges();
+    expect(event.defaultPrevented).toBe(true);
+    expect(panel.muteOpen()).toBe(true);
+    expect(panel.draft.buzzer).toBe(true);
+    panel.closeMute();
+    fixture.detectChanges();
+    expect(panel.draft.buzzer).toBe(true);
+    panel.confirmSoundDisable(new MouseEvent('click', { cancelable: true }));
+    panel.closeMute(true);
+    fixture.detectChanges();
+    expect(panel.draft.buzzer).toBe(false);
+    expect(api.setSettings).not.toHaveBeenCalled();
+  });
   it('binds the actual form controls to the reported settings', async () => {
     const { fixture } = create(reportedState(), 'settings');
     await fixture.whenStable();
