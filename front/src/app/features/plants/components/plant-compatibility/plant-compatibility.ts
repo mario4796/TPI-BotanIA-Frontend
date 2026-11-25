@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   EventEmitter,
   Input,
   OnChanges,
@@ -18,15 +19,25 @@ import {
 } from '../../models/plant-compatibility.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PlantCompatibilityService } from '../../services/plant-compatibility.service';
+import { AuthStore } from '../../../auth/services/auth.store';
+import { PlanEntitlementsStore } from '../../../../core/plans/plan-entitlements.store';
+import { PremiumNotice } from '../../../../core/plans/premium-notice/premium-notice';
 
 @Component({
   selector: 'app-plant-compatibility',
-  imports: [FormsModule],
+  imports: [FormsModule, PremiumNotice],
   templateUrl: './plant-compatibility.html',
   styleUrl: './plant-compatibility.css',
 })
 export class PlantCompatibility implements OnInit, OnChanges {
   private readonly compatibilityService = inject(PlantCompatibilityService);
+  private readonly authStore = inject(AuthStore, { optional: true });
+  private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
+
+  readonly isPremium = computed(
+    () => this.planEntitlements?.isPremium() ?? this.authStore?.isPremium?.() ?? false,
+  );
+  readonly blockedByPlan = signal(false);
 
   @Input() scientificName = '';
   @Input() commonName = '';
@@ -83,6 +94,16 @@ export class PlantCompatibility implements OnInit, OnChanges {
   loadCompatibility(queryOverride?: string): void {
     const query = (queryOverride ?? this.evaluatedSpecies() ?? this.scientificName).trim();
 
+    if (!this.isPremium()) {
+      this.loading.set(false);
+      this.areas.set([]);
+      this.error.set(false);
+      this.blockedByPlan.set(true);
+      return;
+    }
+
+    this.blockedByPlan.set(false);
+
     if (!query) {
       this.loading.set(false);
       this.areas.set([]);
@@ -106,6 +127,14 @@ export class PlantCompatibility implements OnInit, OnChanges {
         this.loading.set(false);
       },
       error: (error: HttpErrorResponse) => {
+        if (error.status === 403) {
+          this.areas.set([]);
+          this.error.set(false);
+          this.blockedByPlan.set(true);
+          this.loading.set(false);
+          this.planEntitlements?.refresh();
+          return;
+        }
         // Una especie aún no cargada en la tabla no impide guardar la ficha.
         if (error.status === 404) {
           this.areas.set([]);

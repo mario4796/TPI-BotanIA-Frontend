@@ -1,0 +1,17 @@
+<aside class="premium-notice" [class.is-compact]="compact()" role="note">
+  <div class="premium-notice-icon" aria-hidden="true">
+    <span class="material-symbols-outlined">workspace_premium</span>
+  </div>
+  <div class="premium-notice-body">
+    <div class="premium-notice-head">
+      <span class="premium-pill">{{ badge() }}</span>
+      <strong>{{ title() }}</strong>
+    </div>
+    <p>{{ description() }}</p>
+  </div>
+  @if (upgradeRoute) {
+    <a class="premium-cta" [routerLink]="upgradeRoute">Pasate a Premium</a>
+  } @else {
+    <span class="premium-plan-price">$8.000 / 5 USD mes</span>
+  }
+</aside>

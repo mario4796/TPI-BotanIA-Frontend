@@ -25,7 +25,18 @@
         <div class="product-info-panel">
           <p class="brand-tag">BOTANIA IOT HARDWARE</p>
           <h1>{{ item.title }}</h1>
-          <p class="product-price">{{ item.price | currency:'ARS':'symbol':'1.0-0' }}</p>
+          @if (cart.isPremiumDiscountActive()) {
+            <div class="product-price-discount">
+              <span class="price-discount-badge">{{ cart.discountPercent() }}% OFF Premium</span>
+              <div class="price-stack">
+                <s class="price-original">{{ item.price | currency:'ARS':'symbol':'1.0-0' }}</s>
+                <p class="product-price">{{ cart.unitPriceFor(item.price) | currency:'ARS':'symbol':'1.0-0' }}</p>
+              </div>
+            </div>
+          } @else {
+            <p class="product-price">{{ item.price | currency:'ARS':'symbol':'1.0-0' }}</p>
+            <p class="price-premium-hint">10% OFF en toda la tienda con Plan Premium</p>
+          }
           <div class="underline-accent"></div>
           <p class="product-description">
             {{ item.description || 'Una solución práctica para acompañar el cuidado de tus plantas.' }}

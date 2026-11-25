@@ -267,4 +267,14 @@ describe('Profile saveProfile', () => {
     }
     expect(component.isEmailChannelEnabled()).toBe(false);
   });
+
+  it('impide iniciar vinculación de Telegram cuando el usuario es gratuito', async () => {
+    const generateLink = vi.fn();
+    (component as unknown as { telegramService: { generateLink: typeof generateLink } }).telegramService.generateLink = generateLink;
+
+    expect(component.isPremium()).toBe(false);
+    await component.startTelegramLink();
+
+    expect(generateLink).not.toHaveBeenCalled();
+  });
 });

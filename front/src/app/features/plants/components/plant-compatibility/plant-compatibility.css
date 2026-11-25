@@ -1003,3 +1003,7 @@
     flex-direction: column;
   }
 }
+
+.compat-premium-notice {
+  margin: 14px 0 8px;
+}

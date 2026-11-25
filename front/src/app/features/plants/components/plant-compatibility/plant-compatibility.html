@@ -30,19 +30,29 @@
       </div>
     </div>
 
-    <button
-      type="button"
-      class="edit-species-btn"
-      (click)="toggleEditSpecies()"
-      title="Cambiar o escribir nombre de la especie"
-    >
-      <span class="material-symbols-outlined" aria-hidden="true">
-        {{ isEditingSpecies() ? 'close' : 'edit' }}
-      </span>
-      <span>{{ isEditingSpecies() ? 'Cerrar' : 'Ajustar especie' }}</span>
-    </button>
+    @if (isPremium() && !blockedByPlan()) {
+      <button
+        type="button"
+        class="edit-species-btn"
+        (click)="toggleEditSpecies()"
+        title="Cambiar o escribir nombre de la especie"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ isEditingSpecies() ? 'close' : 'edit' }}
+        </span>
+        <span>{{ isEditingSpecies() ? 'Cerrar' : 'Ajustar especie' }}</span>
+      </button>
+    }
   </div>
 
+  @if (!isPremium() || blockedByPlan()) {
+    <div class="compat-premium-notice">
+      <app-premium-notice
+        title="Compatibilidad entre plantas disponible en Plan Premium"
+        description="Con Plan Premium analizamos automáticamente si tu nueva planta tiene sinergias o conflictos con las especies que ya tenés en este ambiente. Podés continuar normalmente con el registro."
+      />
+    </div>
+  } @else {
   <!-- Formulario rápido para reevaluar especie si hace falta -->
   @if (isEditingSpecies() || !evaluatedSpecies()) {
     <div class="species-input-panel">
@@ -223,6 +233,7 @@
       </div>
     </aside>
   }
+  }
 </div>
 
 <!-- Acciones del paso -->
@@ -234,7 +245,7 @@
     [disabled]="loading() || !currentRoom()"
     (click)="onContinuar()"
   >
-    <span>Continuar a confirmación</span>
+    <span>{{ !isPremium() || blockedByPlan() ? 'Continuar sin verificar compatibilidad' : 'Continuar a confirmación' }}</span>
     <span class="material-symbols-outlined arrow-icon" aria-hidden="true">arrow_forward</span>
   </button>
 </div>

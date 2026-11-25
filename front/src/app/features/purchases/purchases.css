@@ -345,3 +345,13 @@
     font-size: 18px;
   }
 }
+
+.purchase-item p s {
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.discount-summary {
+  color: var(--positive);
+  font-weight: 600;
+}

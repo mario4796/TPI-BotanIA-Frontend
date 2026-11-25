@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { PlanEntitlementsStore } from '../../../../core/plans/plan-entitlements.store';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 import { PlantSheetData } from '../../models/plant.model';
 import { ActiveOutbreak } from '../../models/outbreak.model';
@@ -145,5 +146,52 @@ describe('PlantSheet evaluations entry', () => {
 
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Posible foco de Oídio en Palermo');
+  });
+
+  it('deshabilita Rehacer Diagnóstico y muestra el aviso cuando se agota la cuota mensual gratuita', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PlantSheet],
+      providers: [
+        provideRouter([]),
+        {
+          provide: PlantDiagnosisApiService,
+          useValue: { getPlantPhotoTimeline: () => of(photos) },
+        },
+        { provide: PlantCareApiService, useValue: {} },
+        {
+          provide: NotificationStore,
+          useValue: {
+            notifications: signal([]),
+            markAsResolved: vi.fn(),
+            loadNotifications: vi.fn(),
+          },
+        },
+        {
+          provide: PlanEntitlementsStore,
+          useValue: {
+            isPremium: signal(false),
+            healthScans: signal({
+              isUnlimited: false,
+              monthlyUsed: 10,
+              monthlyLimit: 20,
+              monthlyRemaining: 10,
+              plantUsed: 4,
+              plantLimit: 4,
+              plantRemaining: 0,
+              resetsAt: '2026-12-01T03:00:00Z',
+            }),
+            refresh: vi.fn(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PlantSheet);
+    fixture.componentRef.setInput('plantaActual', plant);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.btn-redo-diagnosis') as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Alcanzaste tu límite mensual de escaneos');
   });
 });

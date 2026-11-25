@@ -986,3 +986,26 @@
   vertical-align: middle;
   margin-left: 4px;
 }
+
+.scan-quota-notice {
+  margin: 10px 0 12px;
+}
+
+.scan-quota-caption {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.scan-quota-caption .material-symbols-outlined {
+  font-size: 16px;
+  color: var(--cyan);
+}

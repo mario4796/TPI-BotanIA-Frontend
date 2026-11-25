@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../auth/services/auth.store';
+import { PlanEntitlementsStore } from '../../core/plans/plan-entitlements.store';
+import { PremiumNotice } from '../../core/plans/premium-notice/premium-notice';
 import { AuthService } from '../auth/services/auth.service';
 import { WeatherStore } from '../climate/services/weather.store';
 import { LocationContextStore } from '../locations/services/location-context.store';
@@ -25,12 +27,13 @@ type ProfileSection = 'personal' | 'notifications' | 'account';
 
 @Component({
   selector: 'app-profile',
-  imports: [FormsModule],
+  imports: [FormsModule, PremiumNotice],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
 export class Profile implements OnInit {
   private readonly authStore = inject(AuthStore);
+  private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
   private readonly authService = inject(AuthService);
   private readonly profileService = inject(ProfileService);
   private readonly locationContext = inject(LocationContextStore);
@@ -42,6 +45,9 @@ export class Profile implements OnInit {
   readonly pushService = inject(PushNotificationService);
   readonly telegramService = inject(TelegramService);
   readonly emailService = inject(EmailNotificationService);
+  readonly isPremium = computed(
+    () => this.planEntitlements?.isPremium() ?? this.authStore.isPremium?.() ?? false,
+  );
 
   readonly activeSection = signal<ProfileSection>('personal');
   readonly displayName = signal<string>('');
@@ -136,6 +142,7 @@ export class Profile implements OnInit {
       next: (profile) => this.applyProfile(profile),
       error: () => undefined,
     });
+    this.planEntitlements?.refresh();
     this.loadNotificationPreferences();
   }
 
@@ -306,6 +313,9 @@ export class Profile implements OnInit {
   }
 
   async startTelegramLink(): Promise<void> {
+    if (!this.isPremium()) {
+      return;
+    }
     this.copiedCommand.set(false);
     this.preferencesMessage.set(null);
     this.preferencesError.set(null);
@@ -360,6 +370,9 @@ export class Profile implements OnInit {
   }
 
   async testTelegramNotification(): Promise<void> {
+    if (!this.isPremium()) {
+      return;
+    }
     await this.telegramService.sendTestMessage();
   }
 
@@ -381,7 +394,7 @@ export class Profile implements OnInit {
 
     this.profileService
       .updateNotificationPreferences({
-        telegramEnabled: this.telegramLinked() && Boolean(telegramChannel?.enabled),
+        telegramEnabled: this.isPremium() && this.telegramLinked() && Boolean(telegramChannel?.enabled),
         emailEnabled: Boolean(emailChannel?.enabled ?? true),
         quietHoursEnabled: true,
         quietFrom: this.quietFrom,
@@ -391,7 +404,7 @@ export class Profile implements OnInit {
           category: item.category,
           pushEnabled: item.push,
           emailEnabled: item.email,
-          telegramEnabled: item.telegram,
+          telegramEnabled: this.isPremium() ? item.telegram : false,
         })),
       })
       .subscribe({
@@ -513,12 +526,18 @@ export class Profile implements OnInit {
 
     if (!linked) {
       telegram.enabled = false;
-      telegram.status = 'Sin vincular';
+      telegram.status = this.isPremium() ? 'Sin vincular' : 'Exclusivo Plan Premium';
+      return;
+    }
+
+    const handle = username ? `@${username}` : 'Bot vinculado';
+    if (!this.isPremium()) {
+      telegram.enabled = false;
+      telegram.status = `${handle} · Pausado (Premium)`;
       return;
     }
 
     telegram.enabled = enabled;
-    const handle = username ? `@${username}` : 'Bot vinculado';
     telegram.status = enabled ? `${handle} · Activo` : `${handle} · Pausado`;
   }
 

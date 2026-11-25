@@ -92,7 +92,16 @@
           <p class="description">{{ product.description || 'Producto oficial para tu jardín.' }}</p>
           <div class="product-footer">
             <div>
-              <span class="price">{{ product.price | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+              @if (cart.isPremiumDiscountActive()) {
+                <span class="price-discount-badge">{{ cart.discountPercent() }}% OFF Premium</span>
+                <div class="price-stack">
+                  <s class="price-original">{{ product.price | currency: 'ARS' : 'symbol' : '1.0-0' }}</s>
+                  <span class="price">{{ cart.unitPriceFor(product.price) | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+                </div>
+              } @else {
+                <span class="price">{{ product.price | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+                <small class="price-premium-hint">10% OFF con Plan Premium</small>
+              }
               <small>{{ product.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</small>
             </div>
             <button
