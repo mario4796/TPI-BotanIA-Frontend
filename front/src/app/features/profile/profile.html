@@ -246,7 +246,21 @@
             [class.connected]="channel.id === 'telegram' ? telegramLinked() && channel.enabled : channel.enabled"
           ><i></i>{{ channel.status }}</span>
         </div>
-        @if (channel.id === 'telegram' && !telegramLinked()) {
+        @if (channel.id === 'telegram' && !isPremium()) {
+          <div class="channel-actions">
+            <span class="telegram-premium-pill">Premium</span>
+            @if (telegramLinked()) {
+              <button
+                class="unlink-button"
+                type="button"
+                [disabled]="telegramService.isLoading()"
+                (click)="unlinkTelegram()"
+              >
+                Desvincular
+              </button>
+            }
+          </div>
+        } @else if (channel.id === 'telegram' && !telegramLinked()) {
           <button
             class="connect-button"
             type="button"
@@ -277,6 +291,16 @@
       </article>
     }
   </section>
+
+  @if (!isPremium()) {
+    <div class="telegram-premium-banner">
+      <app-premium-notice
+        [compact]="true"
+        title="Alertas en Telegram exclusivas del Plan Premium"
+        description="Con Plan Premium podés vincular @Botania_alertas_bot, recibir alertas en tu chat y consultar tus plantas desde Telegram. Las notificaciones web, push y por correo siguen disponibles gratis."
+      />
+    </div>
+  }
 
   @if (telegramService.pendingLink(); as link) {
     <section class="card test-push-card telegram-link-card" aria-label="Vincular bot de Telegram">
@@ -391,13 +415,18 @@
         <button
           type="button"
           class="test-push-btn"
-          [disabled]="!telegramLinked() || telegramService.isLoading()"
+          [disabled]="!isPremium() || !telegramLinked() || telegramService.isLoading()"
           (click)="testTelegramNotification()"
         >
           <span class="material-symbols-outlined" aria-hidden="true">send</span>
           {{ telegramService.isLoading() ? 'Enviando...' : 'Enviar mensaje de prueba' }}
         </button>
-        @if (!telegramLinked()) {
+        @if (!isPremium()) {
+          <span class="test-push-note">
+            <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
+            Disponible con <strong>Plan Premium</strong>.
+          </span>
+        } @else if (!telegramLinked()) {
           <span class="test-push-note">
             <span class="material-symbols-outlined" aria-hidden="true">info</span>
             Primero vinculá tu cuenta con <strong>Bot de Telegram</strong> arriba.
@@ -465,7 +494,7 @@
           </label>
           <label>
             <span class="mobile-channel">Telegram</span>
-            <input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!telegramLinked() || !otherChannels[1].enabled" />
+            <input type="checkbox" [(ngModel)]="item.telegram" [disabled]="!isPremium() || !telegramLinked() || !otherChannels[1].enabled" />
           </label>
         </div>
       }
