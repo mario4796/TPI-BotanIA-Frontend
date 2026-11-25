@@ -453,8 +453,13 @@
 
 :host ::ng-deep .nursery-pin-icon {
   z-index: 620 !important;
-  background: transparent;
-  border: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
   cursor: pointer;
 }
 
@@ -471,13 +476,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-}
-
-:host ::ng-deep .nursery-pin.is-active {
-  width: 46px;
-  height: 46px;
+  width: 100%;
+  height: 100%;
 }
 
 :host ::ng-deep .nursery-pin-label {
@@ -493,6 +493,7 @@
   text-align: center;
   transform: translateX(-50%);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  line-height: 1.25;
   pointer-events: none;
 }
 
@@ -514,20 +515,22 @@
 
 :host ::ng-deep .nursery-pin-dot,
 :host ::ng-deep .home-pin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   padding: 0;
-  width: 36px;
-  height: 36px;
   border: 3px solid var(--positive);
   border-radius: 50%;
   background: var(--accent-surface);
   color: var(--positive);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  line-height: 1;
-  transition: transform 160ms ease, background 160ms ease;
+  line-height: 0;
+  transition:
+    transform 160ms ease,
+    background 160ms ease;
 }
 
 :host ::ng-deep .home-pin {
@@ -545,25 +548,15 @@
 }
 
 :host ::ng-deep .nursery-pin.is-active .nursery-pin-dot {
-  width: 46px;
-  height: 46px;
   background: var(--positive);
   color: var(--accent-contrast);
 }
 
-:host ::ng-deep .nursery-pin-dot .material-symbols-outlined,
-:host ::ng-deep .home-pin .material-symbols-outlined {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  font-size: 20px;
-  line-height: 1;
-}
-
-:host ::ng-deep .nursery-pin.is-active .nursery-pin-dot .material-symbols-outlined {
-  font-size: 24px;
+:host ::ng-deep .pin-glyph {
+  display: block;
+  width: 68%;
+  height: 68%;
+  overflow: visible;
 }
 
 @media (max-width: 900px) {
