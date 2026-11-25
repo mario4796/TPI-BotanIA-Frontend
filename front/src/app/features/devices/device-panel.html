@@ -1,8 +1,4 @@
-@if (store.error()) {
-  <div class="demo-banner api-error" role="alert">
-    {{ store.error() }} <button type="button" (click)="store.refresh()">Reintentar</button>
-  </div>
-}
+
 @if (store.loading() && !devices().length) {
   <p role="status">Cargando tus dispositivos…</p>
 }

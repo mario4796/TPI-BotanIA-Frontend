@@ -11,52 +11,64 @@ a {
   text-decoration: none;
 }
 
-.help-back-link,
-.help-nav-link {
+.help-back-link {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 7px 14px;
-  border: 1px solid color-mix(in srgb, var(--lime) 45%, var(--line));
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--lime) 10%, var(--surface));
-  color: var(--lime);
-  font-size: 13px;
-  font-weight: 650;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 22px;
+  margin-bottom: 18px;
+  padding: 9px 16px;
+  border: 1px solid color-mix(in srgb, var(--cyan, #48cae4) 38%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cyan, #167487) 18%, var(--surface));
+  color: var(--cyan-text, #7dd3fc);
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
   transition:
     background 160ms ease,
     border-color 160ms ease,
     color 160ms ease,
-    box-shadow 160ms ease,
     transform 160ms ease;
 }
 
-.help-back-link {
-  margin-bottom: 16px;
+.help-back-link .material-symbols-outlined {
+  font-size: 18px;
 }
 
-.help-back-link:hover,
-.help-nav-link:hover {
-  border-color: var(--lime);
-  background: color-mix(in srgb, var(--lime) 18%, var(--surface));
-  color: var(--lime);
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--lime) 16%, transparent);
+.help-back-link:hover {
+  border-color: color-mix(in srgb, var(--cyan, #48cae4) 58%, transparent);
+  background: color-mix(in srgb, var(--cyan, #167487) 26%, var(--surface));
   transform: translateY(-1px);
 }
 
-:host-context([data-theme='light']) .help-back-link,
-:host-context([data-theme='light']) .help-nav-link {
-  background: #edf6ee;
-  border-color: #6ea876;
-  color: #25662b;
+:host-context([data-theme='light']) .help-back-link {
+  border: 1px solid #167487;
+  background: #167487;
+  color: #ffffff;
 }
 
-:host-context([data-theme='light']) .help-back-link:hover,
-:host-context([data-theme='light']) .help-nav-link:hover {
-  background: #dff0e2;
-  border-color: #2e7d32;
-  color: #1d5222;
-  box-shadow: 0 5px 14px rgba(46, 125, 50, 0.14);
+:host-context([data-theme='light']) .help-back-link:hover {
+  border-color: #125f6f;
+  background: #125f6f;
+  color: #ffffff;
+}
+
+.help-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--accent-text);
+  font-size: var(--font-size-body-sm);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.help-nav-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .help-page-header {

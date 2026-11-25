@@ -171,13 +171,29 @@
 }
 
 .diagnosis-badge.critical {
-  border-color: color-mix(in srgb, var(--danger) 60%, var(--line));
-  background: var(--danger-surface);
-  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger, #f87171) 45%, var(--line));
+  background: var(--danger-surface, rgba(239, 68, 68, 0.16));
+  color: var(--danger, #f87171);
+}
+
+:host-context([data-theme='light']) .diagnosis-badge.critical {
+  border-color: color-mix(in srgb, var(--danger, #dc2626) 38%, var(--line));
+  background: var(--danger-surface, rgba(220, 38, 38, 0.11));
+  color: var(--danger, #c62828);
 }
 
 .diagnosis-file-input {
   display: none;
+}
+
+.btn-redo-diagnosis,
+.evaluations-link {
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.btn-redo-diagnosis:hover:not(:disabled),
+.evaluations-link:hover {
+  border-color: color-mix(in srgb, currentColor 42%, transparent);
 }
 
 .btn-redo-diagnosis:disabled {

@@ -17,9 +17,26 @@
 </div>
 } @else {
 <header class="evaluations-header">
-  <span class="evaluations-eyebrow">Evaluaciones</span>
-  <h1>{{ plantName() }}</h1>
-  <p>Fotos que fuiste cargando para seguir cómo evoluciona.</p>
+  <div class="evaluations-title-block">
+    <span class="evaluations-eyebrow">Evaluaciones</span>
+    <h1>{{ plantName() }}</h1>
+    <p>Fotos que fuiste cargando para seguir cómo evoluciona.</p>
+  </div>
+
+  @if (photos().length > 0) {
+  <div class="evaluations-summary" aria-label="Resumen de evaluaciones">
+    <div class="summary-pill">
+      <span class="summary-value">{{ photos().length }}</span>
+      <span class="summary-label">{{ photos().length === 1 ? 'foto' : 'fotos' }}</span>
+    </div>
+    @if (criticalCount() > 0) {
+    <div class="summary-pill is-critical">
+      <span class="summary-value">{{ criticalCount() }}</span>
+      <span class="summary-label">{{ criticalCount() === 1 ? 'crítica' : 'críticas' }}</span>
+    </div>
+    }
+  </div>
+  }
 </header>
 
 @if (photoActionError()) {
@@ -34,32 +51,47 @@
 } @else {
 <ol class="evaluation-timeline">
   @for (photo of photos(); track photo.id; let last = $last) {
-  <li class="evaluation-step" [class.is-last]="last" [attr.data-tone]="photoHealthTone(photo.healthStatus)">
+  <li
+    class="evaluation-step"
+    [class.is-last]="last"
+    [attr.data-tone]="photoHealthTone(photo.healthStatus)"
+  >
     <span class="axis" aria-hidden="true"><span class="dot"></span></span>
     <article class="evaluation-card">
       <img [src]="photo.url" [alt]="photo.altText" />
       <div class="evaluation-copy">
-        <strong>{{ photoKindLabel(photo.kind) }}</strong>
+        <div class="evaluation-meta-row">
+          <strong>{{ photoKindLabel(photo.kind) }}</strong>
+          <span class="evaluation-status">Estado: {{ photoHealthLabel(photo.healthStatus) }}</span>
+        </div>
         <time [attr.datetime]="photo.capturedAt">{{
           photo.capturedAt | date: 'medium'
-          }}</time>
-        <span class="evaluation-status">Estado: {{ photoHealthLabel(photo.healthStatus) }}</span>
+        }}</time>
         @if (photo.healthSummary) {
         <p>{{ photo.healthSummary }}</p>
         }
-        <div class="evaluation-actions">
-          <button type="button" class="btn-archive" [disabled]="photoActionPending() === photo.id"
-            [attr.aria-label]="'Archivar foto del ' + (photo.capturedAt | date: 'medium')"
-            (click)="archivePhoto(photo)">
-            <span class="material-symbols-outlined" aria-hidden="true">archive</span>
-            Archivar
-          </button>
-          <button type="button" class="btn-danger" [disabled]="photoActionPending() === photo.id"
-            [attr.aria-label]="'Eliminar foto del ' + (photo.capturedAt | date: 'medium')" (click)="deletePhoto(photo)">
-            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-            Eliminar
-          </button>
-        </div>
+      </div>
+      <div class="evaluation-actions">
+        <button
+          type="button"
+          class="btn-archive"
+          [disabled]="photoActionPending() === photo.id"
+          [attr.aria-label]="'Archivar foto del ' + (photo.capturedAt | date: 'medium')"
+          (click)="archivePhoto(photo)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+          Archivar
+        </button>
+        <button
+          type="button"
+          class="btn-danger"
+          [disabled]="photoActionPending() === photo.id"
+          [attr.aria-label]="'Eliminar foto del ' + (photo.capturedAt | date: 'medium')"
+          (click)="deletePhoto(photo)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+          Eliminar
+        </button>
       </div>
     </article>
   </li>

@@ -15,7 +15,10 @@ import { finalize } from 'rxjs';
 import { EvaluationContextSummary } from '../evaluation-context-summary/evaluation-context-summary';
 import { EvaluationFeedbackForm } from '../evaluation-feedback-form/evaluation-feedback-form';
 import { OutbreakAlertBanner } from '../outbreak-alert-banner/outbreak-alert-banner';
-import { photoHealthLabel as formatPhotoHealthLabel } from '../../models/plant-photo-labels';
+import {
+  photoHealthLabel as formatPhotoHealthLabel,
+  photoHealthTone,
+} from '../../models/plant-photo-labels';
 import { ActiveOutbreak } from '../../models/outbreak.model';
 import {
   PlantComparisonDiagnosis,
@@ -204,6 +207,24 @@ export class PlantSheet implements OnDestroy, OnInit {
     return latestPhoto
       ? this.photoHealthLabel(latestPhoto.healthStatus)
       : this.plantaActual().diagnostico.estado;
+  }
+
+  currentPlantHealthTone(): 'healthy' | 'attention' | 'critical' | 'neutral' {
+    const latestPhoto = this.latestEvaluation();
+    if (latestPhoto) {
+      return photoHealthTone(latestPhoto.healthStatus);
+    }
+
+    switch (this.plantaActual().diagnostico.colorTema) {
+      case 'lime':
+        return 'healthy';
+      case 'amber':
+        return 'attention';
+      case 'alert':
+        return 'critical';
+      default:
+        return 'neutral';
+    }
   }
 
   diagnosisStatusLabel(status: PlantComparisonDiagnosis['healthStatus']): string {

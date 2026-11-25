@@ -241,10 +241,8 @@ export class Nurseries {
     if (!host || this.map) return;
 
     this.zone.runOutsideAngular(() => {
-      // 1. Desactivamos el zoom control por defecto (zoomControl: false)
       const map = L.map(host, { zoomControl: false }).setView([-34.6037, -58.3816], 12);
 
-      // 2. Agregamos el control de zoom en la esquina superior derecha
       L.control.zoom({ position: 'topright' }).addTo(map);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -259,6 +257,7 @@ export class Nurseries {
     if (data) this.renderMarkers(data);
     else this.queueResize(false);
   }
+
   private renderMarkers(data: NearbyNurseries): void {
     const map = this.map;
     if (!map) return;
@@ -336,8 +335,8 @@ export class Nurseries {
   private homeIcon(): L.DivIcon {
     return L.divIcon({
       className: 'nursery-pin-icon',
-      iconSize: [28, 28],
-      iconAnchor: [14, 28],
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
       html: '<div class="home-pin"><span class="material-symbols-outlined">home_pin</span></div>',
     });
   }
@@ -350,10 +349,12 @@ export class Nurseries {
     ]
       .filter(Boolean)
       .join(' ');
+    const size = active ? 46 : 36;
+    const half = size / 2;
     return L.divIcon({
       className: 'nursery-pin-icon',
-      iconSize: [36, 36],
-      iconAnchor: [18, 36],
+      iconSize: [size, size],
+      iconAnchor: [half, half],
       html: `<div class="${classes}"><span class="nursery-pin-label"><strong>${this.escapeHtml(nursery.name)}</strong><small>${this.escapeHtml(this.formatKm(nursery.distanceKm))}</small></span><span class="nursery-pin-dot" aria-hidden="true"><span class="material-symbols-outlined">local_florist</span></span></div>`,
     });
   }

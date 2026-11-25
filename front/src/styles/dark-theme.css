@@ -24,8 +24,7 @@
 :root[data-theme='dark'] app-seedling-sheet .plant-card,
 :root[data-theme='dark'] :is(app-plant-sheet, app-seed-sheet, app-seedling-sheet) .plant-info,
 :root[data-theme='dark'] :is(app-plant-sheet, app-seed-sheet, app-seedling-sheet) .daily-care-card,
-:root[data-theme='dark'] app-provisional-sheet .card-left,
-:root[data-theme='dark'] app-plant-timeline .timeline-panel,
+:root[data-theme='dark'] app-provisional-sheet .card-left
 :root[data-theme='dark']
   app-create-plant
   :is(.method-card:not(.selected), .review-list, .success-card) {

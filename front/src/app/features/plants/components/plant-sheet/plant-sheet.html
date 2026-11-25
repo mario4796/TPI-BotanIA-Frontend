@@ -54,8 +54,8 @@
             <div class="diagnosis-action-bar">
               <div
                 class="diagnosis-badge"
-                [class.attention]="currentPlantHealthLabel() === 'Atención'"
-                [class.critical]="currentPlantHealthLabel() === 'Crítico'"
+                [class.attention]="currentPlantHealthTone() === 'attention'"
+                [class.critical]="currentPlantHealthTone() === 'critical'"
               >
                 <span class="status-dot bg-{{ getColorStatusDot() }}"></span>
                 {{ currentPlantHealthLabel() }}

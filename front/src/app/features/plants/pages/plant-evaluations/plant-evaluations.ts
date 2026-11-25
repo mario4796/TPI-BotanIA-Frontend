@@ -35,6 +35,9 @@ export class PlantEvaluations implements OnInit {
   readonly photoActionError = signal<string | null>(null);
   readonly photoActionPending = signal<string | null>(null);
 
+  readonly criticalCount = computed(
+    () => this.photos().filter((photo) => photoHealthTone(photo.healthStatus) === 'critical').length,
+  );
   readonly showNextPhotoHint = computed(() => this.photos().length === 1);
 
   ngOnInit(): void {
