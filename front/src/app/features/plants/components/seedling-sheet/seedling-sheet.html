@@ -18,18 +18,11 @@
             <span class="blue-dot"></span> {{ acclimationStageLabel() }}
           </div>
 
-          <label class="photo-upload">
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              [disabled]="isUploadingPhoto()"
-              (change)="onPhotoSelected($event)"
-            />
-            <span class="material-symbols-outlined" aria-hidden="true">
-              {{ isUploadingPhoto() ? 'hourglass_top' : 'add_a_photo' }}
-            </span>
-            {{ isUploadingPhoto() ? 'Subiendo foto...' : 'Actualizar foto' }}
-          </label>
+          <app-profile-photo-button
+            [isUploading]="isUploadingPhoto()"
+            [uploadError]="photoUploadError()"
+            (photoSelected)="photoSelected.emit($event)"
+          />
         </div>
 
         <div class="plant-info">
@@ -72,7 +65,10 @@
               <input
                 type="checkbox"
                 [checked]="isMilestoneCompleted(stage.id)"
-                [disabled]="isSavingProgress() || (!isMilestoneCompleted(stage.id) && !canCompleteMilestone(stage.id))"
+                [disabled]="
+                  isSavingProgress() ||
+                  (!isMilestoneCompleted(stage.id) && !canCompleteMilestone(stage.id))
+                "
                 (change)="onMilestoneChange(stage.id, $event)"
               />
               <span class="timeline-check" aria-hidden="true"></span>
@@ -141,7 +137,10 @@
           @for (cuidado of cuidadosDiarios(); track cuidado.id) {
             <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
               <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
-                <span class="material-symbols-outlined" [class.text-alert]="cuidado.priority === 'urgent'">
+                <span
+                  class="material-symbols-outlined"
+                  [class.text-alert]="cuidado.priority === 'urgent'"
+                >
                   {{ cuidado.icon }}
                 </span>
               </div>
@@ -149,14 +148,21 @@
                 <h4>{{ cuidado.title }}</h4>
                 <p>{{ cuidado.body }}</p>
               </div>
-              @if (cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId); as tarea) {
+              @if (
+                cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId);
+                as tarea
+              ) {
                 <button
                   class="btn-check"
                   type="button"
                   [disabled]="taskPendingId() === tarea.id"
                   (click)="completeTask(tarea)"
-                  [attr.aria-label]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
-                  [attr.title]="tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'"
+                  [attr.aria-label]="
+                    tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
+                  "
+                  [attr.title]="
+                    tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
+                  "
                 >
                   <span class="material-symbols-outlined">
                     {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
@@ -203,7 +209,10 @@
             @for (tarea of calendarioList(); track tarea.id) {
               <div class="cal-row">
                 <span class="cal-day" [class.text-white]="tarea.esHoy">
-                  {{ tarea.dia }} @if (tarea.esHoy) { (Hoy) }
+                  {{ tarea.dia }}
+                  @if (tarea.esHoy) {
+                    (Hoy)
+                  }
                 </span>
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
                   {{ calendarTaskLabel(tarea) }}
