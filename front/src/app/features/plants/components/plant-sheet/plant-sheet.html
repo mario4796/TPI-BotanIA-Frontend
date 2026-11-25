@@ -75,7 +75,7 @@
               <button
                 class="btn-tertiary btn-redo-diagnosis"
                 type="button"
-                [disabled]="diagnosisLoading()"
+                [disabled]="diagnosisLoading() || scanLimitReached()"
                 (click)="diagnosisPhotoInput.click()"
               >
                 <span class="material-symbols-outlined text-sm">refresh</span>
@@ -83,6 +83,29 @@
               </button>
             </div>
           </div>
+
+          @if (!isPremium() && scanQuota(); as quota) {
+            @if (!quota.isUnlimited) {
+              @if (scanLimitReached()) {
+                <div class="scan-quota-notice">
+                  <app-premium-notice
+                    [compact]="true"
+                    title="Alcanzaste tu límite mensual de escaneos"
+                    [description]="scanLimitDescription()"
+                  />
+                </div>
+              } @else {
+                <p class="scan-quota-caption">
+                  <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+                  Plan gratuito: quedan
+                  <strong>{{ quota.plantRemaining ?? 0 }}/{{ quota.plantLimit ?? 4 }}</strong>
+                  escaneos este mes en esta planta ·
+                  <strong>{{ quota.monthlyRemaining ?? 0 }}/{{ quota.monthlyLimit ?? 20 }}</strong>
+                  en tu cuenta.
+                </p>
+              }
+            }
+          }
 
           <p class="plant-tags">
             {{ plantaActual().etiquetas }}

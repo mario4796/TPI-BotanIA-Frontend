@@ -31,6 +31,9 @@ import {
 import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 import { ProfilePhotoButton } from '../profile-photo-button/profile-photo-button';
+import { parsePlanError } from '../../../../core/plans/plan-entitlements.model';
+import { PlanEntitlementsStore } from '../../../../core/plans/plan-entitlements.store';
+import { PremiumNotice } from '../../../../core/plans/premium-notice/premium-notice';
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };
@@ -46,6 +49,7 @@ export type { PlantSheetData };
     EvaluationFeedbackForm,
     OutbreakAlertBanner,
     ProfilePhotoButton,
+    PremiumNotice,
   ],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
@@ -55,6 +59,7 @@ export class PlantSheet implements OnDestroy, OnInit {
   private readonly plantCareApi = inject(PlantCareApiService);
   private readonly outbreakApi = inject(OutbreakApiService, { optional: true });
   private readonly locationContext = inject(LocationContextStore, { optional: true });
+  private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
   readonly plantaActual = input.required<PlantSheetData>();
   readonly isUploadingPhoto = input(false);  
   readonly photoUploadError = input(false);
@@ -95,6 +100,28 @@ export class PlantSheet implements OnDestroy, OnInit {
 
   readonly notificationStore = inject(NotificationStore);
 
+  readonly isPremium = computed(() => this.planEntitlements?.isPremium() ?? false);
+  readonly scanQuota = computed(() => this.planEntitlements?.healthScans() ?? null);
+  readonly scanLimitReached = computed(() => {
+    const quota = this.scanQuota();
+    if (!quota || quota.isUnlimited) return false;
+    return (
+      (quota.monthlyRemaining !== null && quota.monthlyRemaining <= 0) ||
+      (quota.plantRemaining !== null && quota.plantRemaining <= 0)
+    );
+  });
+  readonly scanLimitDescription = computed(() => {
+    const quota = this.scanQuota();
+    if (!quota || quota.isUnlimited) return '';
+    const resetDate = quota.resetsAt
+      ? new Date(quota.resetsAt).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
+      : 'el próximo mes';
+    if (quota.monthlyRemaining !== null && quota.monthlyRemaining <= 0) {
+      return `Usaste los ${quota.monthlyLimit ?? 20} escaneos de salud mensuales de tu cuenta gratuita (se renuevan el ${resetDate}). Con Plan Premium tenés escaneos ilimitados.`;
+    }
+    return `Esta planta alcanzó el máximo de ${quota.plantLimit ?? 4} escaneos mensuales del plan gratuito (se renuevan el ${resetDate}). Con Plan Premium tenés escaneos ilimitados.`;
+  });
+
   // Computamos automáticamente solo las notificaciones activas para esta planta
   readonly cuidadosDiarios = computed(() => {
     const currentPlantId = this.plantaActual().id;
@@ -122,6 +149,7 @@ export class PlantSheet implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.refreshPhotoTimeline();
     this.refreshPlantOutbreaks();
+    this.planEntitlements?.refresh(this.plantaActual().id);
   }
 
   ngOnDestroy(): void {
@@ -163,9 +191,17 @@ export class PlantSheet implements OnDestroy, OnInit {
         this.refreshPhotoTimeline();
         this.notificationStore.loadNotifications();
         this.refreshPlantOutbreaks();
+        this.planEntitlements?.refresh(this.plantaActual().id);
         this.diagnosisLoading.set(false);
       },
       error: (error: unknown) => {
+        const planError = parsePlanError(error);
+        if (planError) {
+          this.diagnosisError.set(planError.detail);
+          this.planEntitlements?.refresh(this.plantaActual().id);
+          this.diagnosisLoading.set(false);
+          return;
+        }
         const detail = error instanceof HttpErrorResponse ? error.error?.detail : null;
         this.diagnosisError.set(
           typeof detail === 'string'
