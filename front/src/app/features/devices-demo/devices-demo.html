@@ -3,7 +3,7 @@
     <span class="demo-icon material-symbols-outlined" aria-hidden="true">science</span>
     <div>
       <h2 id="demo-title">Dispositivos · Demo</h2>
-      <p>Datos simulados. Los cambios se reinician al recargar.</p>
+      <p>Datos y riegos simulados, sin conexión al ESP32. Los cambios se reinician al recargar.</p>
     </div>
   </div>
   <nav aria-label="Vistas de demostración">
@@ -32,6 +32,10 @@
     <select id="demo-scenario" #scenario (change)="data.scenario(scenario.value)">
       <option value="normal">En línea · cuatro plantas</option>
       <option value="tank">Depósito bajo</option>
+      <option value="automatic">Automático · suelo seco</option>
+      <option value="running">Riego en curso</option>
+      <option value="retry">Riego interrumpido · reintento disponible</option>
+      <option value="service">Modo servicio</option>
       <option value="sensor">Sensor con falla</option>
       <option value="offline">Sin conexión</option>
     </select>
