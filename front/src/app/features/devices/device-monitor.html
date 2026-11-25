@@ -209,6 +209,8 @@
             <label class="sound-toggle" for="sound-device"
               ><input
                 id="sound-device"
+                #soundToggle
+                (click)="confirmSoundDisable($event)"
                 name="buzzer"
                 type="checkbox"
                 role="switch"
@@ -249,3 +251,17 @@
     </p>
   </section>
 }
+
+<dialog #muteDialog class="mute-dialog" aria-labelledby="mute-title" (cancel)="closeMute()">
+  @if (muteOpen()) {
+    <h2 id="mute-title">¿Desactivar los avisos sonoros?</h2>
+    <p>
+      Las alertas seguirán apareciendo en la pantalla y las luces. También se silenciará el doble
+      beep de inicio.
+    </p>
+    <div class="actions">
+      <button type="button" (click)="closeMute()" autofocus>Cancelar</button
+      ><button class="apply" type="button" (click)="closeMute(true)">Desactivar sonido</button>
+    </div>
+  }
+</dialog>

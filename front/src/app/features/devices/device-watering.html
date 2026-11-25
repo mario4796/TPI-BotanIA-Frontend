@@ -1,0 +1,167 @@
+<section class="settings-panel" aria-label="Riego del dispositivo">
+  <div class="section-title">
+    <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+    <div>
+      <h2>Riego</h2>
+      <p>Una bomba para una de las cuatro posiciones.</p>
+    </div>
+  </div>
+  <p class="watering-status" role="status">{{ status() }}</p>
+  @if (reason()) {
+    <p class="warning">{{ reason() }}</p>
+  }
+  @if (!ready()) {
+    <p class="warning">
+      El equipo debe estar actualizado, conectado y fuera del modo servicio para controlar el riego.
+    </p>
+  }
+  @if (reported(); as w) {
+    <p class="note">
+      Modo informado: {{ w.automatic ? 'automático' : 'manual' }} ·
+      {{ w.armed ? 'riego habilitado' : 'riego deshabilitado' }} · posición {{ w.pumpPlant + 1 }}.
+    </p>
+    @if (cooldown() > 0 && ready()) {
+      <p class="note">Pausa de seguridad: {{ cooldown() }} s restantes.</p>
+    }
+    @if (runtime()?.retryAvailable) {
+      <p class="note">
+        Podés reintentar {{ (runtime()?.retryDurationMs ?? 0) / 1000 }} s pendientes. El equipo
+        volverá a comprobar las condiciones.
+      </p>
+    }
+    @if (mode() === 'settings') {
+      <form (ngSubmit)="save()">
+        <fieldset [disabled]="!ready() || busy() || state()?.pump || pendingRevision() !== null">
+          <div class="setting-grid">
+            <label for="watering-mode"
+              >Modo<select
+                id="watering-mode"
+                name="wateringMode"
+                [(ngModel)]="draft.automatic"
+                (ngModelChange)="changed()"
+              >
+                <option [ngValue]="false">Manual</option>
+                <option [ngValue]="true">Automático según el suelo</option>
+              </select></label
+            >
+            <label for="watering-slot"
+              >Planta conectada a la manguera<select
+                id="watering-slot"
+                name="wateringSlot"
+                [(ngModel)]="draft.pumpPlant"
+                (ngModelChange)="changed()"
+              >
+                @for (slot of slots(); track slot.channel) {
+                  <option [ngValue]="slot.channel">
+                    Posición {{ slot.channel + 1 }} · {{ slot.plantName }}
+                  </option>
+                }
+              </select></label
+            >
+            <label for="watering-min"
+              >Umbral de suelo seco (%)<input
+                id="watering-min"
+                name="wateringMin"
+                type="number"
+                min="5"
+                max="85"
+                step="1"
+                [(ngModel)]="draft.soilMin"
+                (ngModelChange)="changed()"
+            /></label>
+            <label for="watering-max"
+              >Límite superior de suelo (%)<input
+                id="watering-max"
+                name="wateringMax"
+                type="number"
+                min="10"
+                max="100"
+                step="1"
+                [(ngModel)]="draft.soilMax"
+                (ngModelChange)="changed()"
+            /></label>
+            <label for="watering-duration"
+              >Duración por intento (segundos)<input
+                id="watering-duration"
+                name="wateringDuration"
+                type="number"
+                min="0.2"
+                max="10"
+                step="0.2"
+                [ngModel]="draft.pulseMs / 1000"
+                (ngModelChange)="draft.pulseMs = $event * 1000; changed()"
+            /></label>
+            <label for="watering-rest"
+              >Pausa entre intentos (segundos)<input
+                id="watering-rest"
+                name="wateringRest"
+                type="number"
+                min="60"
+                max="3600"
+                step="1"
+                [ngModel]="draft.restMs / 1000"
+                (ngModelChange)="draft.restMs = $event * 1000; changed()"
+            /></label>
+          </div>
+          <label class="sound-toggle"
+            ><input
+              type="checkbox"
+              name="wateringArmed"
+              [(ngModel)]="draft.armed"
+              (ngModelChange)="changed()"
+            />Habilitar el riego de este equipo</label
+          >
+          <p class="note">
+            Asigná la planta y calibrá el depósito antes de habilitarlo. Los sensores ambientales
+            son comunes y no cambian con este perfil.
+          </p>
+        </fieldset>
+        @if (conflict()) {
+          <p class="warning">
+            La configuración cambió. Cargá los valores actuales antes de guardar.
+          </p>
+        }
+        <div class="actions">
+          <button
+            class="apply"
+            type="submit"
+            [disabled]="
+              !ready() ||
+              !dirty() ||
+              busy() ||
+              conflict() ||
+              state()?.pump ||
+              pendingRevision() !== null
+            "
+          >
+            Guardar configuración de riego</button
+          ><button type="button" (click)="reload()" [disabled]="busy()">
+            Cargar valores actuales
+          </button>
+        </div>
+      </form>
+    }
+    <div class="actions watering-actions">
+      <button class="apply" type="button" [disabled]="!can('start')" (click)="command('start')">
+        Regar {{ w.pulseMs / 1000 }} s</button
+      ><button type="button" [disabled]="!can('stop')" (click)="command('stop')">
+        Detener / cancelar intento
+      </button>
+      @if (runtime()?.retryAvailable) {
+        <button type="button" [disabled]="!can('retry')" (click)="command('retry')">
+          Reintentar riego
+        </button>
+      }
+    </div>
+  }
+  @if (message()) {
+    <p class="confirmation" role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="warning" role="alert">{{ error() }}</p>
+  }
+  <p class="note">
+    Sin sensor de caudal, el equipo confirma la activación del relé, no que haya salido agua. Los
+    reintentos son explícitos y mantienen los límites de seguridad.
+  </p>
+</section>

@@ -18,6 +18,7 @@ import { historySeries } from './models/device-history';
 import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
 import { PlantCatalogItem } from '../plants/models/plant.model';
 import { DeviceMonitor } from './device-monitor';
+import { DeviceWatering } from './device-watering';
 
 @Component({
   selector: 'app-device-detail',
@@ -31,6 +32,7 @@ import { DeviceMonitor } from './device-monitor';
     TableModule,
     UIChart,
     DeviceMonitor,
+    DeviceWatering,
     DeviceHelpTip,
   ],
   templateUrl: './device-detail.html',

@@ -66,7 +66,7 @@ Estado tecnico actual:
 - El historial de dispositivos usa Chart de Optimus UI con Chart.js y eje temporal numerico. Se refresca al recibir telemetria por SignalR y al reconectar, conservando paginas cargadas y cortes sin mediciones. No mostrar el banner permanente de actualizaciones activas ni botones de actualizacion manual.
 - Desde firmware rc10, la asignación sincroniza nombres y activación explícita (`settings.enabled`) de los cuatro canales. Los canales sin planta no muestran porcentajes ni alertas de suelo; suelo y luz usan valores predeterminados orientativos y solo el depósito requiere calibración. La asignación de plantas guarda nombres deseados para el LCD; `DeviceDto.namesSync` distingue pendiente de confirmado y muestra los nombres abreviados que caben en pantalla. La web conserva el nombre completo de la planta. Confirmar solo a partir de configuración reportada por el equipo, no del guardado de la asignación. La sincronización se retoma al reconectar o salir de servicio y no modifica brillo, sonido, perfiles ni riego.
 - Dispositivos recibe cambios por SignalR en `/hubs/devices`, con cookie de sesion, reconexion y resincronizacion HTTP. MQTT permanece exclusivamente entre ESP32 y backend.
-- El prototipo fisico usa `esp32-botania-01`; el alta manual y QR aceptan IDs `esp32-botania-01` a `esp32-botania-99`. El QR contiene el ID literal. Un equipo sin telemetria propia queda esperando su primera lectura, sin datos simulados. El alta no depende del plan Premium. El depósito y cuatro suelos se muestran en el estado del equipo. Configuración permite asignar una planta a cada sensor 1..4 (`channel` 0..3 en API); `assignments` enumera todas y `plantId` solo la primera. Evitar duplicados en todos los canales. Un dispositivo sin sector admite todo su domicilio; con sector solo las plantas de ese sector. Perfiles y riego remoto siguen pendientes. Ya no se usan pulsadores externos: Wi-Fi, consulta de la barra y servicio se operan desde el LCD.
+- El prototipo fisico usa `esp32-botania-01`; el alta manual y QR aceptan IDs `esp32-botania-01` a `esp32-botania-99`. El QR contiene el ID literal. Un equipo sin telemetria propia queda esperando su primera lectura, sin datos simulados. El alta no depende del plan Premium. El depósito y cuatro suelos se muestran en el estado del equipo. Configuración permite asignar una planta a cada sensor 1..4 (`channel` 0..3 en API); `assignments` enumera todas y `plantId` solo la primera. Evitar duplicados en todos los canales. Un dispositivo sin sector admite todo su domicilio; con sector solo las plantas de ese sector. Riego manual/automático y reintento explícito están integrados desde firmware 3.1.0. Ya no se usan pulsadores externos: Wi-Fi, consulta de la barra y servicio se operan desde el LCD.
 
 No describir datos simulados como persistidos ni afirmar que existe telemetria en tiempo real. Distinguir cada flujo real, parcial y demo.
 
@@ -471,3 +471,11 @@ Actualizar este archivo cuando el equipo cierre una decision estructural: estrat
 AHT20 y luminosidad: una lectura común por dispositivo para las cuatro plantas.
 Los perfiles de planta no envían parámetros a esos sensores; solo afectan suelo
 y riego. No duplicar sensores ambientales por cada asignación.
+
+Firmware 3.1.0: LVGL 9.6.0~1, secuencia visual de 5 s y reposo de iluminación
+sin suspender sensores/red/control. Servicio local con PIN 123456 y modales sin
+animaciones. Riego: PUT /devices/{id}/watering y POST /watering/start|stop|retry,
+propiedad y revisión obligatorias, ACK exacto y estado real por telemetría.
+state.settings.watering y state.watering exponen configuración/resultado; no
+mostrar agua entregada sin caudalímetro. Reintento explícito y de tiempo restante,
+sin saltar bloqueos. Quitar la planta con bomba desarma ese canal. No hay SQL nuevo.
