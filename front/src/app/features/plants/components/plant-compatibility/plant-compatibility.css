@@ -785,6 +785,44 @@
 .dialog-btn-confirm:hover {
   opacity: 0.9;
 }
+.compat-premium-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 1rem;
+}
+
+.compat-subscribe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid var(--lime, #c3ec88);
+  background: var(--lime, #c3ec88);
+  color: #102016;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+:host-context([data-theme='light']) .compat-subscribe-btn {
+  border-color: var(--accent-text, #2e7d32);
+  background: var(--accent-text, #2e7d32);
+  color: #ffffff;
+}
+
+.compat-subscribe-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.compat-subscribe-btn .material-symbols-outlined {
+  font-size: 1.05rem;
+}
 
 /* =========================================================================
    MODO CLARO (LIGHT THEME)

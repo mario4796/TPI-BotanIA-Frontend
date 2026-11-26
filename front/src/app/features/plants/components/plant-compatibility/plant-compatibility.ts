@@ -22,6 +22,7 @@ import { PlantCompatibilityService } from '../../services/plant-compatibility.se
 import { AuthStore } from '../../../auth/services/auth.store';
 import { PlanEntitlementsStore } from '../../../../core/plans/plan-entitlements.store';
 import { PremiumNotice } from '../../../../core/plans/premium-notice/premium-notice';
+import { PremiumActionService } from '../../../../layouts/actions-premium-modal/actions-premium-modal';
 
 @Component({
   selector: 'app-plant-compatibility',
@@ -33,6 +34,7 @@ export class PlantCompatibility implements OnInit, OnChanges {
   private readonly compatibilityService = inject(PlantCompatibilityService);
   private readonly authStore = inject(AuthStore, { optional: true });
   private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
+  private readonly premiumAction = inject(PremiumActionService);
 
   readonly isPremium = computed(
     () => this.planEntitlements?.isPremium() ?? this.authStore?.isPremium?.() ?? false,
@@ -42,7 +44,7 @@ export class PlantCompatibility implements OnInit, OnChanges {
   @Input() scientificName = '';
   @Input() commonName = '';
   @Input() selectedRoom = '';
-  @Input() locationId = ''; // <-- NUEVO: Recibe el ID de la locación activa
+  @Input() locationId = '';
   @Input() stepNumber = 5;
 
   @Output() roomSelected = new EventEmitter<string>();
@@ -60,6 +62,14 @@ export class PlantCompatibility implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.currentRoom.set(this.selectedRoom);
+
+    if (!this.isPremium()) {
+      this.blockedByPlan.set(true);
+      this.loading.set(false);
+      this.areas.set([]);
+      return;
+    }
+
     const initialQuery = this.scientificName.trim();
     this.evaluatedSpecies.set(initialQuery);
     if (initialQuery) {
@@ -74,6 +84,15 @@ export class PlantCompatibility implements OnInit, OnChanges {
     if (changes['selectedRoom']) {
       this.currentRoom.set(changes['selectedRoom'].currentValue ?? '');
     }
+
+    if (!this.isPremium()) {
+      this.blockedByPlan.set(true);
+      this.loading.set(false);
+      this.areas.set([]);
+      this.error.set(false);
+      return;
+    }
+
     if (
       (changes['scientificName'] && !changes['scientificName'].firstChange) ||
       (changes['commonName'] && !changes['commonName'].firstChange) ||
@@ -89,6 +108,10 @@ export class PlantCompatibility implements OnInit, OnChanges {
         this.error.set(false);
       }
     }
+  }
+
+  openCompatibilityModal(): void {
+    this.premiumAction.open({ action: 'compatibility' });
   }
 
   loadCompatibility(queryOverride?: string): void {
@@ -109,6 +132,7 @@ export class PlantCompatibility implements OnInit, OnChanges {
       this.areas.set([]);
       return;
     }
+
     if (!this.locationId) {
       this.loading.set(false);
       this.areas.set([]);
@@ -142,7 +166,6 @@ export class PlantCompatibility implements OnInit, OnChanges {
           this.loading.set(false);
           return;
         }
-
         this.error.set(true);
         this.loading.set(false);
       },

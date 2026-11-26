@@ -1,0 +1,23 @@
+@import '../../../../features/store/checkout/checkout-result.css';
+
+.premium-benefits-list {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+  text-align: left;
+}
+
+.premium-benefits-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+}
+
+.premium-benefits-list .material-symbols-outlined {
+  color: var(--color-lime, #7cc66d);
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
