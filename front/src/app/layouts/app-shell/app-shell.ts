@@ -27,7 +27,10 @@ import { TravelModeModal } from '../../features/travel-mode/components/travel-mo
 import { TravelModeStore } from '../../features/travel-mode/services/travel-mode.store';
 import { parsePlanError } from '../../core/plans/plan-entitlements.model';
 import { PlanEntitlementsStore } from '../../core/plans/plan-entitlements.store';
-import { PremiumNotice } from '../../core/plans/premium-notice/premium-notice';
+import {
+  PremiumActionModal,
+  PremiumActionService,
+} from '../../layouts/actions-premium-modal/actions-premium-modal';
 
 @Component({
   selector: 'app-shell',
@@ -42,7 +45,7 @@ import { PremiumNotice } from '../../core/plans/premium-notice/premium-notice';
     NotificationBell,
     TravelModeButton,
     TravelModeModal,
-    PremiumNotice,
+    PremiumActionModal,
   ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
@@ -72,8 +75,9 @@ export class AppShell implements OnInit {
   readonly planEntitlements = inject(PlanEntitlementsStore);
   private readonly profileService = inject(ProfileService);
   readonly travelModeStore = inject(TravelModeStore);
+  private readonly premiumAction = inject(PremiumActionService);
+
   readonly locationFormOpen = signal(false);
-  readonly locationLimitDialogOpen = signal(false);
   readonly provinces = signal<Province[]>([]);
   readonly localities = signal<Locality[]>([]);
   readonly savingLocation = signal(false);
@@ -202,7 +206,12 @@ export class AppShell implements OnInit {
 
   openLocationForm(): void {
     if (!this.canAddLocation()) {
-      this.locationLimitDialogOpen.set(true);
+      const count = this.locationContext.locations().length;
+      const max = this.planEntitlements.maxLocations() ?? 1;
+      this.premiumAction.open({
+        action: 'locations',
+        currentValue: `${count} de ${max}`,
+      });
       return;
     }
     this.locationFormOpen.set(true);
@@ -217,10 +226,6 @@ export class AppShell implements OnInit {
 
   closeLocationForm(): void {
     this.locationFormOpen.set(false);
-  }
-
-  closeLocationLimitDialog(): void {
-    this.locationLimitDialogOpen.set(false);
   }
 
   updateNewLocation(field: 'name' | 'provinceId' | 'localityId', value: string): void {
@@ -258,7 +263,12 @@ export class AppShell implements OnInit {
         const planError = parsePlanError(err);
         if (planError) {
           this.locationFormOpen.set(false);
-          this.locationLimitDialogOpen.set(true);
+          const count = this.locationContext.locations().length;
+          const max = this.planEntitlements.maxLocations() ?? 1;
+          this.premiumAction.open({
+            action: 'locations',
+            currentValue: `${count} de ${max}`,
+          });
           this.planEntitlements.refresh();
           return;
         }

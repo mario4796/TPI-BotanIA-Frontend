@@ -37,6 +37,7 @@ import { ProfilePhotoButton } from '../profile-photo-button/profile-photo-button
 import { parsePlanError } from '../../../../core/plans/plan-entitlements.model';
 import { PlanEntitlementsStore } from '../../../../core/plans/plan-entitlements.store';
 import { PremiumNotice } from '../../../../core/plans/premium-notice/premium-notice';
+import { PremiumActionService } from '../../../../layouts/actions-premium-modal/actions-premium-modal';
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };
@@ -63,8 +64,10 @@ export class PlantSheet implements OnDestroy, OnInit {
   private readonly outbreakApi = inject(OutbreakApiService, { optional: true });
   private readonly locationContext = inject(LocationContextStore, { optional: true });
   private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
+  private readonly premiumAction = inject(PremiumActionService);
+
   readonly plantaActual = input.required<PlantSheetData>();
-  readonly isUploadingPhoto = input(false);  
+  readonly isUploadingPhoto = input(false);
   readonly photoUploadError = input(false);
   readonly photoSelected = output<File>();
   readonly archiving = input(false);
@@ -102,7 +105,6 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly localCompletedTaskIds = signal<Set<string>>(new Set<string>());
 
   readonly notificationStore = inject(NotificationStore);
-
   readonly isPremium = computed(() => this.planEntitlements?.isPremium() ?? false);
   readonly scanQuota = computed(() => this.planEntitlements?.healthScans() ?? null);
   readonly scanLimitReached = computed(() => {
@@ -129,6 +131,7 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly cuidadosDiarios = computed(() => {
     const currentPlantId = this.plantaActual().id;
     let weatherShown = false;
+
     return this.notificationStore.notifications().filter((notification) => {
       if (notification.targetId !== currentPlantId) return false;
       if (notification.sourceType !== 'weather') return true;
@@ -159,6 +162,41 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.revokeCurrentPhotoPreview();
   }
 
+  onRedoDiagnosisClick(fileInput: HTMLInputElement): void {
+    if (!this.isPremium() && this.scanLimitReached()) {
+      this.openDiagnosticsLimitModal();
+      return;
+    }
+    fileInput.click();
+  }
+
+  private openDiagnosticsLimitModal(): void {
+    const quota = this.scanQuota();
+    const isMonthlyLimit =
+      quota?.monthlyRemaining !== null &&
+      quota?.monthlyRemaining !== undefined &&
+      quota.monthlyRemaining <= 0;
+
+    if (isMonthlyLimit) {
+      const monthlyLimit = quota?.monthlyLimit ?? 20;
+      const monthlyUsed = Math.max(0, monthlyLimit - (quota?.monthlyRemaining ?? 0));
+      this.premiumAction.open({
+        action: 'diagnostics',
+        currentLabel: 'Diagnósticos mensuales usados',
+        currentValue: `${monthlyUsed} de ${monthlyLimit}`,
+      });
+      return;
+    }
+
+    const plantLimit = quota?.plantLimit ?? 4;
+    const plantUsed = Math.max(0, plantLimit - (quota?.plantRemaining ?? 0));
+    this.premiumAction.open({
+      action: 'diagnostics',
+      currentLabel: 'Diagnósticos usados en esta planta',
+      currentValue: `${plantUsed} de ${plantLimit}`,
+    });
+  }
+
   selectDiagnosisPhoto(event: Event): void {
     const input = event.target as HTMLInputElement;
     const photo = input.files?.[0];
@@ -172,6 +210,7 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.diagnosisError.set(null);
     this.currentPhotoUrl.set(null);
     this.referencePhotoUrl.set(null);
+
     if (
       !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) ||
       photo.size > 12 * 1024 * 1024
@@ -180,6 +219,7 @@ export class PlantSheet implements OnDestroy, OnInit {
       this.diagnosisPanelOpen.set(true);
       return;
     }
+
     this.currentPhotoPreview.set(URL.createObjectURL(photo));
     const latestSavedPhoto = this.latestEvaluation();
     this.referencePhotoUrl.set(latestSavedPhoto?.url ?? this.plantaActual().imagenUrl);
@@ -203,6 +243,7 @@ export class PlantSheet implements OnDestroy, OnInit {
           this.diagnosisError.set(planError.detail);
           this.planEntitlements?.refresh(this.plantaActual().id);
           this.diagnosisLoading.set(false);
+          this.openDiagnosticsLimitModal();
           return;
         }
         const detail = error instanceof HttpErrorResponse ? error.error?.detail : null;
@@ -255,7 +296,6 @@ export class PlantSheet implements OnDestroy, OnInit {
     if (latestPhoto) {
       return photoHealthTone(latestPhoto.healthStatus);
     }
-
     switch (this.plantaActual().diagnostico.colorTema) {
       case 'lime':
         return 'healthy';
@@ -328,7 +368,6 @@ export class PlantSheet implements OnDestroy, OnInit {
           return 'white';
       }
     }
-
     switch (this.plantaActual().diagnostico.colorTema) {
       case 'lime':
         return 'healthy';
@@ -347,10 +386,13 @@ export class PlantSheet implements OnDestroy, OnInit {
       notification?.sourceType === 'task'
         ? this.getTaskForNotification(notification.sourceId)
         : undefined;
+
     this.notificationStore.markAsResolved(id);
+
     if (task) {
       this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     }
+
     this.tasksChanged.emit();
   }
 
@@ -362,6 +404,7 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     this.taskError.set(false);
     this.taskPendingId.set(task.id);
+
     const plantId = this.plantaActual().id;
 
     // Función unificada para actualizar tanto el store como la ficha

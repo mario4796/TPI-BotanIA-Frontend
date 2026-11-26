@@ -1,4 +1,5 @@
 import { Component, computed, inject, Injectable, signal } from '@angular/core';
+import { SubscriptionService } from '../../core/services/subscription/subscription.service';
 
 export type PremiumActionType =
   | 'diagnostics'
@@ -84,6 +85,7 @@ export class PremiumActionService {
         class="action-modal-backdrop"
         type="button"
         aria-label="Cerrar aviso de función Premium"
+        [disabled]="subscriptionService.isRedirecting()"
         (click)="actionModal.close()"
       ></button>
 
@@ -97,6 +99,7 @@ export class PremiumActionService {
           class="close-btn"
           type="button"
           aria-label="Cerrar"
+          [disabled]="subscriptionService.isRedirecting()"
           (click)="actionModal.close()"
         >
           <span class="material-symbols-outlined" aria-hidden="true">close</span>
@@ -115,11 +118,12 @@ export class PremiumActionService {
           />
         </div>
 
-        <div class="lock-icon-wrap" aria-hidden="true">
-          <span class="material-symbols-outlined">lock</span>
+        <div class="feature-badge-row">
+          <span class="feature-badge">
+            <span class="material-symbols-outlined badge-lock-icon" aria-hidden="true">lock</span>
+            <span>Función Premium</span>
+          </span>
         </div>
-
-        <span class="feature-badge">Función Premium</span>
 
         <h2 id="premium-action-title">
           {{ cfg.title ?? '¡Esta función te espera en Premium!' }}
@@ -150,17 +154,27 @@ export class PremiumActionService {
           <span>Suscripción mensual $8.000 · Pago seguro con Mercado Pago</span>
         </div>
 
+        @if (subscriptionService.error(); as errorMsg) {
+          <p class="error-banner" role="alert">{{ errorMsg }}</p>
+        }
+
         <button
           class="primary-cta"
           type="button"
+          [disabled]="subscriptionService.isRedirecting()"
           (click)="onUpgrade()"
         >
-          {{ cfg.ctaLabel ?? 'Descubrir Premium · $8.000/mes' }}
+          @if (subscriptionService.isRedirecting()) {
+            Redirigiendo a Mercado Pago...
+          } @else {
+            {{ cfg.ctaLabel ?? 'Descubrir Premium · $8.000/mes' }}
+          }
         </button>
 
         <button
           class="secondary-dismiss"
           type="button"
+          [disabled]="subscriptionService.isRedirecting()"
           (click)="actionModal.close()"
         >
           También podés continuar usando BotanIA con tu plan gratuito.
@@ -270,7 +284,7 @@ export class PremiumActionService {
       cursor: pointer;
     }
 
-    .close-btn:hover {
+    .close-btn:hover:not(:disabled) {
       background: var(--surface-soft);
       color: var(--text);
     }
@@ -288,28 +302,30 @@ export class PremiumActionService {
       object-fit: contain;
     }
 
-    .lock-icon-wrap {
-      display: inline-flex;
-      align-items: center;
+   .feature-badge-row {
+      display: flex;
       justify-content: center;
-      margin-bottom: 6px;
-      color: var(--accent-text);
-    }
-
-    .lock-icon-wrap .material-symbols-outlined {
-      font-size: 30px;
+      margin: 4px 0 12px;
     }
 
     .feature-badge {
-      display: inline-block;
-      margin-bottom: 12px;
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 14px;
       border: 1px solid color-mix(in srgb, var(--accent-text) 45%, transparent);
       border-radius: 999px;
       background: var(--accent-surface);
       color: var(--accent-text);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
+      line-height: 1;
+    }
+
+    .badge-lock-icon {
+      font-size: 15px;
+      line-height: 1;
     }
 
     h2 {
@@ -393,6 +409,20 @@ export class PremiumActionService {
       flex-shrink: 0;
     }
 
+    .error-banner {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border: 1px solid color-mix(in srgb, #ef4444 45%, transparent);
+      border-radius: 10px;
+      background: color-mix(in srgb, #ef4444 12%, transparent);
+      color: #fca5a5;
+      font-size: 13px;
+    }
+
+    :host-context([data-theme='light']) .error-banner {
+      color: #b91c1c;
+    }
+
     .primary-cta {
       width: 100%;
       min-height: 46px;
@@ -408,9 +438,14 @@ export class PremiumActionService {
       transition: filter 150ms ease, transform 150ms ease;
     }
 
-    .primary-cta:hover {
+    .primary-cta:hover:not(:disabled) {
       filter: brightness(1.06);
       transform: translateY(-1px);
+    }
+
+    .primary-cta:disabled {
+      opacity: 0.7;
+      cursor: wait;
     }
 
     .secondary-dismiss {
@@ -426,7 +461,7 @@ export class PremiumActionService {
       cursor: pointer;
     }
 
-    .secondary-dismiss:hover {
+    .secondary-dismiss:hover:not(:disabled) {
       color: var(--text);
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -435,16 +470,23 @@ export class PremiumActionService {
 })
 export class PremiumActionModal {
   readonly actionModal = inject(PremiumActionService);
+  readonly subscriptionService = inject(SubscriptionService);
 
   readonly currentCopy = computed(() => {
     const action = this.actionModal.config()?.action ?? 'general';
     return ACTION_COPY[action];
   });
 
-  onUpgrade(): void {
+  async onUpgrade(): Promise<void> {
     const cfg = this.actionModal.config();
     if (!cfg) return;
-    this.actionModal.close();
-    cfg.onUpgrade?.();
+
+    if (cfg.onUpgrade) {
+      this.actionModal.close();
+      cfg.onUpgrade();
+      return;
+    }
+
+    await this.subscriptionService.startCheckout();
   }
 }

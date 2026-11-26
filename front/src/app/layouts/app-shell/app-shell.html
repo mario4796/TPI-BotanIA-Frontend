@@ -194,24 +194,9 @@
     </section>
   }
 
-  @if (locationLimitDialogOpen()) {
-    <button class="location-dialog-backdrop" type="button" aria-label="Cerrar" (click)="closeLocationLimitDialog()"></button>
-    <section class="location-dialog" role="dialog" aria-modal="true" aria-labelledby="location-limit-title">
-      <header>
-        <div><small>PLAN GRATUITO</small><h2 id="location-limit-title">Múltiples jardines</h2></div>
-        <button type="button" aria-label="Cerrar" (click)="closeLocationLimitDialog()"><span class="material-symbols-outlined">close</span></button>
-      </header>
-      <app-premium-notice
-        title="Administrá más de un domicilio con Premium"
-        description="Tu plan gratuito incluye 1 domicilio con todos sus ambientes (Balcón, Patio, Living y más). Con Plan Premium podés sumar todos los jardines o ubicaciones que necesites."
-      />
-      <footer>
-        <button type="button" class="primary" (click)="closeLocationLimitDialog()">Entendido</button>
-      </footer>
-    </section>
-  }
-
   @if (!isAdmin()) {
     <app-travel-mode-modal />
   }
+
+  <app-action-premium-modal />
 </div>

@@ -20,6 +20,7 @@
         <h2>BotanIA Hub y sensores inalámbricos</h2>
       </div>
     </div>
+
     <p class="banner-description">
       Medí el estado de tus plantas y centralizá toda la información de cuidado desde BotanIA.
     </p>
@@ -73,6 +74,38 @@
     ></video>
   </div>
 </section>
+
+@if (!isPremium()) {
+  <section class="banner-card premium-store-banner" aria-label="Beneficio Plan Premium en Tienda">
+    <div class="banner-content">
+      <p class="banner-kicker">Beneficio exclusivo · Plan Premium</p>
+      <div class="banner-title">
+        <span class="banner-title-icon">
+          <span class="material-symbols-outlined icon-hub" aria-hidden="true">workspace_premium</span>
+        </span>
+        <div>
+          <span>Ahorrá en cada compra</span>
+          <h2>10% de descuento en toda la tienda oficial</h2>
+        </div>
+      </div>
+
+      <p class="banner-description">
+        Suscribite a BotanIA Premium por $8.000/mes y obtené un 10% OFF automático en sensores, kits de autoriego y accesorios, además de diagnósticos ilimitados y alertas por Telegram.
+      </p>
+
+      <div class="banner-actions">
+        <button type="button" class="primary-button banner-btn" (click)="openPremiumModal()">
+          <span>Subscribirme</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
+        <span class="banner-support">
+          <span class="material-symbols-outlined" aria-hidden="true">local_offer</span>
+          <span>Descuento aplicado automáticamente en tu carrito</span>
+        </span>
+      </div>
+    </div>
+  </section>
+}
 
 @if (loading()) {
   <p class="state-message">Cargando productos…</p>

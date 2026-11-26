@@ -11,6 +11,12 @@
   color: var(--text);
 }
 
+:host-context([data-theme='light']) .premium-notice {
+  border-color: rgba(138, 100, 24, 0.35);
+  border-left: 4px solid #8a6418;
+  background: #fbf6e9;
+}
+
 .premium-notice.is-compact {
   padding: 12px 14px;
   gap: 10px;
@@ -28,9 +34,9 @@
   color: #e8bd57;
 }
 
-:root[data-theme='light'] .premium-notice-icon {
-  background: rgba(138, 100, 24, 0.14);
-  color: #8a6418;
+:host-context([data-theme='light']) .premium-notice-icon {
+  background: rgba(138, 100, 24, 0.16);
+  color: #7c560f;
 }
 
 .premium-notice-body {
@@ -58,9 +64,10 @@
   color: #f3cf7a;
 }
 
-:root[data-theme='light'] .premium-pill {
-  background: rgba(138, 100, 24, 0.15);
-  color: #6b4c0e;
+:host-context([data-theme='light']) .premium-pill {
+  background: #f0dfba;
+  color: #5c3f08;
+  border: 1px solid rgba(138, 100, 24, 0.25);
 }
 
 .premium-notice-body strong {
@@ -75,8 +82,17 @@
   color: var(--text-soft);
 }
 
+.premium-notice-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
 .premium-plan-price {
   flex: 0 0 auto;
+  text-align: center;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-soft);
@@ -84,6 +100,11 @@
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
+}
+
+:host-context([data-theme='light']) .premium-plan-price {
+  border-color: rgba(138, 100, 24, 0.25);
+  color: #3d3527;
 }
 
 .premium-cta {

@@ -9,9 +9,14 @@
     </div>
     <p>{{ description() }}</p>
   </div>
-  @if (upgradeRoute) {
-    <a class="premium-cta" [routerLink]="upgradeRoute">Pasate a Premium</a>
-  } @else {
-    <span class="premium-plan-price">$8.000 / 5 USD mes</span>
-  }
+
+  <div class="premium-notice-aside">
+    @if (upgradeRoute) {
+      <a class="premium-cta" [routerLink]="upgradeRoute">Pasate a Premium</a>
+    } @else {
+      <span class="premium-plan-price">$8.000 / 5 USD mes</span>
+    }
+
+    <ng-content />
+  </div>
 </aside>
