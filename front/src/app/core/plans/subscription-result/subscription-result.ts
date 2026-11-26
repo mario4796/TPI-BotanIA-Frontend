@@ -1,8 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { PlanEntitlementsStore } from '../../../../app/core/plans/plan-entitlements.store';
-import { PremiumActionService } from '../../../../app/layouts/actions-premium-modal/actions-premium-modal';
+import { PlanEntitlementsStore } from '../plan-entitlements.store';
+import { PremiumActionService } from '../../../layouts/actions-premium-modal/actions-premium-modal';
 
 @Component({
   selector: 'app-subscription-result',

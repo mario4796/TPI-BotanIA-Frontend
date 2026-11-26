@@ -113,7 +113,7 @@ describe('Profile saveProfile', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthStore, useValue: { currentUser: signal(null), clearSession: vi.fn() } },
+        { provide: AuthStore, useValue: { currentUser: signal(null), isPremium: signal(false), clearSession: vi.fn() } },
         { provide: AuthService, useValue: { logout: vi.fn() } },
         { provide: ProfileService, useValue: profileServiceMock },
         { provide: LocationContextStore, useValue: locationContextMock },

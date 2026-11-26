@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { PlanEntitlementsStore } from '../../../../core/plans/plan-entitlements.store';
+import { PremiumActionService } from '../../../../layouts/actions-premium-modal/actions-premium-modal';
 import { NotificationStore } from '../../../notifications/services/notification.store';
 import { PlantSheetData } from '../../models/plant.model';
 import { ActiveOutbreak } from '../../models/outbreak.model';
@@ -148,7 +149,9 @@ describe('PlantSheet evaluations entry', () => {
     expect(text).toContain('Posible foco de Oídio en Palermo');
   });
 
-  it('deshabilita Rehacer Diagnóstico y muestra el aviso cuando se agota la cuota mensual gratuita', async () => {
+  it('abre el modal Premium al tocar Rehacer Diagnóstico cuando se agota la cuota mensual gratuita', async () => {
+    const premiumModal = { open: vi.fn(), close: vi.fn() };
+
     await TestBed.configureTestingModule({
       imports: [PlantSheet],
       providers: [
@@ -183,6 +186,7 @@ describe('PlantSheet evaluations entry', () => {
             refresh: vi.fn(),
           },
         },
+        { provide: PremiumActionService, useValue: premiumModal },
       ],
     }).compileComponents();
 
@@ -191,7 +195,14 @@ describe('PlantSheet evaluations entry', () => {
     fixture.detectChanges();
 
     const button = fixture.nativeElement.querySelector('.btn-redo-diagnosis') as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
+    expect(button.disabled).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Alcanzaste tu límite mensual de escaneos');
+
+    button.click();
+    expect(premiumModal.open).toHaveBeenCalledWith({
+      action: 'diagnostics',
+      currentLabel: 'Diagnósticos usados en esta planta',
+      currentValue: '4 de 4',
+    });
   });
 });

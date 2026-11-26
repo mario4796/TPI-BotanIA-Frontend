@@ -33,7 +33,7 @@ describe('PlantCompatibility', () => {
     expect(compatibilityService.evaluateByScientificName).not.toHaveBeenCalled();
     expect(fixture.componentInstance.blockedByPlan()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Compatibilidad entre plantas disponible en Plan Premium');
-    expect(fixture.nativeElement.textContent).toContain('Continuar sin verificar compatibilidad');
+    expect(fixture.nativeElement.textContent).toContain('Continuar sin compatibilidad');
 
     const continueBtn = fixture.nativeElement.querySelector('.primary-action-btn') as HTMLButtonElement;
     expect(continueBtn.disabled).toBe(false);
