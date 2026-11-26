@@ -55,11 +55,11 @@ describe('PlantCatalogApiService', () => {
     req.flush([]);
   });
 
-  it('archivePlant sends POST to /plants/:id/archive', () => {
+  it('archivePlant sends PATCH to /plants/:id/archive', () => {
     service.archivePlant('plant-456').subscribe();
 
     const req = httpTesting.expectOne(`${environment.apiUrl}/plants/plant-456/archive`);
-    expect(req.request.method).toBe('POST');
+    expect(req.request.method).toBe('PATCH');
     req.flush(null);
   });
 

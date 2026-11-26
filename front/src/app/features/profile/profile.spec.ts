@@ -113,7 +113,7 @@ describe('Profile saveProfile', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthStore, useValue: { currentUser: signal(null), clearSession: vi.fn() } },
+        { provide: AuthStore, useValue: { currentUser: signal(null), isPremium: signal(false), clearSession: vi.fn() } },
         { provide: AuthService, useValue: { logout: vi.fn() } },
         { provide: ProfileService, useValue: profileServiceMock },
         { provide: LocationContextStore, useValue: locationContextMock },
@@ -266,5 +266,15 @@ describe('Profile saveProfile', () => {
       emailChannel.enabled = false;
     }
     expect(component.isEmailChannelEnabled()).toBe(false);
+  });
+
+  it('impide iniciar vinculación de Telegram cuando el usuario es gratuito', async () => {
+    const generateLink = vi.fn();
+    (component as unknown as { telegramService: { generateLink: typeof generateLink } }).telegramService.generateLink = generateLink;
+
+    expect(component.isPremium()).toBe(false);
+    await component.startTelegramLink();
+
+    expect(generateLink).not.toHaveBeenCalled();
   });
 });

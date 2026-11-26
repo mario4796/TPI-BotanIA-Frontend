@@ -554,7 +554,9 @@ export class CreatePlantStore implements OnDestroy {
   }
 
   onCompatibilityConfirm(confirmedRoom: string): void {
-    this.room = confirmedRoom;
+    if (confirmedRoom.trim()) {
+      this.room = confirmedRoom;
+    }
     this.goTo(this.stepConfig().values.conf);
   }
 

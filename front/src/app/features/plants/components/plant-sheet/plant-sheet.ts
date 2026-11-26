@@ -15,7 +15,10 @@ import { finalize } from 'rxjs';
 import { EvaluationContextSummary } from '../evaluation-context-summary/evaluation-context-summary';
 import { EvaluationFeedbackForm } from '../evaluation-feedback-form/evaluation-feedback-form';
 import { OutbreakAlertBanner } from '../outbreak-alert-banner/outbreak-alert-banner';
-import { photoHealthLabel as formatPhotoHealthLabel } from '../../models/plant-photo-labels';
+import {
+  photoHealthLabel as formatPhotoHealthLabel,
+  photoHealthTone,
+} from '../../models/plant-photo-labels';
 import { ActiveOutbreak } from '../../models/outbreak.model';
 import {
   PlantComparisonDiagnosis,
@@ -30,6 +33,11 @@ import {
 } from '../../services/plant-diagnosis-api.service';
 import { LocationContextStore } from '../../../locations/services/location-context.store';
 import { NotificationStore } from '../../../notifications/services/notification.store';
+import { ProfilePhotoButton } from '../profile-photo-button/profile-photo-button';
+import { parsePlanError } from '../../../../core/plans/plan-entitlements.model';
+import { PlanEntitlementsStore } from '../../../../core/plans/plan-entitlements.store';
+import { PremiumNotice } from '../../../../core/plans/premium-notice/premium-notice';
+import { PremiumActionService } from '../../../../layouts/actions-premium-modal/actions-premium-modal';
 
 export type PlantaFicha = PlantSheetData;
 export type { PlantSheetData };
@@ -44,6 +52,8 @@ export type { PlantSheetData };
     EvaluationContextSummary,
     EvaluationFeedbackForm,
     OutbreakAlertBanner,
+    ProfilePhotoButton,
+    PremiumNotice,
   ],
   templateUrl: './plant-sheet.html',
   styleUrl: './plant-sheet.css',
@@ -53,7 +63,13 @@ export class PlantSheet implements OnDestroy, OnInit {
   private readonly plantCareApi = inject(PlantCareApiService);
   private readonly outbreakApi = inject(OutbreakApiService, { optional: true });
   private readonly locationContext = inject(LocationContextStore, { optional: true });
+  private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
+  private readonly premiumAction = inject(PremiumActionService);
+
   readonly plantaActual = input.required<PlantSheetData>();
+  readonly isUploadingPhoto = input(false);
+  readonly photoUploadError = input(false);
+  readonly photoSelected = output<File>();
   readonly archiving = input(false);
   readonly archiveError = input(false);
   readonly tasksChanged = output<void>();
@@ -89,11 +105,33 @@ export class PlantSheet implements OnDestroy, OnInit {
   readonly localCompletedTaskIds = signal<Set<string>>(new Set<string>());
 
   readonly notificationStore = inject(NotificationStore);
+  readonly isPremium = computed(() => this.planEntitlements?.isPremium() ?? false);
+  readonly scanQuota = computed(() => this.planEntitlements?.healthScans() ?? null);
+  readonly scanLimitReached = computed(() => {
+    const quota = this.scanQuota();
+    if (!quota || quota.isUnlimited) return false;
+    return (
+      (quota.monthlyRemaining !== null && quota.monthlyRemaining <= 0) ||
+      (quota.plantRemaining !== null && quota.plantRemaining <= 0)
+    );
+  });
+  readonly scanLimitDescription = computed(() => {
+    const quota = this.scanQuota();
+    if (!quota || quota.isUnlimited) return '';
+    const resetDate = quota.resetsAt
+      ? new Date(quota.resetsAt).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
+      : 'el próximo mes';
+    if (quota.monthlyRemaining !== null && quota.monthlyRemaining <= 0) {
+      return `Usaste los ${quota.monthlyLimit ?? 20} escaneos de salud mensuales de tu cuenta gratuita (se renuevan el ${resetDate}). Con Plan Premium tenés escaneos ilimitados.`;
+    }
+    return `Esta planta alcanzó el máximo de ${quota.plantLimit ?? 4} escaneos mensuales del plan gratuito (se renuevan el ${resetDate}). Con Plan Premium tenés escaneos ilimitados.`;
+  });
 
   // Computamos automáticamente solo las notificaciones activas para esta planta
   readonly cuidadosDiarios = computed(() => {
     const currentPlantId = this.plantaActual().id;
     let weatherShown = false;
+
     return this.notificationStore.notifications().filter((notification) => {
       if (notification.targetId !== currentPlantId) return false;
       if (notification.sourceType !== 'weather') return true;
@@ -117,10 +155,56 @@ export class PlantSheet implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.refreshPhotoTimeline();
     this.refreshPlantOutbreaks();
+    this.planEntitlements?.refresh(this.plantaActual().id);
   }
 
   ngOnDestroy(): void {
     this.revokeCurrentPhotoPreview();
+  }
+
+  onRedoDiagnosisClick(fileInput: HTMLInputElement): void {
+    if (!this.isPremium() && this.scanLimitReached()) {
+      this.openDiagnosticsLimitModal();
+      return;
+    }
+
+    if (this.prefersDeviceCamera()) {
+      fileInput.setAttribute('capture', 'environment');
+    } else {
+      fileInput.removeAttribute('capture');
+    }
+    fileInput.click();
+  }
+
+  private prefersDeviceCamera(): boolean {
+    return window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  }
+
+  private openDiagnosticsLimitModal(): void {
+    const quota = this.scanQuota();
+    const isMonthlyLimit =
+      quota?.monthlyRemaining !== null &&
+      quota?.monthlyRemaining !== undefined &&
+      quota.monthlyRemaining <= 0;
+
+    if (isMonthlyLimit) {
+      const monthlyLimit = quota?.monthlyLimit ?? 20;
+      const monthlyUsed = Math.max(0, monthlyLimit - (quota?.monthlyRemaining ?? 0));
+      this.premiumAction.open({
+        action: 'diagnostics',
+        currentLabel: 'Diagnósticos mensuales usados',
+        currentValue: `${monthlyUsed} de ${monthlyLimit}`,
+      });
+      return;
+    }
+
+    const plantLimit = quota?.plantLimit ?? 4;
+    const plantUsed = Math.max(0, plantLimit - (quota?.plantRemaining ?? 0));
+    this.premiumAction.open({
+      action: 'diagnostics',
+      currentLabel: 'Diagnósticos usados en esta planta',
+      currentValue: `${plantUsed} de ${plantLimit}`,
+    });
   }
 
   selectDiagnosisPhoto(event: Event): void {
@@ -136,14 +220,17 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.diagnosisError.set(null);
     this.currentPhotoUrl.set(null);
     this.referencePhotoUrl.set(null);
-    if (
-      !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) ||
-      photo.size > 12 * 1024 * 1024
-    ) {
+
+    const photoType = photo.type === 'image/jpg' ? 'image/jpeg' : photo.type;
+    const allowedType =
+      ['image/jpeg', 'image/png', 'image/webp'].includes(photoType) ||
+      (!photoType && /\.(jpe?g|png|webp)$/i.test(photo.name));
+    if (!allowedType || photo.size > 12 * 1024 * 1024) {
       this.diagnosisError.set('Elegí una imagen JPG, PNG o WEBP de hasta 12 MB.');
       this.diagnosisPanelOpen.set(true);
       return;
     }
+
     this.currentPhotoPreview.set(URL.createObjectURL(photo));
     const latestSavedPhoto = this.latestEvaluation();
     this.referencePhotoUrl.set(latestSavedPhoto?.url ?? this.plantaActual().imagenUrl);
@@ -158,9 +245,18 @@ export class PlantSheet implements OnDestroy, OnInit {
         this.refreshPhotoTimeline();
         this.notificationStore.loadNotifications();
         this.refreshPlantOutbreaks();
+        this.planEntitlements?.refresh(this.plantaActual().id);
         this.diagnosisLoading.set(false);
       },
       error: (error: unknown) => {
+        const planError = parsePlanError(error);
+        if (planError) {
+          this.diagnosisError.set(planError.detail);
+          this.planEntitlements?.refresh(this.plantaActual().id);
+          this.diagnosisLoading.set(false);
+          this.openDiagnosticsLimitModal();
+          return;
+        }
         const detail = error instanceof HttpErrorResponse ? error.error?.detail : null;
         this.diagnosisError.set(
           typeof detail === 'string'
@@ -204,6 +300,23 @@ export class PlantSheet implements OnDestroy, OnInit {
     return latestPhoto
       ? this.photoHealthLabel(latestPhoto.healthStatus)
       : this.plantaActual().diagnostico.estado;
+  }
+
+  currentPlantHealthTone(): 'healthy' | 'attention' | 'critical' | 'neutral' {
+    const latestPhoto = this.latestEvaluation();
+    if (latestPhoto) {
+      return photoHealthTone(latestPhoto.healthStatus);
+    }
+    switch (this.plantaActual().diagnostico.colorTema) {
+      case 'lime':
+        return 'healthy';
+      case 'amber':
+        return 'attention';
+      case 'alert':
+        return 'critical';
+      default:
+        return 'neutral';
+    }
   }
 
   diagnosisStatusLabel(status: PlantComparisonDiagnosis['healthStatus']): string {
@@ -266,7 +379,6 @@ export class PlantSheet implements OnDestroy, OnInit {
           return 'white';
       }
     }
-
     switch (this.plantaActual().diagnostico.colorTema) {
       case 'lime':
         return 'healthy';
@@ -285,10 +397,13 @@ export class PlantSheet implements OnDestroy, OnInit {
       notification?.sourceType === 'task'
         ? this.getTaskForNotification(notification.sourceId)
         : undefined;
+
     this.notificationStore.markAsResolved(id);
+
     if (task) {
       this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     }
+
     this.tasksChanged.emit();
   }
 
@@ -300,6 +415,7 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.localCompletedTaskIds.update((set) => new Set(set).add(task.id));
     this.taskError.set(false);
     this.taskPendingId.set(task.id);
+
     const plantId = this.plantaActual().id;
 
     // Función unificada para actualizar tanto el store como la ficha

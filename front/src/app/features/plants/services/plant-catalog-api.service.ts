@@ -51,8 +51,14 @@ export class PlantCatalogApiService {
   }
 
   archivePlant(id: string): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/archive`, null);
+    return this.http.patch<void>(`${this.baseUrl}/${encodeURIComponent(id)}/archive`, null);
   }
+
+  uploadProfilePhoto(id: string, photo: File): Observable<void> {
+  const formData = new FormData();
+  formData.append('photo', photo);
+  return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/photos`, formData);
+}
 
   getSheetById(id: string): Observable<PlantSheetData | SeedSheetData | SeedlingSheetData> {
     return this.http

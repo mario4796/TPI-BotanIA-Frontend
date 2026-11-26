@@ -92,6 +92,7 @@
   </div>
   }
   <app-device-monitor [device]="current" />
+  <app-device-watering [device]="current" (refresh)="store.loadDetail(id())" />
   <div class="readings-heading">
     <h2>Ambiente y luz</h2>
     <app-device-help-tip label="Qué mide el equipo" text="Estas lecturas son del lugar donde está el equipo. La luz se muestra en una escala relativa de 0 a 100 %." />
@@ -345,6 +346,7 @@
       </div>
     </form>
     <app-device-monitor [device]="current" mode="settings" (refresh)="store.loadDetail(id())" />
+    <app-device-watering [device]="current" mode="settings" (refresh)="store.loadDetail(id())" />
     <article class="panel equipment-settings">
       <section class="wifi-settings" aria-labelledby="wifi-settings-title">
         <div>

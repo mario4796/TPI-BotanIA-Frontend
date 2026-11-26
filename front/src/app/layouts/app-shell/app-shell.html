@@ -95,8 +95,11 @@
   >
     <ng-template #footer>
       <button class="location-select-add" type="button" (click)="locationSelect.hide(); openLocationForm()">
-        <span class="material-symbols-outlined" aria-hidden="true">add</span>
-        Agregar domicilio
+        <span class="material-symbols-outlined" aria-hidden="true">{{ canAddLocation() ? 'add' : 'workspace_premium' }}</span>
+        <span>Agregar domicilio</span>
+        @if (!canAddLocation()) {
+          <span class="location-premium-tag">Premium</span>
+        }
       </button>
     </ng-template>
   </p-select>
@@ -194,4 +197,6 @@
   @if (!isAdmin()) {
     <app-travel-mode-modal />
   }
+
+  <app-action-premium-modal />
 </div>

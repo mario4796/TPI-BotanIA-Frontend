@@ -20,6 +20,7 @@
         <h2>BotanIA Hub y sensores inalámbricos</h2>
       </div>
     </div>
+
     <p class="banner-description">
       Medí el estado de tus plantas y centralizá toda la información de cuidado desde BotanIA.
     </p>
@@ -49,7 +50,10 @@
     </ul>
 
     <div class="banner-actions">
-      <a class="primary-button banner-btn" routerLink="/producto/11111111-1111-4111-8111-111111111105">
+      <a
+        class="primary-button banner-btn"
+        routerLink="/producto/11111111-1111-4111-8111-111111111105"
+      >
         <span>Ver kit completo</span>
         <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
       </a>
@@ -74,10 +78,93 @@
   </div>
 </section>
 
+@if (!isPremium()) {
+  <section class="banner-card premium-store-banner" aria-label="Beneficio Plan Premium en Tienda">
+    <div class="premium-banner-fx" aria-hidden="true">
+      <div class="premium-banner-orbs"></div>
+      <div class="premium-banner-shimmer"></div>
+    </div>
+
+    <div class="banner-content">
+      <div class="premium-banner-top">
+        <span class="premium-store-pill">
+          <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+          Plan Premium
+        </span>
+        <span class="premium-store-subkicker">Beneficio exclusivo en tienda</span>
+      </div>
+
+      <div class="banner-title">
+        <span class="banner-title-icon">
+          <span class="material-symbols-outlined icon-hub" aria-hidden="true"
+            >workspace_premium</span
+          >
+        </span>
+        <div>
+          <span>Ahorrá en cada compra</span>
+          <h2>10% de descuento en toda la tienda oficial</h2>
+        </div>
+      </div>
+
+      <p class="banner-description">
+        Suscribite a BotanIA Premium y obtené un 10% OFF automático en sensores, kits de autoriego y
+        accesorios, además de potenciar todo tu jardín inteligente.
+      </p>
+
+      <ul class="banner-benefits">
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">sell</span>
+          <span>
+            <strong>10% OFF</strong>
+            <small>Automático en carrito</small>
+          </span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+          <span>
+            <strong>Diagnósticos</strong>
+            <small>Análisis IA ilimitados</small>
+          </span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          <span>
+            <strong>Telegram</strong>
+            <small>Alertas en tiempo real</small>
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="premium-banner-cta-card">
+      <span class="premium-price-kicker">Membresía mensual</span>
+      <div class="premium-price-row">
+        <strong>$8.000</strong>
+        <span>/ mes</span>
+      </div>
+      <p class="premium-price-note">Sin permanencia · Activación inmediata</p>
+
+      <button type="button" class="premium-store-btn" (click)="openPremiumModal()">
+        <span class="premium-btn-sheen" aria-hidden="true"></span>
+        <span>Pasarme a Premium</span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </button>
+
+      <span class="banner-support">
+        <span class="material-symbols-outlined" aria-hidden="true">local_offer</span>
+        <span>El 10% OFF se aplica solo al comprar</span>
+      </span>
+    </div>
+  </section>
+}
+
 @if (loading()) {
   <p class="state-message">Cargando productos…</p>
 } @else if (error()) {
-  <p class="state-message error">{{ error() }}</p>
+  <div class="state-message error" role="alert">
+    <p>{{ error() }}</p>
+    <button type="button" class="retry-action" (click)="load()">Reintentar</button>
+  </div>
 } @else if (products().length === 0) {
   <p class="state-message">Todavía no hay productos publicados.</p>
 } @else {
@@ -92,7 +179,22 @@
           <p class="description">{{ product.description || 'Producto oficial para tu jardín.' }}</p>
           <div class="product-footer">
             <div>
-              <span class="price">{{ product.price | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+              @if (cart.isPremiumDiscountActive()) {
+                <span class="price-discount-badge">{{ cart.discountPercent() }}% OFF Premium</span>
+                <div class="price-stack">
+                  <s class="price-original">{{
+                    product.price | currency: 'ARS' : 'symbol' : '1.0-0'
+                  }}</s>
+                  <span class="price">{{
+                    cart.unitPriceFor(product.price) | currency: 'ARS' : 'symbol' : '1.0-0'
+                  }}</span>
+                </div>
+              } @else {
+                <span class="price">{{
+                  product.price | currency: 'ARS' : 'symbol' : '1.0-0'
+                }}</span>
+                <small class="price-premium-hint">10% OFF con Plan Premium</small>
+              }
               <small>{{ product.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</small>
             </div>
             <button

@@ -26,13 +26,13 @@
     <app-seedling-sheet
       [seedlingInput]="seedlingData"
       [isTransplanting]="transplantingSeedling()"
-      [isUploadingPhoto]="uploadingSeedlingPhoto()"
+      [isUploadingPhoto]="uploadingPhoto()"
+      [photoUploadError]="photoUploadError()"
+      (photoSelected)="uploadProfilePhoto($event)"
       [isSavingProgress]="savingSeedlingProgress()"
-      [photoUploadError]="seedlingPhotoUploadError()"
       [progressSaveError]="seedlingProgressSaveError()"
       [transplantError]="seedlingTransplantError()"
       (transplanted)="transplantSeedling()"
-      (photoSelected)="uploadSeedlingPhoto($event)"
       (progressChanged)="updateSeedlingProgress($event)"
       (tasksChanged)="refreshRegistrationSilently()"
     />
@@ -43,6 +43,9 @@
       [archiveError]="archivePlantError()"
       (tasksChanged)="refreshRegistrationSilently()"
       (archiveRequested)="archivePlant()"
+      [isUploadingPhoto]="uploadingPhoto()"
+      [photoUploadError]="photoUploadError()"
+      (photoSelected)="uploadProfilePhoto($event)"
     />
   }
 </main>

@@ -41,7 +41,14 @@
             <img [src]="image(item.product)" [alt]="item.product.title" />
             <div class="cart-item-info">
               <h3>{{ item.product.title }}</h3>
-              <strong>{{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</strong>
+              @if (cart.isPremiumDiscountActive()) {
+                <div class="cart-price-row">
+                  <s>{{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</s>
+                  <strong>{{ cart.unitPriceFor(item.product.price) | currency:'ARS':'symbol':'1.0-0' }}</strong>
+                </div>
+              } @else {
+                <strong>{{ item.product.price | currency:'ARS':'symbol':'1.0-0' }}</strong>
+              }
               <div class="quantity">
                 <button type="button" (click)="cart.decrement(item.product.id)" aria-label="Restar una unidad">−</button>
                 <span>{{ item.quantity }}</span>
@@ -56,8 +63,20 @@
       </div>
 
       <div class="cart-summary">
-        <span>Total</span>
-        <strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+        @if (cart.isPremiumDiscountActive() && cart.discountAmount() > 0) {
+          <div class="cart-summary-line">
+            <span>Subtotal</span>
+            <span>{{ cart.subtotal() | currency:'ARS':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="cart-summary-line discount">
+            <span>Descuento Premium (-{{ cart.discountPercent() }}%)</span>
+            <span>−{{ cart.discountAmount() | currency:'ARS':'symbol':'1.0-0' }}</span>
+          </div>
+        }
+        <div class="cart-summary-total">
+          <span>Total</span>
+          <strong>{{ cart.total() | currency:'ARS':'symbol':'1.0-0' }}</strong>
+        </div>
       </div>
       <button class="primary-button checkout-button" type="button" (click)="goToCheckout()">Iniciar compra</button>
     }

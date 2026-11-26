@@ -1,10 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { switchMap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../auth/services/auth.store';
+import { PlanEntitlementsStore } from '../../core/plans/plan-entitlements.store';
+import { PremiumNotice } from '../../core/plans/premium-notice/premium-notice';
+import { PremiumActionService } from '../../layouts/actions-premium-modal/actions-premium-modal';
 import { AuthService } from '../auth/services/auth.service';
 import { WeatherStore } from '../climate/services/weather.store';
 import { LocationContextStore } from '../locations/services/location-context.store';
@@ -25,12 +28,13 @@ type ProfileSection = 'personal' | 'notifications' | 'account';
 
 @Component({
   selector: 'app-profile',
-  imports: [FormsModule],
+  imports: [FormsModule, PremiumNotice],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
 export class Profile implements OnInit {
   private readonly authStore = inject(AuthStore);
+  private readonly planEntitlements = inject(PlanEntitlementsStore, { optional: true });
   private readonly authService = inject(AuthService);
   private readonly profileService = inject(ProfileService);
   private readonly locationContext = inject(LocationContextStore);
@@ -39,10 +43,15 @@ export class Profile implements OnInit {
   private readonly locationService = inject(LocationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly premiumAction = inject(PremiumActionService);
+
   readonly pushService = inject(PushNotificationService);
   readonly telegramService = inject(TelegramService);
   readonly emailService = inject(EmailNotificationService);
 
+  readonly isPremium = computed(
+    () => this.planEntitlements?.isPremium() ?? this.authStore.isPremium?.() ?? false,
+  );
   readonly activeSection = signal<ProfileSection>('personal');
   readonly displayName = signal<string>('');
   readonly avatarUrl = signal<string>('/profle/julian-alvarez-profile.png');
@@ -73,14 +82,29 @@ export class Profile implements OnInit {
   provinceId = '';
   localityId = '';
   temperatureUnit = 'Celsius (°C)';
+
   quietFrom = '22:00';
   quietTo = '08:00';
   weeklySummary = true;
   urgentOverride = true;
 
   readonly otherChannels = [
-    { id: 'email', name: 'Correo electrónico', description: 'Envíos a tu correo registrado', icon: 'mail', enabled: true, status: 'Activo' },
-    { id: 'telegram', name: 'Bot de Telegram', description: 'Recibí alertas y recordatorios en Telegram', icon: 'send', enabled: false, status: 'Sin vincular' },
+    {
+      id: 'email',
+      name: 'Correo electrónico',
+      description: 'Envíos a tu correo registrado',
+      icon: 'mail',
+      enabled: true,
+      status: 'Activo',
+    },
+    {
+      id: 'telegram',
+      name: 'Bot de Telegram',
+      description: 'Recibí alertas y recordatorios en Telegram',
+      icon: 'send',
+      enabled: false,
+      status: 'Sin vincular',
+    },
   ];
 
   readonly notificationItems: {
@@ -92,12 +116,60 @@ export class Profile implements OnInit {
     email: boolean;
     telegram: boolean;
   }[] = [
-    { category: 'weather', name: 'Alertas meteorológicas', description: 'Tormentas, temperaturas extremas y eventos severos', icon: 'thunderstorm', push: true, email: true, telegram: false },
-    { category: 'plant_risks', name: 'Riesgos para mis plantas', description: 'Condiciones que pueden afectar una planta', icon: 'warning', push: true, email: false, telegram: false },
-    { category: 'watering', name: 'Recordatorios de riego', description: 'Avisos según la rutina de cada planta', icon: 'water_drop', push: true, email: false, telegram: false },
-    { category: 'maintenance', name: 'Fertilización, poda y trasplante', description: 'Tareas planificadas de mantenimiento', icon: 'content_cut', push: true, email: true, telegram: false },
-    { category: 'sensors', name: 'Sensores fuera de rango', description: 'Humedad, temperatura u otras mediciones críticas', icon: 'sensors', push: true, email: true, telegram: false },
-    { category: 'weekly_summary', name: 'Resumen semanal', description: 'Estado general de tu jardín y próximas tareas', icon: 'summarize', push: false, email: true, telegram: false },
+    {
+      category: 'weather',
+      name: 'Alertas meteorológicas',
+      description: 'Tormentas, temperaturas extremas y eventos severos',
+      icon: 'thunderstorm',
+      push: true,
+      email: true,
+      telegram: false,
+    },
+    {
+      category: 'plant_risks',
+      name: 'Riesgos para mis plantas',
+      description: 'Condiciones que pueden afectar una planta',
+      icon: 'warning',
+      push: true,
+      email: false,
+      telegram: false,
+    },
+    {
+      category: 'watering',
+      name: 'Recordatorios de riego',
+      description: 'Avisos según la rutina de cada planta',
+      icon: 'water_drop',
+      push: true,
+      email: false,
+      telegram: false,
+    },
+    {
+      category: 'maintenance',
+      name: 'Fertilización, poda y trasplante',
+      description: 'Tareas planificadas de mantenimiento',
+      icon: 'content_cut',
+      push: true,
+      email: true,
+      telegram: false,
+    },
+    {
+      category: 'sensors',
+      name: 'Sensores fuera de rango',
+      description: 'Humedad, temperatura u otras mediciones críticas',
+      icon: 'sensors',
+      push: true,
+      email: true,
+      telegram: false,
+    },
+    {
+      category: 'weekly_summary',
+      name: 'Resumen semanal',
+      description: 'Estado general de tu jardín y próximas tareas',
+      icon: 'summarize',
+      push: false,
+      email: true,
+      telegram: false,
+    },
   ];
 
   constructor() {
@@ -132,10 +204,13 @@ export class Profile implements OnInit {
     this.geography.getProvinces().subscribe({
       next: (provinces) => this.provinces.set(provinces),
     });
+
     this.profileService.getMe().subscribe({
       next: (profile) => this.applyProfile(profile),
       error: () => undefined,
     });
+
+    this.planEntitlements?.refresh();
     this.loadNotificationPreferences();
   }
 
@@ -175,7 +250,11 @@ export class Profile implements OnInit {
   selectSection(section: ProfileSection): void {
     this.activeSection.set(section);
     const seccion =
-      section === 'notifications' ? 'notificaciones' : section === 'account' ? 'cuenta' : 'personal';
+      section === 'notifications'
+        ? 'notificaciones'
+        : section === 'account'
+          ? 'cuenta'
+          : 'personal';
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { seccion },
@@ -233,12 +312,13 @@ export class Profile implements OnInit {
     const activeLocation = this.locationContext.activeLocation();
     const locationChanged = Boolean(
       this.provinceId &&
-        this.localityId &&
-        (!activeLocation ||
-          activeLocation.provinceGeorefId !== this.provinceId ||
-          activeLocation.localityGeorefId !== this.localityId),
+      this.localityId &&
+      (!activeLocation ||
+        activeLocation.provinceGeorefId !== this.provinceId ||
+        activeLocation.localityGeorefId !== this.localityId),
     );
     const desiredLocationName = this.locationName.trim() || activeLocation?.name || 'Mi domicilio';
+
     const locationRequest = locationChanged
       ? activeLocation
         ? this.locationService.update(activeLocation.id, {
@@ -305,7 +385,15 @@ export class Profile implements OnInit {
     await this.pushService.sendTestNotification();
   }
 
+  openTelegramPremiumModal(): void {
+    this.premiumAction.open({ action: 'telegram' });
+  }
+
   async startTelegramLink(): Promise<void> {
+    if (!this.isPremium()) {
+      this.openTelegramPremiumModal();
+      return;
+    }
     this.copiedCommand.set(false);
     this.preferencesMessage.set(null);
     this.preferencesError.set(null);
@@ -316,7 +404,6 @@ export class Profile implements OnInit {
     if (typeof navigator === 'undefined' || !navigator.clipboard) {
       return;
     }
-
     await navigator.clipboard.writeText(`/start ${code}`);
     this.copiedCommand.set(true);
   }
@@ -348,7 +435,6 @@ export class Profile implements OnInit {
     if (!ok) {
       return;
     }
-
     this.telegramLinked.set(false);
     this.telegramUsername.set(null);
     const telegram = this.otherChannels.find((channel) => channel.id === 'telegram');
@@ -360,6 +446,10 @@ export class Profile implements OnInit {
   }
 
   async testTelegramNotification(): Promise<void> {
+    if (!this.isPremium()) {
+      this.openTelegramPremiumModal();
+      return;
+    }
     await this.telegramService.sendTestMessage();
   }
 
@@ -381,7 +471,8 @@ export class Profile implements OnInit {
 
     this.profileService
       .updateNotificationPreferences({
-        telegramEnabled: this.telegramLinked() && Boolean(telegramChannel?.enabled),
+        telegramEnabled:
+          this.isPremium() && this.telegramLinked() && Boolean(telegramChannel?.enabled),
         emailEnabled: Boolean(emailChannel?.enabled ?? true),
         quietHoursEnabled: true,
         quietFrom: this.quietFrom,
@@ -391,7 +482,7 @@ export class Profile implements OnInit {
           category: item.category,
           pushEnabled: item.push,
           emailEnabled: item.email,
-          telegramEnabled: item.telegram,
+          telegramEnabled: this.isPremium() ? item.telegram : false,
         })),
       })
       .subscribe({
@@ -460,8 +551,8 @@ export class Profile implements OnInit {
     this.province = activeLocation?.province ?? profile.province ?? '';
     this.provinceId = activeLocation?.provinceGeorefId ?? profile.provinceGeorefId ?? '';
     this.localityId = activeLocation?.localityGeorefId ?? profile.localityGeorefId ?? '';
-    if (this.provinceId) this.loadLocalities(this.provinceId);
 
+    if (this.provinceId) this.loadLocalities(this.provinceId);
     this.updateEmailChannelDescription(profile.email);
     this.syncTelegramChannelState(
       profile.telegramLinked,
@@ -478,7 +569,11 @@ export class Profile implements OnInit {
   }
 
   private applyNotificationPreferences(prefs: NotificationPreferences): void {
-    this.syncTelegramChannelState(prefs.telegramLinked, prefs.telegramUsername, prefs.telegramEnabled);
+    this.syncTelegramChannelState(
+      prefs.telegramLinked,
+      prefs.telegramUsername,
+      prefs.telegramEnabled,
+    );
 
     const emailChannel = this.otherChannels.find((channel) => channel.id === 'email');
     if (emailChannel) {
@@ -507,18 +602,20 @@ export class Profile implements OnInit {
   ): void {
     this.telegramLinked.set(linked);
     this.telegramUsername.set(username);
-
     const telegram = this.otherChannels.find((channel) => channel.id === 'telegram');
     if (!telegram) return;
-
     if (!linked) {
       telegram.enabled = false;
-      telegram.status = 'Sin vincular';
+      telegram.status = this.isPremium() ? 'Sin vincular' : 'Exclusivo Plan Premium';
       return;
     }
-
-    telegram.enabled = enabled;
     const handle = username ? `@${username}` : 'Bot vinculado';
+    if (!this.isPremium()) {
+      telegram.enabled = false;
+      telegram.status = `${handle} · Pausado (Premium)`;
+      return;
+    }
+    telegram.enabled = enabled;
     telegram.status = enabled ? `${handle} · Activo` : `${handle} · Pausado`;
   }
 

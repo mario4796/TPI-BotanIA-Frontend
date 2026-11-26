@@ -1069,3 +1069,23 @@ select:focus {
     align-self: center;
   }
 }
+
+.telegram-premium-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(232, 189, 87, 0.2);
+  color: #f3cf7a;
+}
+
+:host-context([data-theme='light']) .telegram-premium-pill {
+  background: rgba(138, 100, 24, 0.14);
+  color: #6b4c0e;
+}
+
+.telegram-premium-banner {
+  margin-bottom: 18px;
+}

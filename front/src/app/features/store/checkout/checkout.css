@@ -315,6 +315,17 @@
   color: var(--accent-text);
 }
 
+.totals .discount-label,
+.totals .discount-value {
+  color: var(--positive);
+  font-weight: 600;
+}
+
+.order-line s {
+  color: var(--muted);
+  margin-right: 4px;
+}
+
 @media (max-width: 640px) {
   .checkout-card {
     padding: 20px 16px;

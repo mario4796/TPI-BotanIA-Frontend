@@ -123,12 +123,49 @@ nav .nav-login:hover {
 
 /* --- HERO SECTION --- */
 .landing-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   background: var(--landing-cream);
   align-items: center;
   gap: 60px;
   padding-block: 72px 82px;
+}
+
+.landing-hero::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: url('/landing/paper-grain.svg') repeat;
+  opacity: 0.065;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.hero-leaves {
+  position: absolute;
+  width: 240px;
+  height: auto;
+  opacity: 0.13;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+}
+
+.hero-leaves--left {
+  top: -48px;
+  left: -220px;
+  transform: rotate(32deg);
+}
+
+.hero-leaves--right {
+  right: -178px;
+  bottom: -62px;
+  transform: rotate(-32deg) scaleX(-1);
 }
 
 .landing-eyebrow {
@@ -218,11 +255,56 @@ h1 em {
 
 .garden-scene {
   position: relative;
+  isolation: isolate;
   min-width: 0;
   height: 486px;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 20px;
   box-shadow: 0 24px 55px rgba(32, 70, 42, 0.16);
+}
+
+.garden-scene::before {
+  content: '';
+  position: absolute;
+  inset: -44px;
+  z-index: -1;
+  border-radius: 44% 56% 62% 38%;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(155, 185, 133, 0.42), transparent 65%),
+    radial-gradient(ellipse at 80% 70%, rgba(227, 210, 161, 0.4), transparent 65%);
+  filter: blur(28px);
+  pointer-events: none;
+  animation: hero-halo-drift 12s ease-in-out infinite alternate;
+}
+
+@keyframes hero-halo-drift {
+  from { transform: translate(-6px, -6px) scale(0.97); }
+  to { transform: translate(6px, 8px) scale(1.04); }
+}
+
+@media (max-width: 900px) {
+  .hero-leaves {
+    width: 155px;
+    opacity: 0.08;
+  }
+  .hero-leaves--left {
+    top: -30px;
+    left: -95px;
+  }
+  .hero-leaves--right {
+    right: -95px;
+    bottom: -30px;
+  }
+  .garden-scene::before {
+    inset: -20px;
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-scene::before {
+    animation: none;
+  }
 }
 
 .hero-plant-video {
@@ -294,11 +376,67 @@ h3 {
   margin-bottom: 16px;
 }
 
+/* Soft section backgrounds and decorative transitions. */
+.benefits-section,
+.kit-commercial-section,
+.how-section,
+.plans-section,
+.landing-newsletter-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.benefits-section > .landing-container,
+.kit-commercial-section > .landing-container,
+.how-section > .landing-container,
+.plans-section > .landing-container,
+.landing-newsletter-section > .landing-container {
+  position: relative;
+  z-index: 1;
+}
+
+.kit-commercial-section::before,
+.how-section::before,
+.plans-section::before,
+.landing-newsletter-section::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -47px;
+  height: 48px;
+  background: var(--section-base);
+  mask: url('/landing/section-wave.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.kit-commercial-section::after,
+.plans-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/landing/paper-grain.svg') repeat;
+  opacity: 0.055;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .kit-commercial-section::before,
+  .how-section::before,
+  .plans-section::before,
+  .landing-newsletter-section::before {
+    top: -23px;
+    height: 24px;
+  }
+}
+
 /* --- SECCIÓN BENEFICIOS Y PASOS (Grilla Desktop) --- */
 .benefits-section,
 .how-section {
-  background: var(--landing-green-soft);
-  border-bottom: 1px solid #e5ece3;
+  --section-base: #dde9da;
+  background:
+    radial-gradient(ellipse at 10% 35%, rgba(246, 250, 233, 0.65), transparent 65%),
+    radial-gradient(ellipse at 90% 65%, rgba(188, 221, 204, 0.35), transparent 60%),
+    var(--section-base);
 }
 
 .benefit-grid {
@@ -358,6 +496,54 @@ h3 {
   text-align: center;
 }
 
+.benefit-card {
+  --benefit-tint: #e3f2f7;
+  --benefit-glow: rgba(127, 198, 220, 0.2);
+  --benefit-border: #bedce7;
+  --benefit-ink: #265d70;
+  --benefit-shadow: rgba(38, 93, 112, 0.1);
+  background:
+    radial-gradient(ellipse at top right, var(--benefit-glow), transparent 65%),
+    linear-gradient(160deg, #ffffff 0%, var(--benefit-tint) 100%);
+  border-color: var(--benefit-border);
+  box-shadow: 0 8px 24px var(--benefit-shadow);
+}
+
+.benefit-card:nth-child(2) {
+  --benefit-tint: #e6f3e8;
+  --benefit-glow: rgba(143, 195, 154, 0.2);
+  --benefit-border: #c0dbc6;
+  --benefit-ink: #346443;
+  --benefit-shadow: rgba(52, 100, 67, 0.1);
+}
+
+.benefit-card:nth-child(3) {
+  --benefit-tint: #fbefdf;
+  --benefit-glow: rgba(236, 187, 127, 0.2);
+  --benefit-border: #ebd3b4;
+  --benefit-ink: #80582d;
+  --benefit-shadow: rgba(128, 88, 45, 0.1);
+}
+
+.benefit-card:nth-child(4) {
+  --benefit-tint: #f0e9f8;
+  --benefit-glow: rgba(191, 166, 240, 0.2);
+  --benefit-border: #d6c6e8;
+  --benefit-ink: #654784;
+  --benefit-shadow: rgba(101, 71, 132, 0.1);
+}
+
+.benefit-card:hover {
+  border-color: color-mix(in srgb, var(--benefit-border) 65%, var(--benefit-ink));
+  box-shadow: 0 16px 36px var(--benefit-shadow);
+}
+
+.benefit-card .feature-detail {
+  color: var(--benefit-ink);
+  background: var(--benefit-tint);
+  border: 1px solid var(--benefit-border);
+}
+
 /* --- ILUSTRACIÓN / ÍCONO AGRANDADO EN DESKTOP --- */
 .feature-illustration {
   width: 145px;
@@ -395,6 +581,46 @@ h3 {
   margin-top: auto;
 }
 
+.step-card {
+  --step-tint: #f9e8ec;
+  --step-glow: rgba(226, 160, 177, 0.2);
+  --step-border: #e8c4ce;
+  --step-ink: #82475b;
+  --step-shadow: rgba(130, 71, 91, 0.1);
+  background:
+    radial-gradient(ellipse at top right, var(--step-glow), transparent 65%),
+    linear-gradient(160deg, #ffffff 0%, var(--step-tint) 100%);
+  border-color: var(--step-border);
+  box-shadow: 0 8px 24px var(--step-shadow);
+}
+
+.step-card:nth-child(2) {
+  --step-tint: #faf3d9;
+  --step-glow: rgba(226, 202, 116, 0.2);
+  --step-border: #e7d9a8;
+  --step-ink: #756020;
+  --step-shadow: rgba(117, 96, 32, 0.1);
+}
+
+.step-card:nth-child(3) {
+  --step-tint: #e9edf9;
+  --step-glow: rgba(154, 174, 226, 0.2);
+  --step-border: #c8d2ed;
+  --step-ink: #465b8b;
+  --step-shadow: rgba(70, 91, 139, 0.1);
+}
+
+.step-card:hover {
+  border-color: color-mix(in srgb, var(--step-border) 65%, var(--step-ink));
+  box-shadow: 0 16px 36px var(--step-shadow);
+}
+
+.step-card .feature-detail {
+  color: var(--step-ink);
+  background: var(--step-tint);
+  border: 1px solid var(--step-border);
+}
+
 .step-top {
   display: flex;
   align-items: center;
@@ -404,10 +630,13 @@ h3 {
 
 /* --- SECCIÓN COMERCIAL: KIT BOTANIA --- */
 .kit-commercial-section {
-  background: var(--landing-yellow);
-  border-bottom: 1px solid #d8e5d5;
+  --section-base: #fffaf0;
+  background:
+    radial-gradient(ellipse at 85% 40%, rgba(239, 223, 192, 0.35), transparent 60%),
+    radial-gradient(ellipse at 15% 65%, rgba(226, 237, 210, 0.3), transparent 60%),
+    var(--section-base);
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .kit-badge-pill {
@@ -608,8 +837,11 @@ h3 {
 
 /* --- SECCIÓN PLANES --- */
 .plans-section {
-  background: var(--landing-cream);
-  border-bottom: 1px solid #e5ece3;
+  --section-base: #f9f8ec;
+  background:
+    radial-gradient(ellipse at 80% 50%, rgba(227, 216, 247, 0.4), transparent 60%),
+    radial-gradient(ellipse at 15% 35%, rgba(230, 241, 223, 0.35), transparent 55%),
+    var(--section-base);
 }
 
 .plans-grid {
@@ -651,16 +883,32 @@ h3 {
 }
 
 .premium-plan {
-  border: 2px solid #2e7d32;
-  background: #ffffff;
-  box-shadow: 0 12px 32px rgba(46, 125, 50, 0.1);
+  --premium-ink: #4b3478;
+  --premium-gradient: linear-gradient(135deg, #5b3e96 0%, #3f296b 100%);
+  border: 2px solid #b9a3dc;
+  background:
+    radial-gradient(ellipse at top right, rgba(191, 166, 240, 0.24), transparent 65%),
+    linear-gradient(160deg, #fdfbff 0%, #f2ecfa 100%);
+  box-shadow: 0 12px 32px rgba(75, 52, 120, 0.12);
+}
+
+.premium-plan:hover {
+  border-color: #8e70bd;
+  box-shadow: 0 16px 36px rgba(75, 52, 120, 0.18);
+}
+
+.premium-plan h3 {
+  color: #251b38;
 }
 
 .premium-badge {
   top: -13px;
   right: 20px;
-  background: #2e7d32;
+  background: var(--premium-gradient);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(75, 52, 120, 0.18);
 }
 
 .plan-price {
@@ -684,7 +932,12 @@ h3 {
 }
 
 .premium-plan .plan-price strong {
-  color: #2e7d32;
+  color: var(--premium-ink);
+}
+
+.premium-plan .plan-price > span,
+.premium-plan li {
+  color: #62516f;
 }
 
 .plan-card ul {
@@ -716,6 +969,26 @@ h3 {
   text-align: center;
 }
 
+.premium-plan li .material-symbols-outlined {
+  color: #7653a8;
+}
+
+.premium-plan .landing-button {
+  background: var(--premium-gradient);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(75, 52, 120, 0.24);
+}
+
+.premium-plan .landing-button:hover {
+  background: var(--premium-gradient);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px rgba(75, 52, 120, 0.3);
+}
+
+.premium-plan .landing-button:focus-visible {
+  outline-color: var(--premium-ink);
+}
+
 .secondary-button {
   background: #e8f2e6;
   color: #234b27;
@@ -730,8 +1003,11 @@ h3 {
 
 /* --- NEWSLETTER --- */
 .landing-newsletter-section {
-  border-top: 1px solid #d8e5d5;
-  background: var(--landing-blue);
+  --section-base: #e5f3f5;
+  background:
+    radial-gradient(ellipse at 20% 60%, rgba(255, 255, 255, 0.65), transparent 65%),
+    radial-gradient(ellipse at 90% 40%, rgba(192, 222, 218, 0.3), transparent 60%),
+    var(--section-base);
 }
 
 .newsletter-card {

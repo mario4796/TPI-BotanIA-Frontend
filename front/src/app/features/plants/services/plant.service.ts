@@ -76,10 +76,9 @@ export class PlantService {
     return this.seedlingApi.convertSeedToPlant(id).pipe(tap(() => this.demo.markSeedConverted(id)));
   }
 
-  uploadSeedlingPhoto(id: string, photo: File): Observable<SeedlingSheetData> {
-    return this.seedlingApi.uploadSeedlingPhoto(id, photo);
+  uploadProfilePhoto(id: string, photo: File): Observable<void> {
+    return this.catalogApi.uploadProfilePhoto(id, photo);
   }
-
   updateSeedlingProgress(
     id: string,
     completedMilestones: SeedlingMilestone[],

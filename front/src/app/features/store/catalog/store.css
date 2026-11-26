@@ -210,14 +210,313 @@
   box-shadow: 0 5px 16px rgba(23, 35, 27, 0.12);
 }
 
-/* Grilla de Productos */
+/* =========================================================
+   BANNER PREMIUM EN TIENDA (FULL VIOLETA / LILA)
+   ========================================================= */
+.premium-store-banner {
+  --p-ink: #cbb8f2;
+  --p-bg: #221936;
+  --p-card-surface: #2b2044;
+  --p-pill-bg: linear-gradient(135deg, #dfd2f9 0%, #bfa6f0 100%);
+  --p-pill-ink: #1b142b;
+  --p-btn-bg: linear-gradient(135deg, #dfd2f9 0%, #bfa6f0 100%);
+  --p-btn-ink: #1b142b;
+  --p-glow-a: rgba(167, 139, 250, 0.24);
+  --p-glow-b: rgba(109, 40, 217, 0.28);
+  --p-shimmer: rgba(255, 255, 255, 0.09);
+
+  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
+  border-color: color-mix(in srgb, var(--p-ink) 48%, transparent);
+  border-left: 4px solid var(--p-ink);
+  background: var(--p-bg) !important;
+  box-shadow:
+    0 14px 34px rgba(17, 13, 28, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.premium-store-banner:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--p-ink) 74%, transparent);
+  box-shadow:
+    0 18px 42px rgba(17, 13, 28, 0.46),
+    0 0 26px rgba(203, 184, 242, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+:host-context([data-theme='light']) .premium-store-banner {
+  --p-ink: #4b3478;
+  --p-bg: #e2d7f6;
+  --p-card-surface: rgba(255, 255, 255, 0.56);
+  --p-pill-bg: linear-gradient(135deg, #5b3e96 0%, #3f296b 100%);
+  --p-pill-ink: #ffffff;
+  --p-btn-bg: linear-gradient(135deg, #5b3e96 0%, #3f296b 100%);
+  --p-btn-ink: #ffffff;
+  --p-glow-a: rgba(124, 58, 237, 0.2);
+  --p-glow-b: rgba(75, 52, 120, 0.2);
+  --p-shimmer: rgba(255, 255, 255, 0.34);
+
+  background: var(--p-bg) !important;
+  box-shadow:
+    0 12px 30px rgba(75, 52, 120, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+:host-context([data-theme='light']) .premium-store-banner:hover {
+  box-shadow:
+    0 16px 36px rgba(75, 52, 120, 0.24),
+    0 0 22px rgba(124, 58, 237, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Capa de efectos aislada (nunca desborda ni altera scroll) */
+.premium-banner-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.premium-banner-orbs {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 16% 24%, var(--p-glow-a) 0%, transparent 52%),
+    radial-gradient(circle at 84% 76%, var(--p-glow-b) 0%, transparent 56%);
+  animation: premiumStorePulse 7.5s ease-in-out infinite;
+}
+
+.premium-banner-shimmer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 48%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent 0%, var(--p-shimmer) 50%, transparent 100%);
+  animation: premiumStoreSweep 7s ease-in-out infinite;
+}
+
+.premium-store-banner > :not(.premium-banner-fx) {
+  position: relative;
+  z-index: 1;
+}
+
+.premium-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.premium-store-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--p-pill-bg);
+  color: var(--p-pill-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--p-ink) 30%, transparent);
+}
+
+.premium-store-pill .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.premium-store-subkicker {
+  color: var(--p-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.premium-store-banner .banner-title-icon {
+  border-color: color-mix(in srgb, var(--p-ink) 45%, transparent);
+  background: color-mix(in srgb, var(--p-ink) 16%, transparent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--p-ink) 20%, transparent);
+}
+
+.premium-store-banner .icon-hub {
+  color: var(--p-ink);
+}
+
+.premium-store-banner .banner-benefits li {
+  border-color: color-mix(in srgb, var(--p-ink) 28%, transparent);
+  background: var(--p-card-surface);
+  backdrop-filter: blur(6px);
+}
+
+.premium-store-banner .banner-benefits .material-symbols-outlined {
+  color: var(--p-ink);
+}
+
+/* Tarjeta lateral derecha del banner Premium */
+.premium-banner-cta-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 22px 20px;
+  border: 1px solid color-mix(in srgb, var(--p-ink) 34%, transparent);
+  border-radius: 15px;
+  background: var(--p-card-surface);
+  backdrop-filter: blur(8px);
+}
+
+.premium-price-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-ink);
+}
+
+.premium-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+}
+
+.premium-price-row strong {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.premium-price-row span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.premium-price-note {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.premium-store-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--p-btn-bg);
+  color: var(--p-btn-ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--p-ink) 30%, transparent);
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.premium-btn-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -55%;
+  width: 45%;
+  transform: skewX(-20deg);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 550ms ease;
+}
+
+.premium-store-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--p-ink) 40%, transparent);
+}
+
+.premium-store-btn:hover .premium-btn-sheen {
+  left: 120%;
+}
+
+.premium-store-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.premium-banner-cta-card .banner-support {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.premium-banner-cta-card .banner-support .material-symbols-outlined {
+  color: var(--p-ink);
+  font-size: 16px;
+}
+
+@keyframes premiumStorePulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.99);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes premiumStoreSweep {
+  0%,
+  62% {
+    left: -60%;
+    opacity: 0;
+  }
+  72% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-banner-orbs,
+  .premium-banner-shimmer,
+  .premium-btn-sheen {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   GRILLA Y TARJETAS DE PRODUCTO
+   ========================================================= */
 .products-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-/* Tarjeta de Producto */
 .product-card {
   display: flex;
   flex-direction: column;
@@ -228,7 +527,10 @@
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .product-card:hover {
@@ -334,6 +636,10 @@
   color: var(--danger, #b94747);
 }
 
+.state-message p {
+  margin: 0;
+}
+
 .price {
   color: var(--accent-text);
   font-size: 19px;
@@ -351,7 +657,9 @@
   color: var(--accent-contrast);
   font-weight: 600;
   cursor: pointer;
-  transition: filter 0.2s ease, background-color 0.2s ease;
+  transition:
+    filter 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .cart-button {
@@ -394,12 +702,13 @@
   background: #dde9da;
 }
 
-:host-context([data-theme='light']) .banner-kicker{
+:host-context([data-theme='light']) .banner-card:not(.premium-store-banner) .banner-kicker {
   color: var(--cyan-text);
 }
-:host-context([data-theme='light']) .banner-title-icon,
-:host-context([data-theme='light']) .banner-badge,
-:host-context([data-theme='light']) .banner-benefits li {
+
+:host-context([data-theme='light']) .banner-card:not(.premium-store-banner) .banner-title-icon,
+:host-context([data-theme='light']) .banner-card:not(.premium-store-banner) .banner-badge,
+:host-context([data-theme='light']) .banner-card:not(.premium-store-banner) .banner-benefits li {
   background: var(--beige);
 }
 
@@ -437,7 +746,8 @@ h1 {
 }
 
 @media (max-width: 1050px) {
-  .banner-card {
+  .banner-card,
+  .premium-store-banner {
     grid-template-columns: 1fr;
     padding: 22px;
   }
@@ -481,4 +791,45 @@ h1 {
     width: 100%;
     min-height: 42px;
   }
+}
+
+/* Badges de descuento Premium en cards */
+.price-discount-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(203, 184, 242, 0.18);
+  color: #cbb8f2;
+  border: 1px solid rgba(203, 184, 242, 0.35);
+}
+
+:host-context([data-theme='light']) .price-discount-badge {
+  background: rgba(75, 52, 120, 0.12);
+  color: #4b3478;
+  border-color: rgba(75, 52, 120, 0.28);
+}
+
+.price-stack {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.price-original {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.price-premium-hint {
+  color: #cbb8f2;
+  font-weight: 700;
+}
+
+:host-context([data-theme='light']) .price-premium-hint {
+  color: #4b3478;
 }

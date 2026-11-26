@@ -1,0 +1,69 @@
+<section class="checkout-result" [class.success]="status === 'success'">
+  <span class="material-symbols-outlined result-icon" aria-hidden="true">
+    {{ status === 'success' ? 'workspace_premium' : status === 'failure' ? 'error' : 'schedule' }}
+  </span>
+  <p class="eyebrow">PLAN PREMIUM · MERCADO PAGO</p>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+
+  @if (loading()) {
+    <p class="muted">Activando los beneficios de tu Plan Premium...</p>
+  } @else if (status === 'success') {
+    <article class="order-summary">
+      <div class="order-heading">
+        <div>
+          <p class="eyebrow">SUSCRIPCIÓN</p>
+          <strong>BotanIA Plan Premium</strong>
+        </div>
+        <span class="status">{{ isPremiumActive() ? 'Activo' : 'Confirmando' }}</span>
+      </div>
+
+      <ul class="premium-benefits-list">
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+          <span>Escaneos y diagnósticos de salud ilimitados en todas tus plantas</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">home_work</span>
+          <span>Múltiples domicilios y jardines sin límite</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          <span>Alertas y consultas en tiempo real desde el bot de Telegram</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+          <span>Análisis automático de compatibilidad entre especies</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">local_offer</span>
+          <span>10% de descuento automático en toda la tienda oficial</span>
+        </li>
+      </ul>
+
+      <div class="order-total">
+        <div>
+          <span>Abono mensual</span>
+          <small class="shipping-detail">Renovación automática · Cancelás cuando quieras</small>
+        </div>
+        <strong>{{ 8000 | currency: 'ARS' : 'symbol' : '1.0-0' }} / mes</strong>
+      </div>
+    </article>
+  } @else if (status === 'pending') {
+    <p class="muted">
+      Cuando Mercado Pago acredite el pago, tus beneficios Premium se activarán automáticamente.
+    </p>
+  }
+
+  <div class="actions">
+    @if (status === 'failure') {
+      <button type="button" class="primary-button" (click)="retrySubscription()">
+        Intentar nuevamente
+      </button>
+      <a routerLink="/inicio" class="secondary-button">Volver al inicio</a>
+    } @else {
+      <a routerLink="/inicio" class="primary-button">Ir a mi jardín</a>
+      <a routerLink="/tienda" class="secondary-button">Explorar tienda con 10% OFF</a>
+    }
+  </div>
+</section>

@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { RouterLink } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { Carousel, CarouselModule } from '@openng/optimus-ui/carousel';
-import { catchError, distinctUntilChanged, map, of, switchMap, timer } from 'rxjs';
+import { catchError, distinctUntilChanged, map, merge, of, Subject, switchMap, timer } from 'rxjs';
 import { AuthStore } from '../auth/services/auth.store';
 import { WeatherStore } from '../climate/services/weather.store';
 import { PlantService } from '../plants/services/plant.service';
@@ -84,6 +84,7 @@ export class Dashboard implements OnInit {
   });
   readonly plantsLoading = signal(true);
   readonly plantsLoadError = signal(false);
+  private readonly plantsReload = new Subject<void>();
   readonly devicesCount = computed(() => this.locationDevices().length);
   readonly devicesConnected = computed(
     () => this.locationDevices().filter((device) => device.status === 'online').length,
@@ -305,6 +306,10 @@ export class Dashboard implements OnInit {
       : [];
   });
 
+  retryPlants(): void {
+    this.plantsReload.next();
+  }
+
   toggleCarousel(carousel: Carousel): void {
     this.carouselPaused.update((paused) => !paused);
     carousel.stopAutoplay();
@@ -345,10 +350,11 @@ export class Dashboard implements OnInit {
 
   private loadPlants(): void {
     this.plantsLoading.set(true);
-    timer(0, 60_000)
+    merge(timer(0, 60_000), this.plantsReload)
       .pipe(
-        switchMap(() =>
-          this.plantService.getPlants().pipe(
+        switchMap(() => {
+          this.plantsLoading.set(true);
+          return this.plantService.getPlants().pipe(
             switchMap((plants) => {
               if (plants.length === 0) {
                 return of({ plants, summaries: [] as PlantSummaryDto[] });
@@ -364,8 +370,8 @@ export class Dashboard implements OnInit {
               this.plantsLoading.set(false);
               return of(null);
             }),
-          ),
-        ),
+          );
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((result) => {

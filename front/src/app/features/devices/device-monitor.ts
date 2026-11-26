@@ -10,6 +10,8 @@ import {
   output,
   signal,
   untracked,
+  ElementRef,
+  ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -41,6 +43,28 @@ const editable = [
   styleUrl: './device-monitor.css',
 })
 export class DeviceMonitor {
+  readonly muteOpen = signal(false);
+  @ViewChild('muteDialog') muteDialog?: ElementRef<HTMLDialogElement>;
+  @ViewChild('soundToggle') soundToggle?: ElementRef<HTMLInputElement>;
+  confirmSoundDisable(event: Event) {
+    if (!this.draft.buzzer) return;
+    event.preventDefault();
+    this.muteOpen.set(true);
+    const dialog = this.muteDialog?.nativeElement;
+    if (dialog?.showModal) dialog.showModal();
+    else dialog?.setAttribute('open', '');
+  }
+  closeMute(confirm = false) {
+    this.muteOpen.set(false);
+    if (confirm) {
+      this.draft.buzzer = false;
+      this.changed();
+    }
+    const dialog = this.muteDialog?.nativeElement;
+    if (dialog?.close) dialog.close();
+    else dialog?.removeAttribute('open');
+    this.soundToggle?.nativeElement.focus();
+  }
   readonly dryThreshold = SOIL_DRY_THRESHOLD;
   readonly device = input.required<DeviceDto>();
   readonly mode = input<'overview' | 'settings'>('overview');

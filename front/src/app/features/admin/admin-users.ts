@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { apiErrorMessage } from '../../core/http/api-error';
 import { AuthStore } from '../auth/services/auth.store';
 import { AdminApiService, AdminUser, AdminUsersResponse } from './admin-api.service';
 
@@ -46,7 +46,7 @@ export class AdminUsers implements OnInit {
       },
       error: (error: unknown) => {
         console.error('No se pudieron cargar las cuentas de usuarios.', error);
-        this.error.set('No pudimos cargar las cuentas. Probá de nuevo.');
+        this.error.set(apiErrorMessage(error, 'No pudimos cargar las cuentas. Probá de nuevo.'));
         this.loading.set(false);
       },
     });
@@ -78,7 +78,8 @@ export class AdminUsers implements OnInit {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.error.set(this.getErrorMessage(error));
+        console.error('No se pudo cambiar el estado de la cuenta.', error);
+        this.error.set(apiErrorMessage(error, 'No pudimos actualizar la cuenta. Probá de nuevo.'));
       },
     });
   }
@@ -90,15 +91,5 @@ export class AdminUsers implements OnInit {
 
   isCurrentUser(user: AdminUser): boolean {
     return user.id === this.currentUserId();
-  }
-
-  private getErrorMessage(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const message = error.error?.title ?? error.error?.detail;
-      if (typeof message === 'string') return message;
-    }
-
-    console.error('No se pudo cambiar el estado de la cuenta.', error);
-    return 'No pudimos actualizar la cuenta. Probá de nuevo.';
   }
 }

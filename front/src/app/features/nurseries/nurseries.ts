@@ -18,6 +18,10 @@ import { LocationContextStore } from '../locations/services/location-context.sto
 import { NearbyNurseries, NurseryReviews, NurserySummary } from './models/nursery.model';
 import { NurseryApiService } from './services/nursery-api.service';
 
+const PIN_FLOWER = `<svg class="pin-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="12" cy="5.4" r="3.15"/><circle cx="17.72" cy="8.7" r="3.15"/><circle cx="17.72" cy="15.3" r="3.15"/><circle cx="12" cy="18.6" r="3.15"/><circle cx="6.28" cy="15.3" r="3.15"/><circle cx="6.28" cy="8.7" r="3.15"/><circle cx="12" cy="12" r="2.7"/></g></svg>`;
+
+const PIN_HOME = `<svg class="pin-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4.2 11.3 12 5 19.8 11.3V19.8H4.2Z"/><g fill="currentColor"><circle cx="12" cy="13.2" r="1.05"/><circle cx="14.05" cy="15.25" r="1.05"/><circle cx="12" cy="17.3" r="1.05"/><circle cx="9.95" cy="15.25" r="1.05"/><circle cx="12" cy="15.25" r="0.85"/></g></svg>`;
+
 @Component({
   selector: 'app-nurseries',
   imports: [],
@@ -241,10 +245,8 @@ export class Nurseries {
     if (!host || this.map) return;
 
     this.zone.runOutsideAngular(() => {
-      // 1. Desactivamos el zoom control por defecto (zoomControl: false)
       const map = L.map(host, { zoomControl: false }).setView([-34.6037, -58.3816], 12);
 
-      // 2. Agregamos el control de zoom en la esquina superior derecha
       L.control.zoom({ position: 'topright' }).addTo(map);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -259,6 +261,7 @@ export class Nurseries {
     if (data) this.renderMarkers(data);
     else this.queueResize(false);
   }
+
   private renderMarkers(data: NearbyNurseries): void {
     const map = this.map;
     if (!map) return;
@@ -336,9 +339,9 @@ export class Nurseries {
   private homeIcon(): L.DivIcon {
     return L.divIcon({
       className: 'nursery-pin-icon',
-      iconSize: [28, 28],
-      iconAnchor: [14, 28],
-      html: '<div class="home-pin"><span class="material-symbols-outlined">home_pin</span></div>',
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
+      html: `<div class="home-pin">${PIN_HOME}</div>`,
     });
   }
 
@@ -350,11 +353,13 @@ export class Nurseries {
     ]
       .filter(Boolean)
       .join(' ');
+    const size = active ? 46 : 36;
+    const half = size / 2;
     return L.divIcon({
       className: 'nursery-pin-icon',
-      iconSize: [36, 36],
-      iconAnchor: [18, 36],
-      html: `<div class="${classes}"><span class="nursery-pin-label"><strong>${this.escapeHtml(nursery.name)}</strong><small>${this.escapeHtml(this.formatKm(nursery.distanceKm))}</small></span><span class="nursery-pin-dot" aria-hidden="true"><span class="material-symbols-outlined">local_florist</span></span></div>`,
+      iconSize: [size, size],
+      iconAnchor: [half, half],
+      html: `<div class="${classes}"><span class="nursery-pin-label"><strong>${this.escapeHtml(nursery.name)}</strong><small>${this.escapeHtml(this.formatKm(nursery.distanceKm))}</small></span><span class="nursery-pin-dot" aria-hidden="true">${PIN_FLOWER}</span></div>`,
     });
   }
 

@@ -20,6 +20,10 @@
   color: var(--danger, #b94747);
 }
 
+.state-message p {
+  margin: 0;
+}
+
 .product-modal-page {
   width: 100%;
   padding: 20px 16px 48px;
@@ -71,7 +75,9 @@
   font-weight: 600;
   text-decoration: none;
   align-self: flex-start;
-  transition: filter 0.2s ease, transform 0.2s ease;
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
 }
 
 .back-btn:hover {
@@ -277,7 +283,9 @@ h1 {
   font-size: 15px;
   font-weight: 650;
   cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
 }
 
 .add-cart-btn:hover:not(:disabled) {
@@ -369,4 +377,38 @@ h1 {
     justify-content: space-between;
     padding: 6px 14px;
   }
+}
+
+.product-price-discount {
+  display: grid;
+  gap: 6px;
+}
+
+.price-discount-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--positive-surface);
+  color: var(--positive);
+}
+
+.price-stack {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.price-original {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.price-premium-hint {
+  margin: 0 0 10px;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
 }

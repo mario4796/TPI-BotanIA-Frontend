@@ -23,6 +23,7 @@ export class PlantTimeline implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly plantService = inject(PlantService);
   private readonly destroyRef = inject(DestroyRef);
+
   private plantId = '';
   private requestVersion = 0;
   private expandNewest = true;
@@ -198,10 +199,11 @@ export class PlantTimeline implements OnInit {
       return;
     }
 
-    const version = ++this.requestVersion;
     this.loading.set(true);
     this.loadError.set(false);
     this.observationError.set(false);
+
+    const version = ++this.requestVersion;
     this.plantService
       .getPlantTimeline(plantId)
       .pipe(takeUntilDestroyed(this.destroyRef))

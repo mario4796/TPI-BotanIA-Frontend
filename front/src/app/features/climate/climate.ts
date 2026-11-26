@@ -1,11 +1,12 @@
 import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { map, timer } from 'rxjs';
+import { catchError, forkJoin, map, of, timer } from 'rxjs';
 import { PlantClimateImpact } from './models/weather.model';
 import { WeatherService } from './services/weather.service';
 import { WeatherStore } from './services/weather.store';
-import { environment } from '../../../environments/environment';
+import { toPlantImageUrl } from '../plants/mappers/plant.mapper';
+import { PlantCatalogApiService } from '../plants/services/plant-catalog-api.service';
 
 interface SeasonalCareCard {
   month: number;
@@ -76,6 +77,9 @@ const seasonalCareCards: readonly SeasonalCareCard[] = [
 export class Climate implements OnInit {
   readonly weatherStore = inject(WeatherStore);
   private readonly weatherService = inject(WeatherService);
+  private readonly plantCatalog = inject(PlantCatalogApiService);
+  private readonly plantPhotos = signal<Record<string, string>>({});
+  private plantImpactRequest = 0;
   private lastPlantImpactVersion = '';
   private readonly clock = toSignal(timer(0, 60_000).pipe(map(() => new Date())), {
     initialValue: new Date(),
@@ -347,10 +351,8 @@ export class Climate implements OnInit {
     return conditionCode < 803 ? 'cloudy' : 'cloudy';
   }
 
-  plantPhotoUrl(storageKey: string | null): string {
-    return storageKey
-      ? `${environment.apiUrl}/plants/photos/${encodeURIComponent(storageKey)}`
-      : '/plants/potted-plant.png';
+  plantPhotoUrl(storageKey: string | null, plantId?: string): string {
+    return toPlantImageUrl((plantId && this.plantPhotos()[plantId]) || storageKey);
   }
 
   onPlantPhotoError(event: Event): void {
@@ -360,14 +362,28 @@ export class Climate implements OnInit {
   }
 
   private loadPlantImpacts(locationId: string): void {
+    const request = ++this.plantImpactRequest;
     this.plantImpactsLoading.set(true);
     this.plantImpactsError.set(false);
-    this.weatherService.getPlantImpactsByLocationId(locationId).subscribe({
-      next: (impacts) => {
+    this.plantPhotos.set({});
+    forkJoin({
+      impacts: this.weatherService.getPlantImpactsByLocationId(locationId),
+      plants: this.plantCatalog.getPlants(locationId).pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ impacts, plants }) => {
+        if (request !== this.plantImpactRequest) return;
+        this.plantPhotos.set(
+          Object.fromEntries(
+            plants
+              .filter((plant) => plant.image && plant.image !== '/plants/potted-plant.png')
+              .map((plant) => [plant.id, plant.image]),
+          ),
+        );
         this.plantImpacts.set(impacts);
         this.plantImpactsLoading.set(false);
       },
       error: () => {
+        if (request !== this.plantImpactRequest) return;
         this.plantImpactsError.set(true);
         this.plantImpactsLoading.set(false);
       },

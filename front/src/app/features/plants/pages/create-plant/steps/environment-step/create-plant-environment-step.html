@@ -25,6 +25,7 @@
       type="button"
       class="env-card"
       [class.selected]="store.environment() === 'indoor'"
+      [attr.aria-pressed]="store.environment() === 'indoor'"
       (click)="store.environment.set('indoor')"
     >
       <img src="/plants/planta-interior.jpeg" alt="Planta interior" class="env-bg" />
@@ -39,6 +40,7 @@
       type="button"
       class="env-card"
       [class.selected]="store.environment() === 'covered'"
+      [attr.aria-pressed]="store.environment() === 'covered'"
       (click)="store.environment.set('covered')"
     >
       <img src="/plants/planta-semicubierto.jpeg" alt="Balcón semicubierto" class="env-bg" />
@@ -53,6 +55,7 @@
       type="button"
       class="env-card"
       [class.selected]="store.environment() === 'outdoor'"
+      [attr.aria-pressed]="store.environment() === 'outdoor'"
       (click)="store.environment.set('outdoor')"
     >
       <img src="/plants/planta-exterior.jpeg" alt="Jardín exterior" class="env-bg" />

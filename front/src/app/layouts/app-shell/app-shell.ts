@@ -25,6 +25,12 @@ import { ProfileService } from '../../features/profile/services/profile.service'
 import { TravelModeButton } from '../../features/travel-mode/components/travel-mode-button/travel-mode-button';
 import { TravelModeModal } from '../../features/travel-mode/components/travel-mode-modal/travel-mode-modal';
 import { TravelModeStore } from '../../features/travel-mode/services/travel-mode.store';
+import { parsePlanError } from '../../core/plans/plan-entitlements.model';
+import { PlanEntitlementsStore } from '../../core/plans/plan-entitlements.store';
+import {
+  PremiumActionModal,
+  PremiumActionService,
+} from '../../layouts/actions-premium-modal/actions-premium-modal';
 
 @Component({
   selector: 'app-shell',
@@ -39,6 +45,7 @@ import { TravelModeStore } from '../../features/travel-mode/services/travel-mode
     NotificationBell,
     TravelModeButton,
     TravelModeModal,
+    PremiumActionModal,
   ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
@@ -65,14 +72,23 @@ export class AppShell implements OnInit {
   private readonly geography = inject(GeographyService);
   private readonly authStore = inject(AuthStore);
   readonly isAdmin = this.authStore.isAdmin;
+  readonly planEntitlements = inject(PlanEntitlementsStore);
   private readonly profileService = inject(ProfileService);
   readonly travelModeStore = inject(TravelModeStore);
+  private readonly premiumAction = inject(PremiumActionService);
+
   readonly locationFormOpen = signal(false);
   readonly provinces = signal<Province[]>([]);
   readonly localities = signal<Locality[]>([]);
   readonly savingLocation = signal(false);
   readonly locationFormError = signal<string | null>(null);
   readonly newLocation = signal({ name: '', provinceId: '', localityId: '' });
+
+  readonly canAddLocation = computed(() => {
+    if (this.planEntitlements.isPremium()) return true;
+    const maxLocations = this.planEntitlements.maxLocations() ?? 1;
+    return this.locationContext.locations().length < maxLocations;
+  });
 
   readonly userDisplayName = computed(
     () => this.authStore.currentUser()?.displayName?.trim() || 'Mi perfil',
@@ -101,6 +117,7 @@ export class AppShell implements OnInit {
     });
     if (!this.isAdmin()) {
       this.locationContext.load();
+      this.planEntitlements.refresh();
     }
     this.profileService.getMe().subscribe({ error: () => undefined });
   }
@@ -188,6 +205,15 @@ export class AppShell implements OnInit {
   }
 
   openLocationForm(): void {
+    if (!this.canAddLocation()) {
+      const count = this.locationContext.locations().length;
+      const max = this.planEntitlements.maxLocations() ?? 1;
+      this.premiumAction.open({
+        action: 'locations',
+        currentValue: `${count} de ${max}`,
+      });
+      return;
+    }
     this.locationFormOpen.set(true);
     this.locationFormError.set(null);
     if (this.provinces().length === 0) {
@@ -230,9 +256,22 @@ export class AppShell implements OnInit {
         this.newLocation.set({ name: '', provinceId: '', localityId: '' });
         this.locationContext.load();
         this.locationContext.select(location.id);
+        this.planEntitlements.refresh();
       },
-      error: () => {
+      error: (err: unknown) => {
         this.savingLocation.set(false);
+        const planError = parsePlanError(err);
+        if (planError) {
+          this.locationFormOpen.set(false);
+          const count = this.locationContext.locations().length;
+          const max = this.planEntitlements.maxLocations() ?? 1;
+          this.premiumAction.open({
+            action: 'locations',
+            currentValue: `${count} de ${max}`,
+          });
+          this.planEntitlements.refresh();
+          return;
+        }
         this.locationFormError.set('No pudimos guardar el domicilio.');
       },
     });

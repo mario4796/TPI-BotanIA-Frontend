@@ -1022,10 +1022,10 @@ summary:focus-visible {
 .settings-form-actions {
   margin-block-start: auto;
 }
-.settings-layout > :is(app-device-monitor, .equipment-settings) {
+.settings-layout > :is(app-device-monitor, app-device-watering, .equipment-settings) {
   grid-column: 1 / -1;
 }
-.settings-layout > app-device-monitor {
+.settings-layout > :is(app-device-monitor, app-device-watering) {
   margin-bottom: 0;
 }
 .settings-layout .panel {

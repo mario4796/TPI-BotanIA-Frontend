@@ -215,15 +215,43 @@
 }
 
 .cart-summary {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  gap: 8px;
   padding: 18px 0;
   border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.cart-summary-line {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.cart-summary-line.discount {
+  color: var(--positive);
+  font-weight: 600;
+}
+
+.cart-summary-total {
+  display: flex;
+  justify-content: space-between;
   font-size: 18px;
 }
 
-.cart-summary strong {
+.cart-summary-total strong {
   color: var(--accent-text);
+}
+
+.cart-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cart-price-row s {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .checkout-button {

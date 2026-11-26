@@ -5,10 +5,10 @@
       <div class="page-header-text">
         <h1 class="page-title">Ficha Botánica Inteligente</h1>
         <p class="page-subtitle">
-          Diagnóstico fitosanitario avanzado y plan de cultivo personalizado generado por nuestro
-          guardián botánico.
+          Diagnóstico fitosanitario avanzado y plan de cultivo personalizado generado por nuestro guardián botánico.
         </p>
       </div>
+
       <!-- Encabezado: Archivar planta -->
       <button
         class="btn-archive btn-archive-plant"
@@ -20,6 +20,7 @@
         {{ archiving() ? 'Archivando...' : 'Archivar planta' }}
       </button>
     </div>
+
     @if (archiveError()) {
       <p class="comparison-error" role="alert">No se pudo archivar la planta. Intentá de nuevo.</p>
     }
@@ -39,10 +40,14 @@
           <img [src]="plantaActual().imagenUrl" [alt]="plantaActual().nombre" />
           @if (plantaActual().sensor.conectado) {
             <div class="badge-overlay">
-              <span class="status-dot pulse"></span>
-              Sensor EcoNode {{ plantaActual().sensor.idUnidad }} · Sincronizado
+              <span class="status-dot pulse"></span> Sensor EcoNode {{ plantaActual().sensor.idUnidad }} · Sincronizado
             </div>
           }
+          <app-profile-photo-button
+            [isUploading]="isUploadingPhoto()"
+            [uploadError]="photoUploadError()"
+            (photoSelected)="photoSelected.emit($event)"
+          />
         </div>
 
         <div class="plant-info">
@@ -54,12 +59,13 @@
             <div class="diagnosis-action-bar">
               <div
                 class="diagnosis-badge"
-                [class.attention]="currentPlantHealthLabel() === 'Atención'"
-                [class.critical]="currentPlantHealthLabel() === 'Crítico'"
+                [class.attention]="currentPlantHealthTone() === 'attention'"
+                [class.critical]="currentPlantHealthTone() === 'critical'"
               >
                 <span class="status-dot bg-{{ getColorStatusDot() }}"></span>
                 {{ currentPlantHealthLabel() }}
               </div>
+
               <input
                 #diagnosisPhotoInput
                 class="diagnosis-file-input"
@@ -71,13 +77,34 @@
                 class="btn-tertiary btn-redo-diagnosis"
                 type="button"
                 [disabled]="diagnosisLoading()"
-                (click)="diagnosisPhotoInput.click()"
+                (click)="onRedoDiagnosisClick(diagnosisPhotoInput)"
               >
                 <span class="material-symbols-outlined text-sm">refresh</span>
                 {{ diagnosisLoading() ? 'Comparando fotos...' : 'Rehacer Diagnóstico' }}
               </button>
             </div>
           </div>
+
+          @if (!isPremium() && scanQuota(); as quota) {
+            @if (!quota.isUnlimited) {
+              @if (scanLimitReached()) {
+                <div class="scan-quota-notice">
+                  <app-premium-notice
+                    [compact]="true"
+                    title="Alcanzaste tu límite mensual de escaneos"
+                    [description]="scanLimitDescription()"
+                  />
+                </div>
+              } @else {
+                <p class="scan-quota-caption">
+                  <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+                  Plan gratuito: quedan <strong>{{ quota.plantRemaining ?? 0 }}/{{ quota.plantLimit ?? 4 }}</strong>
+                  escaneos este mes en esta planta · <strong>{{ quota.monthlyRemaining ?? 0 }}/{{ quota.monthlyLimit ?? 20 }}</strong>
+                  en tu cuenta.
+                </p>
+              }
+            }
+          }
 
           <p class="plant-tags">
             {{ plantaActual().etiquetas }}
@@ -118,9 +145,11 @@
                     <figcaption>Foto de referencia</figcaption>
                   }
                 </figure>
+
                 <span class="material-symbols-outlined comparison-arrow" aria-hidden="true">
                   arrow_forward
                 </span>
+
                 <figure>
                   <img
                     [src]="currentPhotoUrl() ?? currentPhotoPreview()"
@@ -174,22 +203,25 @@
                     </span>
                   </div>
                 </div>
+
                 <p class="comparison-summary">{{ result.summary }}</p>
+
                 @if (result.conditionName) {
                   <p class="comparison-condition-pill">
                     <span class="material-symbols-outlined" aria-hidden="true">biotech</span>
                     <span>
-                      Posible patrón visual:
-                      <strong>{{ result.conditionName }}</strong> (orientativo)
+                      Posible patrón visual: <strong>{{ result.conditionName }}</strong> (orientativo)
                     </span>
                   </p>
                 }
+
                 @if (result.contextUsed || result.contextualSummary) {
                   <app-evaluation-context-summary
                     [contextUsed]="result.contextUsed ?? null"
                     [contextualSummary]="result.contextualSummary ?? null"
                   />
                 }
+
                 <div class="comparison-details">
                   @if (result.visibleChanges.length > 0) {
                     <div>
@@ -201,6 +233,7 @@
                       </ul>
                     </div>
                   }
+
                   @if (result.possibleIssues.length > 0) {
                     <div>
                       <h3>Posibles problemas para revisar</h3>
@@ -211,6 +244,7 @@
                       </ul>
                     </div>
                   }
+
                   @if (comparisonRecommendations(result).length > 0) {
                     <div>
                       <h3>
@@ -227,15 +261,16 @@
                     </div>
                   }
                 </div>
+
                 @if (result.evaluationId && (result.contextUsed?.invokedAi ?? true)) {
                   <app-evaluation-feedback-form
                     [evaluationId]="result.evaluationId"
                     [plantId]="plantaActual().id"
                   />
                 }
+
                 <p class="comparison-disclaimer">
-                  Diagnóstico visual orientativo: los signos de plagas o enfermedades deben
-                  confirmarse revisando la planta.
+                  Diagnóstico visual orientativo: los signos de plagas o enfermedades deben confirmarse revisando la planta.
                 </p>
               </div>
             }
@@ -252,9 +287,7 @@
                     Última evaluación: {{ photoHealthLabel(latest.healthStatus) }}
                   </h3>
                   <p class="photo-timeline-summary">
-                    <time [attr.datetime]="latest.capturedAt">{{
-                      latest.capturedAt | date: 'medium'
-                    }}</time>
+                    <time [attr.datetime]="latest.capturedAt">{{ latest.capturedAt | date: 'medium' }}</time>
                     · {{ photoTimeline().length }}
                     {{ photoTimeline().length === 1 ? 'foto cargada' : 'fotos cargadas' }}
                   </p>
@@ -262,6 +295,7 @@
                   <h3 id="photo-timeline-title">Seguimiento fotográfico</h3>
                 }
               </div>
+
               @if (photoTimeline().length > 0) {
                 <a
                   class="btn-tertiary evaluations-link"
@@ -271,6 +305,7 @@
                 </a>
               }
             </div>
+
             @if (photoTimelineError()) {
               <p class="comparison-error" role="alert">
                 No se pudo actualizar la línea de tiempo de fotos.
@@ -365,6 +400,7 @@
           <h3>Centro de Cuidados Completo</h3>
           <span class="material-symbols-outlined text-muted">calendar_month</span>
         </div>
+
         <div class="calendar-list">
           @if (calendarioList().length === 0) {
             <div class="calendar-empty">
@@ -378,12 +414,8 @@
             @for (tarea of calendarioList(); track tarea.id) {
               <div class="cal-row">
                 <span class="cal-day" [class.text-white]="tarea.esHoy">
-                  {{ tarea.dia }}
-                  @if (tarea.esHoy) {
-                    (Hoy)
-                  }
+                  {{ tarea.dia }} @if (tarea.esHoy) { (Hoy) }
                 </span>
-
                 <span class="cal-task text-right {{ tarea.colorTexto }}">
                   {{ calendarTaskLabel(tarea) }}
                 </span>
@@ -409,7 +441,6 @@
                   </span>
                 }
               </div>
-
               @if (!$last) {
                 <hr class="divider" />
               }
