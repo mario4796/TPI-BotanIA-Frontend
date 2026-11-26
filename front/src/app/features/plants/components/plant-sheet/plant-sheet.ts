@@ -167,7 +167,17 @@ export class PlantSheet implements OnDestroy, OnInit {
       this.openDiagnosticsLimitModal();
       return;
     }
+
+    if (this.prefersDeviceCamera()) {
+      fileInput.setAttribute('capture', 'environment');
+    } else {
+      fileInput.removeAttribute('capture');
+    }
     fileInput.click();
+  }
+
+  private prefersDeviceCamera(): boolean {
+    return window.matchMedia?.('(pointer: coarse)').matches ?? false;
   }
 
   private openDiagnosticsLimitModal(): void {
@@ -211,10 +221,11 @@ export class PlantSheet implements OnDestroy, OnInit {
     this.currentPhotoUrl.set(null);
     this.referencePhotoUrl.set(null);
 
-    if (
-      !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) ||
-      photo.size > 12 * 1024 * 1024
-    ) {
+    const photoType = photo.type === 'image/jpg' ? 'image/jpeg' : photo.type;
+    const allowedType =
+      ['image/jpeg', 'image/png', 'image/webp'].includes(photoType) ||
+      (!photoType && /\.(jpe?g|png|webp)$/i.test(photo.name));
+    if (!allowedType || photo.size > 12 * 1024 * 1024) {
       this.diagnosisError.set('Elegí una imagen JPG, PNG o WEBP de hasta 12 MB.');
       this.diagnosisPanelOpen.set(true);
       return;
