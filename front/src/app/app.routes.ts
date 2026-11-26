@@ -60,6 +60,15 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'plan/checkout/:status',
+        title: 'BotanIA · Plan Premium',
+        data: { breadcrumb: [{ label: 'Plan Premium' }] },
+        loadComponent: () =>
+          import('./core/plans/subscription-result/subscription-result').then(
+            (m) => m.SubscriptionResult,
+          ),
+      },
+      {
         path: 'admin',
         children: [
           {
