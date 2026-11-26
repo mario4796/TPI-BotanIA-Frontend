@@ -358,6 +358,54 @@ h3 {
   text-align: center;
 }
 
+.benefit-card {
+  --benefit-tint: #e3f2f7;
+  --benefit-glow: rgba(127, 198, 220, 0.2);
+  --benefit-border: #bedce7;
+  --benefit-ink: #265d70;
+  --benefit-shadow: rgba(38, 93, 112, 0.1);
+  background:
+    radial-gradient(ellipse at top right, var(--benefit-glow), transparent 65%),
+    linear-gradient(160deg, #ffffff 0%, var(--benefit-tint) 100%);
+  border-color: var(--benefit-border);
+  box-shadow: 0 8px 24px var(--benefit-shadow);
+}
+
+.benefit-card:nth-child(2) {
+  --benefit-tint: #e6f3e8;
+  --benefit-glow: rgba(143, 195, 154, 0.2);
+  --benefit-border: #c0dbc6;
+  --benefit-ink: #346443;
+  --benefit-shadow: rgba(52, 100, 67, 0.1);
+}
+
+.benefit-card:nth-child(3) {
+  --benefit-tint: #fbefdf;
+  --benefit-glow: rgba(236, 187, 127, 0.2);
+  --benefit-border: #ebd3b4;
+  --benefit-ink: #80582d;
+  --benefit-shadow: rgba(128, 88, 45, 0.1);
+}
+
+.benefit-card:nth-child(4) {
+  --benefit-tint: #f0e9f8;
+  --benefit-glow: rgba(191, 166, 240, 0.2);
+  --benefit-border: #d6c6e8;
+  --benefit-ink: #654784;
+  --benefit-shadow: rgba(101, 71, 132, 0.1);
+}
+
+.benefit-card:hover {
+  border-color: color-mix(in srgb, var(--benefit-border) 65%, var(--benefit-ink));
+  box-shadow: 0 16px 36px var(--benefit-shadow);
+}
+
+.benefit-card .feature-detail {
+  color: var(--benefit-ink);
+  background: var(--benefit-tint);
+  border: 1px solid var(--benefit-border);
+}
+
 /* --- ILUSTRACIÓN / ÍCONO AGRANDADO EN DESKTOP --- */
 .feature-illustration {
   width: 145px;
@@ -393,6 +441,46 @@ h3 {
   border-radius: 20px;
   text-transform: uppercase;
   margin-top: auto;
+}
+
+.step-card {
+  --step-tint: #f9e8ec;
+  --step-glow: rgba(226, 160, 177, 0.2);
+  --step-border: #e8c4ce;
+  --step-ink: #82475b;
+  --step-shadow: rgba(130, 71, 91, 0.1);
+  background:
+    radial-gradient(ellipse at top right, var(--step-glow), transparent 65%),
+    linear-gradient(160deg, #ffffff 0%, var(--step-tint) 100%);
+  border-color: var(--step-border);
+  box-shadow: 0 8px 24px var(--step-shadow);
+}
+
+.step-card:nth-child(2) {
+  --step-tint: #faf3d9;
+  --step-glow: rgba(226, 202, 116, 0.2);
+  --step-border: #e7d9a8;
+  --step-ink: #756020;
+  --step-shadow: rgba(117, 96, 32, 0.1);
+}
+
+.step-card:nth-child(3) {
+  --step-tint: #e9edf9;
+  --step-glow: rgba(154, 174, 226, 0.2);
+  --step-border: #c8d2ed;
+  --step-ink: #465b8b;
+  --step-shadow: rgba(70, 91, 139, 0.1);
+}
+
+.step-card:hover {
+  border-color: color-mix(in srgb, var(--step-border) 65%, var(--step-ink));
+  box-shadow: 0 16px 36px var(--step-shadow);
+}
+
+.step-card .feature-detail {
+  color: var(--step-ink);
+  background: var(--step-tint);
+  border: 1px solid var(--step-border);
 }
 
 .step-top {
@@ -651,16 +739,32 @@ h3 {
 }
 
 .premium-plan {
-  border: 2px solid #2e7d32;
-  background: #ffffff;
-  box-shadow: 0 12px 32px rgba(46, 125, 50, 0.1);
+  --premium-ink: #4b3478;
+  --premium-gradient: linear-gradient(135deg, #5b3e96 0%, #3f296b 100%);
+  border: 2px solid #b9a3dc;
+  background:
+    radial-gradient(ellipse at top right, rgba(191, 166, 240, 0.24), transparent 65%),
+    linear-gradient(160deg, #fdfbff 0%, #f2ecfa 100%);
+  box-shadow: 0 12px 32px rgba(75, 52, 120, 0.12);
+}
+
+.premium-plan:hover {
+  border-color: #8e70bd;
+  box-shadow: 0 16px 36px rgba(75, 52, 120, 0.18);
+}
+
+.premium-plan h3 {
+  color: #251b38;
 }
 
 .premium-badge {
   top: -13px;
   right: 20px;
-  background: #2e7d32;
+  background: var(--premium-gradient);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(75, 52, 120, 0.18);
 }
 
 .plan-price {
@@ -684,7 +788,12 @@ h3 {
 }
 
 .premium-plan .plan-price strong {
-  color: #2e7d32;
+  color: var(--premium-ink);
+}
+
+.premium-plan .plan-price > span,
+.premium-plan li {
+  color: #62516f;
 }
 
 .plan-card ul {
@@ -714,6 +823,26 @@ h3 {
 .plan-card .landing-button {
   margin-top: auto;
   text-align: center;
+}
+
+.premium-plan li .material-symbols-outlined {
+  color: #7653a8;
+}
+
+.premium-plan .landing-button {
+  background: var(--premium-gradient);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(75, 52, 120, 0.24);
+}
+
+.premium-plan .landing-button:hover {
+  background: var(--premium-gradient);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px rgba(75, 52, 120, 0.3);
+}
+
+.premium-plan .landing-button:focus-visible {
+  outline-color: var(--premium-ink);
 }
 
 .secondary-button {
