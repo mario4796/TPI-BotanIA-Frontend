@@ -1,5 +1,6 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { apiErrorMessage } from '../../../core/http/api-error';
 import { environment } from '../../../../environments/environment';
 import {
   DeviceDto,
@@ -96,16 +97,5 @@ export function deviceError(
   error: unknown,
   fallback = 'No pudimos completar la operación. Intentá nuevamente.',
 ): string {
-  if (error instanceof HttpErrorResponse) {
-    if (error.status === 0)
-      return 'No pudimos comunicarnos con BotanIA. Revisá tu conexión e intentá nuevamente.';
-    if (error.status === 401) return 'Tu sesión venció. Volvé a iniciar sesión.';
-    if (error.status === 429)
-      return 'Hubo varios intentos seguidos. Esperá un minuto y volvé a probar.';
-    if (error.status >= 500)
-      return 'El servicio no está disponible en este momento. Intentá nuevamente.';
-    if (typeof error.error?.detail === 'string') return error.error.detail;
-    if (typeof error.error?.title === 'string') return error.error.title;
-  }
-  return fallback;
+  return apiErrorMessage(error, fallback);
 }

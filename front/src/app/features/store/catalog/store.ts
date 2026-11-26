@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { apiErrorMessage } from '../../../core/http/api-error';
 import { PlanEntitlementsStore } from '../../../core/plans/plan-entitlements.store';
 import { PremiumActionService } from '../../../layouts/actions-premium-modal/actions-premium-modal';
 import { CartWidget } from '../components/cart-widget/cart-widget';
@@ -28,13 +29,21 @@ export class Store implements OnInit {
 
   ngOnInit(): void {
     this.planEntitlements?.refresh();
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
     this.api.getAll().subscribe({
       next: (products) => {
         this.products.set(products);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('No pudimos cargar los productos. Intentá nuevamente.');
+      error: (error: unknown) => {
+        this.error.set(
+          apiErrorMessage(error, 'No pudimos cargar los productos. Intentá nuevamente.'),
+        );
         this.loading.set(false);
       },
     });

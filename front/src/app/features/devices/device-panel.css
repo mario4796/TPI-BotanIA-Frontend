@@ -103,7 +103,11 @@ h1 {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease, filter 160ms ease;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    filter 160ms ease;
 }
 
 .add-device-button {
@@ -126,6 +130,24 @@ h1 {
   outline-offset: 3px;
 }
 
+.load-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
+  border-radius: 12px;
+  background: var(--danger-surface);
+  color: var(--text);
+}
+
+.load-alert p {
+  margin: 0;
+}
+
 .refresh-button {
   display: inline-flex;
   align-items: center;
@@ -141,7 +163,11 @@ h1 {
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .refresh-button:hover {

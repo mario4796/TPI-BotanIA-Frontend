@@ -18,6 +18,7 @@
   <div class="empty-state error" role="alert">
     <span class="material-symbols-outlined" aria-hidden="true">error_outline</span>
     <p>{{ message }}</p>
+    <button type="button" class="retry-action" (click)="load()">Reintentar</button>
   </div>
 } @else if (cards().length === 0) {
   <div class="empty-state">
@@ -40,7 +41,7 @@
             @if (card.createdAt) {
               <h2>
                 <time [attr.datetime]="card.createdAt">
-                  {{ card.createdAt | date:'dd/MM/yyyy · HH:mm' }} hs
+                  {{ card.createdAt | date: 'dd/MM/yyyy · HH:mm' }} hs
                 </time>
               </h2>
             } @else {
@@ -66,12 +67,12 @@
               <p>
                 {{ card.item.quantity }} {{ card.item.quantity === 1 ? 'unidad' : 'unidades' }} ·
                 @if (card.item.originalUnitPrice > card.item.unitPrice) {
-                  <s>{{ card.item.originalUnitPrice | currency:'ARS':'symbol':'1.0-0' }}</s>
+                  <s>{{ card.item.originalUnitPrice | currency: 'ARS' : 'symbol' : '1.0-0' }}</s>
                 }
-                {{ card.item.unitPrice | currency:'ARS':'symbol':'1.0-0' }} c/u
+                {{ card.item.unitPrice | currency: 'ARS' : 'symbol' : '1.0-0' }} c/u
               </p>
             </div>
-            <strong>{{ card.item.subtotal | currency:'ARS':'symbol':'1.0-0' }}</strong>
+            <strong>{{ card.item.subtotal | currency: 'ARS' : 'symbol' : '1.0-0' }}</strong>
           </div>
         </div>
 
@@ -81,17 +82,20 @@
           </span>
           <div>
             <small>Subtotal</small>
-            <strong>{{ card.item.subtotal | currency:'ARS':'symbol':'1.0-0' }}</strong>
+            <strong>{{ card.item.subtotal | currency: 'ARS' : 'symbol' : '1.0-0' }}</strong>
             @if (card.discountAmount > 0) {
               <small class="discount-summary">
-                · {{ card.discountPercent }}% OFF Premium (−{{ card.discountAmount | currency:'ARS':'symbol':'1.0-0' }} en el pedido)
+                · {{ card.discountPercent }}% OFF Premium (−{{
+                  card.discountAmount | currency: 'ARS' : 'symbol' : '1.0-0'
+                }}
+                en el pedido)
               </small>
             }
             @if (card.shippingAmount > 0) {
               <small class="shipping-summary">
-                · Envío pedido {{ card.shippingAmount | currency:'ARS':'symbol':'1.0-0' }}
+                · Envío pedido {{ card.shippingAmount | currency: 'ARS' : 'symbol' : '1.0-0' }}
                 @if (card.shippingDistanceKm !== null) {
-                  ({{ card.shippingDistanceKm | number:'1.0-2' }} km)
+                  ({{ card.shippingDistanceKm | number: '1.0-2' }} km)
                 }
               </small>
             }

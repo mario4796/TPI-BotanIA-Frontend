@@ -1,0 +1,6 @@
+@if (notice.message(); as message) {
+  <div class="app-notice" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" (click)="notice.dismiss()">Cerrar</button>
+  </div>
+}

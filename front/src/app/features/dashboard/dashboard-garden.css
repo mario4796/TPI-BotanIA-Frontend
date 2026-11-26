@@ -344,6 +344,11 @@
   line-height: 1.7;
 }
 
+button.garden-welcome-action {
+  font: inherit;
+  cursor: pointer;
+}
+
 .garden-welcome-action {
   display: inline-flex;
   align-items: center;

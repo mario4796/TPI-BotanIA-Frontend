@@ -18,7 +18,7 @@
   --accent-text: #c3ec88;
   --accent-surface: #213321;
   --accent-contrast: #192617;
- --green: #192c21;
+  --green: #192c21;
   --cyan: #47c7da;
   --amber: #8a6418;
   --positive: #aee28e;
@@ -41,7 +41,7 @@
   --page-bg: #ffffff;
   --surface: #dde9da;
   --surface-soft: #eaf0e9;
- --surface-strong: #e5ece3;
+  --surface-strong: #e5ece3;
   --line: #ccd7cd;
   --line-strong: #9caf9d;
   --text: #17231b;
@@ -54,7 +54,7 @@
   --cyan: #167487;
   --cyan-text: #008e98;
   --beige: #f9f8ec;
-  --input: #f4f8f3 ;
+  --input: #f4f8f3;
   --sky: #e5f3f5;
   --green: #dde9da;
   --amber: #8a6418;
@@ -67,9 +67,14 @@
   --focus-ring: #356d3f;
 }
 
-:root[data-theme='light'] .secondary-button:not(app-device-panel .secondary-button):not(app-landing .secondary-button),
-:root[data-theme='light'] .secondary-btn:not(app-device-panel .secondary-btn):not(app-landing .secondary-btn),
-:root[data-theme='light'] .recreational-button:not(app-device-panel .recreational-button):not(app-landing .recreational-button) {
+:root[data-theme='light']
+  .secondary-button:not(app-device-panel .secondary-button):not(app-landing .secondary-button),
+:root[data-theme='light']
+  .secondary-btn:not(app-device-panel .secondary-btn):not(app-landing .secondary-btn),
+:root[data-theme='light']
+  .recreational-button:not(app-device-panel .recreational-button):not(
+    app-landing .recreational-button
+  ) {
   border-color: var(--cyan);
   background: var(--cyan);
   color: #ffffff;
@@ -192,10 +197,9 @@ html.theme-changing *::after {
   font-weight: 600 !important;
 }
 
-:root[data-theme='light'] .eyebrow{
-   color: var(--cyan-text) !important
+:root[data-theme='light'] .eyebrow {
+  color: var(--cyan-text) !important;
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   html.theme-changing *,
@@ -409,7 +413,10 @@ body .p-datepicker-panel .p-datepicker-clear-button {
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
-  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
 }
 
 .btn-tertiary .material-symbols-outlined,
@@ -472,6 +479,26 @@ body .p-datepicker-panel .p-datepicker-clear-button {
 :root[data-theme='light'] .btn-danger:hover:not(:disabled) {
   background: #ffd1c7;
   color: #882416;
+}
+
+.retry-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.retry-action:hover {
+  border-color: var(--lime);
+  color: var(--accent-text);
 }
 
 @media (max-width: 700px) {

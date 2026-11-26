@@ -50,7 +50,10 @@
     </ul>
 
     <div class="banner-actions">
-      <a class="primary-button banner-btn" routerLink="/producto/11111111-1111-4111-8111-111111111105">
+      <a
+        class="primary-button banner-btn"
+        routerLink="/producto/11111111-1111-4111-8111-111111111105"
+      >
         <span>Ver kit completo</span>
         <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
       </a>
@@ -93,7 +96,9 @@
 
       <div class="banner-title">
         <span class="banner-title-icon">
-          <span class="material-symbols-outlined icon-hub" aria-hidden="true">workspace_premium</span>
+          <span class="material-symbols-outlined icon-hub" aria-hidden="true"
+            >workspace_premium</span
+          >
         </span>
         <div>
           <span>Ahorrá en cada compra</span>
@@ -102,7 +107,8 @@
       </div>
 
       <p class="banner-description">
-        Suscribite a BotanIA Premium y obtené un 10% OFF automático en sensores, kits de autoriego y accesorios, además de potenciar todo tu jardín inteligente.
+        Suscribite a BotanIA Premium y obtené un 10% OFF automático en sensores, kits de autoriego y
+        accesorios, además de potenciar todo tu jardín inteligente.
       </p>
 
       <ul class="banner-benefits">
@@ -155,7 +161,10 @@
 @if (loading()) {
   <p class="state-message">Cargando productos…</p>
 } @else if (error()) {
-  <p class="state-message error">{{ error() }}</p>
+  <div class="state-message error" role="alert">
+    <p>{{ error() }}</p>
+    <button type="button" class="retry-action" (click)="load()">Reintentar</button>
+  </div>
 } @else if (products().length === 0) {
   <p class="state-message">Todavía no hay productos publicados.</p>
 } @else {
@@ -173,11 +182,17 @@
               @if (cart.isPremiumDiscountActive()) {
                 <span class="price-discount-badge">{{ cart.discountPercent() }}% OFF Premium</span>
                 <div class="price-stack">
-                  <s class="price-original">{{ product.price | currency: 'ARS' : 'symbol' : '1.0-0' }}</s>
-                  <span class="price">{{ cart.unitPriceFor(product.price) | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+                  <s class="price-original">{{
+                    product.price | currency: 'ARS' : 'symbol' : '1.0-0'
+                  }}</s>
+                  <span class="price">{{
+                    cart.unitPriceFor(product.price) | currency: 'ARS' : 'symbol' : '1.0-0'
+                  }}</span>
                 </div>
               } @else {
-                <span class="price">{{ product.price | currency: 'ARS' : 'symbol' : '1.0-0' }}</span>
+                <span class="price">{{
+                  product.price | currency: 'ARS' : 'symbol' : '1.0-0'
+                }}</span>
                 <small class="price-premium-hint">10% OFF con Plan Premium</small>
               }
               <small>{{ product.stock > 0 ? 'Stock disponible' : 'Sin stock' }}</small>

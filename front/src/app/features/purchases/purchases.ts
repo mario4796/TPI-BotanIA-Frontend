@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
+import { apiErrorMessage } from '../../core/http/api-error';
 import { Order } from './models/order.model';
 import { Product, productImage } from '../store/models/product.model';
 import { OrderApiService } from './services/order-api.service';
@@ -42,6 +43,12 @@ export class Purchases implements OnInit {
   readonly image = productImage;
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
     forkJoin({
       orders: this.ordersApi.getMyOrders(),
       products: this.productsApi.getAll(),
@@ -52,8 +59,10 @@ export class Purchases implements OnInit {
         this.cards.set(flattenedCards);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('No pudimos cargar tus compras. Intentá nuevamente.');
+      error: (error: unknown) => {
+        this.error.set(
+          apiErrorMessage(error, 'No pudimos cargar tus compras. Intentá nuevamente.'),
+        );
         this.loading.set(false);
       },
     });
@@ -90,7 +99,10 @@ export class Purchases implements OnInit {
           name: product?.title ?? 'Producto BotanIA',
           image: product ? this.image(product) : '/products/kit-botania.jpg',
           quantity: item.quantity,
-          originalUnitPrice: item.originalUnitPrice && item.originalUnitPrice > 0 ? item.originalUnitPrice : item.unitPrice,
+          originalUnitPrice:
+            item.originalUnitPrice && item.originalUnitPrice > 0
+              ? item.originalUnitPrice
+              : item.unitPrice,
           unitPrice: item.unitPrice,
           subtotal,
         },

@@ -39,6 +39,9 @@
     @if (plantsLoading()) {
       <strong class="summary-value">—</strong>
       <small class="summary-detail">Cargando...</small>
+    } @else if (plantsLoadError()) {
+      <strong class="summary-value">—</strong>
+      <small class="summary-detail">No se pudo actualizar</small>
     } @else {
       <strong class="summary-value">{{ plantsCount() }}</strong>
       <small class="summary-detail">
@@ -62,6 +65,9 @@
     @if (plantsLoading()) {
       <strong class="summary-value">—</strong>
       <small class="summary-detail">Cargando...</small>
+    } @else if (plantsLoadError()) {
+      <strong class="summary-value">—</strong>
+      <small class="summary-detail">No se pudo actualizar</small>
     } @else {
       <strong class="summary-value">{{ plantsNeedWatering() }}</strong>
       <small class="summary-detail">
@@ -201,7 +207,10 @@
         <p role="status">Preparando tu colección…</p>
       } @else if (plantsLoadError()) {
         <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-        <p role="status">Tu colección no está disponible por el momento</p>
+        <p role="alert">Tu colección no está disponible por el momento.</p>
+        <button type="button" class="garden-welcome-action" (click)="retryPlants()">
+          Reintentar
+        </button>
       } @else {
         <div class="garden-welcome">
           <div class="garden-welcome-art" aria-hidden="true">

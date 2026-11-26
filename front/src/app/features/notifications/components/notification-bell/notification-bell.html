@@ -27,7 +27,13 @@
     <header class="panel-header">
       <h2>Notificaciones</h2>
       <!-- Se eliminó el count y el botón de marcar resueltas -->
-      <a class="icon-button" routerLink="/perfil" [queryParams]="{ seccion: 'notificaciones' }" aria-label="Ajustes de notificaciones" (click)="store.close()">
+      <a
+        class="icon-button"
+        routerLink="/perfil"
+        [queryParams]="{ seccion: 'notificaciones' }"
+        aria-label="Ajustes de notificaciones"
+        (click)="store.close()"
+      >
         <span class="material-symbols-outlined" aria-hidden="true">settings</span>
       </a>
     </header>
@@ -35,11 +41,16 @@
     <div class="panel-body">
       @if (store.loading()) {
         <div class="loading-state">Cargando...</div>
+      } @else if (store.loadError(); as message) {
+        <div class="empty" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+          <strong>{{ message }}</strong>
+          <button type="button" (click)="store.loadNotifications()">Reintentar</button>
+        </div>
       } @else {
         @for (item of store.notifications(); track item.id) {
           <article class="item" [class.urgent]="item.priority === 'urgent'">
             <a class="notification-link" [routerLink]="item.route" (click)="store.close()">
-              
               @if (item.imageUrl) {
                 <img
                   [src]="item.imageUrl"
@@ -47,7 +58,9 @@
                   class="notification-thumb"
                 />
               } @else {
-                <span class="item-icon material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+                <span class="item-icon material-symbols-outlined" aria-hidden="true">{{
+                  item.icon
+                }}</span>
               }
 
               <span class="item-copy">

@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { apiErrorMessage } from '../../../core/http/api-error';
 import { PlanEntitlementsStore } from '../../../core/plans/plan-entitlements.store';
 import { CartWidget } from '../components/cart-widget/cart-widget';
 import { Product, productImage } from '../models/product.model';
@@ -26,20 +27,28 @@ export class ProductDetail implements OnInit {
 
   ngOnInit(): void {
     this.planEntitlements?.refresh();
-    
+    this.load();
+  }
+
+  load(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
       this.error.set('No encontramos el producto solicitado.');
       this.loading.set(false);
       return;
     }
+
+    this.loading.set(true);
+    this.error.set(null);
     this.api.getById(id).subscribe({
       next: (product) => {
         this.product.set(product);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('No encontramos el producto solicitado.');
+      error: (error: unknown) => {
+        this.error.set(
+          apiErrorMessage(error, 'No pudimos cargar el producto. Intentá nuevamente.'),
+        );
         this.loading.set(false);
       },
     });

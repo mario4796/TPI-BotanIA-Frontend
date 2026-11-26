@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { apiErrorMessage } from '../../core/http/api-error';
 import { AdminApiService, ApiUsageSummary } from './admin-api.service';
 
 @Component({
@@ -40,7 +40,7 @@ export class AdminApiUsage implements OnInit {
       },
       error: (error: unknown) => {
         console.error('No se pudieron cargar los consumos de las APIs.', error);
-        this.error.set('No pudimos cargar los consumos. Probá de nuevo.');
+        this.error.set(apiErrorMessage(error, 'No pudimos cargar los consumos. Probá de nuevo.'));
         this.loading.set(false);
       },
     });

@@ -2,10 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { AppNotice } from './core/errors/app-notice';
 import { ThemeService } from './core/services/theme/theme.service';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, AppNotice],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
