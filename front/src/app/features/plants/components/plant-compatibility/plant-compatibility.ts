@@ -71,8 +71,8 @@ export class PlantCompatibility implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['selectedRoom'] && changes['selectedRoom'].currentValue) {
-      this.currentRoom.set(changes['selectedRoom'].currentValue);
+    if (changes['selectedRoom']) {
+      this.currentRoom.set(changes['selectedRoom'].currentValue ?? '');
     }
     if (
       (changes['scientificName'] && !changes['scientificName'].firstChange) ||
@@ -193,6 +193,11 @@ export class PlantCompatibility implements OnInit, OnChanges {
   }
 
   onContinuar(): void {
+    if (!this.isPremium() || this.blockedByPlan()) {
+      this.continuar.emit(this.currentRoom() || this.selectedRoom);
+      return;
+    }
+
     const currentName = this.currentRoom().trim().toLowerCase();
     const matchedArea = this.areas().find(
       (a) => a.locationName.trim().toLowerCase() === currentName,

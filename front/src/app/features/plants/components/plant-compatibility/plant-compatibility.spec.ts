@@ -35,9 +35,35 @@ describe('PlantCompatibility', () => {
     expect(fixture.nativeElement.textContent).toContain('Compatibilidad entre plantas disponible en Plan Premium');
     expect(fixture.nativeElement.textContent).toContain('Continuar sin verificar compatibilidad');
 
+    const continueBtn = fixture.nativeElement.querySelector('.primary-action-btn') as HTMLButtonElement;
+    expect(continueBtn.disabled).toBe(false);
+
     const continueSpy = vi.spyOn(fixture.componentInstance.continuar, 'emit');
     fixture.componentInstance.onContinuar();
     expect(continueSpy).toHaveBeenCalledWith('Balcón');
+  });
+
+  it('mantiene habilitado el botón de continuar en freemium incluso si no hay ambiente seleccionado aún', async () => {
+    const compatibilityService = { evaluateByScientificName: vi.fn() };
+
+    await TestBed.configureTestingModule({
+      imports: [PlantCompatibility],
+      providers: [
+        { provide: PlantCompatibilityService, useValue: compatibilityService },
+        { provide: AuthStore, useValue: { isPremium: signal(false) } },
+        { provide: PlanEntitlementsStore, useValue: { isPremium: signal(false), refresh: vi.fn() } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PlantCompatibility);
+    fixture.detectChanges();
+
+    const continueBtn = fixture.nativeElement.querySelector('.primary-action-btn') as HTMLButtonElement;
+    expect(continueBtn.disabled).toBe(false);
+
+    const continueSpy = vi.spyOn(fixture.componentInstance.continuar, 'emit');
+    continueBtn.click();
+    expect(continueSpy).toHaveBeenCalledWith('');
   });
 
   it('consulta la API cuando el usuario es premium y maneja 403 defensivamente', async () => {

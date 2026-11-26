@@ -17,7 +17,7 @@
         <span class="material-symbols-outlined species-icon" aria-hidden="true">psychiatry</span>
         <div>
           <small>ESPECIE A EVALUAR</small>
-          <strong>{{ evaluatedSpecies() || 'Sin especie definida' }}</strong>
+          <strong>{{ evaluatedSpecies() || commonName || 'Sin especie definida' }}</strong>
         </div>
       </div>
 
@@ -25,7 +25,7 @@
         <span class="material-symbols-outlined room-icon" aria-hidden="true">location_on</span>
         <div>
           <small>UBICACIÓN SELECCIONADA</small>
-          <strong>{{ currentRoom() || 'Sin ubicación definida' }}</strong>
+          <strong>{{ currentRoom() || selectedRoom || 'Sin ubicación definida' }}</strong>
         </div>
       </div>
     </div>
@@ -242,7 +242,7 @@
   <button
     class="primary-action-btn"
     type="button"
-    [disabled]="loading() || !currentRoom()"
+    [disabled]="isPremium() && !blockedByPlan() && (loading() || !currentRoom())"
     (click)="onContinuar()"
   >
     <span>{{ !isPremium() || blockedByPlan() ? 'Continuar sin verificar compatibilidad' : 'Continuar a confirmación' }}</span>
