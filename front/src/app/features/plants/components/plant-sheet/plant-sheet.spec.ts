@@ -1,4 +1,17 @@
 import { signal } from '@angular/core';
+
+if (typeof localStorage.getItem !== 'function') {
+  const store = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, String(value)),
+      removeItem: (key: string) => store.delete(key),
+      clear: () => store.clear(),
+    },
+  });
+}
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -204,5 +217,54 @@ describe('PlantSheet evaluations entry', () => {
       currentLabel: 'Diagnósticos usados en esta planta',
       currentValue: '4 de 4',
     });
+  });
+
+  it('pide la cámara trasera al rehacer el diagnóstico desde un celular', async () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: query === '(pointer: coarse)',
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+
+    await TestBed.configureTestingModule({
+      imports: [PlantSheet],
+      providers: [
+        provideRouter([]),
+        {
+          provide: PlantDiagnosisApiService,
+          useValue: { getPlantPhotoTimeline: () => of(photos) },
+        },
+        { provide: PlantCareApiService, useValue: {} },
+        {
+          provide: NotificationStore,
+          useValue: {
+            notifications: signal([]),
+            markAsResolved: vi.fn(),
+            loadNotifications: vi.fn(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PlantSheet);
+    fixture.componentRef.setInput('plantaActual', plant);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('.diagnosis-file-input') as HTMLInputElement;
+    const click = vi.spyOn(input, 'click').mockImplementation(() => undefined);
+    const button = fixture.nativeElement.querySelector('.btn-redo-diagnosis') as HTMLButtonElement;
+
+    button.click();
+
+    expect(input.getAttribute('capture')).toBe('environment');
+    expect(click).toHaveBeenCalled();
+    window.matchMedia = originalMatchMedia;
   });
 });
