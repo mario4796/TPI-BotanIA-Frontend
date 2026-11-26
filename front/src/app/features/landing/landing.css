@@ -123,12 +123,49 @@ nav .nav-login:hover {
 
 /* --- HERO SECTION --- */
 .landing-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   background: var(--landing-cream);
   align-items: center;
   gap: 60px;
   padding-block: 72px 82px;
+}
+
+.landing-hero::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: url('/landing/paper-grain.svg') repeat;
+  opacity: 0.065;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.hero-leaves {
+  position: absolute;
+  width: 240px;
+  height: auto;
+  opacity: 0.13;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+}
+
+.hero-leaves--left {
+  top: -48px;
+  left: -220px;
+  transform: rotate(32deg);
+}
+
+.hero-leaves--right {
+  right: -178px;
+  bottom: -62px;
+  transform: rotate(-32deg) scaleX(-1);
 }
 
 .landing-eyebrow {
@@ -218,11 +255,56 @@ h1 em {
 
 .garden-scene {
   position: relative;
+  isolation: isolate;
   min-width: 0;
   height: 486px;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 20px;
   box-shadow: 0 24px 55px rgba(32, 70, 42, 0.16);
+}
+
+.garden-scene::before {
+  content: '';
+  position: absolute;
+  inset: -44px;
+  z-index: -1;
+  border-radius: 44% 56% 62% 38%;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(155, 185, 133, 0.42), transparent 65%),
+    radial-gradient(ellipse at 80% 70%, rgba(227, 210, 161, 0.4), transparent 65%);
+  filter: blur(28px);
+  pointer-events: none;
+  animation: hero-halo-drift 12s ease-in-out infinite alternate;
+}
+
+@keyframes hero-halo-drift {
+  from { transform: translate(-6px, -6px) scale(0.97); }
+  to { transform: translate(6px, 8px) scale(1.04); }
+}
+
+@media (max-width: 900px) {
+  .hero-leaves {
+    width: 155px;
+    opacity: 0.08;
+  }
+  .hero-leaves--left {
+    top: -30px;
+    left: -95px;
+  }
+  .hero-leaves--right {
+    right: -95px;
+    bottom: -30px;
+  }
+  .garden-scene::before {
+    inset: -20px;
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-scene::before {
+    animation: none;
+  }
 }
 
 .hero-plant-video {
