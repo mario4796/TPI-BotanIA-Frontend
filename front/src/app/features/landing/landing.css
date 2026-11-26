@@ -376,11 +376,67 @@ h3 {
   margin-bottom: 16px;
 }
 
+/* Soft section backgrounds and decorative transitions. */
+.benefits-section,
+.kit-commercial-section,
+.how-section,
+.plans-section,
+.landing-newsletter-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.benefits-section > .landing-container,
+.kit-commercial-section > .landing-container,
+.how-section > .landing-container,
+.plans-section > .landing-container,
+.landing-newsletter-section > .landing-container {
+  position: relative;
+  z-index: 1;
+}
+
+.kit-commercial-section::before,
+.how-section::before,
+.plans-section::before,
+.landing-newsletter-section::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -47px;
+  height: 48px;
+  background: var(--section-base);
+  mask: url('/landing/section-wave.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.kit-commercial-section::after,
+.plans-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/landing/paper-grain.svg') repeat;
+  opacity: 0.055;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .kit-commercial-section::before,
+  .how-section::before,
+  .plans-section::before,
+  .landing-newsletter-section::before {
+    top: -23px;
+    height: 24px;
+  }
+}
+
 /* --- SECCIÓN BENEFICIOS Y PASOS (Grilla Desktop) --- */
 .benefits-section,
 .how-section {
-  background: var(--landing-green-soft);
-  border-bottom: 1px solid #e5ece3;
+  --section-base: #dde9da;
+  background:
+    radial-gradient(ellipse at 10% 35%, rgba(246, 250, 233, 0.65), transparent 65%),
+    radial-gradient(ellipse at 90% 65%, rgba(188, 221, 204, 0.35), transparent 60%),
+    var(--section-base);
 }
 
 .benefit-grid {
@@ -574,10 +630,13 @@ h3 {
 
 /* --- SECCIÓN COMERCIAL: KIT BOTANIA --- */
 .kit-commercial-section {
-  background: var(--landing-yellow);
-  border-bottom: 1px solid #d8e5d5;
+  --section-base: #fffaf0;
+  background:
+    radial-gradient(ellipse at 85% 40%, rgba(239, 223, 192, 0.35), transparent 60%),
+    radial-gradient(ellipse at 15% 65%, rgba(226, 237, 210, 0.3), transparent 60%),
+    var(--section-base);
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .kit-badge-pill {
@@ -778,8 +837,11 @@ h3 {
 
 /* --- SECCIÓN PLANES --- */
 .plans-section {
-  background: var(--landing-cream);
-  border-bottom: 1px solid #e5ece3;
+  --section-base: #f9f8ec;
+  background:
+    radial-gradient(ellipse at 80% 50%, rgba(227, 216, 247, 0.4), transparent 60%),
+    radial-gradient(ellipse at 15% 35%, rgba(230, 241, 223, 0.35), transparent 55%),
+    var(--section-base);
 }
 
 .plans-grid {
@@ -941,8 +1003,11 @@ h3 {
 
 /* --- NEWSLETTER --- */
 .landing-newsletter-section {
-  border-top: 1px solid #d8e5d5;
-  background: var(--landing-blue);
+  --section-base: #e5f3f5;
+  background:
+    radial-gradient(ellipse at 20% 60%, rgba(255, 255, 255, 0.65), transparent 65%),
+    radial-gradient(ellipse at 90% 40%, rgba(192, 222, 218, 0.3), transparent 60%),
+    var(--section-base);
 }
 
 .newsletter-card {
