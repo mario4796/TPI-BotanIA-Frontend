@@ -134,7 +134,7 @@ describe('PlantService persistence', () => {
     service.archivePlant('plant-1').subscribe();
 
     const request = httpTesting.expectOne(`${environment.apiUrl}/plants/plant-1/archive`);
-    expect(request.request.method).toBe('POST');
+    expect(request.request.method).toBe('PATCH');
     request.flush(null);
   });
 

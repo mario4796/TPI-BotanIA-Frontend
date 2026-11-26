@@ -185,6 +185,9 @@ button {
   color: #090f0c;
   font-weight: 600;
 }
+:host-context([data-theme='light']) .apply {
+  color: #ffffff;
+}
 button:disabled {
   opacity: 0.55;
   cursor: default;

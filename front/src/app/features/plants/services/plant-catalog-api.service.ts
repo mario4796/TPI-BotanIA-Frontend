@@ -51,7 +51,7 @@ export class PlantCatalogApiService {
   }
 
   archivePlant(id: string): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(id)}/archive`, null);
+    return this.http.patch<void>(`${this.baseUrl}/${encodeURIComponent(id)}/archive`, null);
   }
 
   uploadProfilePhoto(id: string, photo: File): Observable<void> {
