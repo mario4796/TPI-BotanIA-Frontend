@@ -77,8 +77,20 @@
 
 @if (!isPremium()) {
   <section class="banner-card premium-store-banner" aria-label="Beneficio Plan Premium en Tienda">
+    <div class="premium-banner-fx" aria-hidden="true">
+      <div class="premium-banner-orbs"></div>
+      <div class="premium-banner-shimmer"></div>
+    </div>
+
     <div class="banner-content">
-      <p class="banner-kicker">Beneficio exclusivo · Plan Premium</p>
+      <div class="premium-banner-top">
+        <span class="premium-store-pill">
+          <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+          Plan Premium
+        </span>
+        <span class="premium-store-subkicker">Beneficio exclusivo en tienda</span>
+      </div>
+
       <div class="banner-title">
         <span class="banner-title-icon">
           <span class="material-symbols-outlined icon-hub" aria-hidden="true">workspace_premium</span>
@@ -90,19 +102,52 @@
       </div>
 
       <p class="banner-description">
-        Suscribite a BotanIA Premium por $8.000/mes y obtené un 10% OFF automático en sensores, kits de autoriego y accesorios, además de diagnósticos ilimitados y alertas por Telegram.
+        Suscribite a BotanIA Premium y obtené un 10% OFF automático en sensores, kits de autoriego y accesorios, además de potenciar todo tu jardín inteligente.
       </p>
 
-      <div class="banner-actions">
-        <button type="button" class="primary-button banner-btn" (click)="openPremiumModal()">
-          <span>Subscribirme</span>
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-        </button>
-        <span class="banner-support">
-          <span class="material-symbols-outlined" aria-hidden="true">local_offer</span>
-          <span>Descuento aplicado automáticamente en tu carrito</span>
-        </span>
+      <ul class="banner-benefits">
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">sell</span>
+          <span>
+            <strong>10% OFF</strong>
+            <small>Automático en carrito</small>
+          </span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">psychiatry</span>
+          <span>
+            <strong>Diagnósticos</strong>
+            <small>Análisis IA ilimitados</small>
+          </span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          <span>
+            <strong>Telegram</strong>
+            <small>Alertas en tiempo real</small>
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="premium-banner-cta-card">
+      <span class="premium-price-kicker">Membresía mensual</span>
+      <div class="premium-price-row">
+        <strong>$8.000</strong>
+        <span>/ mes</span>
       </div>
+      <p class="premium-price-note">Sin permanencia · Activación inmediata</p>
+
+      <button type="button" class="premium-store-btn" (click)="openPremiumModal()">
+        <span class="premium-btn-sheen" aria-hidden="true"></span>
+        <span>Pasarme a Premium</span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </button>
+
+      <span class="banner-support">
+        <span class="material-symbols-outlined" aria-hidden="true">local_offer</span>
+        <span>El 10% OFF se aplica solo al comprar</span>
+      </span>
     </div>
   </section>
 }

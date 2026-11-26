@@ -95,6 +95,11 @@ export class PremiumActionService {
         aria-modal="true"
         aria-labelledby="premium-action-title"
       >
+        <div class="modal-fx-clip" aria-hidden="true">
+          <div class="modal-ambient-glow"></div>
+          <div class="modal-shimmer-sweep"></div>
+        </div>
+
         <button
           class="close-btn"
           type="button"
@@ -120,7 +125,7 @@ export class PremiumActionService {
 
         <div class="feature-badge-row">
           <span class="feature-badge">
-            <span class="material-symbols-outlined badge-lock-icon" aria-hidden="true">lock</span>
+            <span class="material-symbols-outlined badge-lock-icon" aria-hidden="true">workspace_premium</span>
             <span>Función Premium</span>
           </span>
         </div>
@@ -145,7 +150,10 @@ export class PremiumActionService {
           <div class="summary-divider"></div>
           <div class="summary-row highlight">
             <span>Con Premium</span>
-            <span class="pill-unlimited">{{ cfg.premiumValue ?? currentCopy().premiumValue }}</span>
+            <span class="pill-unlimited">
+              <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+              {{ cfg.premiumValue ?? currentCopy().premiumValue }}
+            </span>
           </div>
         </div>
 
@@ -164,6 +172,7 @@ export class PremiumActionService {
           [disabled]="subscriptionService.isRedirecting()"
           (click)="onUpgrade()"
         >
+          <span class="cta-sheen" aria-hidden="true"></span>
           @if (subscriptionService.isRedirecting()) {
             Redirigiendo a Mercado Pago...
           } @else {
@@ -185,19 +194,33 @@ export class PremiumActionService {
   styles: `
     :host {
       display: contents;
-      --modal-card-bg: var(--surface, #101c17);
-      --modal-backdrop-bg: rgba(4, 12, 7, 0.72);
-      --modal-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
-      --modal-cta-bg: var(--accent-text, #c3ec88);
-      --modal-cta-text: var(--accent-contrast, #192617);
+      --modal-card-bg: #231b38;
+      --modal-backdrop-bg: rgba(6, 4, 13, 0.72);
+      --modal-shadow: 0 24px 70px rgba(0, 0, 0, 0.52);
+      --modal-cta-bg: linear-gradient(135deg, #dfd2f9 0%, #bfa6f0 100%);
+      --modal-cta-text: #1b142b;
+      --premium-surface: #2d2347;
+      --premium-ink: #cbb8f2;
+      --premium-glow-a: rgba(167, 139, 250, 0.24);
+      --premium-glow-b: rgba(109, 40, 217, 0.26);
+      --premium-pill-bg: linear-gradient(135deg, #dfd2f9 0%, #bfa6f0 100%);
+      --premium-pill-ink: #1b142b;
+      --shimmer-color: rgba(255, 255, 255, 0.08);
     }
 
     :host-context([data-theme='light']) {
-      --modal-card-bg: #ffffff;
-      --modal-backdrop-bg: rgba(23, 35, 27, 0.45);
-      --modal-shadow: 0 24px 70px rgba(23, 35, 27, 0.18);
-      --modal-cta-bg: #2e7d32;
+      --modal-card-bg: #e3d8f7;
+      --modal-backdrop-bg: rgba(23, 18, 36, 0.45);
+      --modal-shadow: 0 22px 60px rgba(75, 52, 120, 0.22);
+      --modal-cta-bg: linear-gradient(135deg, #5b3e96 0%, #3f296b 100%);
       --modal-cta-text: #ffffff;
+      --premium-surface: rgba(255, 255, 255, 0.52);
+      --premium-ink: #4b3478;
+      --premium-glow-a: rgba(124, 58, 237, 0.18);
+      --premium-glow-b: rgba(75, 52, 120, 0.18);
+      --premium-pill-bg: linear-gradient(135deg, #5b3e96 0%, #3f296b 100%);
+      --premium-pill-ink: #ffffff;
+      --shimmer-color: rgba(255, 255, 255, 0.26);
     }
 
     .brand-logo--light {
@@ -224,11 +247,34 @@ export class PremiumActionService {
     @keyframes actionModalPopIn {
       from {
         opacity: 0;
-        transform: translate(-50%, -46%) scale(0.96);
+        transform: translate(-50%, -48%) scale(0.97);
       }
       to {
         opacity: 1;
         transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @keyframes modalGlowPulse {
+      0%, 100% {
+        opacity: 0.65;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes modalSweep {
+      0%, 62% {
+        left: -50%;
+        opacity: 0;
+      }
+      72% {
+        opacity: 1;
+      }
+      92%, 100% {
+        left: 110%;
+        opacity: 0;
       }
     }
 
@@ -238,7 +284,7 @@ export class PremiumActionService {
       z-index: 1300;
       border: 0;
       background: var(--modal-backdrop-bg);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
       cursor: pointer;
       animation: actionBackdropFadeIn 180ms ease-out forwards;
     }
@@ -249,11 +295,13 @@ export class PremiumActionService {
       left: 50%;
       z-index: 1301;
       transform: translate(-50%, -50%);
+      box-sizing: border-box;
       width: min(500px, calc(100vw - 32px));
       max-height: calc(100vh - 32px);
       overflow-y: auto;
+      overflow-x: clip;
       padding: 26px 26px 22px;
-      border: 1px solid var(--line-strong);
+      border: 1px solid color-mix(in srgb, var(--premium-ink) 42%, transparent);
       border-radius: 20px;
       background: var(--modal-card-bg);
       color: var(--text);
@@ -262,37 +310,85 @@ export class PremiumActionService {
       animation: actionModalPopIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    .modal-fx-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .modal-ambient-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, var(--premium-glow-a) 0%, transparent 55%),
+        radial-gradient(circle at 82% 80%, var(--premium-glow-b) 0%, transparent 58%);
+      animation: modalGlowPulse 6.5s ease-in-out infinite;
+    }
+
+    .modal-shimmer-sweep {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -50%;
+      width: 45%;
+      transform: skewX(-20deg);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--shimmer-color) 50%,
+        transparent 100%
+      );
+      animation: modalSweep 7s ease-in-out infinite;
+    }
+
+    .premium-action-modal > :not(.modal-fx-clip) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .premium-action-modal > .close-btn {
+      position: absolute;
+      z-index: 2;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .action-modal-backdrop,
-      .premium-action-modal {
-        animation: none;
+      .premium-action-modal,
+      .modal-ambient-glow,
+      .modal-shimmer-sweep,
+      .cta-sheen {
+        animation: none !important;
       }
     }
 
     .close-btn {
-      position: absolute;
-      top: 16px;
-      right: 16px;
+      top: 15px;
+      right: 15px;
       display: grid;
       place-items: center;
       width: 36px;
       height: 36px;
-      border: 0;
-      border-radius: 10px;
+      border: 1px solid transparent;
+      border-radius: 11px;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
 
     .close-btn:hover:not(:disabled) {
-      background: var(--surface-soft);
-      color: var(--text);
+      background: var(--premium-surface);
+      border-color: color-mix(in srgb, var(--premium-ink) 26%, transparent);
+      color: var(--premium-ink);
     }
 
     .brand-header {
       display: flex;
       justify-content: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .brand-logo {
@@ -302,7 +398,7 @@ export class PremiumActionService {
       object-fit: contain;
     }
 
-   .feature-badge-row {
+    .feature-badge-row {
       display: flex;
       justify-content: center;
       margin: 4px 0 12px;
@@ -313,14 +409,16 @@ export class PremiumActionService {
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 5px 14px;
-      border: 1px solid color-mix(in srgb, var(--accent-text) 45%, transparent);
+      padding: 6px 14px;
       border-radius: 999px;
-      background: var(--accent-surface);
-      color: var(--accent-text);
-      font-size: 12.5px;
-      font-weight: 700;
+      background: var(--premium-pill-bg);
+      color: var(--premium-pill-ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
       line-height: 1;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--premium-ink) 25%, transparent);
     }
 
     .badge-lock-icon {
@@ -333,6 +431,7 @@ export class PremiumActionService {
       font-size: 24px;
       font-weight: 700;
       line-height: 1.25;
+      letter-spacing: -0.015em;
       color: var(--text);
     }
 
@@ -346,9 +445,9 @@ export class PremiumActionService {
     .plan-summary {
       padding: 14px 16px;
       margin-bottom: 14px;
-      border: 1px solid var(--line);
+      border: 1px solid color-mix(in srgb, var(--premium-ink) 28%, var(--line, rgba(255, 255, 255, 0.1)));
       border-radius: 14px;
-      background: var(--surface-soft);
+      background: var(--premium-surface);
       text-align: left;
     }
 
@@ -370,22 +469,30 @@ export class PremiumActionService {
     .summary-divider {
       height: 1px;
       margin: 8px 0;
-      background: var(--line);
+      background: color-mix(in srgb, var(--premium-ink) 24%, var(--line, rgba(255, 255, 255, 0.1)));
     }
 
     .summary-row.highlight {
       padding-top: 8px;
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .pill-unlimited {
-      padding: 3px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border: 1px solid color-mix(in srgb, var(--premium-ink) 38%, transparent);
       border-radius: 999px;
-      background: var(--accent-surface);
-      color: var(--accent-text);
-      font-size: 12px;
-      font-weight: 700;
+      background: color-mix(in srgb, var(--premium-ink) 16%, transparent);
+      color: var(--premium-ink);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .pill-unlimited .material-symbols-outlined {
+      font-size: 14px;
     }
 
     .mp-badge-row {
@@ -395,10 +502,10 @@ export class PremiumActionService {
       gap: 8px;
       padding: 10px 12px;
       margin-bottom: 16px;
-      border: 1px solid var(--line);
+      border: 1px solid color-mix(in srgb, var(--premium-ink) 24%, var(--line, rgba(255, 255, 255, 0.1)));
       border-radius: 12px;
-      background: var(--surface-soft);
-      color: var(--muted);
+      background: var(--premium-surface);
+      color: var(--text-soft);
       font-size: 12.5px;
     }
 
@@ -424,8 +531,10 @@ export class PremiumActionService {
     }
 
     .primary-cta {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      min-height: 46px;
+      min-height: 48px;
       padding: 12px 18px;
       border: 0;
       border-radius: 12px;
@@ -435,12 +544,35 @@ export class PremiumActionService {
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: filter 150ms ease, transform 150ms ease;
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--premium-ink) 28%, transparent);
+      transition: filter 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .cta-sheen {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -55%;
+      width: 45%;
+      pointer-events: none;
+      transform: skewX(-20deg);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.28),
+        transparent
+      );
+      transition: left 550ms ease;
     }
 
     .primary-cta:hover:not(:disabled) {
       filter: brightness(1.06);
       transform: translateY(-1px);
+      box-shadow: 0 12px 26px color-mix(in srgb, var(--premium-ink) 38%, transparent);
+    }
+
+    .primary-cta:hover:not(:disabled) .cta-sheen {
+      left: 120%;
     }
 
     .primary-cta:disabled {
@@ -459,10 +591,11 @@ export class PremiumActionService {
       font: inherit;
       font-size: 12.5px;
       cursor: pointer;
+      transition: color 150ms ease;
     }
 
     .secondary-dismiss:hover:not(:disabled) {
-      color: var(--text);
+      color: var(--premium-ink);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
