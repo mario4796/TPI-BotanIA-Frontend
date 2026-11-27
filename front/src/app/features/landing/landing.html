@@ -207,30 +207,24 @@
   </section>
 </main>
 
-<footer class="landing-container landing-footer">
+<footer class="landing-footer" id="pie">
   <div class="footer-top-row">
     <a class="landing-brand footer-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
       <span class="botania-logo">
         <img src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2803" height="1082" />
       </span>
     </a>
-    <div class="social-links" aria-label="Redes sociales">
-      <a href="https://www.instagram.com/botania.app?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw=="
-        target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-        <img class="social-icon-img" src="/logo/logo-instagram.png" alt="Instagram" />
-      </a>
+    <div class="footer-legal-links" role="navigation" aria-label="Ayuda y legales">
+      <a routerLink="/ayuda">Preguntas frecuentes</a>
+      <a routerLink="/terminos-condiciones">Términos y condiciones</a>
+      <a routerLink="/politica-privacidad">Política de privacidad</a>
     </div>
+    <a class="footer-instagram" href="https://www.instagram.com/botania.app?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+      <img src="/logo/logo-instagram.png" alt="" width="20" height="20" />
+      Instagram
+    </a>
   </div>
-  <div class="footer-bottom-row">
-    <div class="footer-legal-links">
-      <a routerLink="/terminos-condiciones" class="legal-link">Términos y Condiciones</a>
-      <span class="separator">·</span>
-      <a routerLink="/politica-privacidad" class="legal-link">Política de Privacidad</a>
-      <span class="separator">·</span>
-      <a routerLink="/ayuda" class="legal-link">Preguntas Frecuentes</a>
-    </div>
-    <span class="footer-note">Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
-  </div>
+  <small class="footer-note">Hardware abierto &amp; IA · © 2026 BotanIA</small>
 </footer>
 
 <app-landing-premium-modal

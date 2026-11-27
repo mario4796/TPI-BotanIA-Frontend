@@ -137,7 +137,7 @@
 .landing-eyebrow, .price-label, .video-overlay-badge { font-size: 14px; }
 .kit-badge-pill, .plan-badge { font-size: 13px; }
 .quick-spec-item strong { font-size: 18px; }
-.quick-spec-item small, .cta-subtext, .landing-footer { font-size: 14px; }
+.quick-spec-item small, .cta-subtext { font-size: 14px; }
 .plan-card li { font-size: 15px; }
 .plan-card h3 { font-size: clamp(24px, 2.2vw, 30px); padding-right: 0; }
 
@@ -192,7 +192,6 @@
 }
 .newsletter-form .landing-button { border: 0; }
 .input-group { min-width: 0; }
-.landing-footer { background: #dce9d9; border-top: 1px solid #afc3ac; }
 
 @media (max-width: 767px) {
   .newsletter-card { grid-template-columns: 1fr; border-top-left-radius: 44px; }
