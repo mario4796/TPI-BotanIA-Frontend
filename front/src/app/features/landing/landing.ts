@@ -51,16 +51,23 @@ export class Landing implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    const sectionTriggers = this.navSections.map(({ id }) => ScrollTrigger.create({
-      trigger: this.elementRef.nativeElement.querySelector('#' + id),
-      start: 'top 112px',
-      end: 'bottom 112px',
-      onToggle: ({ isActive }) => {
-        if (isActive) this.activeSection.set(id);
-        else if (this.activeSection() === id) this.activeSection.set('');
-      },
-    }));
-    this.destroyRef.onDestroy(() => sectionTriggers.forEach(trigger => trigger.kill()));
+    const sections: HTMLElement[] = this.navSections.map(({ id }) =>
+      this.elementRef.nativeElement.querySelector('#' + id)
+    );
+    const updateActiveSection = () => {
+      const current = sections.find(section => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= 112 && bottom > 112;
+      });
+      this.activeSection.set(current?.id ?? '');
+    };
+    const layoutObserver = new ResizeObserver(updateActiveSection);
+    sections.forEach(section => layoutObserver.observe(section));
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    this.destroyRef.onDestroy(() => {
+      layoutObserver.disconnect();
+      window.removeEventListener('scroll', updateActiveSection);
+    });
 
     const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
     cards.forEach((card: HTMLElement, index: number) => {
