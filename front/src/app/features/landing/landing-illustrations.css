@@ -1,14 +1,198 @@
-.feature-illustration {
-  display: block;
-  width: 88px;
-  height: 88px;
-  margin: -8px auto 16px;
-  object-fit: contain;
-  pointer-events: none;
+.plant-spread {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: stretch;
+  gap: clamp(24px, 5vw, 76px);
 }
 
-.step-illustration {
-  width: 96px;
-  height: 96px;
-  margin-bottom: 18px;
+.plant-portrait {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: 90px 18px 18px 18px;
+  background: #f4c29a;
+  color: #382c20;
+}
+
+.plant-portrait > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 310px;
+  object-fit: cover;
+  object-position: center 53%;
+}
+
+.plant-portrait > div { padding: 20px 28px 25px; }
+
+.plant-spread h3, .photo-story h3 {
+  margin: 0 0 5px;
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.2;
+  color: inherit;
+}
+
+.plant-spread p, .photo-story p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.care-list { align-self: center; }
+.care-row {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 0;
+  border-top: 1px solid #9eb89f;
+  color: #193c29;
+}
+.care-row:last-child { border-bottom: 1px solid #9eb89f; }
+
+.how-section {
+  --section-base: #193f33;
+  background: var(--section-base);
+  color: #fffae8;
+}
+
+.how-section .landing-eyebrow { color: #d7de95; }
+.how-section .section-intro h2 { color: #fffae8; }
+
+/* Viñetas de cuaderno botánico en los márgenes de las secciones. */
+.benefits-section::after,
+.how-section::after,
+.landing-newsletter-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--margin-art) var(--art-position) / var(--art-width) auto no-repeat;
+}
+
+.benefits-section {
+  --margin-art: url('/landing/germination.svg');
+  --art-position: left 2% top 8px;
+  --art-width: clamp(115px, 16vw, 225px);
+}
+.benefits-section::after { opacity: .55; }
+
+.how-section {
+  --margin-art: url('/landing/sun-study.svg');
+  --art-position: right 4% top 4px;
+  --art-width: clamp(145px, 22vw, 300px);
+}
+.how-section::after { opacity: .62; }
+
+.landing-newsletter-section {
+  --margin-art: url('/landing/daisies.svg');
+  --art-position: left 1% bottom;
+  --art-width: clamp(120px, 15vw, 195px);
+}
+.landing-newsletter-section::after { opacity: .55; }
+
+@media (max-width: 700px) {
+  .benefits-section { --art-width: 95px; --art-position: left -15px top -5px; }
+  .how-section { --art-width: 118px; --art-position: right -14px top; }
+  .landing-newsletter-section { --art-width: 85px; --art-position: left bottom -8px; }
+}
+.photo-story {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 38px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.story-image {
+  overflow: hidden;
+  aspect-ratio: 1.6;
+  border-radius: 14px;
+  background: #355a45;
+}
+.photo-story li:first-child .story-image { border-top-left-radius: 64px; }
+.story-image img { width: 100%; height: 100%; object-fit: cover; }
+.story-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 20px 0 7px;
+}
+.story-caption span { color: #f5c294; font: italic 22px Georgia, serif; }
+.photo-story p { color: #dfebdf; }
+@media (max-width: 700px) {
+  .plant-spread, .photo-story { grid-template-columns: 1fr; }
+  .plant-portrait > img { height: 230px; }
+  .care-row { grid-template-columns: 54px 1fr; gap: 14px; padding: 16px 0; }
+  .care-row img { width: 54px; height: 54px; }
+  .photo-story { gap: 30px; }
+  .story-caption { margin-top: 13px; }
+}
+
+/* Color y jerarquía del tramo comercial. */
+.landing-eyebrow, .price-label, .video-overlay-badge { font-size: 14px; }
+.kit-badge-pill, .plan-badge { font-size: 13px; }
+.quick-spec-item strong { font-size: 18px; }
+.quick-spec-item small, .cta-subtext, .landing-footer { font-size: 14px; }
+.plan-card li { font-size: 15px; }
+.plan-card h3 { font-size: clamp(24px, 2.2vw, 30px); padding-right: 0; }
+
+.kit-commercial-section::after, .plans-section::after {
+  background:
+    url('/landing/botanical-silhouette.svg') left -65px top 12% / 220px auto no-repeat,
+    url('/landing/botanical-silhouette.svg') right -70px bottom 10% / 240px auto no-repeat,
+    url('/landing/paper-grain.svg') repeat;
+  opacity: .15;
+}
+.quick-spec-item { background: #d9edf0; }
+.quick-spec-item:nth-child(2) { background: #e3ead1; }
+.quick-spec-item:nth-child(3) { background: #fae1ca; }
+.kit-cta-card { background: #254838; border-color: #254838; }
+.price-value { color: #fffaeb; }
+.price-label, .price-value small, .cta-subtext { color: #e3edce; }
+.product-cta-btn { background: #e2edaf; color: #213c2c; }
+.product-cta-btn:hover { background: #f0f6cd; }
+.plans-section { --section-base: #efd4bc; }
+.landing-newsletter-section { --section-base: #dce9d9; }
+
+.newsletter-card {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  overflow: hidden;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 72px 24px 24px 24px;
+  background: #193f33;
+}
+.newsletter-photo {
+  width: 100%;
+  height: 100%;
+  max-height: 410px;
+  object-fit: cover;
+}
+.newsletter-content {
+  align-self: center;
+  padding: clamp(28px, 4vw, 60px);
+  text-align: left;
+}
+.newsletter-copy h2 { color: #fff9e9; font-size: clamp(26px, 3vw, 40px); }
+.newsletter-copy p { color: #dce9dd; }
+.newsletter-form { margin-top: 24px; }
+.newsletter-form input,
+.newsletter-form .landing-button {
+  box-sizing: border-box;
+  height: 44px;
+  padding-block: 0;
+}
+.newsletter-form .landing-button { border: 0; }
+.input-group { min-width: 0; }
+.landing-footer { background: #dce9d9; border-top: 1px solid #afc3ac; }
+
+@media (max-width: 767px) {
+  .newsletter-card { grid-template-columns: 1fr; border-top-left-radius: 44px; }
+  .newsletter-photo { height: clamp(145px, 44vw, 235px); }
+  .newsletter-content { padding: 24px 20px; }
 }

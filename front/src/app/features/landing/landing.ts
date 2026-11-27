@@ -92,12 +92,6 @@ export class Landing implements AfterViewInit {
 
   readonly benefits = [
     {
-      illustration: '/illustrations/landing/ai-scan.svg',
-      title: 'Identificación instantánea',
-      text: 'Sacale una foto a tu planta y la IA detecta su especie al instante con sus necesidades exactas.',
-      detail: 'Reconoce +1.400 especies',
-    },
-    {
       illustration: '/illustrations/landing/precise-watering.svg',
       title: 'Riego sin adivinanzas',
       text: 'Te avisamos los días exactos en los que tenés que regar según las necesidades de cada especie.',
@@ -119,19 +113,22 @@ export class Landing implements AfterViewInit {
 
   readonly steps = [
     {
-      illustration: '/illustrations/landing/photo-or-name.svg',
+      image: '/landing/fotografia.webp',
+      alt: 'Una persona fotografía su potus con el celular.',
       title: 'Sumá tu primera planta',
-      text: 'Sacale una foto desde el celular o buscá su nombre para crear su ficha en segundos.',
+      text: 'Sacale una foto o buscá su nombre para empezar su ficha.',
     },
     {
-      illustration: '/illustrations/landing/ai-diagnosis.svg',
-      title: 'Recibí su plan de cuidado',
-      text: 'BotanIA analiza el espacio y te dice la luz, el sustrato y la humedad que necesita.',
+      image: '/landing/ficha.webp',
+      alt: 'Vista ilustrativa de la ficha de un potus en una tablet.',
+      title: 'Conocé sus cuidados',
+      text: 'Consultá qué luz prefiere tu planta y qué tener en cuenta al regarla.',
     },
     {
-      illustration: '/illustrations/landing/timely-watering.svg',
-      title: 'Desconectate y disfrutá',
-      text: 'Te enviamos recordatorios exactos o dejamos que el Kit automatice el riego.',
+      image: '/landing/coleccion.webp',
+      alt: 'Vista ilustrativa de una colección de plantas en BotanIA.',
+      title: 'Volvé a tu jardín',
+      text: 'Encontrá tus macetas en la colección y abrí la ficha que quieras consultar.',
     },
   ];
 
