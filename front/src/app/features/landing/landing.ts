@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, signal, ElementRef, inject, computed } from '@angular/core';
+import { Component, AfterViewInit, DestroyRef, signal, ElementRef, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -16,6 +16,14 @@ gsap.registerPlugin(ScrollTrigger);
 export class Landing implements AfterViewInit {
   private readonly elementRef = inject(ElementRef);
   private readonly authStore = inject(AuthStore);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly navSections = [
+    { id: 'beneficios', label: 'Beneficios' },
+    { id: 'como-funciona', label: 'Cómo funciona' },
+    { id: 'kit-botania', label: 'Kit BotanIA' },
+    { id: 'planes', label: 'Planes' },
+  ];
+  readonly activeSection = signal('');
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
@@ -24,9 +32,6 @@ export class Landing implements AfterViewInit {
   readonly isAuthenticated = this.authStore.isAuthenticated;
   readonly homeRoute = computed(() =>
     this.authStore.isAdmin() ? '/admin' : '/inicio',
-  );
-  readonly loginLink = computed(() =>
-    this.isAuthenticated() ? this.homeRoute() : '/login',
   );
   readonly registerLink = computed(() =>
     this.isAuthenticated() ? this.homeRoute() : '/register',
@@ -46,6 +51,17 @@ export class Landing implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    const sectionTriggers = this.navSections.map(({ id }) => ScrollTrigger.create({
+      trigger: this.elementRef.nativeElement.querySelector('#' + id),
+      start: 'top 112px',
+      end: 'bottom 112px',
+      onToggle: ({ isActive }) => {
+        if (isActive) this.activeSection.set(id);
+        else if (this.activeSection() === id) this.activeSection.set('');
+      },
+    }));
+    this.destroyRef.onDestroy(() => sectionTriggers.forEach(trigger => trigger.kill()));
+
     const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
     cards.forEach((card: HTMLElement, index: number) => {
       let startX = 0;
@@ -78,6 +94,7 @@ export class Landing implements AfterViewInit {
   }
 
   scrollToTop(): void {
+    this.menuOpen.set(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

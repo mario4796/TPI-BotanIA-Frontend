@@ -12,13 +12,14 @@
       <span class="material-symbols-outlined" aria-hidden="true">{{menuOpen() ? 'close' : 'menu'}}</span>
     </button>
     <nav id="landing-nav" [class.is-open]="menuOpen()" aria-label="Navegación de la landing">
-      <a href="/#beneficios" (click)="scrollToSection('beneficios', $event)">Beneficios</a>
-      <a href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)">Cómo funciona</a>
-      <a href="/#kit-botania" (click)="scrollToSection('kit-botania', $event)">Kit Botania</a>
-      <a href="/#planes" (click)="scrollToSection('planes', $event)">Planes</a>
-      <a class="nav-login" [routerLink]="loginLink()">
-        {{ isAuthenticated() ? 'Ir a inicio' : 'Ingresar' }}
-      </a>
+      @for (section of navSections; track section.id) {
+        <a class="section-link" [href]="'/#' + section.id" (click)="scrollToSection(section.id, $event)"
+          [attr.aria-current]="activeSection() === section.id ? 'location' : null">{{ section.label }}</a>
+      }
+      @if (!isAuthenticated()) {
+        <a routerLink="/login">Ingresar</a>
+      }
+      <a class="nav-primary" [routerLink]="registerLink()">{{ isAuthenticated() ? 'Ir a inicio' : 'Comenzá gratis' }}</a>
     </nav>
   </div>
 </header>
@@ -129,7 +130,7 @@
         <div class="quick-spec-item">
           <img class="quick-spec-illustration" src="/illustrations/landing/peristaltic-pump.svg" alt="" width="72"
             height="72" aria-hidden="true" />
-          <div><strong>Bomba peristáltica 12 V</strong><small>Autoriego preciso y silencioso</small></div>
+          <div><strong>Bomba de riego de 12&nbsp;V</strong><small>Riego automático</small></div>
         </div>
       </div>
 
