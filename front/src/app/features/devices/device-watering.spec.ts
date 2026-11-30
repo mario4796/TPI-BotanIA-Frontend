@@ -49,7 +49,7 @@ describe('DeviceWatering', () => {
     fixture.detectChanges();
     return { fixture, panel: fixture.componentInstance, device };
   }
-  it('sends an exact manual command without claiming physical water delivery', () => {
+  it('sends the manual command and keeps the reported status idle after acknowledgement', () => {
     const { panel, fixture, device } = create();
     panel.command('start');
     expect(api.wateringCommand).toHaveBeenCalledWith(device.id, 'start', {
@@ -62,7 +62,9 @@ describe('DeviceWatering', () => {
     fixture.detectChanges();
     expect(device.state!.pump).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Orden aceptada');
-    expect(fixture.nativeElement.textContent).toContain('no que haya salido agua');
+    expect(fixture.nativeElement.querySelector('.watering-status').textContent.trim()).toBe(
+      'Sin riego activo',
+    );
   });
   it('shows a quota rejection without leaving the form busy or resending the command', () => {
     const { panel, fixture, device } = create();
