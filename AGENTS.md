@@ -479,3 +479,7 @@ propiedad y revisión obligatorias, ACK exacto y estado real por telemetría.
 state.settings.watering y state.watering exponen configuración/resultado; no
 mostrar agua entregada sin caudalímetro. Reintento explícito y de tiempo restante,
 sin saltar bloqueos. Quitar la planta con bomba desarma ese canal. No hay SQL nuevo.
+
+Firmware 3.2.0: el botón Regar también funciona con automático seleccionado;
+no cambia el modo y conserva las comprobaciones del equipo. La pausa mínima y
+predeterminada es de 10 s. Mantener esta conducta también en dispositivos-demo.

@@ -125,7 +125,7 @@ describe('Devices demo workspace', () => {
     await new Promise((resolve) => setTimeout(resolve, 1100));
     expect(data.rows()[0].state!.pump).toBe(false);
     expect(data.rows()[0].state!.watering!.status).toBe('completed');
-    expect(data.rows()[0].state!.watering!.cooldownMs).toBe(120000);
+    expect(data.rows()[0].state!.watering!.cooldownMs).toBe(10000);
     data.scenario('retry');
     expect(data.rows()[0].state!.watering!.retryAvailable).toBe(true);
     await firstValueFrom(data.wateringCommand(device.id, 'retry', request));
