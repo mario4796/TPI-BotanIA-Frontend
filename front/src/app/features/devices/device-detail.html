@@ -255,10 +255,7 @@
     <button class="secondary" type="button" (click)="store.loadOptions()">Reintentar</button>
   </p>
   }
-  <div class="settings-intro">
-    <h2>Configuración del equipo</h2>
-    <p>Administrá las plantas conectadas, la pantalla y el domicilio del equipo.</p>
-  </div>
+  <h2 class="settings-title">Configuración del equipo</h2>
   <section class="settings-layout" aria-label="Ajustes del dispositivo">
     <form class="panel device-identity-settings" (ngSubmit)="saveDetails()">
       <div class="settings-card-heading">
@@ -294,7 +291,11 @@
       <div class="channel-picker" role="group" aria-label="Sensor que querés configurar">
         @for (channel of channels; track channel) {
           <button type="button" [attr.aria-pressed]="editChannel() === channel" (click)="selectChannel(channel)" [disabled]="saving() !== null">
-            <small>Sensor {{ channel + 1 }}</small>
+            <small>Sensor {{ channel + 1 }}
+              @if (editChannel() === channel) {
+                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              }
+            </small>
             <strong>{{ assignmentName(channel) }}</strong>
           </button>
         }
