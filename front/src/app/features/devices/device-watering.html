@@ -16,10 +16,27 @@
     </p>
   }
   @if (reported(); as w) {
-    <p class="note">
-      Modo informado: {{ w.automatic ? 'automático' : 'manual' }} ·
-      {{ w.armed ? 'riego habilitado' : 'riego deshabilitado' }} · posición {{ w.pumpPlant + 1 }}.
-    </p>
+    @if (mode() === 'settings') {
+      <dl class="reported-settings" aria-label="Última configuración informada por el equipo">
+        <div>
+          <dt>Modo informado</dt>
+          <dd>{{ w.automatic ? 'Automático' : 'Manual' }}</dd>
+        </div>
+        <div>
+          <dt>Riego en el equipo</dt>
+          <dd>{{ w.armed ? 'Habilitado' : 'Deshabilitado' }}</dd>
+        </div>
+        <div>
+          <dt>Manguera</dt>
+          <dd>Posición {{ w.pumpPlant + 1 }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="note">
+        Modo informado: {{ w.automatic ? 'automático' : 'manual' }} ·
+        {{ w.armed ? 'riego habilitado' : 'riego deshabilitado' }} · posición {{ w.pumpPlant + 1 }}.
+      </p>
+    }
     @if (cooldown() > 0 && ready()) {
       <p class="note">Pausa de seguridad: {{ cooldown() }} s restantes.</p>
     }
@@ -32,76 +49,94 @@
     @if (mode() === 'settings') {
       <form (ngSubmit)="save()">
         <fieldset [disabled]="!ready() || busy() || state()?.pump || pendingRevision() !== null">
-          <div class="setting-grid">
-            <label for="watering-mode"
-              >Modo<select
-                id="watering-mode"
-                name="wateringMode"
-                [(ngModel)]="draft.automatic"
-                (ngModelChange)="changed()"
+          <div class="watering-groups">
+            <section class="watering-group">
+              <h3>
+                <span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Planta
+                y modo
+              </h3>
+              <label for="watering-mode"
+                >Modo<select
+                  id="watering-mode"
+                  name="wateringMode"
+                  [(ngModel)]="draft.automatic"
+                  (ngModelChange)="changed()"
+                >
+                  <option [ngValue]="false">Manual</option>
+                  <option [ngValue]="true">Automático según el suelo</option>
+                </select></label
               >
-                <option [ngValue]="false">Manual</option>
-                <option [ngValue]="true">Automático según el suelo</option>
-              </select></label
-            >
-            <label for="watering-slot"
-              >Planta conectada a la manguera<select
-                id="watering-slot"
-                name="wateringSlot"
-                [(ngModel)]="draft.pumpPlant"
-                (ngModelChange)="changed()"
+              <label for="watering-slot"
+                >Planta conectada a la manguera<select
+                  id="watering-slot"
+                  name="wateringSlot"
+                  [(ngModel)]="draft.pumpPlant"
+                  (ngModelChange)="changed()"
+                >
+                  @for (slot of slots(); track slot.channel) {
+                    <option [ngValue]="slot.channel">
+                      Posición {{ slot.channel + 1 }} · {{ slot.plantName }}
+                    </option>
+                  }
+                </select></label
               >
-                @for (slot of slots(); track slot.channel) {
-                  <option [ngValue]="slot.channel">
-                    Posición {{ slot.channel + 1 }} · {{ slot.plantName }}
-                  </option>
-                }
-              </select></label
-            >
-            <label for="watering-min"
-              >Umbral de suelo seco (%)<input
-                id="watering-min"
-                name="wateringMin"
-                type="number"
-                min="5"
-                max="85"
-                step="1"
-                [(ngModel)]="draft.soilMin"
-                (ngModelChange)="changed()"
-            /></label>
-            <label for="watering-max"
-              >Límite superior de suelo (%)<input
-                id="watering-max"
-                name="wateringMax"
-                type="number"
-                min="10"
-                max="100"
-                step="1"
-                [(ngModel)]="draft.soilMax"
-                (ngModelChange)="changed()"
-            /></label>
-            <label for="watering-duration"
-              >Duración por intento (segundos)<input
-                id="watering-duration"
-                name="wateringDuration"
-                type="number"
-                min="0.2"
-                max="10"
-                step="0.2"
-                [ngModel]="draft.pulseMs / 1000"
-                (ngModelChange)="draft.pulseMs = $event * 1000; changed()"
-            /></label>
-            <label for="watering-rest"
-              >Pausa entre intentos (segundos)<input
-                id="watering-rest"
-                name="wateringRest"
-                type="number"
-                min="60"
-                max="3600"
-                step="1"
-                [ngModel]="draft.restMs / 1000"
-                (ngModelChange)="draft.restMs = $event * 1000; changed()"
-            /></label>
+            </section>
+            <section class="watering-group">
+              <h3>
+                <span class="material-symbols-outlined" aria-hidden="true">humidity_percentage</span
+                >Humedad del suelo
+              </h3>
+              <label for="watering-min"
+                >Umbral de suelo seco (%)<input
+                  id="watering-min"
+                  name="wateringMin"
+                  type="number"
+                  min="5"
+                  max="85"
+                  step="1"
+                  [(ngModel)]="draft.soilMin"
+                  (ngModelChange)="changed()"
+              /></label>
+              <label for="watering-max"
+                >Límite superior de suelo (%)<input
+                  id="watering-max"
+                  name="wateringMax"
+                  type="number"
+                  min="10"
+                  max="100"
+                  step="1"
+                  [(ngModel)]="draft.soilMax"
+                  (ngModelChange)="changed()"
+              /></label>
+            </section>
+            <section class="watering-group">
+              <h3>
+                <span class="material-symbols-outlined" aria-hidden="true">timer</span>Tiempos de
+                riego
+              </h3>
+              <label for="watering-duration"
+                >Duración por intento (segundos)<input
+                  id="watering-duration"
+                  name="wateringDuration"
+                  type="number"
+                  min="0.2"
+                  max="10"
+                  step="0.2"
+                  [ngModel]="draft.pulseMs / 1000"
+                  (ngModelChange)="draft.pulseMs = $event * 1000; changed()"
+              /></label>
+              <label for="watering-rest"
+                >Pausa entre intentos (segundos)<input
+                  id="watering-rest"
+                  name="wateringRest"
+                  type="number"
+                  min="10"
+                  max="3600"
+                  step="1"
+                  [ngModel]="draft.restMs / 1000"
+                  (ngModelChange)="draft.restMs = $event * 1000; changed()"
+              /></label>
+            </section>
           </div>
           <label class="sound-toggle"
             ><input
@@ -141,6 +176,9 @@
         </div>
       </form>
     }
+    @if (mode() === 'settings') {
+      <h3 class="pump-heading">Control de la bomba</h3>
+    }
     <div class="actions watering-actions">
       <button class="apply" type="button" [disabled]="!can('start')" (click)="command('start')">
         Regar {{ w.pulseMs / 1000 }} s</button
@@ -160,8 +198,4 @@
   @if (error()) {
     <p class="warning" role="alert">{{ error() }}</p>
   }
-  <p class="note">
-    Sin sensor de caudal, el equipo confirma la activación del relé, no que haya salido agua. Los
-    reintentos son explícitos y mantienen los límites de seguridad.
-  </p>
 </section>

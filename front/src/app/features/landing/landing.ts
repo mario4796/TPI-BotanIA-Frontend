@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, signal, ElementRef, inject, computed } from '@angular/core';
+import { Component, AfterViewInit, DestroyRef, signal, ElementRef, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -16,6 +16,14 @@ gsap.registerPlugin(ScrollTrigger);
 export class Landing implements AfterViewInit {
   private readonly elementRef = inject(ElementRef);
   private readonly authStore = inject(AuthStore);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly navSections = [
+    { id: 'beneficios', label: 'Beneficios' },
+    { id: 'como-funciona', label: 'Cómo funciona' },
+    { id: 'kit-botania', label: 'Kit BotanIA' },
+    { id: 'planes', label: 'Planes' },
+  ];
+  readonly activeSection = signal('');
   readonly menuOpen = signal(false);
   readonly isTermsModalOpen = signal(false);
   readonly isPrivacyModalOpen = signal(false);
@@ -24,9 +32,6 @@ export class Landing implements AfterViewInit {
   readonly isAuthenticated = this.authStore.isAuthenticated;
   readonly homeRoute = computed(() =>
     this.authStore.isAdmin() ? '/admin' : '/inicio',
-  );
-  readonly loginLink = computed(() =>
-    this.isAuthenticated() ? this.homeRoute() : '/login',
   );
   readonly registerLink = computed(() =>
     this.isAuthenticated() ? this.homeRoute() : '/register',
@@ -46,6 +51,24 @@ export class Landing implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    const sections: HTMLElement[] = this.navSections.map(({ id }) =>
+      this.elementRef.nativeElement.querySelector('#' + id)
+    );
+    const updateActiveSection = () => {
+      const current = sections.find(section => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= 112 && bottom > 112;
+      });
+      this.activeSection.set(current?.id ?? '');
+    };
+    const layoutObserver = new ResizeObserver(updateActiveSection);
+    sections.forEach(section => layoutObserver.observe(section));
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    this.destroyRef.onDestroy(() => {
+      layoutObserver.disconnect();
+      window.removeEventListener('scroll', updateActiveSection);
+    });
+
     const cards = this.elementRef.nativeElement.querySelectorAll('.animate-on-scroll');
     cards.forEach((card: HTMLElement, index: number) => {
       let startX = 0;
@@ -78,6 +101,7 @@ export class Landing implements AfterViewInit {
   }
 
   scrollToTop(): void {
+    this.menuOpen.set(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -91,12 +115,6 @@ export class Landing implements AfterViewInit {
   }
 
   readonly benefits = [
-    {
-      illustration: '/illustrations/landing/ai-scan.svg',
-      title: 'Identificación instantánea',
-      text: 'Sacale una foto a tu planta y la IA detecta su especie al instante con sus necesidades exactas.',
-      detail: 'Reconoce +1.400 especies',
-    },
     {
       illustration: '/illustrations/landing/precise-watering.svg',
       title: 'Riego sin adivinanzas',
@@ -119,19 +137,22 @@ export class Landing implements AfterViewInit {
 
   readonly steps = [
     {
-      illustration: '/illustrations/landing/photo-or-name.svg',
+      image: '/landing/fotografia.webp',
+      alt: 'Una persona fotografía su potus con el celular.',
       title: 'Sumá tu primera planta',
-      text: 'Sacale una foto desde el celular o buscá su nombre para crear su ficha en segundos.',
+      text: 'Sacale una foto o buscá su nombre para empezar su ficha.',
     },
     {
-      illustration: '/illustrations/landing/ai-diagnosis.svg',
-      title: 'Recibí su plan de cuidado',
-      text: 'BotanIA analiza el espacio y te dice la luz, el sustrato y la humedad que necesita.',
+      image: '/landing/ficha.webp',
+      alt: 'Vista ilustrativa de la ficha de un potus en una tablet.',
+      title: 'Conocé sus cuidados',
+      text: 'Consultá qué luz prefiere tu planta y qué tener en cuenta al regarla.',
     },
     {
-      illustration: '/illustrations/landing/timely-watering.svg',
-      title: 'Desconectate y disfrutá',
-      text: 'Te enviamos recordatorios exactos o dejamos que el Kit automatice el riego.',
+      image: '/landing/coleccion.webp',
+      alt: 'Vista ilustrativa de una colección de plantas en BotanIA.',
+      title: 'Volvé a tu jardín',
+      text: 'Encontrá tus macetas en la colección y abrí la ficha que quieras consultar.',
     },
   ];
 

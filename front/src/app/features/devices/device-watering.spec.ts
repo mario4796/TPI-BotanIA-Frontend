@@ -49,7 +49,7 @@ describe('DeviceWatering', () => {
     fixture.detectChanges();
     return { fixture, panel: fixture.componentInstance, device };
   }
-  it('sends an exact manual command without claiming physical water delivery', () => {
+  it('sends the manual command and keeps the reported status idle after acknowledgement', () => {
     const { panel, fixture, device } = create();
     panel.command('start');
     expect(api.wateringCommand).toHaveBeenCalledWith(device.id, 'start', {
@@ -62,7 +62,9 @@ describe('DeviceWatering', () => {
     fixture.detectChanges();
     expect(device.state!.pump).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Orden aceptada');
-    expect(fixture.nativeElement.textContent).toContain('no que haya salido agua');
+    expect(fixture.nativeElement.querySelector('.watering-status').textContent.trim()).toBe(
+      'Sin riego activo',
+    );
   });
   it('shows a quota rejection without leaving the form busy or resending the command', () => {
     const { panel, fixture, device } = create();
@@ -108,7 +110,7 @@ describe('DeviceWatering', () => {
     });
     expect(panel.can('start')).toBe(false);
   });
-  it('blocks stale, startup, service, cooldown and automatic manual starts', () => {
+  it('blocks stale, startup, service, cooldown and unassigned starts', () => {
     const { panel, fixture, device } = create();
     const variants: DeviceDto[] = [
       { ...device, status: 'offline' },
@@ -121,16 +123,6 @@ describe('DeviceWatering', () => {
         ...device,
         state: { ...device.state!, watering: { ...device.state!.watering!, cooldownMs: 1000 } },
       },
-      {
-        ...device,
-        state: {
-          ...device.state!,
-          settings: {
-            ...device.state!.settings,
-            watering: { ...device.state!.settings.watering!, automatic: true },
-          },
-        },
-      },
       { ...device, assignments: [] },
     ];
     for (const variant of variants) {
@@ -139,6 +131,39 @@ describe('DeviceWatering', () => {
       panel.command('start');
     }
     expect(api.wateringCommand).not.toHaveBeenCalled();
+  });
+  it('allows manual watering in automatic mode and accepts a ten-second pause', () => {
+    const { panel, fixture, device } = create();
+    fixture.componentRef.setInput('device', {
+      ...device,
+      state: {
+        ...device.state!,
+        settings: {
+          ...device.state!.settings,
+          watering: { ...device.state!.settings.watering!, automatic: true, restMs: 10000 },
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(panel.can('start')).toBe(true);
+    panel.command('start');
+    expect(api.wateringCommand).toHaveBeenCalledWith(
+      device.id,
+      'start',
+      expect.objectContaining({ durationMs: 2000 }),
+    );
+    ack.next({
+      id: device.id,
+      epoch: device.state!.settings.epoch,
+      revision: device.state!.settings.revision,
+    });
+    panel.draft.restMs = 10000;
+    panel.changed();
+    panel.save();
+    expect(api.configureWatering).toHaveBeenCalledWith(
+      device.id,
+      expect.objectContaining({ restMs: 10000 }),
+    );
   });
   it('preserves edits across remote revisions and refuses to overwrite a conflict', () => {
     const { panel, fixture, device } = create();

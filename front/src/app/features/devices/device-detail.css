@@ -999,17 +999,12 @@ summary:focus-visible {
   width: 40px;
   height: 40px;
 }
-.settings-intro {
+.settings-title {
   margin: 1.25rem 0 1rem;
 }
-.settings-intro h2,
 .settings-card-heading h3,
 .equipment-settings h3 {
   margin: 0;
-}
-.settings-intro p {
-  color: var(--text-soft);
-  margin: 0.35rem 0 0;
 }
 .settings-layout {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
@@ -1042,8 +1037,18 @@ summary:focus-visible {
   margin-bottom: 0.8rem;
 }
 .settings-card-heading > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
   color: var(--cyan);
   font-size: 1.3rem;
+}
+.plant-assignment-settings .settings-card-heading > span {
+  color: var(--accent-text);
+  background: var(--accent-surface);
 }
 .settings-card-heading h3,
 .equipment-settings h3 {
@@ -1070,11 +1075,19 @@ summary:focus-visible {
   cursor: pointer;
 }
 .channel-picker small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
   color: var(--text-soft);
 }
+.channel-picker small span {
+  font-size: 1rem;
+  color: var(--accent-text);
+}
 .channel-picker button[aria-pressed='true'] {
-  border-color: var(--cyan);
-  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+  border-color: var(--accent-text);
+  background: var(--accent-surface);
 }
 .channel-picker button:focus-visible {
   outline: 2px solid var(--focus-ring);

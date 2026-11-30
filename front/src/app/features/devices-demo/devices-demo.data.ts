@@ -96,7 +96,7 @@ function createDevice(index: number): DeviceDto {
                 soilMin: 30,
                 soilMax: 75,
                 pulseMs: 2000,
-                restMs: 120000,
+                restMs: 10000,
                 tankCalibrated: true,
               },
             },
@@ -486,7 +486,7 @@ export class DevicesDemoData implements OnDestroy {
         request.soilMin + 3 >= request.soilMax ||
         request.pulseMs < 200 ||
         request.pulseMs > 10000 ||
-        request.restMs < 60000 ||
+        request.restMs < 10000 ||
         request.restMs > 3600000
       ) {
         this.reject('Revisá los rangos de suelo, duración y pausa.');
@@ -546,8 +546,6 @@ export class DevicesDemoData implements OnDestroy {
           !state.settings.enabled?.[settings.pumpPlant]
         )
           this.reject('Habilitá el riego y asigná la planta antes de activarlo.');
-        if (action === 'start' && settings.automatic)
-          this.reject('Elegí modo manual para iniciar un riego desde la página.');
         if (action === 'retry' && !runtime.retryAvailable)
           this.reject('No hay un riego pendiente para reintentar.');
         if ((state.tankPercent ?? 0) < 15) this.reject('El depósito no tiene suficiente agua.');

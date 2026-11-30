@@ -10,14 +10,65 @@ form {
   margin: 18px 0;
 }
 
-@container (min-width: 900px) {
-  .setting-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.reported-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 1rem 0;
 }
-
-@container (max-width: 480px) {
-  .setting-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.reported-settings dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.reported-settings dd {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}
+.watering-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.8rem;
+}
+.watering-group {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface-soft);
+}
+.watering-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 1.05rem;
+}
+.watering-group h3 span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  height: 2rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+  color: var(--cyan);
+  font-size: 1.2rem;
+}
+.watering-group:first-child h3 span {
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+.watering-group label {
+  margin: 0.9rem 0 0;
+}
+.watering-group :is(select, input) {
+  margin-top: 0.35rem;
+}
+.pump-heading {
+  margin: 1.25rem 0 0;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.05rem;
+}
+.pump-heading + .watering-actions {
+  margin-top: 0.7rem;
 }

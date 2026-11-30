@@ -12,13 +12,14 @@
       <span class="material-symbols-outlined" aria-hidden="true">{{menuOpen() ? 'close' : 'menu'}}</span>
     </button>
     <nav id="landing-nav" [class.is-open]="menuOpen()" aria-label="Navegación de la landing">
-      <a href="/#beneficios" (click)="scrollToSection('beneficios', $event)">Beneficios</a>
-      <a href="/#kit-botania" (click)="scrollToSection('kit-botania', $event)">Kit Botania</a>
-      <a href="/#como-funciona" (click)="scrollToSection('como-funciona', $event)">Cómo funciona</a>
-      <a href="/#planes" (click)="scrollToSection('planes', $event)">Planes</a>
-      <a class="nav-login" [routerLink]="loginLink()">
-        {{ isAuthenticated() ? 'Ir a inicio' : 'Ingresar' }}
-      </a>
+      @for (section of navSections; track section.id) {
+        <a class="section-link" [href]="'/#' + section.id" (click)="scrollToSection(section.id, $event)"
+          [attr.aria-current]="activeSection() === section.id ? 'location' : null">{{ section.label }}</a>
+      }
+      @if (!isAuthenticated()) {
+        <a routerLink="/login">Ingresar</a>
+      }
+      <a class="nav-primary" [routerLink]="registerLink()">{{ isAuthenticated() ? 'Ir a inicio' : 'Comenzá gratis' }}</a>
     </nav>
   </div>
 </header>
@@ -57,17 +58,41 @@
         <p class="landing-eyebrow">SISTEMA INTELIGENTE</p>
         <h2>Conocelas mejor. Cuidalas a tu manera.</h2>
       </div>
-      <div class="benefit-grid">
-        @for (benefit of benefits; track benefit.title) {
-        <article class="benefit-card animate-on-scroll">
-          <img class="feature-illustration" [src]="benefit.illustration" alt="" width="120" height="120"
-            aria-hidden="true" />
-          <h3>{{ benefit.title }}</h3>
-          <p class="feature-caption">{{ benefit.text }}</p>
-          <span class="feature-detail">{{ benefit.detail }}</span>
+      <div class="plant-spread">
+        <article class="plant-portrait">
+          <img src="/plants/poto.webp" alt="Potus de hojas verdes y doradas junto a la ventana" loading="lazy" />
+          <div>
+            <h3>Identificación por foto</h3>
+            <p>Sacale una foto a tu planta y descubrí a qué especie podría pertenecer.</p>
+          </div>
         </article>
-        }
+        <div class="care-list">
+          @for (benefit of benefits; track benefit.title) {
+          <article class="care-row">
+            <img [src]="benefit.illustration" alt="" width="72" height="72" loading="lazy" />
+            <div><h3>{{ benefit.title }}</h3><p>{{ benefit.text }}</p></div>
+          </article>
+          }
+        </div>
       </div>
+    </div>
+  </section>
+
+  <section class="how-section" id="como-funciona">
+    <div class="landing-container landing-section">
+      <div class="section-intro">
+        <p class="landing-eyebrow">Paso a paso</p>
+        <h2>Cómo funciona en tu casa</h2>
+      </div>
+      <ol class="photo-story">
+        @for (step of steps; track step.image; let i = $index) {
+        <li>
+          <div class="story-image"><img [src]="step.image" [alt]="step.alt" loading="lazy" /></div>
+          <div class="story-caption"><span aria-hidden="true">0{{ i + 1 }}</span><h3>{{ step.title }}</h3></div>
+          <p>{{ step.text }}</p>
+        </li>
+        }
+      </ol>
     </div>
   </section>
 
@@ -105,7 +130,7 @@
         <div class="quick-spec-item">
           <img class="quick-spec-illustration" src="/illustrations/landing/peristaltic-pump.svg" alt="" width="72"
             height="72" aria-hidden="true" />
-          <div><strong>Bomba peristáltica 12 V</strong><small>Autoriego preciso y silencioso</small></div>
+          <div><strong>Bomba de riego</strong><small>Riego automático</small></div>
         </div>
       </div>
 
@@ -122,33 +147,6 @@
           </a>
           <span class="cta-subtext">Stock disponible · Envíos a todo el país</span>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECCIÓN CÓMO FUNCIONA -->
-  <section class="how-section" id="como-funciona">
-    <div class="landing-container landing-section">
-      <div class="section-intro how-intro">
-        <div>
-          <p class="landing-eyebrow">PASO A PASO</p>
-          <h2>Cómo funciona en tu casa</h2>
-        </div>
-        <p>Listo en 3 minutos. Sin complicaciones.</p>
-      </div>
-
-      <div class="steps-grid">
-        @for (step of steps; track step.title; let i = $index) {
-        <article class="step-card animate-on-scroll">
-          <div class="step-top">
-            <span class="feature-detail">PASO 0{{ i + 1 }}</span>
-          </div>
-          <img class="feature-illustration step-illustration" [src]="step.illustration" alt="" width="120" height="120"
-            aria-hidden="true" />
-          <h3>{{ step.title }}</h3>
-          <p>{{ step.text }}</p>
-        </article>
-        }
       </div>
     </div>
   </section>
@@ -188,48 +186,45 @@
   <section class="landing-newsletter-section">
     <div class="landing-container landing-section">
       <div class="newsletter-card animate-on-scroll">
-        <div class="newsletter-copy">
-          <h2>¿Querés recibir novedades sobre BotanIA?</h2>
-          <p>Suscribite dejando tu correo y recibí novedades de hardware abierto, tips de cultivo y acceso prioritario.
-          </p>
-        </div>
-        <form class="newsletter-form" (submit)="$event.preventDefault()">
-          <div class="input-group">
-            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-            <input type="email" placeholder="tucorreo@email.com" required aria-label="Correo electrónico" />
+        <img class="newsletter-photo" src="/login&amp;register/imagen-login.jpg" alt="" loading="lazy" />
+        <div class="newsletter-content">
+          <div class="newsletter-copy">
+            <h2>¿Querés recibir novedades sobre BotanIA?</h2>
+            <p>Suscribite dejando tu correo y recibí novedades de hardware abierto, tips de cultivo y acceso prioritario.
+            </p>
           </div>
-          <button type="submit" class="landing-button"><span>Suscribirme</span><span class="material-symbols-outlined"
-              aria-hidden="true">arrow_forward</span></button>
-        </form>
+          <form class="newsletter-form" (submit)="$event.preventDefault()">
+            <div class="input-group">
+              <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+              <input type="email" placeholder="tucorreo@email.com" required aria-label="Correo electrónico" />
+            </div>
+            <button type="submit" class="landing-button"><span>Suscribirme</span><span class="material-symbols-outlined"
+                aria-hidden="true">arrow_forward</span></button>
+          </form>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="landing-container landing-footer">
+<footer class="landing-footer" id="pie">
   <div class="footer-top-row">
     <a class="landing-brand footer-brand" routerLink="/" (click)="scrollToTop()" aria-label="BotanIA, inicio">
       <span class="botania-logo">
         <img src="/logos/Botania-logo - modo claro.svg" alt="BotanIA" width="2803" height="1082" />
       </span>
     </a>
-    <div class="social-links" aria-label="Redes sociales">
-      <a href="https://www.instagram.com/botania.app?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw=="
-        target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-        <img class="social-icon-img" src="/logo/logo-instagram.png" alt="Instagram" />
-      </a>
+    <div class="footer-legal-links" role="navigation" aria-label="Ayuda y legales">
+      <a routerLink="/ayuda">Preguntas frecuentes</a>
+      <a routerLink="/terminos-condiciones">Términos y condiciones</a>
+      <a routerLink="/politica-privacidad">Política de privacidad</a>
     </div>
+    <a class="footer-instagram" href="https://www.instagram.com/botania.app?utm_source=ig_web_button_share_sheet&obrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+      <img src="/logo/logo-instagram.png" alt="" width="20" height="20" />
+      Instagram
+    </a>
   </div>
-  <div class="footer-bottom-row">
-    <div class="footer-legal-links">
-      <a routerLink="/terminos-condiciones" class="legal-link">Términos y Condiciones</a>
-      <span class="separator">·</span>
-      <a routerLink="/politica-privacidad" class="legal-link">Política de Privacidad</a>
-      <span class="separator">·</span>
-      <a routerLink="/ayuda" class="legal-link">Preguntas Frecuentes</a>
-    </div>
-    <span class="footer-note">Hardware abierto &amp; IA&nbsp;&nbsp; © 2026 BotanIA</span>
-  </div>
+  <small class="footer-note">Hardware abierto &amp; IA · © 2026 BotanIA</small>
 </footer>
 
 <app-landing-premium-modal

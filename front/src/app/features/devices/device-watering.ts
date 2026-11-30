@@ -76,7 +76,7 @@ export class DeviceWatering {
     soilMin: 30,
     soilMax: 75,
     pulseMs: 2000,
-    restMs: 120000,
+    restMs: 10000,
     tankCalibrated: false,
   };
   constructor() {
@@ -176,9 +176,7 @@ export class DeviceWatering {
       this.state()?.settings.enabled?.[w.pumpPlant] === true &&
       !this.state()?.pump &&
       this.cooldown() === 0 &&
-      (action === 'retry'
-        ? this.runtime()?.retryAvailable
-        : !w.automatic && !this.runtime()?.retryAvailable)
+      (action !== 'retry' || this.runtime()?.retryAvailable)
     );
   }
   save() {
@@ -204,7 +202,7 @@ export class DeviceWatering {
       d.soilMin + 3 >= d.soilMax ||
       d.pulseMs < 200 ||
       d.pulseMs > 10000 ||
-      d.restMs < 60000 ||
+      d.restMs < 10000 ||
       d.restMs > 3600000
     ) {
       this.error.set('Revisá los rangos de suelo, duración y pausa.');

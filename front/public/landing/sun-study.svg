@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160" fill="none" stroke="#e6d28b" stroke-linecap="round">
+  <g transform="translate(204 83)" stroke-width="2">
+    <circle r="30" fill="#e6d28b" fill-opacity=".22"/>
+    <circle r="39" stroke-dasharray="1 6"/>
+    <path id="rays" d="M0-49v-18m13 20 3-9m9 15 9-15m1 28 8-5"/>
+    <use href="#rays" transform="rotate(90)"/><use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+  </g>
+  <path d="M3 141c34-48 87-74 139-63m-111 68c20-24 46-38 77-45" stroke-dasharray="3 7"/>
+</svg>
