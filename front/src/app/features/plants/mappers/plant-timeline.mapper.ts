@@ -19,6 +19,17 @@ export function toPlantTimeline(response: PlantTimelineResponse): PlantTimelineD
 
 function toMilestone(item: PlantTimelineResponse['milestones'][number]): TimelineMilestoneData {
   const when = labels(item.occurredAt);
+  const rawDescription = item.description ?? '';
+  const noteMatch = rawDescription.match(/(?:^|\.\s*)Nota:\s*(.+)$/i);
+
+  const description = item.careNote
+    ? rawDescription
+    : noteMatch
+      ? `${rawDescription.slice(0, noteMatch.index).trim()}.`
+      : rawDescription;
+
+  const careNote = item.careNote?.trim() || noteMatch?.[1]?.trim() || null;
+
   return {
     id: item.id,
     status: item.status,
@@ -28,7 +39,7 @@ function toMilestone(item: PlantTimelineResponse['milestones'][number]): Timelin
     source: item.source,
     actionBadge: item.actionBadge ?? undefined,
     extraBadge: item.extraBadge ?? undefined,
-    description: item.description,
+    description,
     protocol: item.protocol ?? undefined,
     observations: item.observations.map((note) => ({
       id: note.id,
@@ -58,7 +69,7 @@ function toMilestone(item: PlantTimelineResponse['milestones'][number]): Timelin
     contextUsed: item.contextUsed ?? null,
     entryType: item.entryType ?? 'assessment',
     canAddObservation: item.canAddObservation ?? true,
-    careNote: item.careNote ?? null
+    careNote,
   };
 }
 
