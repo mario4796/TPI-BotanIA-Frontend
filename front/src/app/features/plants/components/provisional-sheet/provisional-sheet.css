@@ -93,7 +93,7 @@
 }
 
 /* ========================================================
-   GRILLA Y TARJETAS IGUALADAS
+   GRILLA Y TARJETAS DE LA MISMA ALTURA
    ======================================================== */
 .ficha-grid {
   display: grid;
@@ -138,7 +138,7 @@
 
 .card-left-top {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 14px;
   min-height: 0;
@@ -146,8 +146,9 @@
 
 .card-image-container {
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 360px;
+  height: 540px;
+  max-height: 540px;
+  flex: 0 0 540px;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -158,18 +159,19 @@
   display: block;
   width: 100%;
   height: 100%;
+  max-height: 540px;
   object-fit: cover;
   object-position: center;
 }
 
 .card-left-middle {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  justify-content: center;
   gap: 12px;
-  margin-block: auto;
 }
 
-.card-left .form-group,
 .form-group {
   display: flex;
   flex-direction: column;
@@ -178,6 +180,7 @@
 
 .card-left .form-group {
   margin: 0;
+  gap: 12px;
 }
 
 .form-label {
@@ -192,7 +195,8 @@
   background-color: var(--surface-strong);
   border: 1px solid var(--line);
   color: var(--text);
-  padding: 10px 12px;
+  padding-block: 12px;
+  padding-inline: 12px;
   border-radius: 10px;
   font-size: 14px;
   width: 100%;
@@ -570,7 +574,9 @@
   }
 
   .card-image-container {
-    min-height: 320px;
+    height: 360px;
+    max-height: 360px;
+    flex: 0 0 360px;
   }
 }
 
