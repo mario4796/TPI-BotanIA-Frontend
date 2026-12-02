@@ -19,45 +19,51 @@
 
     <!-- Columna Izquierda: Tu Planta -->
     <div class="card card-left">
-      <div class="card-header">
-        <h2 class="card-title">Tu planta</h2>
-        <span class="material-symbols-outlined text-lime">nest_eco_leaf</span>
+      <div class="card-left-top">
+        <div class="card-header">
+          <h2 class="card-title">Tu planta</h2>
+          <span class="material-symbols-outlined text-lime">nest_eco_leaf</span>
+        </div>
+        <div class="card-image-container">
+          <img [src]="photoPreview ?? '/plants/jazmin.png'" [alt]="analysisResult?.planta ?? 'Vista previa de la planta'">
+        </div>
       </div>
-      <div class="card-image-container">
-        <img [src]="photoPreview ?? '/plants/jazmin.png'" [alt]="analysisResult?.planta ?? 'Vista previa de la planta'">
+
+      <div class="card-left-middle">
+        @if (requiresSpeciesConfirmation) {
+          <section class="photo-guidance" aria-labelledby="photo-guidance-title">
+            <div class="photo-guidance-icon" aria-hidden="true">
+              <span class="material-symbols-outlined">center_focus_weak</span>
+            </div>
+            <div class="photo-guidance-content">
+              <span class="photo-guidance-eyebrow">IDENTIFICACIÓN POCO SEGURA</span>
+              <h3 id="photo-guidance-title">¿Podés sacar una foto mejor?</h3>
+              <p>
+                Acercate a las hojas y al tallo, buscá buena luz y evitá que otros objetos tapen la planta.
+                Una foto más clara puede ayudar a identificarla.
+              </p>
+              <button type="button" class="better-photo-button" (click)="onRequestBetterPhoto()">
+                <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+                Cambiar foto y volver a analizar
+                <span class="material-symbols-outlined button-arrow" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </section>
+        }
+        <div class="form-group">
+          <label class="form-label">Nombre de la planta <span class="text-muted text-s">(opcional)</span></label>
+          <input type="text" class="input-control"
+            [value]="plantName"
+            maxlength="200"
+            placeholder="Ej.: albahaca, menta, monstera"
+            [disabled]="isAnalyzing"
+            (input)="onNameInput($event)">
+          <span class="form-hint">Si sabés el nombre, ayuda a orientar la identificación. Podés corregirlo y generar la
+            ficha nuevamente.</span>
+        </div>
       </div>
-      @if (requiresSpeciesConfirmation) {
-        <section class="photo-guidance" aria-labelledby="photo-guidance-title">
-          <div class="photo-guidance-icon" aria-hidden="true">
-            <span class="material-symbols-outlined">center_focus_weak</span>
-          </div>
-          <div class="photo-guidance-content">
-            <span class="photo-guidance-eyebrow">IDENTIFICACIÓN POCO SEGURA</span>
-            <h3 id="photo-guidance-title">¿Podés sacar una foto mejor?</h3>
-            <p>
-              Acercate a las hojas y al tallo, buscá buena luz y evitá que otros objetos tapen la planta.
-              Una foto más clara puede ayudar a identificarla.
-            </p>
-            <button type="button" class="better-photo-button" (click)="onRequestBetterPhoto()">
-              <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
-              Cambiar foto y volver a analizar
-              <span class="material-symbols-outlined button-arrow" aria-hidden="true">arrow_forward</span>
-            </button>
-          </div>
-        </section>
-      }
-      <div class="form-group">
-        <label class="form-label">Nombre de la planta <span class="text-muted text-s">(opcional)</span></label>
-        <input type="text" class="input-control"
-          [value]="plantName"
-          maxlength="200"
-          placeholder="Ej.: albahaca, menta, monstera"
-          [disabled]="isAnalyzing"
-          (input)="onNameInput($event)">
-        <span class="form-hint">Si sabés el nombre, ayuda a orientar la identificación. Podés corregirlo y generar la
-          ficha nuevamente.</span>
-      </div>
-      <div class="action-container mt-auto">
+
+      <div class="action-container">
         <button type="button" class="btn btn-primary btn-full"
           [disabled]="isAnalyzing"
           (click)="onRegenerate()">

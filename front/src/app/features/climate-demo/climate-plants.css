@@ -69,9 +69,10 @@
   height: fit-content;
   align-items: center;
   gap: 5px;
-  padding: 6px 9px;
+  padding: 6px 10px;
   border-radius: 20px;
   font-size: 13px;
+  font-weight: 500;
 }
 .status .material-symbols-outlined {
   font-size: 16px;
@@ -81,12 +82,22 @@
   color: var(--positive);
 }
 .status.warning {
-  background: var(--accent-surface);
-  color: var(--amber);
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+:host-context([data-theme='dark']) .status.warning {
+  background: #33260d;
+  color: #fbbf24;
+  border-color: #6b4f16;
 }
 .status.danger {
   background: var(--danger-surface);
   color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, transparent);
+}
+:host-context([data-theme='dark']) .status.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
 }
 .plant-impact-grid h3 {
   margin: 12px 0 3px;
@@ -126,34 +137,55 @@
   gap: 18px;
   margin: 8px;
   padding: 19px 22px;
-  border: 1px solid color-mix(in srgb, var(--season-color) 38%, var(--line));
-  border-left: 4px solid var(--season-color);
+  border: 1.5px solid var(--season-color);
+  border-left: 5px solid var(--season-color);
   border-radius: 4px 14px 14px 4px;
-  background: linear-gradient(120deg, var(--surface), var(--season-surface));
+  background: var(--season-surface);
 }
-.season-autumn {
-  --season-color: #d68b4b;
-  --season-surface: color-mix(in srgb, #d68b4b 13%, var(--surface));
+
+/* Modo claro */
+:host-context([data-theme='light']) .season-autumn {
+  --season-color: #b8621b;
+  --season-surface: #f8e2ce;
 }
-.season-winter {
-  --season-color: #72c8e8;
-  --season-surface: color-mix(in srgb, #72c8e8 13%, var(--surface));
+:host-context([data-theme='light']) .season-winter {
+  --season-color: #267796;
+  --season-surface: #dcf0f7;
 }
-.season-spring {
-  --season-color: #9edb70;
-  --season-surface: color-mix(in srgb, #9edb70 13%, var(--surface));
+:host-context([data-theme='light']) .season-spring {
+  --season-color: #b84a72;
+  --season-surface: #fadce6;
 }
-.season-summer {
-  --season-color: #efc65a;
-  --season-surface: color-mix(in srgb, #efc65a 13%, var(--surface));
+:host-context([data-theme='light']) .season-summer {
+  --season-color: #b58214;
+  --season-surface: #faeac2;
 }
+
+/* Modo oscuro */
+:host-context([data-theme='dark']) .season-autumn {
+  --season-color: #e3944e;
+  --season-surface: #291d13;
+}
+:host-context([data-theme='dark']) .season-winter {
+  --season-color: #6bc6e8;
+  --season-surface: #13232a;
+}
+:host-context([data-theme='dark']) .season-spring {
+  --season-color: #f29ab8;
+  --season-surface: #2b1821;
+}
+:host-context([data-theme='dark']) .season-summer {
+  --season-color: #ebc257;
+  --season-surface: #262112;
+}
+
 .season-icon {
   display: grid;
   width: 56px;
   height: 56px;
   place-items: center;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--season-color) 14%, var(--surface));
+  background: color-mix(in srgb, var(--season-color) 16%, var(--surface));
   color: var(--season-color);
   font-size: 36px;
 }

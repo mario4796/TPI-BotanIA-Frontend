@@ -28,6 +28,7 @@
       <button
         type="button"
         role="listitem"
+        [attr.data-scenario]="scenario.id"
         [class.active]="current().id === scenario.id"
         [attr.aria-pressed]="current().id === scenario.id"
         (click)="selectScenario(scenario)"
@@ -40,7 +41,11 @@
   </div>
 </section>
 
-<section class="weather-hero" aria-label="Clima actual y recomendación del día">
+<section
+  class="weather-hero"
+  [attr.data-scenario]="current().id"
+  aria-label="Clima actual y recomendación del día"
+>
   <span class="hero-ambient-icon material-symbols-outlined" aria-hidden="true">{{
     current().icon
   }}</span>

@@ -1,4 +1,6 @@
 .weather-hero {
+  --weather-color: var(--accent-text);
+  --weather-surface: var(--accent-surface);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
@@ -9,6 +11,90 @@
   background:
     radial-gradient(circle at 8% 0%, var(--surface-soft), transparent 42%),
     linear-gradient(125deg, var(--surface), var(--accent-surface));
+}
+
+:host-context([data-theme='light']) .weather-hero {
+  background: var(--weather-surface);
+  border-color: color-mix(in srgb, var(--weather-color) 32%, var(--line));
+}
+
+:host-context([data-theme='dark']) .weather-hero {
+  background:
+    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--weather-color) 16%, transparent), transparent 46%),
+    linear-gradient(125deg, var(--surface), var(--weather-surface));
+  border-color: color-mix(in srgb, var(--weather-color) 35%, var(--line));
+}
+
+/* Modo claro: .weather-hero por id de escenario */
+:host-context([data-theme='light']) .weather-hero[data-scenario='stable'] {
+  --weather-color: #b88119;
+  --weather-surface: #f7edc9;
+}
+
+:host-context([data-theme='light']) .weather-hero[data-scenario='rain'] {
+  --weather-color: #1d6fa5;
+  --weather-surface: #d9eefb;
+}
+
+:host-context([data-theme='light']) .weather-hero[data-scenario='storm'] {
+  --weather-color: #5e4b8c;
+  --weather-surface: #e6e1f0;
+}
+
+:host-context([data-theme='light']) .weather-hero[data-scenario='heat'] {
+  --weather-color: #c45719;
+  --weather-surface: #fce2d2;
+}
+
+:host-context([data-theme='light']) .weather-hero[data-scenario='cold'] {
+  --weather-color: #2980b9;
+  --weather-surface: #e2f2f8;
+}
+
+:host-context([data-theme='light']) .weather-hero[data-scenario='humid'] {
+  --weather-color: #52636d;
+  --weather-surface: #e7eceb;
+}
+
+:host-context([data-theme='light']) .weather-hero[data-scenario='dry'] {
+  --weather-color: #7a634b;
+  --weather-surface: #eae3d8;
+}
+
+/* Modo oscuro: .weather-hero por id de escenario */
+:host-context([data-theme='dark']) .weather-hero[data-scenario='stable'] {
+  --weather-color: #e6b84c;
+  --weather-surface: #252214;
+}
+
+:host-context([data-theme='dark']) .weather-hero[data-scenario='rain'] {
+  --weather-color: #5cb3e8;
+  --weather-surface: #14222c;
+}
+
+:host-context([data-theme='dark']) .weather-hero[data-scenario='storm'] {
+  --weather-color: #a995dc;
+  --weather-surface: #1e1a2b;
+}
+
+:host-context([data-theme='dark']) .weather-hero[data-scenario='heat'] {
+  --weather-color: #ef8646;
+  --weather-surface: #291b14;
+}
+
+:host-context([data-theme='dark']) .weather-hero[data-scenario='cold'] {
+  --weather-color: #67c5eb;
+  --weather-surface: #13232b;
+}
+
+:host-context([data-theme='dark']) .weather-hero[data-scenario='humid'] {
+  --weather-color: #97abb6;
+  --weather-surface: #192023;
+}
+
+:host-context([data-theme='dark']) .weather-hero[data-scenario='dry'] {
+  --weather-color: #b99e82;
+  --weather-surface: #211d18;
 }
 
 .weather-title {
@@ -22,8 +108,8 @@
   height: 58px;
   place-items: center;
   border-radius: 17px;
-  background: var(--accent-surface);
-  color: var(--amber);
+  background: color-mix(in srgb, var(--weather-color) 15%, var(--surface));
+  color: var(--weather-color);
   font-size: 35px;
 }
 .weather-title span:not(.weather-icon) {
@@ -94,8 +180,8 @@
   height: 52px;
   place-items: center;
   border-radius: 14px;
-  background: var(--accent-surface);
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--weather-color) 15%, var(--surface));
+  color: var(--weather-color);
   font-size: 30px;
 }
 .daily-advice h2 {
@@ -114,9 +200,9 @@
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--amber), var(--lime), var(--cyan));
+  background: var(--weather-color);
   content: '';
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 .hero-ambient-icon {
@@ -167,6 +253,11 @@
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
+}
+
+:host-context([data-theme='light']) .weather-hero .daily-advice a,
+:host-context([data-theme='dark']) .weather-hero .daily-advice a {
+  color: var(--weather-color);
 }
 
 .weather-hero .daily-advice a:hover {

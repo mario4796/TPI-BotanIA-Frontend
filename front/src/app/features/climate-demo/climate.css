@@ -103,32 +103,38 @@ h1 {
   padding-bottom: 3px;
 }
 .scenario-list button {
+  --sc-accent: var(--accent-text);
+  --sc-bg: var(--surface-soft);
+  --sc-border: var(--line);
+  --sc-active-bg: var(--accent-surface);
   display: grid;
   min-height: 112px;
   grid-template-rows: auto auto 1fr;
   gap: 6px;
   padding: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--sc-border);
   border-radius: 12px;
-  background: var(--surface-soft);
+  background: var(--sc-bg);
   color: var(--text);
   text-align: left;
   cursor: pointer;
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease,
-    transform 0.2s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .scenario-list button:hover {
-  border-color: var(--line-strong);
+  border-color: var(--sc-accent);
   transform: translateY(-2px);
 }
 .scenario-list button.active {
-  border-color: var(--accent-text);
-  background: var(--accent-surface);
+  border-color: var(--sc-accent);
+  background: var(--sc-active-bg);
+  box-shadow: inset 0 0 0 1.5px var(--sc-accent);
 }
 .scenario-list .material-symbols-outlined {
-  color: var(--accent-text);
+  color: var(--sc-accent);
   font-size: 25px;
 }
 .scenario-list strong {
@@ -138,6 +144,106 @@ h1 {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
+}
+
+/* Modo claro: escenarios por id */
+:host-context([data-theme='light']) .scenario-list button[data-scenario='stable'] {
+  --sc-accent: #b88119;
+  --sc-bg: #fbf2d4;
+  --sc-border: #e8cf86;
+  --sc-active-bg: #f6e4aa;
+}
+
+:host-context([data-theme='light']) .scenario-list button[data-scenario='rain'] {
+  --sc-accent: #1d6fa5;
+  --sc-bg: #d6ecfa;
+  --sc-border: #9ecbe8;
+  --sc-active-bg: #bfe0f6;
+}
+
+:host-context([data-theme='light']) .scenario-list button[data-scenario='storm'] {
+  --sc-accent: #5e4b8c;
+  --sc-bg: #ebe6f6;
+  --sc-border: #cdc1e6;
+  --sc-active-bg: #ddd4f0;
+}
+
+:host-context([data-theme='light']) .scenario-list button[data-scenario='heat'] {
+  --sc-accent: #c45719;
+  --sc-bg: #fde6d7;
+  --sc-border: #f2bc9a;
+  --sc-active-bg: #fbd2b8;
+}
+
+:host-context([data-theme='light']) .scenario-list button[data-scenario='cold'] {
+  --sc-accent: #2980b9;
+  --sc-bg: #e3f4fa;
+  --sc-border: #b4dfee;
+  --sc-active-bg: #cbeaf5;
+}
+
+:host-context([data-theme='light']) .scenario-list button[data-scenario='humid'] {
+  --sc-accent: #52636d;
+  --sc-bg: #e7eceb;
+  --sc-border: #c5d0ce;
+  --sc-active-bg: #d7e0de;
+}
+
+:host-context([data-theme='light']) .scenario-list button[data-scenario='dry'] {
+  --sc-accent: #7a634b;
+  --sc-bg: #eae3d8;
+  --sc-border: #cfc3b2;
+  --sc-active-bg: #dfd5c6;
+}
+
+/* Modo oscuro: escenarios por id */
+:host-context([data-theme='dark']) .scenario-list button[data-scenario='stable'] {
+  --sc-accent: #e6b84c;
+  --sc-bg: #221f13;
+  --sc-border: #4a3f1d;
+  --sc-active-bg: #2e2917;
+}
+
+:host-context([data-theme='dark']) .scenario-list button[data-scenario='rain'] {
+  --sc-accent: #5cb3e8;
+  --sc-bg: #131f28;
+  --sc-border: #224157;
+  --sc-active-bg: #182a38;
+}
+
+:host-context([data-theme='dark']) .scenario-list button[data-scenario='storm'] {
+  --sc-accent: #a995dc;
+  --sc-bg: #1c1828;
+  --sc-border: #362e52;
+  --sc-active-bg: #252036;
+}
+
+:host-context([data-theme='dark']) .scenario-list button[data-scenario='heat'] {
+  --sc-accent: #ef8646;
+  --sc-bg: #261913;
+  --sc-border: #4d3021;
+  --sc-active-bg: #332118;
+}
+
+:host-context([data-theme='dark']) .scenario-list button[data-scenario='cold'] {
+  --sc-accent: #67c5eb;
+  --sc-bg: #122027;
+  --sc-border: #204252;
+  --sc-active-bg: #172b35;
+}
+
+:host-context([data-theme='dark']) .scenario-list button[data-scenario='humid'] {
+  --sc-accent: #97abb6;
+  --sc-bg: #171d20;
+  --sc-border: #2d383e;
+  --sc-active-bg: #1f272b;
+}
+
+:host-context([data-theme='dark']) .scenario-list button[data-scenario='dry'] {
+  --sc-accent: #b99e82;
+  --sc-bg: #1f1b17;
+  --sc-border: #3d342c;
+  --sc-active-bg: #2a241f;
 }
 
 .weather-alert {
