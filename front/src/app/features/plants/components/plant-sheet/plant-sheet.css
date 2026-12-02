@@ -544,6 +544,13 @@
   line-height: 1.4;
 }
 
+.task-pending-badge {
+  align-self: center;
+  color: var(--b-text-muted);
+  font-size: var(--font-size-body-sm);
+  white-space: nowrap;
+}
+
 .calendar-list {
   display: flex;
   flex-direction: column;

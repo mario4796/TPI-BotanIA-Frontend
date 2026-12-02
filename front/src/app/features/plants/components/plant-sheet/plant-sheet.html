@@ -326,63 +326,7 @@
         </div>
 
         <div class="reco-list">
-          @for (cuidado of cuidadosDiarios(); track cuidado.id) {
-            <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
-              <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
-                <span
-                  class="material-symbols-outlined"
-                  [class.text-alert]="cuidado.priority === 'urgent'"
-                >
-                  {{ cuidado.icon }}
-                </span>
-              </div>
-              <div class="reco-text">
-                <h4>{{ cuidado.title }}</h4>
-                <p>{{ cuidado.body }}</p>
-              </div>
-              @if (
-                cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId);
-                as tarea
-              ) {
-                @if (tarea.actionType === 'water' || tarea.actionType === 'diagnosis') {
-                  <button
-                    class="btn-check"
-                    type="button"
-                    [disabled]="taskPendingId() === tarea.id"
-                    (click)="completeTask(tarea)"
-                    [attr.aria-label]="
-                      tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
-                    "
-                    [attr.title]="
-                      tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
-                    "
-                  >
-                    <span class="material-symbols-outlined">
-                      {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
-                    </span>
-                  </button>
-                } @else {
-                  <button
-                    class="btn-check"
-                    type="button"
-                    (click)="completarCuidado(cuidado.id)"
-                    aria-label="Descartar aviso"
-                  >
-                    <span class="material-symbols-outlined">check_circle</span>
-                  </button>
-                }
-              } @else {
-                <button
-                  class="btn-check"
-                  type="button"
-                  (click)="completarCuidado(cuidado.id)"
-                  aria-label="Marcar como resuelta"
-                >
-                  <span class="material-symbols-outlined">check_circle</span>
-                </button>
-              }
-            </div>
-          } @empty {
+          @if (tareasDiarias().length === 0 && cuidadosDiarios().length === 0) {
             <div class="empty-cuidados">
               <span class="material-symbols-outlined text-muted">check_circle</span>
               <div>
@@ -390,6 +334,97 @@
                 <p>Tu planta no requiere cuidados de atención en este momento.</p>
               </div>
             </div>
+          } @else {
+            @for (tarea of tareasDiarias(); track tarea.id) {
+              <div class="reco-item">
+                <div class="icon-box">
+                  <span class="material-symbols-outlined">
+                    {{ tarea.actionType === 'water' ? 'water_drop' : 'spa' }}
+                  </span>
+                </div>
+                <div class="reco-text">
+                  <h4>{{ tarea.tarea }}</h4>
+                  <p>
+                    {{ tarea.actionType === 'water' ? 'Riego pendiente' : 'Cuidado pendiente' }}
+                    · {{ tarea.dueAt ? (tarea.dueAt | date: 'dd/MM') : 'Sin fecha' }}
+                  </p>
+                </div>
+                @if (tarea.actionType === 'water') {
+                  <button
+                    class="btn-check"
+                    type="button"
+                    [disabled]="taskPendingId() === tarea.id"
+                    (click)="completeTask(tarea)"
+                    aria-label="Registrar riego"
+                    title="Registrar riego"
+                  >
+                    <span class="material-symbols-outlined">
+                      {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
+                    </span>
+                  </button>
+                } @else {
+                  <span class="task-pending-badge">Pendiente</span>
+                }
+              </div>
+            }
+
+            @for (cuidado of cuidadosDiarios(); track cuidado.id) {
+              <div class="reco-item" [class.urgent-task]="cuidado.priority === 'urgent'">
+                <div class="icon-box" [class.bg-alert]="cuidado.priority === 'urgent'">
+                  <span
+                    class="material-symbols-outlined"
+                    [class.text-alert]="cuidado.priority === 'urgent'"
+                  >
+                    {{ cuidado.icon }}
+                  </span>
+                </div>
+                <div class="reco-text">
+                  <h4>{{ cuidado.title }}</h4>
+                  <p>{{ cuidado.body }}</p>
+                </div>
+                @if (
+                  cuidado.sourceType === 'task' && getTaskForNotification(cuidado.sourceId);
+                  as tarea
+                ) {
+                  @if (tarea.actionType === 'water' || tarea.actionType === 'diagnosis') {
+                    <button
+                      class="btn-check"
+                      type="button"
+                      [disabled]="taskPendingId() === tarea.id"
+                      (click)="completeTask(tarea)"
+                      [attr.aria-label]="
+                        tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
+                      "
+                      [attr.title]="
+                        tarea.actionType === 'water' ? 'Registrar riego' : 'Completar diagnóstico'
+                      "
+                    >
+                      <span class="material-symbols-outlined">
+                        {{ taskPendingId() === tarea.id ? 'hourglass_top' : 'check_circle' }}
+                      </span>
+                    </button>
+                  } @else {
+                    <button
+                      class="btn-check"
+                      type="button"
+                      (click)="completarCuidado(cuidado.id)"
+                      aria-label="Descartar aviso"
+                    >
+                      <span class="material-symbols-outlined">check_circle</span>
+                    </button>
+                  }
+                } @else {
+                  <button
+                    class="btn-check"
+                    type="button"
+                    (click)="completarCuidado(cuidado.id)"
+                    aria-label="Marcar como resuelta"
+                  >
+                    <span class="material-symbols-outlined">check_circle</span>
+                  </button>
+                }
+              </div>
+            }
           }
         </div>
       </div>

@@ -130,16 +130,28 @@ export class PlantSheet implements OnDestroy, OnInit {
   // Computamos automáticamente solo las notificaciones activas para esta planta
   readonly cuidadosDiarios = computed(() => {
     const currentPlantId = this.plantaActual().id;
+    const scheduledTaskIds = new Set(this.tareasDiarias().map((task) => task.id));
     let weatherShown = false;
 
     return this.notificationStore.notifications().filter((notification) => {
       if (notification.targetId !== currentPlantId) return false;
+      if (notification.sourceType === 'task' && scheduledTaskIds.has(notification.sourceId)) {
+        return false;
+      }
       if (notification.sourceType !== 'weather') return true;
       if (weatherShown) return false;
       weatherShown = true;
       return true;
     });
   });
+
+  readonly tareasDiarias = computed(() =>
+    this.calendarioList().filter(
+      (task) =>
+        task.status === 'pending' &&
+        (task.actionType === 'care' || task.actionType === 'water'),
+    ),
+  );
 
   // Lista de calendario enriquecida con los estados optimistas completados
   readonly calendarioList = computed(() => {
